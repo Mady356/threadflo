@@ -360,7 +360,7 @@ async function main() {
       });
     await page.goto(sourceRoute);
     await expect(
-      page.getByText("Awaiting supplier receipt", { exact: true }),
+      page.getByText("Waiting for the supplier", { exact: true }),
     ).toBeVisible();
     await capture("2957:28492", button("Choose received item"));
     const doc = {

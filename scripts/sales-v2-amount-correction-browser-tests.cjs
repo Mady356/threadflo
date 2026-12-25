@@ -549,17 +549,17 @@ function makeRecord(wholesale = false) {
     };
     const review = async () => {
       await page
-        .getByRole("button", { name: "Review correction", exact: true })
+        .getByRole("button", { name: "Confirm correction", exact: true })
         .click();
       const dialog = page.getByRole("dialog", {
-        name: "Review correction",
+        name: "Confirm correction",
         exact: true,
       });
       await expect(dialog).toBeVisible();
       return dialog;
     };
     async function captureEligibleReview(code) {
-      const dialog = page.getByRole("dialog", {name:"Review correction",exact:true});
+      const dialog = page.getByRole("dialog", {name:"Confirm correction",exact:true});
       const eligibility = dialog.getByText("Credit-note eligibility review", {exact:true});
       await eligibility.click();
       const check = dialog.getByRole("checkbox").first();
@@ -572,7 +572,7 @@ function makeRecord(wholesale = false) {
       await eligibility.click();
     }
     const cancel = async () => {
-      const review = page.getByRole("dialog", { name: "Review correction", exact: true });
+      const review = page.getByRole("dialog", { name: "Confirm correction", exact: true });
       if (await review.isVisible()) await review.locator("footer").getByRole("button", { name: "Back", exact: true }).click();
       else if (await page.getByRole("dialog", {name:"Settle correction", exact:true}).isVisible())
         await page.getByRole("button", {name:"Cancel", exact:true}).click();
@@ -580,7 +580,7 @@ function makeRecord(wholesale = false) {
     };
     const confirm = async () => {
       const dialog = page.getByRole("dialog", {
-        name: "Review correction",
+        name: "Confirm correction",
         exact: true,
       });
       await dialog
@@ -842,7 +842,7 @@ function makeRecord(wholesale = false) {
     canCorrect = false;
     await editor(retail);
     await page
-      .getByRole("button", { name: "Review correction", exact: true })
+      .getByRole("button", { name: "Confirm correction", exact: true })
       .click();
     await shot("A18");
     assert.equal(
@@ -926,7 +926,7 @@ function makeRecord(wholesale = false) {
     await expect(priceInput).toHaveValue("1000.5");
     await priceInput.fill("1,2");
     await expect(
-      page.getByRole("button", { name: "Review correction", exact: true }),
+      page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toBeDisabled();
     await shot("invalid-grouping-not-reinterpreted");
     await priceInput.fill("1000");
@@ -956,7 +956,7 @@ function makeRecord(wholesale = false) {
         .filter({ hasText: "no recorded items to correct" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Review correction", exact: true }),
+      page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toBeDisabled();
     await shot("empty-source-items");
     retail = seed(false);
@@ -972,7 +972,7 @@ function makeRecord(wholesale = false) {
       page.locator('.tf-amount-scroll>p[role="alert"]'),
     ).toContainText("could not be found");
     await expect(
-      page.getByRole("button", { name: "Review correction", exact: true }),
+      page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toHaveCount(0);
     await shot("unavailable-adjustment-not-editable");
     readFailure = true;
@@ -1003,7 +1003,7 @@ function makeRecord(wholesale = false) {
     await editor(retail);
     previewFailure = true;
     await page
-      .getByRole("button", { name: "Review correction", exact: true })
+      .getByRole("button", { name: "Confirm correction", exact: true })
       .click();
     await expect(
       page.locator('.tf-amount-warning[role="alert"]'),

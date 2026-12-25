@@ -99,7 +99,7 @@ exports.verify = async function (args) {
   await picker.getByRole("button", { name: new RegExp(codes[0]) }).click();
   await capture("2967:39261");
   await button(picker, "Add selected piece").click();
-  await page.getByRole("button", { name: /^Saleable Restock/ }).click();
+  await page.getByRole("button", { name: /^Good to sell Restock/ }).click();
   await page.getByLabel("Reason", { exact: true }).fill("Size did not suit");
   await page.getByRole("button", { name: /Settlement Refund later/ }).click();
   await page
@@ -109,9 +109,9 @@ exports.verify = async function (args) {
     page.getByRole("button", { name: /Settlement Refund later · UPI/ }),
   ).toBeVisible();
   await capture("2967:39302");
-  await button(page, "Review return").click();
+  await button(page, "Confirm return").click();
   const review = page.getByRole("dialog", {
-    name: "Review return",
+    name: "Confirm return",
     exact: true,
   });
   await expect(review).toContainText("₹1,050");
@@ -243,10 +243,10 @@ exports.verify = async function (args) {
   );
   await capture("2967:39517");
   await form
-    .getByRole("button", { name: "Review refund", exact: true })
+    .getByRole("button", { name: "Confirm refund", exact: true })
     .click();
   const refundReview = page.getByRole("dialog", {
-    name: "Review refund",
+    name: "Confirm refund",
     exact: true,
   });
   await expect(refundReview).toContainText("Refund due after₹0");
@@ -414,10 +414,10 @@ async function verifyServiceCorrection(
   );
   await capture("2967:39677");
   await page
-    .getByRole("button", { name: "Review correction", exact: true })
+    .getByRole("button", { name: "Confirm correction", exact: true })
     .click();
   const review = page.getByRole("dialog", {
-    name: "Review correction",
+    name: "Confirm correction",
     exact: true,
   });
   await expect(review).toContainText("₹500");

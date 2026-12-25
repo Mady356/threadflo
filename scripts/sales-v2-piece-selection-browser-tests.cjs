@@ -299,7 +299,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm reservation", exact: true })
       .click();
     await expect(
-      page.getByRole("link", { name: "Plan production for 2", exact: true }),
+      page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
     assert.equal(commits, 1);
     assert.equal(requests[0].request.pieces.length, 3);
@@ -345,7 +345,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm reservation", exact: true })
       .click();
     await expect(
-      page.getByRole("link", { name: "Plan production for 2", exact: true }),
+      page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
     const replacement = requests.at(-1).request.pieces;
     assert(
@@ -385,7 +385,7 @@ fs.mkdirSync(out, { recursive: true });
     await shot("F03-paged-original-first100-390");
     piecePageFault = true;
     await screen
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
       "could not be verified",
@@ -415,17 +415,17 @@ fs.mkdirSync(out, { recursive: true });
     await expect(pagedA).toHaveAttribute("aria-pressed", "true");
     await pagedA.click();
     await screen
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(200);
     await expect(pagedA).toHaveAttribute("aria-pressed", "false");
     await screen
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(205);
     await expect(
       screen.getByRole("button", {
-        name: "Load more eligible pieces",
+        name: "Load more pieces",
         exact: true,
       }),
     ).toHaveCount(0);
@@ -465,7 +465,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm reservation", exact: true })
       .click();
     await expect(
-      page.getByRole("link", { name: "Plan production for 2", exact: true }),
+      page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
     const pagedSelection = requests.at(-1).request.pieces;
     assert.equal(pagedSelection.length, 3);
@@ -539,7 +539,7 @@ fs.mkdirSync(out, { recursive: true });
     await shot("F08-native-select-five-390");
     await screen.locator(".sales-v2-exact-selection").last().click();
     await expect(
-      screen.getByRole("button", { name: "Continue to checkout" }),
+      screen.getByRole("button", { name: "Done" }),
     ).toBeDisabled();
     await shot("F08-together-deselected-blocked-390");
     await screen.getByRole("button", { name: "Back", exact: true }).click();
@@ -560,7 +560,7 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Invoice 3 ready pieces", exact: true })
       .click();
-    await screen.getByRole("button", { name: "Continue to checkout" }).click();
+    await screen.getByRole("button", { name: "Done" }).click();
     await expect(
       page.locator('.sales-v2-fulfilment-overview [role="alert"]'),
     ).toContainText("verify the original received quantity unit");
@@ -571,7 +571,7 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Invoice 3 ready pieces", exact: true })
       .click();
-    await screen.getByRole("button", { name: "Continue to checkout" }).click();
+    await screen.getByRole("button", { name: "Done" }).click();
     await expect(
       page.locator('.sales-v2-fulfilment-overview [role="alert"]'),
     ).toContainText("separate invoices for different selling godowns");
@@ -582,7 +582,7 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Invoice 3 ready pieces", exact: true })
       .click();
-    await screen.getByRole("button", { name: "Continue to checkout" }).click();
+    await screen.getByRole("button", { name: "Done" }).click();
     await expect(page).toHaveURL(/\/sales\?visit=.*checkout=1/);
     const visitId = new URL(page.url()).searchParams.get("visit"),
       cached = await page.evaluate(

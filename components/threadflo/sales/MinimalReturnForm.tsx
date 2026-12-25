@@ -220,14 +220,14 @@ export function MinimalReturnForm(p: {
         <span className="tf-directory-value">{money(p.amount)}</span>
       </div>
       {p.review ? <>
-        {row("Condition", choice.condition === "Sellable" ? "Saleable" : "Not saleable")}
+        {row("Condition", choice.condition === "Sellable" ? "Good to sell" : "Not fit to sell")}
         {row("Receive at", locationName)}
         {row("Return value", money(p.amount))}
         {row("Refund payable", money(settlementAmount))}
         <p className="checkout-note">Refund is not yet paid. The invoice is not changed.</p>
       </> : <>
         <h2>Condition</h2>
-        {["Saleable", "Not saleable"].map((label, i) => <button type="button" className="tf-directory-row" key={label}
+        {["Good to sell", "Not fit to sell"].map((label, i) => <button type="button" className="tf-directory-row" key={label}
           aria-pressed={choice.condition === (i === 0 ? "Sellable" : "Damaged")} disabled={locked}
           onClick={() => selectCondition(onePiece.id, i === 0)}>
           <span aria-hidden="true" className="checkout-choice-dot" />
@@ -423,17 +423,17 @@ export function MinimalReturnForm(p: {
                       role="group"
                       aria-label={"Condition · " + source.snapshot.name}
                     >
-                      {["Saleable", "Not saleable"].map((condition) => (
+                      {["Good to sell", "Not fit to sell"].map((condition) => (
                         <button
                           type="button"
                           key={condition}
                           disabled={locked}
                           aria-pressed={
-                            condition === "Saleable"
+                            condition === "Good to sell"
                               ? value.condition === "Sellable"
                               : value.condition === "Damaged"
                           }
-                          onClick={() => selectCondition(id, condition === "Saleable")}
+                          onClick={() => selectCondition(id, condition === "Good to sell")}
                         >
                           {condition}
                         </button>
@@ -461,7 +461,7 @@ export function MinimalReturnForm(p: {
                 <label className="tf-minimal-return-datum tf-minimal-return-location">
                   <span>Location</span>
                   <span className="tf-minimal-return-location-value">
-                    {held ? <span>QC hold · </span> : null}
+                    {held ? <span>Kept aside · </span> : null}
                     <select
                       aria-label="Receiving location"
                       disabled={locked}
@@ -769,8 +769,8 @@ export function MinimalReturnForm(p: {
                       <span>Condition</span>
                       <strong>
                         {value.disposition === "Back to sale"
-                          ? "Saleable"
-                          : "Not saleable"}
+                          ? "Good to sell"
+                          : "Not fit to sell"}
                       </strong>
                     </div>
                     <div className="tf-minimal-return-review-datum">
@@ -779,8 +779,8 @@ export function MinimalReturnForm(p: {
                         {value.disposition === "Back to sale"
                           ? locationName
                           : p.outcome === "Store credit"
-                            ? "QC hold"
-                            : "QC hold · " + locationName}
+                            ? "Kept aside · not for sale"
+                            : "Kept aside · " + locationName}
                       </strong>
                     </div>
                     {allocation.balanceReduction>0?<div className="tf-minimal-return-review-datum tf-minimal-return-review-total">

@@ -134,3 +134,17 @@ export function orderWorkSummary(
     );
   return `${quantity} · ${needs.join(" · ") || (state.readyToInvoice ? "ready to invoice" : "awaiting fulfillment")}`;
 }
+
+/** Short row text on the grouped Sales Orders list: "5 pcs · 1 to make". */
+export function orderRowSummary(order: SalesOrder, state?: OrderWorkState) {
+  const open = order.lines.reduce(
+      (n, l) => n + Math.max(0, l.quantity - l.invoiced - l.cancelled),
+      0,
+    ),
+    onlyCustom = order.lines.every((line) => line.kind === "custom"),
+    toMake = Number(state?.unplanned) || Number(state?.needsProduction) || 0,
+    pieces = onlyCustom
+      ? `${open} custom ${open === 1 ? "piece" : "pieces"}`
+      : `${open} pcs`;
+  return toMake > 0 && !onlyCustom ? `${pieces} · ${toMake} to make` : pieces;
+}

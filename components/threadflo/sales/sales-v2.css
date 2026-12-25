@@ -3409,7 +3409,7 @@
 
 /* Sales home lists: group headings and late / overdue rows (Figma 2956:27156, 2959:31143). */
 .tf-app .sales-v2 .so-order-group { display:flex; flex-direction:column; }
-.tf-app .sales-v2 .so-order-group > .tf-list-group-heading { margin:12px 0 4px; font:600 11px/16px var(--tf-font); color:var(--tf-muted); }
+.tf-app .sales-v2 .so-order-group > .tf-list-group-heading { margin:16px 0 4px; font:600 15px/22px var(--tf-font); color:var(--tf-ink); }
 .tf-app .sales-v2 .so-order-row.tf-attention .tf-directory-identity > small { color:var(--tf-warning); }
 .tf-app .sales-v2-invoices-tab .tf-register-filters { margin:8px 0 0; }
 

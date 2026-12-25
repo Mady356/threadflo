@@ -516,7 +516,7 @@ const nodes = {
     await reset(original(true));
     await openOriginal();
     await expect(page.locator(".tf-store-credit-return-link")).toContainText(
-      "QC hold",
+      "Kept aside",
     );
     await shot("SC21");
     held = false;

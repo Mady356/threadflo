@@ -294,7 +294,7 @@ fs.mkdirSync(out, { recursive: true });
             screen.getByText(fixture.state.order.reference, { exact: true }),
           ).toBeVisible();
           const review = await screen
-            .getByRole("button", { name: "Review updated selection" })
+            .getByRole("button", { name: "Choose pieces" })
             .boundingBox();
           const back = await screen
             .locator(">footer")
@@ -336,7 +336,7 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByRole("heading", { name: "Current availability unverified" }),
     ).toBeVisible();
     await expect(
-      screen.getByRole("button", { name: "Review updated selection" }),
+      screen.getByRole("button", { name: "Choose pieces" }),
     ).toBeDisabled();
     await shot("F28-unavailable-is-not-zero-stock-390");
     readError = false;
@@ -359,7 +359,7 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByText("Unavailable · select an alternative", { exact: true }),
     ).toBeVisible();
     await expect(
-      screen.getByRole("button", { name: "Review updated selection" }),
+      screen.getByRole("button", { name: "Choose pieces" }),
     ).toBeEnabled();
     await screen
       .getByRole("textbox", { name: "Search available pieces" })
@@ -377,7 +377,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm reservation", exact: true })
       .click();
     await expect(
-      page.getByRole("link", { name: "Plan production for 2", exact: true }),
+      page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
     assert.equal(posts.length, 2);
     assert.notEqual(
@@ -620,11 +620,11 @@ fs.mkdirSync(out, { recursive: true });
     ).toHaveCount(0);
     await shot("F29-source-picker-first100-390", false);
     await picker
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(picker.locator(".retail-row")).toHaveCount(200);
     await picker
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(picker.locator(".retail-row")).toHaveCount(204);
     await expect(
@@ -637,7 +637,7 @@ fs.mkdirSync(out, { recursive: true });
     ).toBeEnabled();
     await expect(
       picker.getByRole("button", {
-        name: "Load more eligible pieces",
+        name: "Load more pieces",
         exact: true,
       }),
     ).toHaveCount(0);

@@ -660,7 +660,7 @@ mkdirSync(out, { recursive: true });
     ).toHaveValue("");
     assert.equal(writes.length, 0);
     await expect(
-      page.getByRole("button", { name: "Review payment", exact: true }),
+      page.getByRole("button", { name: "Confirm payment", exact: true }),
     ).toBeDisabled();
     await page.getByLabel("Amount received", { exact: true }).fill("20000");
     await expect(
@@ -710,7 +710,7 @@ mkdirSync(out, { recursive: true });
     );
     assert.equal(writes.length, 0);
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(
@@ -726,9 +726,9 @@ mkdirSync(out, { recursive: true });
       .click();
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
-    const review = page.getByRole("dialog", {name: "Review payment"});
+    const review = page.getByRole("dialog", {name: "Confirm payment"});
     geometry.review = await review.boundingBox();
     assert.equal(geometry.review.y, 0);
     assert.equal(geometry.review.height, 844);
@@ -886,7 +886,7 @@ mkdirSync(out, { recursive: true });
     );
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
@@ -927,7 +927,7 @@ mkdirSync(out, { recursive: true });
     );
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
@@ -1068,7 +1068,7 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     await shot("I22");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await shot("I33");
     await page
@@ -1197,7 +1197,7 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").blur();
     await shot("I07");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await shot("I08");
     await page
@@ -1231,7 +1231,7 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").blur();
     await shot("I11");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await shot("I12");
     await page
@@ -1280,10 +1280,10 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     await shot("T41");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await shot("T42");
-    await expect(page.getByRole("dialog", {name:"Review payment"}).getByText("₹0", {exact:true})).toBeVisible();
+    await expect(page.getByRole("dialog", {name:"Confirm payment"}).getByText("₹0", {exact:true})).toBeVisible();
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();

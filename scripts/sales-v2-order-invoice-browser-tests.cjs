@@ -376,7 +376,7 @@ const canonical = {
     await expect(page).toHaveURL(new RegExp(`visit=${invoices[0].id}`));
     await page.goto(url);
     await page
-      .getByRole("link", { name: "View original advance and allocations" })
+      .getByRole("link", { name: "See what was collected and used" })
       .click();
     await expect(
       page.getByRole("heading", { name: "Order advance" }),
@@ -474,10 +474,10 @@ const canonical = {
     await expect(page.locator(".sales-v2-order-invoice-event")).toHaveCount(2);
     await shot("I31-short-long-names-320", false);
     await page
-      .getByRole("link", { name: "View original advance and allocations" })
+      .getByRole("link", { name: "See what was collected and used" })
       .scrollIntoViewIfNeeded();
     await expect(
-      page.getByRole("link", { name: "View original advance and allocations" }),
+      page.getByRole("link", { name: "See what was collected and used" }),
     ).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     const many = Array.from({ length: 42 }, (_, n) => ({

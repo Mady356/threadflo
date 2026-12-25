@@ -241,7 +241,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page.getByRole("button", { name: /Refund advance/ }).click();
     await page.getByLabel("Amount to refund", { exact: true }).fill("50");
     await page
-      .getByRole("button", { name: "Review refund", exact: true })
+      .getByRole("button", { name: "Confirm refund", exact: true })
       .click();
     await page.screenshot({ path: `${out}/actual-due-review-390.png` });
     assert.equal(commands.length, 0);
@@ -281,7 +281,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByLabel("Payout reference", { exact: true })
       .fill("LIVE-ACTUAL-CASH-50");
     await page
-      .getByRole("button", { name: "Review payout", exact: true })
+      .getByRole("button", { name: "Confirm payout", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Confirm payout", exact: true })
@@ -320,7 +320,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       })
       .click();
     await page
-      .getByRole("button", { name: "Review transfer", exact: true })
+      .getByRole("button", { name: "Confirm transfer", exact: true })
       .click();
     await page.screenshot({ path: `${out}/actual-transfer-review-390.png` });
     await page

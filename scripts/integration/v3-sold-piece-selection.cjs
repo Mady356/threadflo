@@ -128,12 +128,12 @@ exports.verify = async function verify({
   await button(picker, "Add selected items").click();
   const entry = page.getByRole("dialog", {name: "Return goods", exact: true});
   const settlement = page.getByRole("dialog", {name: "Settlement", exact: true});
-  const review = page.getByRole("dialog", {name: "Review return", exact: true});
+  const review = page.getByRole("dialog", {name: "Confirm return", exact: true});
   const paymentForm = page.getByRole("dialog", {name: "Refund payment", exact: true});
   const changeSettlement = () => entry.getByRole("button", {name: /^Settlement/}).click();
   await expect(entry).toContainText(codes[0]);
   await expect(entry).not.toContainText(codes[1]);
-  await expect(button(entry, "Review return")).toBeDisabled();
+  await expect(button(entry, "Confirm return")).toBeDisabled();
   await capture("2959:29590");
   await button(entry, "Good to sell").click();
   await expect(button(entry, "Good to sell")).toHaveAttribute("aria-pressed", "true");
@@ -154,7 +154,7 @@ exports.verify = async function verify({
   await button(paymentForm, "Use payment").click();
   await expect(entry.getByLabel("UPI reference")).toHaveValue("UPI-RF-1125");
   await capture("2959:29866");
-  await button(entry, "Review return").click();
+  await button(entry, "Confirm return").click();
   await expect(review).toContainText("Refund paid · UPI₹1,050");
   await capture("2959:30040");
   await button(review, "Back to return").click();
@@ -163,14 +163,14 @@ exports.verify = async function verify({
   await button(settlement, "Use settlement").click();
   await expect(entry).toContainText("Aditi Sharma");
   await capture("2959:30726");
-  await button(entry, "Review return").click();
+  await button(entry, "Confirm return").click();
   await expect(review).toContainText("Store credit for Aditi Sharma₹1,050");
   await capture("2959:30788");
   await button(review, "Back to return").click();
   await changeSettlement();
   await settlement.getByRole("button", {name: /^Refund later/}).click();
   await button(settlement, "Use settlement").click();
-  await button(entry, "Review return").click();
+  await button(entry, "Confirm return").click();
   await expect(review).toContainText("Refund due₹1,050");
   await capture("2959:29931");
   assert.deepEqual(await snapshots(), sold);
@@ -254,10 +254,10 @@ exports.verify = async function verify({
   await two.click();
   await button(picker, "Add selected items").click();
   await button(entry, "Not fit to sell").click();
-  await expect(entry).toContainText("QC hold");
+  await expect(entry).toContainText("Kept aside");
   await capture("2959:29703");
-  await button(entry, "Review return").click();
-  await expect(review).toContainText("QC hold");
+  await button(entry, "Confirm return").click();
+  await expect(review).toContainText("Kept aside");
   await expect(review).toContainText("Refund due₹1,050");
   await capture("2959:29984");
   await button(review, "Confirm return").click();
@@ -273,7 +273,7 @@ exports.verify = async function verify({
   await expect(page).toHaveURL(base + "/sales/return-documents/" + cart.id + "/" + held[0].event_id);
   await expect(card).toContainText(codes[1]);
   await expect(card).toContainText("Not fit to sell");
-  await expect(card).toContainText("QC hold");
+  await expect(card).toContainText("Kept aside");
   await expect(card).toContainText("Refund due₹1,050");
   await expect(card).not.toContainText("UPI-RF-1125");
   await capture("2959:30144");
@@ -322,7 +322,7 @@ exports.verify = async function verify({
       await paymentForm.getByLabel("UPI reference").fill("LOCAL-UPI-RETURN");
       await button(paymentForm, "Use payment").click();
     }
-    await button(entry, "Review return").click();
+    await button(entry, "Confirm return").click();
     const documents = () => db.query("select event_id,amount,outcome,snapshot from sales_return_documents where visit_id=$1 order by created_at,event_id", [next.cart.id]);
     assert.equal((await documents()).rowCount,index);
     await button(review, outcome === "Refund" ? "Confirm return" : "Confirm return + credit").click();

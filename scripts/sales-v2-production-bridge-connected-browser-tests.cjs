@@ -284,13 +284,13 @@ const expect = nativeExpect.configure({ timeout: 30000 });
           await overview.locator("footer > .tf-primary").click();
           await expect(
             page.getByRole("button", {
-              name: "Continue to checkout",
+              name: "Done",
               exact: true,
             }),
           ).toBeEnabled();
           await shot(`connected-order-${index}-exact-produced-pieces`);
           await page
-            .getByRole("button", { name: "Continue to checkout", exact: true })
+            .getByRole("button", { name: "Done", exact: true })
             .click();
           await expect(page).toHaveURL(/sales\?visit=.*checkout=1/);
           const draftId = new URL(page.url()).searchParams.get("visit");

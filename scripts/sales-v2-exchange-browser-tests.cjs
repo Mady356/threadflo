@@ -637,7 +637,7 @@ function activeRecord(visit, revision = visit.revision) {
       }
       if (name === "X08") assert.equal(measurements[name].sheet.height, 394);
       if (["X10", "X11", "X16", "X21", "X22"].includes(name)) {
-        const review = page.getByRole("dialog", { name: "Review exchange" });
+        const review = page.getByRole("dialog", { name: "Confirm exchange" });
         await expect(review.getByRole("heading", { name: "Original piece returned" })).toBeVisible();
         await expect(review.getByRole("heading", { name: "Replacement" })).toBeVisible();
         await expect(review.getByRole("button", { name: "Back to exchange" })).toBeInViewport();
@@ -694,7 +694,7 @@ function activeRecord(visit, revision = visit.revision) {
     }
     async function review() {
       await page
-        .getByRole("button", { name: "Review exchange", exact: true })
+        .getByRole("button", { name: "Confirm exchange", exact: true })
         .click();
       await expect(
         page.getByRole("button", { name: "Confirm exchange" }),
@@ -823,7 +823,7 @@ function activeRecord(visit, revision = visit.revision) {
         "approved tax",
       );
       await expect(
-        page.getByRole("button", { name: "Review exchange", exact: true }),
+        page.getByRole("button", { name: "Confirm exchange", exact: true }),
       ).toBeDisabled();
       await capture("picker-unreviewed-tax-blocked");
       // Changed revision, cumulative caps, zero-price/low-value residual and scopes fail closed.
@@ -842,7 +842,7 @@ function activeRecord(visit, revision = visit.revision) {
         "explicit residual",
       );
       await expect(
-        page.getByRole("button", { name: "Review exchange", exact: true }),
+        page.getByRole("button", { name: "Confirm exchange", exact: true }),
       ).toBeDisabled();
       await capture("lower-value-explicit-resolution-blocked");
       await open(makeVisit({ replacement: true }));
@@ -1017,7 +1017,7 @@ function activeRecord(visit, revision = visit.revision) {
       .getByRole("button", { name: "Not fit to sell", exact: true })
       .click();
     await expect(
-      page.getByText("QC hold · Main Godown", { exact: true }),
+      page.getByText("Kept aside · Main Godown", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Good to sell", exact: true }).click();
     await expect(

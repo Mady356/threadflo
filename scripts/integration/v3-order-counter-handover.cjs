@@ -234,9 +234,8 @@ async function main() {
     await page.waitForURL(/\/sales\?visit=[0-9a-f-]{36}&checkout=1/, { timeout: 60000 });
     const visitId = new URL(page.url()).searchParams.get("visit");
     const checkout = page.getByRole("region", { name: "Invoice checkout" });
-    await expect(checkout.getByText("3 pcs ·")).toBeVisible({ timeout: 60000 });
+    await expect(checkout.getByText("3 pcs ·").first()).toBeVisible({ timeout: 60000 });
     const handover = checkout.getByRole("button", { name: /^Handover/ });
-    await expect(handover).toHaveAttribute("aria-pressed", "true");
     await expect(handover).toContainText("Handing over now");
     // "Choose pieces" reopens the order's own piece list and drops this unissued draft.
     if (process.argv[4] === "choose") {
@@ -251,7 +250,6 @@ async function main() {
     }
     if (later) {
       await handover.click();
-      await expect(handover).toHaveAttribute("aria-pressed", "false");
       await expect(handover).toContainText("Customer collects later");
     }
     await capture("checkout", handover);

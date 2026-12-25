@@ -610,7 +610,7 @@ function result(intent) {
       await screen
         .locator(".advance-footer")
         .getByRole("button", {
-          name: /Review refund|Review payout|Review transfer/,
+          name: /Confirm refund|Confirm payout|Confirm transfer/,
         })
         .click();
       await expect(dialog()).toBeVisible();
@@ -724,7 +724,7 @@ function result(intent) {
       await expect(
         screen
           .locator(".advance-footer")
-          .getByRole("button", { name: "Review refund" }),
+          .getByRole("button", { name: "Confirm refund" }),
       ).toBeDisabled();
       await reference(method);
       await shot(
@@ -760,7 +760,7 @@ function result(intent) {
     await expect(
       screen
         .locator(".advance-footer")
-        .getByRole("button", { name: "Review transfer" }),
+        .getByRole("button", { name: "Confirm transfer" }),
     ).toBeDisabled();
     await screen.getByRole("button", { name: /To Sales Order/ }).click();
     await expect(
@@ -909,19 +909,19 @@ function result(intent) {
     await expect(
       screen
         .locator(".advance-footer")
-        .getByRole("button", { name: "Review refund" }),
+        .getByRole("button", { name: "Confirm refund" }),
     ).toBeDisabled();
     await screen.getByLabel("Amount to refund").fill("0");
     await expect(
       screen
         .locator(".advance-footer")
-        .getByRole("button", { name: "Review refund" }),
+        .getByRole("button", { name: "Confirm refund" }),
     ).toBeDisabled();
     await screen.getByLabel("Amount to refund").fill("1000.50");
     await expect(
       screen
         .locator(".advance-footer")
-        .getByRole("button", { name: "Review refund" }),
+        .getByRole("button", { name: "Confirm refund" }),
     ).toBeDisabled();
     checks.push("Zero, fractional paise and excessive amounts rejected");
     await open();
@@ -977,7 +977,7 @@ function result(intent) {
     });
     await page.reload();
     await expect(
-      screen.getByText("Opening original order advance…"),
+      screen.getByText("Opening the advance…"),
     ).toBeVisible();
     await shot(
       "loading-no-assumed-balance",

@@ -457,7 +457,7 @@ const nodes = {
       ).toBeVisible();
       await page
         .getByRole("button", {
-          name: "Preview original issued tax invoice",
+          name: "Open the invoice",
           exact: true,
         })
         .click();

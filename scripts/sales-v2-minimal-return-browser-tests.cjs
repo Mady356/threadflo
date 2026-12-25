@@ -424,7 +424,7 @@ function source() {
         .getByRole("button", { name: "+ Add to return", exact: true })
         .click();
       await expect(
-        page.getByRole("button", { name: "Review return", exact: true }),
+        page.getByRole("button", { name: "Confirm return", exact: true }),
       ).toBeDisabled();
       await page
         .getByRole("button", {
@@ -445,7 +445,7 @@ function source() {
       await open(mixed());await select();
       await expect(page.locator('.tf-minimal-return-details')).toContainText('Invoice balance reduced');
       await expect(page.getByRole('button',{name:/^Settlement/})).toHaveCount(0);
-      await page.getByRole('button',{name:'Review return',exact:true}).click();
+      await page.getByRole('button',{name:'Confirm return',exact:true}).click();
       const firstReview=page.getByRole('dialog');await expect(firstReview).toContainText('₹1,050');await expect(firstReview).toContainText('Refund due');
       await expect(firstReview.getByRole('button',{name:'Confirm return',exact:true})).toBeEnabled();
       await capture('balance-only-review');await firstReview.getByRole('button',{name:'Confirm return',exact:true}).click();
@@ -453,13 +453,13 @@ function source() {
       assert.deepEqual(posts.at(-1).payload.returnAllocation,{version:1,dueBefore:1500,returnValue:1050,balanceReduction:1050,excess:0});assert.equal(posts.at(-1).payload.actualRefund,undefined);
       await open(mixed());await select();await page.getByLabel('Return quantity').fill('2');await refund();
       await page.getByRole('button',{name:/^Payment Later/}).click();await page.getByRole('dialog').getByRole('button',{name:/^UPI Money already/}).click();
-      await page.getByRole('button',{name:'Review return',exact:true}).click();
+      await page.getByRole('button',{name:'Confirm return',exact:true}).click();
       await expect(page.getByRole('dialog')).toContainText('Refund paid · UPI');await expect(page.getByRole('dialog')).toContainText('₹600');await expect(page.getByRole('dialog')).toContainText('₹1,500');
       await capture('excess-only-payout-review');await page.getByRole('dialog').getByRole('button',{name:'Confirm return + refund',exact:true}).click();await expect(page).toHaveURL(/\/sales\?visit=.*&context=return/);
       assert.equal(posts.at(-1).payload.returnAllocation.excess,600);assert.deepEqual(posts.at(-1).payload.actualRefund,{sent:true,reference:''});
       await open(mixed());await select();await page.getByLabel('Return quantity').fill('2');await page.getByRole('button',{name:/^Settlement/}).click();await page.getByRole('dialog').getByRole('button',{name:/^Store credit Keep/}).click();
       await page.getByRole('button',{name:'Review store credit',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('₹600');await capture('excess-only-credit-review');await page.getByRole('dialog').getByRole('button',{name:'Confirm return + credit',exact:true}).click();await expect(page).toHaveURL(/\/sales\?visit=.*&context=return/);assert.equal(posts.at(-1).payload.returnAllocation.excess,600);assert.equal(posts.at(-1).payload.actualRefund,undefined);
-      const old=mixed();delete old.returnAllocationVersion;await open(old);await select();await expect(page.locator('.tf-minimal-return-notice')).toContainText('database update');await expect(page.getByRole('button',{name:'Review return',exact:true})).toBeDisabled();await capture('old-schema-unavailable');
+      const old=mixed();delete old.returnAllocationVersion;await open(old);await select();await expect(page.locator('.tf-minimal-return-notice')).toContainText('database update');await expect(page.getByRole('button',{name:'Confirm return',exact:true})).toBeDisabled();await capture('old-schema-unavailable');
       assert.deepEqual(errors,[]);writeFileSync(out+'/results.json',JSON.stringify({scope:'Actual operational UI with fictional HTTP responses; native/API persistence tested separately',captures,measurements,posts,errors},null,2));console.log('PASS mixed-return browser4: native review rows reuse, due-first/excess-only money, explicit paid choice, store-credit excess, old-schema fail closed');return;
     }
     await open();
@@ -495,7 +495,7 @@ function source() {
             .locator(".tf-minimal-return-review-datum")
             .nth(1)
             .locator("strong"),
-        ).toHaveText("QC hold");
+        ).toHaveText("Kept aside");
       await page
         .getByRole("dialog")
         .getByRole("button", { name: "Close", exact: true })
@@ -507,7 +507,7 @@ function source() {
         .click();
       await capture(held ? "M04" : "M03");
       await page
-        .getByRole("button", { name: "Review return", exact: true })
+        .getByRole("button", { name: "Confirm return", exact: true })
         .click();
       await capture(held ? "M06" : "M05");
       await page
@@ -540,7 +540,7 @@ function source() {
           page.getByRole("textbox", { name: "Refund payment reference" }),
         ).toHaveValue("");
         await expect(
-          page.getByRole("button", { name: "Review return", exact: true }),
+          page.getByRole("button", { name: "Confirm return", exact: true }),
         ).toBeEnabled();
         await page
           .getByRole("textbox", { name: "Refund payment reference" })
@@ -550,7 +550,7 @@ function source() {
         await page.locator(".tf-minimal-return-scroll h2").click();
         await capture("M" + String((held ? 15 : 12) + index));
         await page
-          .getByRole("button", { name: "Review return", exact: true })
+          .getByRole("button", { name: "Confirm return", exact: true })
           .click();
         await capture("M" + String((held ? 21 : 18) + index));
         await expect(
@@ -578,19 +578,19 @@ function source() {
     for (const invalid of ["3", "1.5"]) {
       await quantityInput.fill(invalid);
       await expect(
-        page.getByRole("button", { name: "Review return", exact: true }),
+        page.getByRole("button", { name: "Confirm return", exact: true }),
       ).toBeDisabled();
     }
     await quantityInput.fill("2");
     await expect(
-      page.getByRole("button", { name: "Review return", exact: true }),
+      page.getByRole("button", { name: "Confirm return", exact: true }),
     ).toBeEnabled();
     await quantityInput.fill("1");
     await page
       .getByRole("combobox", { name: "Receiving location" })
       .selectOption(locations[1].id);
     await page
-      .getByRole("button", { name: "Review return", exact: true })
+      .getByRole("button", { name: "Confirm return", exact: true })
       .click();
     await expect(page.getByRole("dialog")).toContainText("Retail Godown");
     await page
@@ -632,7 +632,7 @@ function source() {
       page.getByRole("button", { name: "Change return settlement" }),
     ).toContainText("₹950");
     await page
-      .getByRole("button", { name: "Review return", exact: true })
+      .getByRole("button", { name: "Confirm return", exact: true })
       .click();
     await expect(
       page.getByRole("dialog").locator(".tf-minimal-return-review-item b"),
@@ -646,7 +646,7 @@ function source() {
     await page.reload();
     await select();
     await expect(
-      page.getByRole("button", { name: "Review return", exact: true }),
+      page.getByRole("button", { name: "Confirm return", exact: true }),
     ).toBeDisabled();
     await expect(page.locator(".tf-minimal-return [role=alert]")).toContainText(
       "corrected remaining invoice value could not be verified",
@@ -657,13 +657,13 @@ function source() {
     await page.reload();
     await select();
     await expect(
-      page.getByRole("button", { name: "Review return", exact: true }),
+      page.getByRole("button", { name: "Confirm return", exact: true }),
     ).toBeDisabled();
     await page
       .getByRole("combobox", { name: "Receiving location" })
       .selectOption(locations[1].id);
     await expect(
-      page.getByRole("button", { name: "Review return", exact: true }),
+      page.getByRole("button", { name: "Confirm return", exact: true }),
     ).toBeEnabled();
     await capture("supplemental-location-required");
     await open();
@@ -678,7 +678,7 @@ function source() {
       .getByRole("button", { name: /^Cash Money already/ })
       .click();
     await page
-      .getByRole("button", { name: "Review return", exact: true })
+      .getByRole("button", { name: "Confirm return", exact: true })
       .click();
     await page
       .getByRole("dialog")
@@ -719,7 +719,7 @@ function source() {
     writeMode = "unknown";
     writeCount = 0;
     await page
-      .getByRole("button", { name: "Review return", exact: true })
+      .getByRole("button", { name: "Confirm return", exact: true })
       .click();
     await page
       .getByRole("dialog")

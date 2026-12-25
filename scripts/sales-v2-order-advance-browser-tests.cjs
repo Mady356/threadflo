@@ -306,7 +306,7 @@ fs.mkdirSync(out, { recursive: true });
     held = new Promise((resolve) => (release = resolve));
     await open();
     await expect(screen.getByRole("status")).toContainText(
-      "Opening original order advance",
+      "Opening the advance",
     );
     await shot("I32-loading-390", false);
     held = null;

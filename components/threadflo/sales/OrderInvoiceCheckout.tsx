@@ -199,11 +199,11 @@ export function OrderInvoiceCheckout({
             (originalNames.join(" + ") || "Custom pieces");
       const detail = reviewing
         ? group.quantity +
-          (combined ? " pcs · exact barcodes" : " verified pieces")
+          (combined ? " pcs · exact barcodes" : " pcs")
         : combined
           ? group.description
           : group.quantity +
-            " verified pieces · " +
+            " pcs · " +
             (location || "Location unavailable");
       return reviewing ? (
         <div className="sales-v3-held-source" key={group.key}>
@@ -274,7 +274,14 @@ export function OrderInvoiceCheckout({
               }
               value={money(totals.net)}
             />
-            <h2>{combined ? "Payment" : "Payment allocation"}</h2>
+            <DirectoryRecord
+              name="Handover"
+              detail={handNow ? "Handing over now" : "Customer collects later"}
+              disabled={busy}
+              label={`Handover · ${handNow ? "Handing over now" : "Customer collects later"}`}
+              onClick={() => setHandNow(!handNow)}
+            />
+            <h2>Payment</h2>
             <CheckoutAdvance
               visit={visit}
               total={totals.net}
@@ -324,18 +331,6 @@ export function OrderInvoiceCheckout({
               />
             )}
             <InvoiceValue label="Outstanding" value={outstanding} />
-            <Button
-              variant="navigation"
-              className="tf-order-checkout-new-payment"
-              disabled={busy}
-              aria-pressed={handNow}
-              onClick={() => setHandNow(!handNow)}
-            >
-              <span>Handover</span>
-              <span>
-                {handNow ? "Handing over now" : "Customer collects later"}
-              </span>
-            </Button>
             {model.alreadyApplied > 0 && (
               <details className="tf-order-invoice-history">
                 <summary>Earlier advance allocation</summary>

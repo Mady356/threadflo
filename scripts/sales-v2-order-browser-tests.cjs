@@ -685,7 +685,7 @@ const nativeFrames = JSON.parse(
     await shot("2957-28805-production-impact-review-390");
     await page
       .getByRole("button", {
-        name: "Save revision & flag work",
+        name: "Save change",
         exact: true,
       })
       .click();

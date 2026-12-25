@@ -52,7 +52,7 @@ exports.verify = async function ({
   await expect(page.locator(".sales-v2-order-revision")).toContainText(
     "3/4 sleeves",
   );
-  const save = button(page, "Save revision & flag work");
+  const save = button(page, "Save change");
   const issueLink = page.getByRole("link", {
     name: new RegExp(issued.reference),
   });

@@ -316,7 +316,7 @@ fs.mkdirSync(out, { recursive: true });
       const dialog = page.getByRole("dialog", { name: "Review invoice" });
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('.tf-order-review-note')).toHaveText(kind === "combined"
-        ? "Invoice issue does not record physical handover." : "Invoice issue is separate from physical handover.");
+        ? "The pieces will be marked as handed over to Aditi Sharma." : "Invoice issue is separate from physical handover.");
       if (kind !== "combined") {
         await dialog.getByText("Order balance",{exact:true}).click();
         await expect(dialog.locator("details[open]")).toContainText(kind === "partial" ? "2 custom pieces stay uninvoiced. Advance ₹1,000" : "Prior SI-0101 and its ₹2,000 advance allocation");
@@ -574,7 +574,7 @@ fs.mkdirSync(out, { recursive: true });
     );
     await shot("F40", "2472:9040");
     await page
-      .getByRole("button", { name: "Continue to checkout", exact: true })
+      .getByRole("button", { name: "Done", exact: true })
       .click();
     await expect(page.locator(".tf-order-checkout")).toBeVisible();
     assert.equal(

@@ -274,7 +274,7 @@ function fixture() {
     });
     const screen = page.locator(".order-invoice-quantities"),
       continueButton = screen.getByRole("button", {
-        name: "Continue to checkout",
+        name: "Done",
         exact: true,
       });
     async function open() {
@@ -282,7 +282,7 @@ function fixture() {
         `${base}/sales/orders/fulfilment?id=${data.state.order.id}&entity=${f.entity}&view=source&line=${data.state.order.lines[3].id}`,
       );
       await page
-        .getByRole("button", { name: "Select eligible pieces", exact: true })
+        .getByRole("button", { name: "Invoice ready pieces", exact: true })
         .click();
       await expect(screen).toBeVisible();
     }
@@ -349,7 +349,7 @@ function fixture() {
     await screen.getByRole("button", { name: "Back", exact: true }).click();
     await expect(
       page.getByRole("button", {
-        name: "Select eligible pieces",
+        name: "Invoice ready pieces",
         exact: true,
       }),
     ).toBeVisible();
@@ -359,7 +359,7 @@ function fixture() {
       "Back to the original Source Order does not save or invoice",
     );
     await page
-      .getByRole("button", { name: "Select eligible pieces", exact: true })
+      .getByRole("button", { name: "Invoice ready pieces", exact: true })
       .click();
     await nativeSelection();
     await page.setViewportSize({ width: 320, height: 844 });
@@ -441,7 +441,7 @@ function fixture() {
     await open();
     await nativeSelection();
     const more = screen.getByRole("button", {
-      name: "Load more eligible pieces",
+      name: "Load more pieces",
       exact: true,
     });
     await more.click();
