@@ -20,6 +20,8 @@ export type CatalogueImage = { bytes: Uint8Array; format: "png" | "jpg" };
 export type RenderOptions = {
   /** A TrueType font (e.g. public/fonts/threadflo/Inter-VariableFont.ttf). Without it Helvetica is used and "₹" prints as "Rs.". */
   font?: Uint8Array;
+  /** A Devanagari font for text written in that script, which the main font does not hold. */
+  indic?: Uint8Array;
   /** Photo bytes keyed by photo ref (hero photos and logo). Missing refs render as placeholders. */
   images?: Record<string, CatalogueImage | undefined>;
 };
@@ -31,6 +33,10 @@ const ink = rgb(0.1, 0.1, 0.18),
   muted = rgb(0.32, 0.34, 0.4),
   rule = rgb(0.86, 0.85, 0.82),
   accent = rgb(0.45, 0.2, 0.25);
+
+const DEVANAGARI = /[\u0900-\u097f]/;
+const hasDevanagari = (plan: CataloguePlan) =>
+  DEVANAGARI.test(JSON.stringify(plan.pages));
 
 export async function renderCataloguePdf(
   plan: CataloguePlan,
@@ -49,6 +55,13 @@ export async function renderCataloguePdf(
     font = await pdf.embedFont(StandardFonts.Helvetica);
     standard = true;
   }
+  let indic: PDFFont | null = null;
+  if (options.indic && hasDevanagari(plan)) {
+    // fontkit's Indic shaper needs this global (same as the purchase PDF).
+    await import("regenerator-runtime");
+    indic = await pdf.embedFont(options.indic, { subset: true });
+  }
+  const fontFor = (s: string) => (indic && DEVANAGARI.test(s) ? indic : font);
   const charset = standard ? new Set(font.getCharacterSet()) : null;
   const safe = (s: string) => {
     if (!charset) return s;
@@ -59,6 +72,7 @@ export async function renderCataloguePdf(
   };
   const fit = (s: string, size: number, width: number) => {
     let t = safe(s);
+    const font = fontFor(t);
     if (font.widthOfTextAtSize(t, size) <= width) return t;
     while (t.length > 1 && font.widthOfTextAtSize(`${t}…`, size) > width)
       t = t.slice(0, -1);
@@ -92,7 +106,7 @@ export async function renderCataloguePdf(
     size: number,
     width: number,
     color = ink,
-  ) => page.drawText(fit(s, size, width), { x, y, size, font, color });
+  ) => page.drawText(fit(s, size, width), { x, y, size, font: fontFor(s), color });
   const photo = async (
     page: PDFPage,
     ref: string | null,
@@ -205,7 +219,9 @@ export async function renderCataloguePdf(
     for (const d of item.details) line(d, 7.5);
     for (const v of item.variants)
       line(
-        `${v.design} / ${v.colourway} · ${v.sizes.join(", ")} · ${v.stock}`,
+        [`${v.design} / ${v.colourway}`, v.sizes.join(", "), v.stock]
+          .filter(Boolean)
+          .join(" · "),
         7,
         muted,
       );

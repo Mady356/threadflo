@@ -9,6 +9,8 @@ export type Bootstrap = {
   entities: Array<{ id: string; name: string; entity_type?: string; gstin?: string; default_godown_id?: string | null }>;
   locations: Array<{ id: string; name: string; company_entity_id: string; location_type?: string }>;
   activeEntityId: string;
+  /** Branches where the in-app checks are switched on. Absent means none. */
+  checksOn?: string[];
 };
 type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void; refresh: () => void };
 const Context = createContext<Value | null>(null);

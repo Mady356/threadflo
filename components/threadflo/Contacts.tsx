@@ -16,6 +16,8 @@ import { MoreSurface } from "./MoreSurface";
 import { WorkerAdvances, type WorkerAdvance } from "./production/WorkerAdvances";
 import { WorkerPayment, WorkerPaymentReceipt, validReceipt, type PostedPayment } from "./production/WorkerPayment";
 import { ContactEditor } from "./ContactEditor";
+import { SupplierDeliveries } from "./checks/SupplierDeliveries";
+import { WorkerPieces } from "./checks/WorkerPieces";
 import {
   ActionLink,
   Button,
@@ -743,6 +745,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         detail={accountError ? "Account restricted or unavailable" : accountLoading ? "Checking balance…" : account
                           ? `${money(account.summary.balanceDue)} due${onlyInvoice?.due_date && account.summary.balanceDue > 0 ? " · " + formatAccountingDate(onlyInvoice.due_date) : ""}`
                           : "Balance not confirmed"} />
+                      <SupplierDeliveries entity={entity} party={id} />
                       <DirectoryRecord name="Tax details"
                         detail={contactGstStatus(party.metadata) === "Registered" ? "Not verified" : contactGstStatus(party.metadata)}
                         onClick={() => selectPane("tax")} />
@@ -770,6 +773,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       </span>
                       <span aria-hidden="true">›</span>
                     </button>
+                    <WorkerPieces entity={entity} worker={id} name={party.name} back={paneReturn} />
                     <button
                       className="more-menu-row"
                       onClick={() => selectPane("charges")}
