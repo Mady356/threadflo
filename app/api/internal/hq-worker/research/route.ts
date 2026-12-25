@@ -5,6 +5,7 @@ import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
 import { founderLabels } from "@/lib/living-map/hq-logistics";
 import { deleteResearch, draftRecap, editResearch, findDisagreements, gatewayAsk, researchView, saveResearch } from "@/lib/living-map/hq-research";
+import { askQuestion, followUp, mapItems, questionsView, setQuestion } from "@/lib/living-map/hq-research-questions";
 import { ResearchError } from "@/lib/living-map/hq-research-view";
 import { gatewayModel, gatewayToken } from "@/lib/living-map/hq-slack-notes";
 import { noteItems } from "@/lib/living-map/hq-slack-notes-route";
@@ -27,11 +28,13 @@ async function access(req: NextRequest) {
   const token = gatewayToken(process.env, req.headers.get("x-vercel-oidc-token"));
   return { founder, db, who: { id: founder.id, label: founderLabelFor(founderLabels(), founder) }, ask: token ? gatewayAsk({ token, model: gatewayModel() }) : null };
 }
-const status = (code: string) => ({ unknown_entry: 404, changed: 409, too_few: 409, too_many: 429, research_unstored: 503, model_unavailable: 503, model_refused: 502 })[code] ?? 400;
+const status = (code: string) => ({ unknown_entry: 404, unknown_question: 404, stale: 409, too_long: 409, questions_unstored: 503, changed: 409, too_few: 409, too_many: 429, research_unstored: 503, model_unavailable: 503, model_refused: 502 })[code] ?? 400;
 
 export async function GET(req: NextRequest) {
   const allowed = await access(req).catch(() => null);
   if (!allowed) return workerReply({ error: "not_found" }, 404);
+  // ?questions=1: what the founders asked HQ itself, with what it drew. Both founders see all of them.
+  if (req.nextUrl.searchParams.get("questions") === "1") return workerReply(await questionsView(allowed.db, Boolean(allowed.ask)));
   return workerReply(await researchView(allowed.db, allowed.who.id, Boolean(allowed.ask)));
 }
 
@@ -50,6 +53,9 @@ export async function POST(req: NextRequest) {
     if (body.action === "save") return workerReply(await saveResearch(db, who, body, ids));
     if (body.action === "edit") return workerReply(await editResearch(db, who, body, ids));
     if (body.action === "delete") return workerReply(await deleteResearch(db, who, body));
+    if (body.action === "ask") return workerReply(await askQuestion(db, who, body, ask, mapItems(items)));
+    if (body.action === "follow") return workerReply(await followUp(db, who, body, ask, mapItems(items)));
+    if (body.action === "question") return workerReply(await setQuestion(db, who, body));
     if (body.action === "compare") return workerReply(await findDisagreements(db, who, ask));
     throw new ResearchError("invalid_command");
   } catch (error) {

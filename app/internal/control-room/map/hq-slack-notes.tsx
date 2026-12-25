@@ -179,9 +179,9 @@ function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested:
  * "Queue this job" for a job draft: the objective as the founder will see it run, editable first, and the item it is
  * for. Queueing uses the normal queue: a Mac plans it, a founder approves the plan here, and the Mac gives its go-ahead.
  */
-function QueueDraft({ note, snapshot, queue }: { note: NoteView | null; snapshot: MapSnapshot; queue: Queue }) {
-  const [objective, setObjective] = useState(note ? draftObjective(note) : "");
-  const [component, setComponent] = useState(note?.component ?? "");
+function QueueDraft({ note, snapshot, queue, start }: { note: NoteView | null; snapshot: MapSnapshot; queue: Queue; start?: { objective: string; component: string } }) {
+  const [objective, setObjective] = useState(note ? draftObjective(note) : start?.objective.slice(0, objectiveLimit) ?? "");
+  const [component, setComponent] = useState(note?.component ?? start?.component ?? "");
   // A chat may suggest a loop. It only fills in the form: the founder still decides here.
   const suggested = note ? draftLoop(note.detail).loop : null;
   // A job written here has no saved draft. This is the form's own id for it, so pressing twice queues it once.
@@ -235,6 +235,11 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView | null; snapshot
 /** Work → New work: a founder writes a job in HQ itself. The same form as queueing a draft, with nothing filled in. */
 export function NewJob({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   return <div className={styles.hq} data-new-job><QueueDraft note={null} snapshot={snapshot} queue={queue} /></div>;
+}
+
+/** The same form with the words and the item filled in, for the founder to change first: starting work from a Research question. */
+export function StartJob({ snapshot, queue, start }: { snapshot: MapSnapshot; queue: Queue; start: { objective: string; component: string } }) {
+  return <div className={styles.hq} data-new-job><QueueDraft key={start.component} note={null} snapshot={snapshot} queue={queue} start={start} /></div>;
 }
 
 /** Job drafts from Slack and chats on Work, together. Hidden when there are none. */
