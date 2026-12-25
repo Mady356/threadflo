@@ -1,0 +1,143 @@
+{
+  "schema": "fabric-yield-snapshot-v1",
+  "businessId": "BIZ-SYN-NEELKAMAL",
+  "asOf": "2026-12-20T04:30:00Z",
+  "policy": { "wastagePct": 5 },
+  "fabrics": [
+    {
+      "id": "FAB-CHANDERI-44",
+      "name": "Synthetic chanderi cotton",
+      "metresOnHand": 120,
+      "committedMetres": 20,
+      "widthInches": 44,
+      "sourceIds": ["IM-SYN-001"]
+    },
+    {
+      "id": "FAB-LINING-44",
+      "name": "Synthetic cotton lining",
+      "metresOnHand": 60,
+      "widthInches": 44,
+      "sourceIds": ["IM-SYN-002"]
+    },
+    {
+      "id": "FAB-RAYON-58",
+      "name": "Synthetic rayon",
+      "metresOnHand": 90,
+      "widthInches": 58,
+      "sourceIds": ["IM-SYN-003"]
+    },
+    {
+      "id": "FAB-GEORGETTE-44",
+      "name": "Synthetic georgette",
+      "metresOnHand": 40,
+      "widthInches": 44,
+      "sourceIds": ["IM-SYN-004"]
+    },
+    {
+      "id": "FAB-MUSLIN",
+      "name": "Synthetic muslin, width not recorded",
+      "metresOnHand": 35,
+      "widthInches": null,
+      "sourceIds": ["IM-SYN-005"]
+    }
+  ],
+  "consumption": [
+    {
+      "id": "C-1",
+      "designId": "D-101",
+      "designName": "Anarkali kurta (synthetic)",
+      "size": "M",
+      "fabricId": "FAB-CHANDERI-44",
+      "metresPerPiece": 3.0,
+      "forWidthInches": 44
+    },
+    {
+      "id": "C-2",
+      "designId": "D-101",
+      "designName": "Anarkali kurta (synthetic)",
+      "size": "M",
+      "fabricId": "FAB-LINING-44",
+      "metresPerPiece": 2.0,
+      "forWidthInches": 44
+    },
+    {
+      "id": "C-3",
+      "designId": "D-101",
+      "designName": "Anarkali kurta (synthetic)",
+      "size": "L",
+      "fabricId": "FAB-CHANDERI-44",
+      "metresPerPiece": 3.25,
+      "forWidthInches": 44
+    },
+    {
+      "id": "C-4",
+      "designId": "D-101",
+      "designName": "Anarkali kurta (synthetic)",
+      "size": "L",
+      "fabricId": "FAB-LINING-44",
+      "metresPerPiece": 2.2,
+      "forWidthInches": 44
+    },
+    {
+      "id": "C-5",
+      "designId": "D-102",
+      "designName": "Straight kurta (synthetic)",
+      "size": "M",
+      "fabricId": "FAB-CHANDERI-44",
+      "metresPerPiece": 2.5,
+      "forWidthInches": 44
+    },
+    {
+      "id": "C-6",
+      "designId": "D-103",
+      "designName": "Palazzo (synthetic)",
+      "size": "M",
+      "fabricId": "FAB-RAYON-58",
+      "metresPerPiece": 2.25,
+      "forWidthInches": 58
+    },
+    {
+      "id": "C-7",
+      "designId": "D-104",
+      "designName": "Dupatta (synthetic)",
+      "size": "Free",
+      "fabricId": "FAB-GEORGETTE-44",
+      "metresPerPiece": null,
+      "forWidthInches": 44
+    },
+    {
+      "id": "C-8",
+      "designId": "D-105",
+      "designName": "Sharara (synthetic)",
+      "size": "M",
+      "fabricId": "FAB-GEORGETTE-44",
+      "metresPerPiece": 3.5,
+      "forWidthInches": 58
+    },
+    {
+      "id": "C-9",
+      "designId": "D-106",
+      "designName": "Muslin kurti (synthetic)",
+      "size": "M",
+      "fabricId": "FAB-MUSLIN",
+      "metresPerPiece": 2.0,
+      "forWidthInches": 44
+    }
+  ],
+  "mixes": [
+    {
+      "id": "MIX-A",
+      "lines": [
+        { "designId": "D-101", "size": "M", "pieces": 10 },
+        { "designId": "D-102", "size": "M", "pieces": 20 }
+      ]
+    },
+    {
+      "id": "MIX-B",
+      "lines": [
+        { "designId": "D-101", "size": "M", "pieces": 20 },
+        { "designId": "D-102", "size": "M", "pieces": 20 }
+      ]
+    }
+  ]
+}

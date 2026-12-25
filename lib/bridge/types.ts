@@ -377,6 +377,8 @@ export type BridgeSettings = {
   holdLabelsAbove: number;
   defaultPrinters: { productLabels: string | null; cartonLabels: string | null; documents: string | null; receipts: string | null };
   folders: { erpImport: string; erpExport: string };
+  /** Per label printer: mm to move every label so it sits inside the paper. Set by the setup check. */
+  labelNudge: Record<string, { x: number; y: number }>;
 };
 
 // ---------------------------------------------------------------------------
