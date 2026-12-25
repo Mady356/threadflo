@@ -671,7 +671,9 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
   const valid = uuid.test(goal);
   const queue = useWorkerQueue(valid, goal, tick);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ tone: "warn" | "ok"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ tone: "warn" | "ok"; text: string; href?: string } | null>(null);
+  // This page's own id for "Start it again": pressing twice starts it once.
+  const [again] = useState(() => crypto.randomUUID());
   const [confirm, setConfirm] = useState<null | "cancel" | "release_stalled" | "release_to_any_mac">(null);
   const job = queue.data?.jobs.find(item => item.goal === goal);
   const devices = queue.data?.devices ?? [];
@@ -713,6 +715,18 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
   const usable = Boolean(devices.find(device => device.id === job.worker && !device.revokedAt));
   const canDeliver = canRequestPullRequest(job) && usable;
 
+  /** The same words, item and place as a new job. Its plan is made afresh and needs approval. This one is then put away. */
+  async function startAgain() {
+    setBusy(true);
+    setMessage(null);
+    const result = await command({ action: "job_retry", goal, key: again });
+    setBusy(false);
+    setMessage(result.ok ? { tone: "ok", text: "Started again as a new job. Its plan comes first and needs your approval.", href: typeof result.value.goal === "string" ? jobUrl(result.value.goal) : undefined }
+      : { tone: "warn", text: errorText(result.error) });
+    queue.reload();
+    onChange?.();
+  }
+
   async function act(action: string, extra: Record<string, unknown> = {}) {
     setBusy(true);
     setMessage(null);
@@ -720,7 +734,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     setBusy(false);
     if (result.ok) {
       setMessage({ tone: "ok", text: { approve_plan: "Plan approved. " + (job?.cloud ? "Claude starts building it in the cloud now." : size?.size === "small" ? "It starts by itself where the Mac runs small jobs without asking. Otherwise the Mac asks a person first." : "The Mac asks a person to confirm the same plan before it runs."),
-        pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
+        pause: "Pause sent.", resume: "Resumed.", cancel: "Cancel sent.", dismiss: "Put away. It no longer shows as stopped.", release_to_any_mac: "Any enrolled Mac can now take this plan.",
         merge_pull_request: "Merge asked. The Mac checks it once more and merges it when its current work is done.",
         check_pull_request: "Asked. The Mac checks it against main when its current work is done.",
         change_pull_request: "A new version is queued. It is a new job on Work, and its plan needs your approval.",
@@ -764,7 +778,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       : "No Mac is working on this job. Resuming returns it to the queue.")
     : job.state === "stalled" ? `${holder ?? "The Mac"} stopped reporting${job.stalledAt ? " at " + clock(job.stalledAt) : ""}. The same Mac can pick it up again within 10 minutes. After that, release it to start over, or cancel it.`
     : job.state === "failed" ? `The job stopped because ${reasonText(job.reason)}. Nothing more runs for it.`
-    : job.state === "cancelled" ? "This job was cancelled. Nothing more runs for it." : "");
+    : job.state === "cancelled" ? (job.reason ? `The job stopped because ${reasonText(job.reason)}. A founder has put it away, and nothing more runs for it.` : "This job was cancelled. Nothing more runs for it.") : "");
 
   const canPause = (leased && !opening && !job.control && !job.cloud) || job.state === "queued" || job.parked;
   const canResume = job.state === "paused" || (leased && job.control === "pause");
@@ -815,8 +829,10 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
         : !steward && <Result candidate={job.candidate} />}
       <Usage usage={jobUsage(job, queue.data?.events ?? [])} />
       <Fingerprint job={job} approved={approved} />
-      {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}</p>}
+      {message && <p className={styles.notice} data-tone={message.tone} role="status">{message.text}{message.href && <> <Link href={message.href} prefetch={false}>Open the new job ›</Link></>}</p>}
       <div className={styles.actions}>
+        {job.state === "failed" && job.kind === "note" && <button type="button" className={styles.btn} data-primary disabled={busy} onClick={startAgain}>Start it again</button>}
+        {job.state === "failed" && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("dismiss")}>Dismiss</button>}
         {asking && isDigest(job.planSha256) && <button type="button" className={styles.btn} data-primary disabled={busy}
           onClick={() => act("approve_plan", { planSha256: job.planSha256 })}><CircleCheck size={16} aria-hidden="true" />Approve plan</button>}
         {canPause && <button type="button" className={styles.btn} disabled={busy} onClick={() => act("pause")}>Pause</button>}
