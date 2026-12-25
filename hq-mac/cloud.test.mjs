@@ -102,11 +102,13 @@ test('the open-model setting: off, local or a cloud service; simple tasks only, 
  assert.deepEqual(participants(team({...cloud,openModel:'off'})),['claude','codex']);
  const plan=packetPlan(packetFor(mixed),{...env,team:cloud});
  assert.deepEqual(plan.tasks.map(t=>[t.difficulty,t.builder,t.reviewer]),[['hard','claude','codex'],['simple','cloud','codex'],['simple','cloud','claude']]);
+ // Each names who takes over: a subscription that does not review the task. A hard task has no backup.
+ assert.deepEqual(plan.tasks.map(t=>t.backup),[undefined,'claude','codex']);
  // The cloud model never reviews, and every task it builds has a subscription reviewer.
  assert.ok(plan.tasks.every(t=>!['cloud','local'].includes(t.reviewer)&&['claude','codex','gemini'].includes(t.reviewer)&&t.reviewer!==t.builder));
  // The plan says which service gets code, and the smaller limits.
  assert.deepEqual(plan.openModel,{backend:'openrouter',model:'qwen/qwen3-coder:free'});
- assert.deepEqual(plan.limits,{sessions:'2',tasks:'3',starts:'6',maxStarts:'14',corrections:'2',minutes:'45',cloudCorrections:'1',cloudMinutes:'10'});
+ assert.deepEqual(plan.limits,{sessions:'2',tasks:'3',starts:'6',maxStarts:'22',corrections:'2',minutes:'45',cloudCorrections:'1',cloudMinutes:'10',backupCorrections:'1'});
  assert.equal(plan.localModel,undefined);assert.equal(plan.unavailable,undefined);
  assert.deepEqual(Object.keys(plan),['format','base','key','goal','objective','tasks','limits','boundary','openModel']);
  assert.equal(sentTo(plan.openModel),'Simple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.');
@@ -124,6 +126,11 @@ test('the open-model setting: off, local or a cloud service; simple tasks only, 
  assert.equal(refused(mixed,cloud,['codex']),'subscriptions_exhausted');
  // All simple, one subscription left: the cloud model builds, the subscription reviews everything.
  assert.deepEqual(packetPlan(packetFor(simpleDrill),{...env,team:cloud,unavailable:['codex']}).tasks.map(t=>[t.builder,t.reviewer]),[['cloud','claude'],['cloud','claude'],['cloud','claude']]);
+ // Nobody is left to take over from it, so the plan names nobody.
+ const alone=packetPlan(packetFor(simpleDrill),{...env,team:cloud,unavailable:['codex']});
+ assert.ok(alone.tasks.every(t=>!Object.hasOwn(t,'backup')));assert.deepEqual([alone.limits.maxStarts,alone.limits.backupCorrections],['12',undefined]);
+ // With Cursor on this Mac, Cursor takes over: it builds and does not review here.
+ assert.deepEqual(packetPlan(packetFor(simpleDrill),{...env,team:{...cloud,builders:['claude','cursor']}}).tasks.map(t=>[t.builder,t.backup,t.reviewer]),Array(3).fill(['cloud','cursor','claude']));
  assert.equal(refused(simpleDrill,cloud,['claude','codex']),'subscriptions_exhausted');
 });
 
@@ -168,7 +175,10 @@ test('nothing on the sensitive list goes to a cloud service, even if a task were
  const route=builders=>builders.map((builder,k)=>({builder,reviewer:k%2?'claude':'codex'}));
  await assert.rejects(c.prepare(mixed,undefined,route(['cloud','cloud','cloud'])),/The cloud model builds simple tasks only\./);
  await assert.rejects(c.prepare(mixed,undefined,[{builder:'claude',reviewer:'codex'},{builder:'cloud',reviewer:'cloud'},{builder:'cloud',reviewer:'codex'}]),/Incomplete workforce plan\./);
- const offer=await c.prepare(mixed,undefined,route(['claude','cloud','cloud']));
+ // A backup is a subscription that does not review the task, and only an open model has one.
+ for(const [k,backup] of [[1,'claude'],[1,'cloud'],[1,'someone'],[0,'gemini']])
+  await assert.rejects(c.prepare(mixed,undefined,route(['claude','cloud','cloud']).map((r,i)=>i===k?{...r,backup}:r)),/Incomplete workforce plan\./);
+ const offer=await c.prepare(mixed,undefined,route(['claude','cloud','cloud']).map((r,i)=>i===1?{...r,backup:'codex'}:r));
  assert.equal(offer.count,3);
 });
 

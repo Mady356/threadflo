@@ -3,8 +3,9 @@
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "git": {
     "deploymentEnabled": {
-      "main": false,
       "hq-production": false,
+      "hq/**": false,
+      "claude/hq-delivery": false,
       "claude/release-steward-stack-librarian": false,
       "claude/evaluation-steward-findings-triage": false,
       "claude/hq-steward-jobs": false,
@@ -18,6 +19,7 @@
       "claude/hq-notifications": false,
       "claude/hq-slack": false,
       "claude/hq-slack-commands": false,
+      "claude/hq-chat-drafts": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
       "codex/merchant-staging-pwa": false,
@@ -63,6 +65,14 @@
       "integration/threadflo-unified-v3": false,
       "staging": false,
       "codex/founder-staging-1211": false,
+      "claude/gst-compliance-agent": false,
+      "claude/connection-health-books-posting-agents": false,
+      "claude/export-format-mapping-agents": false,
+      "claude/customer-inbox-agent": false,
+      "claude/handoff-worker-brain-keeper": false,
+      "claude/listing-studio-agent": false,
+      "claude/wholesale-catalogue-buyer-followup": false,
+      "claude/festive-karigar-planners": false,
       "claude/returns-costing-agents": false
     }
   }

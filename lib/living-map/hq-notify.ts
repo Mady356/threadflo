@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
+import { isCloudPlan } from "./hq-cloud-view";
+import { jobSize } from "./hq-job-size";
 import { isExhausted, jobPath, reasonText } from "./hq-work";
 import { pushConfig, readPushTarget, sendPush, type PushConfig, type PushOutcome, type PushTarget } from "./hq-push";
 import { workerJobTitle } from "./hq-worker";
@@ -18,8 +20,11 @@ import { recordSlackPost, slackApi, slackStored, type SlackConfig, type SlackSen
  */
 
 export type NoticeKind = "plan_ready" | "confirm" | "result" | "failed";
-export type WorkerNotice = { kind: NoticeKind; goal: string; key: string; actor?: string; reason?: string };
-export type NoticeJob = { goal: string; kind: "assess" | "steward" | "note" | "handoff"; title: string | null; mac: string | null; macOwner: string | null; anyDevice: boolean };
+export type WorkerNotice = { kind: NoticeKind; goal: string; key: string; actor?: string; reason?: string;
+  /** A result whose draft pull request was opened, or was due and was not. */
+  delivery?: "opened" | "kept" };
+export type NoticeJob = { goal: string; kind: "assess" | "steward" | "note" | "part" | "handoff"; title: string | null; mac: string | null; macOwner: string | null; anyDevice: boolean;
+  /** Looks small (hq-job-size.ts): the Mac may start it by itself. A hint: the Mac decides. */ small?: boolean };
 export type NoticeMessage = { title: string; body: string; url: string; tag: string };
 export type PushStatus = { state: "ready" | "unset" | "unstored"; publicKey: string | null; devices: string[] };
 
@@ -40,7 +45,13 @@ export function noticeFrom(route: "report" | "result" | "founder", input: Json, 
       ? { kind: "confirm", goal, key: input.planSha256, actor: founder } : null;
   }
   const fence = Number.isSafeInteger(input.fence) && (input.fence as number) > 0 ? String(input.fence) : null;
-  if (route === "result") return fence && out.state === "awaiting_delivery" ? { kind: "result", goal, key: fence } : null;
+  if (route === "result") {
+    // A step of an open pull request (hq-ship.ts) is told in the job's Slack thread and on its page. It is no new result.
+    if (input.ship && typeof input.ship === "object") return null;
+    // A plan that ends in a draft pull request is announced once, when that is settled.
+    if (!fence || out.state !== "awaiting_delivery" || out.delivery === "planned") return null;
+    return { kind: "result", goal, key: fence, ...((out.delivery === "opened" || out.delivery === "kept") && { delivery: out.delivery }) };
+  }
   if (input.state === "awaiting_plan_approval" && out.parked === true && typeof out.planSha256 === "string" && sha.test(out.planSha256)) {
     return { kind: "plan_ready", goal, key: out.planSha256 };
   }
@@ -62,8 +73,10 @@ export function noticeMessage(notice: WorkerNotice, job: NoticeJob): NoticeMessa
   const name = noticeName(job);
   const mac = clip(safe(job.mac), 60);
   const [title, body] = notice.kind === "plan_ready" ? [judge ? "Judge plan to approve" : check ? "Check plan to approve" : "Plan to approve", name + (mac ? " · from " + mac : "")]
-    : notice.kind === "confirm" ? ["Confirm on " + (job.anyDevice || !mac ? "a Mac" : mac), name + " · approved in HQ. It starts when someone confirms it on the Mac."]
-      : notice.kind === "result" ? [judge ? "Verdict ready" : check ? "Report ready" : "Result ready", name]
+    : notice.kind === "confirm" && job.small ? ["Approved · small job", name + " · it starts by itself if " + (job.anyDevice || !mac ? "a Mac" : mac) + " allows small jobs. Otherwise confirm it there."]
+      : notice.kind === "confirm" ? ["Confirm on " + (job.anyDevice || !mac ? "a Mac" : mac), name + " · approved in HQ. It starts when someone confirms it on the Mac."]
+      : notice.kind === "result" ? [judge ? "Verdict ready" : check ? "Report ready" : notice.delivery === "opened" ? "Draft pull request ready" : "Result ready",
+        name + (notice.delivery === "kept" ? " · the pull request was not opened" : "")]
         : isExhausted(notice.reason) ? ["Out of tokens · job stopped", name + (mac ? " · on " + mac : "")]
           : ["Job stopped", name + " · " + reasonText(notice.reason)];
   return { title, body: clip(body, 200), url: jobPath(notice.goal), tag: "hq-job-" + notice.goal };
@@ -164,7 +177,9 @@ const nothing = (outcome: Delivery["outcome"]): Delivery => ({ outcome, sent: 0,
  * The founders' Slack channel, for `deliverNotice`. `founders` are everyone who may read HQ: a handoff's title is
  * posted only when every one of them can read that job, because everyone in the channel sees the post.
  */
-export type SlackChannel = { config: SlackConfig | null; send?: SlackSend; founders: string[] };
+export type SlackChannel = { config: SlackConfig | null; send?: SlackSend; founders: string[];
+  /** A job a founder gave HQ in Slack: its notices go to that thread instead (hq-slack-plans.ts). Null: it has none. */
+  thread?: (notice: WorkerNotice) => Promise<SlackOutcome | null> };
 type Readers = (founders: string[], job: NoticeJob) => Promise<string[]> | string[];
 
 const escapeSlack = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -187,6 +202,8 @@ async function postToSlack(db: Pool, notice: WorkerNotice, job: NoticeJob, slack
   const config = slack.config!;
   try {
     if (!(await slackStored(db))) return "unstored";
+    const threaded = await slack.thread?.(notice);
+    if (threaded) return threaded;
     // Judge jobs, checks and jobs queued from a Slack note are read by every founder. A handoff follows session membership.
     const readable = job.kind === "handoff" ? await readers(slack.founders, job) : slack.founders;
     const titled = slack.founders.length > 0 && slack.founders.every(founder => readable.includes(founder));
@@ -210,15 +227,17 @@ export async function deliverNotice(db: Pool, notice: WorkerNotice, { config = p
   const finish = (push: Delivery, posted: SlackOutcome): Delivery => slack ? { ...push, slack: posted } : push;
   if (!config && !channel) return finish(nothing("unset"), "unset");
   try {
-    const { rows: [row] } = await db.query<{ objective: string | null; kind: string | null; mac: string | null; owner: string | null; any_device: boolean }>(
-      `SELECT j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, d.name AS mac, d.enrolled_by AS owner, j.any_device
+    const { rows: [row] } = await db.query<{ objective: string | null; kind: string | null; mac: string | null; owner: string | null; any_device: boolean; plan: unknown }>(
+      `SELECT j.packet->'spec'->>'objective' AS objective, j.packet->>'kind' AS kind, d.name AS mac, d.enrolled_by AS owner, j.any_device, j.plan
         FROM threadflo_hq.worker_jobs j LEFT JOIN threadflo_hq.worker_devices d ON d.id=coalesce(j.worker, j.proposed_by) WHERE j.goal=$1`, [notice.goal]);
     if (!row) return finish(nothing("unknown_job"), channel ? "skipped" : "unset");
-    const job: NoticeJob = { goal: notice.goal, kind: row.kind === "assess" || row.kind === "steward" || row.kind === "note" ? row.kind : "handoff", title: workerJobTitle(row.objective),
-      mac: row.mac, macOwner: row.owner, anyDevice: row.any_device };
+    const job: NoticeJob = { goal: notice.goal, kind: row.kind === "assess" || row.kind === "steward" || row.kind === "note" || row.kind === "part" ? row.kind : "handoff", title: workerJobTitle(row.objective),
+      mac: row.mac, macOwner: row.owner, anyDevice: row.any_device, ...(jobSize(row.plan).size === "small" && { small: true }) };
     const claim = await db.query("INSERT INTO threadflo_hq.worker_notices(goal, kind, key) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
       [notice.goal, notice.kind, notice.key]);
     if (!claim.rowCount) return finish(nothing("duplicate"), channel ? "skipped" : "unset");
+    // Nobody has to confirm a cloud job anywhere. Only its own Slack thread says that it was approved.
+    if (notice.kind === "confirm" && isCloudPlan(row.plan)) return finish(nothing("nobody"), await channel?.thread?.(notice) ?? "skipped");
     const [push, posted] = await Promise.all([config ? pushNotice(db, notice, job, config, send, readers) : nothing("unset"),
       channel ? postToSlack(db, notice, job, channel, readers) : "unset" as const]);
     return finish(push, posted);

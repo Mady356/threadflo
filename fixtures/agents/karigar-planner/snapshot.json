@@ -1,0 +1,158 @@
+{
+  "schema": "karigar-planner-snapshot-v1",
+  "businessId": "biz-synthetic-rangoli-rows",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-19T06:00:00Z",
+  "policy": { "planningWeeks": 6, "minOnTimeJobs": 5, "pieceUnits": ["pcs"] },
+  "karigars": [
+    {
+      "id": "KG-ASHA",
+      "name": "Asha (synthetic)",
+      "skills": ["zari embroidery", "stitching"],
+      "capacity": { "pieces": 4, "per": "day" },
+      "workingDaysPerWeek": 6,
+      "ratesMinor": { "zari embroidery": 45000, "stitching": 12000 },
+      "onTime": { "onTime": 9, "total": 10 },
+      "active": true
+    },
+    {
+      "id": "KG-BALU",
+      "name": "Balu (synthetic)",
+      "skills": ["zari embroidery"],
+      "capacity": { "pieces": 15, "per": "week" },
+      "ratesMinor": { "zari embroidery": 42000 },
+      "onTime": { "onTime": 4, "total": 8 },
+      "active": true
+    },
+    {
+      "id": "KG-CHITRA",
+      "name": "Chitra (synthetic)",
+      "skills": ["block printing"],
+      "capacity": { "pieces": 30, "per": "week" },
+      "ratesMinor": { "block printing": 8000 },
+      "onTime": null,
+      "active": true
+    },
+    {
+      "id": "KG-DEV",
+      "name": "Dev (synthetic)",
+      "skills": ["stitching"],
+      "capacity": { "pieces": null, "per": "week" },
+      "active": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": "JOB-101",
+      "worker": "KG-ASHA",
+      "process": "zari embroidery",
+      "due": "2026-12-18",
+      "status": "active",
+      "notes": "",
+      "outputs": [
+        {
+          "productId": "P-LEH-RED",
+          "unit": "pcs",
+          "quantity": 10,
+          "returned": 6
+        }
+      ],
+      "orderIds": ["SO-501"]
+    },
+    {
+      "id": "JOB-102",
+      "worker": "KG-BALU",
+      "process": "zari embroidery",
+      "due": "2026-12-24",
+      "status": "active",
+      "notes": "",
+      "outputs": [
+        {
+          "productId": "P-SAR-GLD",
+          "unit": "pcs",
+          "quantity": 25,
+          "returned": 0
+        }
+      ],
+      "orderIds": ["SO-502", "SO-503"]
+    },
+    {
+      "id": "JOB-103",
+      "worker": "KG-CHITRA",
+      "process": "block printing",
+      "due": "2027-01-10",
+      "status": "active",
+      "notes": "",
+      "outputs": [
+        {
+          "productId": "P-KUR-IND",
+          "unit": "pcs",
+          "quantity": 20,
+          "returned": 5
+        }
+      ]
+    },
+    {
+      "id": "JOB-090",
+      "worker": "KG-ASHA",
+      "process": "stitching",
+      "due": "2026-12-01",
+      "status": "completed",
+      "notes": "",
+      "outputs": [
+        {
+          "productId": "P-KUR-IND",
+          "unit": "pcs",
+          "quantity": 12,
+          "returned": 12
+        }
+      ]
+    }
+  ],
+  "demand": [
+    {
+      "id": "DEM-ORD-610",
+      "kind": "order_waiting_on_stock",
+      "process": "zari embroidery",
+      "productId": "P-LEH-RED",
+      "quantity": 12,
+      "needBy": "2027-01-08",
+      "orderIds": ["SO-610"],
+      "material": { "id": "MAT-ZARI", "perPiece": 2 }
+    },
+    {
+      "id": "DEM-FEST-SAREE",
+      "kind": "festive_plan",
+      "process": "zari embroidery",
+      "productId": "P-SAR-GLD",
+      "quantity": 40,
+      "needBy": "2027-01-29",
+      "material": { "id": "MAT-ZARI", "perPiece": 2 }
+    },
+    {
+      "id": "DEM-FEST-KURTA",
+      "kind": "festive_plan",
+      "process": "block printing",
+      "productId": "P-KUR-IND",
+      "quantity": 30,
+      "needBy": "2027-01-15"
+    },
+    {
+      "id": "DEM-ORD-611",
+      "kind": "order_waiting_on_stock",
+      "process": "mirror work",
+      "productId": "P-CHO-MIR",
+      "quantity": 5,
+      "needBy": "2027-01-05",
+      "orderIds": ["SO-611"]
+    }
+  ],
+  "materials": [
+    {
+      "id": "MAT-ZARI",
+      "name": "Zari thread (synthetic)",
+      "available": 200,
+      "unit": "m"
+    }
+  ]
+}

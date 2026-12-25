@@ -123,7 +123,7 @@ test("a judge job reads as read-only in Work: its own steps, labels, plan and pl
     planSha256: null, approvedPlanSha256: null, reason: null }) as unknown as WorkerJobView;
   assert.deepEqual([jobStatus(job("awaiting_delivery", "assess")).label, jobStatus(job("awaiting_delivery")).label], ["Verdict ready", "Result ready"]);
   assert.deepEqual([jobStatus(job("running", "assess")).label, jobStatus(job("running", "handoff")).label], ["Judging on a Mac", "Running on a Mac"]);
-  assert.deepEqual([...judgeSteps], ["Manifesto", "Plan", "Approved in HQ", "Confirmed on Mac", "Judge (read only)", "Verdict"]);
+  assert.deepEqual([...judgeSteps], ["Manifesto", "Plan", "Approved in HQ", "Mac’s go-ahead", "Judge (read only)", "Verdict"]);
   assert.equal(judgeSteps.length, steps.length);
   const plan = readAssessPlan({ format: "threadflo-hq-mac/assess/1", kind: "assess", component: "module:purchase", manifestoPath: purchase.path,
     manifestoRevision: purchase.revision, base, judge: "gemini", second: "codex", limits: { starts: "2", minutes: "10" }, boundary: "Read only.", unavailable: ["claude"] })!;
