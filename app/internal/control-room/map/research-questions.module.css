@@ -39,6 +39,14 @@
 .decided { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: var(--hq-ok-bg); }
 .decided strong { display: flex; align-items: center; gap: 6px; color: var(--hq-ok); font-size: 12px; font-weight: 700; }
 .decided.decided p { margin: 4px 0 0; color: var(--hq-ink); max-width: none; }
+.decided small { display: block; margin-top: 6px; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.starts { margin: 6px 0 12px; padding: 0; list-style: none; }
+.starts li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.starts li + li { border-top: 1px solid var(--hq-rule); }
+.starts li > span { flex: 1; min-width: 0; }
+.starts strong { display: block; color: var(--hq-ink); font-size: 14px; line-height: 21px; font-weight: 600; }
+.starts small { display: block; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.starts.starts button { flex: none; margin: 0; }
 .problem.problem { margin: 12px 0 0; color: var(--hq-warn); font-weight: 600; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .head h2, .further h2 { margin: 0; color: var(--hq-ink); font-size: 16px; line-height: 22px; font-weight: 700; }

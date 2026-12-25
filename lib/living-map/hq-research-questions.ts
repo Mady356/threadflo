@@ -1,5 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
+import { chatStored } from "./hq-chat-oauth";
 import { looksSecret } from "./hq-logistics-view";
 import type { Ask, Researcher } from "./hq-research";
 import { screenChat } from "./hq-research-import";
@@ -136,25 +137,65 @@ export async function followUp(db: Db, founder: Researcher, input: Input, ask: A
   return { question: await one(db, id) };
 }
 
-/** Exploring, ready to decide, decided (with the decision in the founder's own words) or parked. Removing hides the question. */
-export async function setQuestion(db: Db, founder: Researcher, input: Input): Promise<{ question: Question | null }> {
+/** Decision notes this question put on map items: hidden when the question is decided again, opened again or removed. */
+const noteKey = (id: string) => "rq_" + id + "_";
+async function clearNotes(db: Db, founder: string, id: string) {
+  if (!(await chatStored(db).catch(() => false))) return;
+  await db.query(`UPDATE threadflo_hq.chat_notes SET deleted_by=$1, deleted_at=clock_timestamp() WHERE left(key, $3)=$2 AND kind='decision' AND deleted_at IS NULL`, [founder, noteKey(id), noteKey(id).length]);
+}
+/**
+ * The decision as a decision note on every item the question touches, beside the notes chats and Slack save. An item's
+ * page shows it, and a job about that item is told it. Returns how many items it was saved on.
+ */
+async function saveNotes(db: Db, founder: Researcher, current: Question, decision: string) {
+  if (!current.parts.length || !(await chatStored(db).catch(() => false))) return 0;
+  const summary = decision.length <= 200 ? decision : decision.slice(0, 199).replace(/\s+\S*$/, "") + "…";
+  const detail = ("Decided in Research, on the question “" + current.title + "”." + (summary === decision ? "" : "\n\n" + decision)).slice(0, 800);
+  let saved = 0;
+  for (const [index, part] of current.parts.entries()) {
+    const key = noteKey(current.id) + (current.version + 1) + "_" + index;
+    const { rowCount } = await db.query(`INSERT INTO threadflo_hq.chat_notes(id, connection, author, author_label, key, request_sha256, kind, summary, detail, component)
+      VALUES ($1, NULL, $2, $3, $4, $5, 'decision', $6, $7, $8) ON CONFLICT (author, key) DO NOTHING`,
+      [randomUUID(), founder.id, founder.label, key, createHash("sha256").update(JSON.stringify([key, summary, detail, part.id])).digest("hex"), summary, detail, part.id]);
+    saved += rowCount ?? 0;
+  }
+  return saved;
+}
+
+/**
+ * Exploring, ready to decide, decided (with the decision in the founder's own words) or parked. Removing hides the
+ * question. Deciding also saves the decision on each item the question touches; opening it again takes those back.
+ */
+export async function setQuestion(db: Pool, founder: Researcher, input: Input): Promise<{ question: Question | null; saved?: number }> {
   const id = idOf(input.id);
   await ready(db);
   if (!Number.isInteger(input.version)) throw new ResearchError("invalid_command");
-  if (input.remove === true) {
-    const { rowCount } = await db.query(`UPDATE threadflo_hq.research_questions SET deleted_at=clock_timestamp(), version=version+1, updated_at=clock_timestamp() WHERE id=$1 AND version=$2 AND deleted_at IS NULL`, [id, input.version]);
-    if (!rowCount) { await one(db, id); throw new ResearchError("stale"); }
-    return { question: null };
-  }
-  if (!questionStatuses.includes(input.status as QuestionStatus)) throw new ResearchError("invalid_command");
+  const remove = input.remove === true;
+  if (!remove && !questionStatuses.includes(input.status as QuestionStatus)) throw new ResearchError("invalid_command");
   let decision: string | null = null;
-  if (input.status === "decided") {
+  if (!remove && input.status === "decided") {
     decision = typeof input.decision === "string" ? input.decision.replace(/\s+/g, " ").trim() : "";
     if (!decision || decision.length > questionLimits.decision) throw new ResearchError("invalid_decision");
     if (looksSecret(decision)) throw new ResearchError("private_text");
   }
-  const { rowCount } = await db.query(`UPDATE threadflo_hq.research_questions SET status=$3, decision=$4, decided_by=$5, version=version+1, updated_at=clock_timestamp()
-    WHERE id=$1 AND version=$2 AND deleted_at IS NULL`, [id, input.version, input.status, decision, decision ? founder.id : null]);
-  if (!rowCount) { await one(db, id); throw new ResearchError("stale"); }
-  return { question: await one(db, id) };
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows: [row] } = await client.query(`SELECT ${columns} FROM threadflo_hq.research_questions WHERE id=$1 AND deleted_at IS NULL FOR UPDATE`, [id]);
+    if (!row) throw new ResearchError("unknown_question");
+    const current = question(row);
+    if (current.version !== input.version) throw new ResearchError("stale");
+    await clearNotes(client, founder.id, id);
+    let saved: number | undefined;
+    if (remove) await client.query(`UPDATE threadflo_hq.research_questions SET deleted_at=clock_timestamp(), version=version+1, updated_at=clock_timestamp() WHERE id=$1`, [id]);
+    else {
+      if (decision) saved = await saveNotes(client, founder, current, decision);
+      await client.query(`UPDATE threadflo_hq.research_questions SET status=$2, decision=$3, decided_by=$4, version=version+1, updated_at=clock_timestamp() WHERE id=$1`, [id, input.status, decision, decision ? founder.id : null]);
+    }
+    await client.query("COMMIT");
+    return remove ? { question: null } : { question: await one(db, id), ...(saved !== undefined && { saved }) };
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally { client.release(); }
 }

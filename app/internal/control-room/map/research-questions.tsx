@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { mapHref } from "@/lib/living-map/component-workspace";
-import { activeQuestions, byGroup, drawing, drawingLine, questionLimits, questionMessage, readQuestionsView, statusLabel, statusTone, unsorted,
+import { activeQuestions, drawing, drawingLine, questionLimits, questionMessage, readQuestionsView, statusLabel, statusTone, unsorted,
   type Question, type QuestionStatus, type QuestionsView } from "@/lib/living-map/hq-research-questions-view";
+import type { ResearchEntry } from "@/lib/living-map/hq-research-view";
+import { objectiveLimit } from "@/lib/living-map/hq-slack-notes-view";
 import { JOURNEYS, journeyByComponent } from "@/lib/living-map/journeys";
 import { personName } from "@/lib/living-map/hq-todos-view";
 import { relativeTime } from "@/lib/living-map/hq-work";
-import { Tag } from "./hq-work";
+import { StartJob } from "./hq-slack-notes";
+import { Tag, type Queue } from "./hq-work";
 import { Glyph } from "./journey-icon";
 import { directories, directoryFor, directoryKeys, pathFor, type MapDirectory } from "./journey-model";
 import type { MapSnapshot } from "./map-model";
@@ -16,12 +19,12 @@ import work from "./hq-work.module.css";
 import styles from "./research-questions.module.css";
 
 const endpoint = "/api/internal/hq-worker/research";
-type Sent = { ok: true; question: Question | null } | { ok: false; message: string };
+type Sent = { ok: true; question: Question | null; saved: number | null } | { ok: false; message: string };
 async function send(body: Record<string, unknown>): Promise<Sent> {
   try {
     const response = await fetch(endpoint, { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const value = await response.json().catch(() => ({})) as { question?: Question | null; error?: string };
-    return response.ok ? { ok: true, question: value.question ?? null } : { ok: false, message: questionMessage(value.error) };
+    const value = await response.json().catch(() => ({})) as { question?: Question | null; saved?: number; error?: string };
+    return response.ok ? { ok: true, question: value.question ?? null, saved: typeof value.saved === "number" ? value.saved : null } : { ok: false, message: questionMessage(value.error) };
   } catch { return { ok: false, message: questionMessage(null) }; }
 }
 
@@ -52,7 +55,13 @@ export function useQuestions(founder: boolean) {
 }
 
 /** The ask box and the list of questions, on top of Research (Figma page 13, frame 114). */
-export function Questions({ view, open, keep }: { view: QuestionsView | null; open: (id: string) => void; keep: (question: Question) => void }) {
+// A chat's recap counts as active for two weeks after the chat.
+const recent = (entry: ResearchEntry, now: number) => Boolean(entry.date) && now - Date.parse(entry.date + "T00:00:00Z") < 14 * 86_400_000;
+type ListRow = { key: string; group: string; at: string; open: () => void; title: string; meta: string; parts: string[]; more: number; tag: [string, string] };
+
+export function Questions({ view, open, keep, recaps, openRecap }: { view: QuestionsView | null; open: (id: string) => void; keep: (question: Question) => void;
+  recaps: ResearchEntry[]; openRecap: (id: string) => void }) {
+  const [now] = useState(() => Date.now());
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -68,7 +77,16 @@ export function Questions({ view, open, keep }: { view: QuestionsView | null; op
       if (answer.question) { keep(answer.question); setWords(""); open(answer.question.id); }
     });
   };
-  const all = view.questions, lists = { active: activeQuestions(all), decided: all.filter(item => item.status === "decided"), parked: all.filter(item => item.status === "parked") };
+  const all = view.questions, chats = recaps.filter(entry => recent(entry, now));
+  const asRow = (item: Question): ListRow => ({ key: item.id, group: item.parts[0] ? groupOf(item.parts[0].id) : unsorted, at: item.updatedAt, open: () => open(item.id), title: item.title,
+    meta: ["Asked in HQ", item.author && personName(item.author), relativeTime(item.updatedAt)].filter(Boolean).join(" · "), parts: item.parts.slice(0, 3).map(part => nameOf(part.id)), more: Math.max(0, item.parts.length - 3),
+    tag: [statusLabel[item.status], statusTone[item.status]] });
+  const chatRow = (entry: ResearchEntry): ListRow => ({ key: "chat:" + entry.id, group: entry.component ? groupOf(entry.component) : unsorted, at: entry.date ?? "", open: () => openRecap(entry.id), title: entry.title,
+    meta: [entry.app, entry.label && personName(entry.label), entry.date && new Date(entry.date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })].filter(Boolean).join(" · "),
+    parts: entry.component ? [nameOf(entry.component)] : [], more: 0, tag: entry.component ? ["Chat recap", "neutral"] : ["Choose what it is about", "warn"] });
+  const rows = { active: [...activeQuestions(all).map(asRow), ...chats.map(chatRow)], decided: all.filter(item => item.status === "decided").map(asRow), parked: all.filter(item => item.status === "parked").map(asRow) };
+  const grouped = (list: ListRow[]) => { const groups = new Map<string, ListRow[]>(); for (const row of list) groups.set(row.group, [...(groups.get(row.group) ?? []), row]);
+    return [...groups].sort((a, b) => Number(a[0] === unsorted) - Number(b[0] === unsorted)).map(([name, items]) => ({ name, items })); };
   const off = view.state === "unstored" ? questionMessage("questions_unstored") : view.state === "unavailable" ? "HQ can’t reach its database right now." : !view.model ? questionMessage("model_unavailable") : null;
   return <section className={styles.questions} aria-label="Questions">
     <form className={styles.ask} onSubmit={ask}>
@@ -79,19 +97,19 @@ export function Questions({ view, open, keep }: { view: QuestionsView | null; op
     </form>
     <p className={styles.hint} role={problem ? "alert" : undefined} data-bad={problem ? true : undefined}>
       {problem ?? off ?? (busy ? "HQ is reading the Map and each part’s readme. This takes up to half a minute." : "HQ draws which parts of the product it would touch, what might break, and how to fix it. Both founders see every question.")}</p>
-    {all.length > 0 && <>
-      <div className={styles.tabs} role="tablist" aria-label="Questions">{(["active", "decided", "parked"] as const).map(id =>
-        <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{id === "active" ? "Active" : id === "decided" ? "Decided" : "Parked"} <span>{lists[id].length}</span></button>)}</div>
-      {!lists[tab].length && <p className={styles.quiet}>{tab === "active" ? "No open questions. Ask one above." : "Nothing here."}</p>}
-      {byGroup(lists[tab], groupOf).map(group => <div key={group.name} className={styles.group}>
-        <h3><Glyph name={group.name === unsorted ? "circle-help" : "layers"} />{group.name}<small>{group.items.length === 1 ? "1 question" : group.items.length + " questions"}</small></h3>
-        <ul>{group.items.map(item => <li key={item.id}><button type="button" onClick={() => open(item.id)}>
+    {(all.length > 0 || chats.length > 0) && <>
+      <div className={styles.tabs} role="tablist" aria-label="Questions and chats">{(["active", "decided", "parked"] as const).map(id =>
+        <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{id === "active" ? "Active" : id === "decided" ? "Decided" : "Parked"} <span>{rows[id].length}</span></button>)}</div>
+      {!rows[tab].length && <p className={styles.quiet}>{tab === "active" ? "Nothing active. Ask a question above, or add a chat below." : "Nothing here."}</p>}
+      {grouped(rows[tab]).map(group => <div key={group.name} className={styles.group}>
+        <h3><Glyph name={group.name === unsorted ? "circle-help" : "layers"} />{group.name}<small>{group.items.length === 1 ? "1 item" : group.items.length + " items"}</small></h3>
+        <ul>{group.items.map(item => <li key={item.key}><button type="button" onClick={item.open}>
           <span><strong>{item.title}</strong>
-            <small>{[item.author && personName(item.author), relativeTime(item.updatedAt)].filter(Boolean).join(" · ")}
-              {item.parts.slice(0, 3).map(part => <i key={part.id}>{nameOf(part.id)}</i>)}{item.parts.length > 3 && <i>+{item.parts.length - 3}</i>}</small></span>
-          <Tag tone={statusTone[item.status]}>{statusLabel[item.status]}</Tag><Glyph name="chevron-right" />
+            <small>{item.meta}{item.parts.map(name => <i key={name}>{name}</i>)}{item.more > 0 && <i>+{item.more}</i>}</small></span>
+          <Tag tone={item.tag[1]}>{item.tag[0]}</Tag><Glyph name="chevron-right" />
         </button></li>)}</ul>
       </div>)}
+      {tab === "active" && chats.length > 0 && <p className={styles.hint}>A chat is sorted by the map item its recap names, and stays here for two weeks. Open one to change what it is about.</p>}
     </>}
   </section>;
 }
@@ -100,8 +118,17 @@ function Meter({ score }: { score: number | null }) {
   return <span className={styles.meter}><span role="img" aria-label={score ? score + " of 5" : "Not rated"}>{[1, 2, 3, 4, 5].map(step => <i key={step} data-on={score !== null && step <= score || undefined} />)}</span>{score ? score + "/5" : "Not rated"}</span>;
 }
 
+/** The words a job starts with: the decision if there is one, else the question, then what it means for this item. The founder changes them before queueing. */
+function jobWords(question: Question, part: string) {
+  const fixes = question.breaks.filter(item => item.id === part).map(item => "Risk: " + item.breaks + " Fix: " + item.fix);
+  const why = question.parts.find(item => item.id === part)?.why;
+  return [(question.decision ? "Decided: " + question.decision : "From the question: " + question.question), "For " + nameOf(part) + ": " + (fixes.length ? fixes.join(" ") : why ?? "")].join("\n\n").slice(0, objectiveLimit);
+}
+
 /** One question (Figma page 13, frame 115): what it would touch, what might break, reasoning further, and the decision. */
-export function QuestionPage({ question, snapshot, model, close, keep, removed }: { question: Question; snapshot: MapSnapshot; model: boolean; close: () => void; keep: (question: Question) => void; removed: () => void }) {
+export function QuestionPage({ question, snapshot, model, queue, close, keep, removed }: { question: Question; snapshot: MapSnapshot; model: boolean; queue: Queue; close: () => void; keep: (question: Question) => void; removed: () => void }) {
+  const [saved, setSaved] = useState<number | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [asks, setAsks] = useState("");
@@ -113,6 +140,7 @@ export function QuestionPage({ question, snapshot, model, close, keep, removed }
       setBusy("");
       if (!answer.ok) return setProblem(answer.message);
       if (answer.question) keep(answer.question); else removed();
+      setSaved(answer.saved);
       done?.();
     });
   };
@@ -134,7 +162,8 @@ export function QuestionPage({ question, snapshot, model, close, keep, removed }
       </div>
     </header>
     {question.title !== question.question && <p className={styles.asked}>You asked: {question.question}</p>}
-    {question.decision && <div className={styles.decided}><strong><Glyph name="circle-check" />Decided</strong><p>{question.decision}</p></div>}
+    {question.decision && <div className={styles.decided}><strong><Glyph name="circle-check" />Decided</strong><p>{question.decision}</p>
+      <small>{saved !== null ? (saved === 1 ? "Saved as a decision on 1 item it touches." : "Saved as a decision on " + saved + " items it touches.") : question.parts.length ? "Kept as a decision on each item it touches." : "It touches no item on the Map, so it is kept here only."}</small></div>}
     {problem && <p role="alert" className={styles.problem}>{problem}</p>}
 
     <section aria-labelledby="q-touch">
@@ -185,8 +214,17 @@ export function QuestionPage({ question, snapshot, model, close, keep, removed }
       <div className={styles.actions}><button type="submit" className={work.btn} data-primary disabled={Boolean(busy) || !decision.trim()}>{busy === "decided" ? "Saving…" : "Save the decision"}</button>
         <button type="button" className={work.btn} onClick={() => setDeciding(false)}>Cancel</button></div>
     </form>}
+    {question.parts.length > 0 && <section aria-labelledby="q-work">
+      <div className={styles.head}><h2 id="q-work">Start work</h2><small>One job an item. Each is planned first, and nothing is built before you approve its plan.</small></div>
+      <ul className={styles.starts}>{question.parts.map(part => <li key={part.id}>
+        <span><strong>{nameOf(part.id)}</strong><small>{question.breaks.find(item => item.id === part.id)?.fix ?? part.why}</small></span>
+        <button type="button" className={work.btn} aria-expanded={starting === part.id} onClick={() => setStarting(starting === part.id ? null : part.id)}><Glyph name="play" />{starting === part.id ? "Close" : "Start work"}</button>
+      </li>)}</ul>
+      {starting && (queue.status === "ready" ? <StartJob snapshot={snapshot} queue={queue} start={{ component: starting, objective: jobWords(question, starting) }} />
+        : <p className={styles.quiet}>Starting work needs the job queue, which HQ can’t read right now. Try again from Work.</p>)}
+    </section>}
     <footer className={styles.foot}>
-      <p>{question.parts.length ? "Open a part above to see its page on the Map, where work on it starts." : "Nothing on the Map is linked to this question yet."}</p>
+      <p>Everything HQ wrote here is a suggestion. It has not run the app.</p>
       <button type="button" className={styles.remove} disabled={Boolean(busy)} onClick={() => run("remove", { action: "question", id: question.id, version: question.version, remove: true })}>Remove this question</button>
     </footer>
   </article>;

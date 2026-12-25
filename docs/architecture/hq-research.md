@@ -51,7 +51,11 @@ Decided by Maadhavan, 25 December 2026 (Figma page 13, frames 114 and 115). On t
 
 **Limits:** 40 drawings and follow-ups an hour for each founder; 12 items and 12 breaks a question.
 
-**Not built yet:** saving the decision onto each item it touches, starting work on those items from the question, and sorting chat recaps into the same list. A decision is kept on the question only.
+**A decision is saved on every item the question touches**, as a decision note beside the ones chats and Slack save (`chat_notes`, with no chat connection). So the item's page shows it, and a job about that item is told it. Opening the question again, deciding again or removing it takes the earlier notes back. A decision longer than 200 characters is cut in the note's line and kept whole in its detail.
+
+**Start work.** Each touched item has "Start work": the same form as Work → New work, with the item chosen and the words filled in from the decision (or the question) and that item's risk and fix. The founder changes them first. It queues an ordinary job, planned before anything is built.
+
+**Chats in the same list.** A chat's recap shows under Active for two weeks after the chat, under the map item its recap names, or under "Not sorted yet" with "Choose what it is about" when it names none. Opening it opens the recap, where its item can be changed. A recap HQ drafts gets its item from the model; one a connected chat saved has the item that chat gave it. HQ does not sort a recap again by itself.
 
 Setting it up: run `supabase/hq/021_research_questions.sql` in the `threadflo-hq` database. Until then the box says "not set up yet" and the rest of Research works as before. It uses the AI credit HQ already uses.
 

@@ -234,7 +234,7 @@ export function LivingMapWorkspace() {
           : work ? <Work reviews={reviews} snapshot={data} queue={queue} job={params.get("job")} macs={params.get("macs") === "1"} />
           : sales ? <Sales snapshot={data} />
           : logistics ? <Logistics snapshot={data} queue={queue} />
-          : research ? <Research snapshot={data} />
+          : research ? <Research snapshot={data} queue={queue} />
           : connect ? <Connect snapshot={data} queue={queue} />
           : gmail ? <Gmail snapshot={data} />
           : <>

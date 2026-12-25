@@ -77,11 +77,28 @@ test("Research questions: ask, reason further, decide, on real Postgres as HQ's 
   assert.deepEqual([ready!.status, ready!.version, ready!.decision], ["ready", 3, null]);
   await assert.rejects(setQuestion(app, mady, { id: first.id, version: 3, status: "decided", decision: "  " }), code("invalid_decision"));
   await assert.rejects(setQuestion(app, mady, { id: first.id, version: 3, status: "shipped" }), code("invalid_command"));
-  const { question: decided } = await setQuestion(app, mady, { id: first.id, version: 3, status: "decided", decision: " Allow it, as a credit against the supplier. " });
+  const decision = await setQuestion(app, mady, { id: first.id, version: 3, status: "decided", decision: " Allow it, as a credit against the supplier. " }), decided = decision.question;
   assert.deepEqual([decided!.status, decided!.decision], ["decided", "Allow it, as a credit against the supplier."]);
   assert.equal((await admin.query("SELECT decided_by FROM threadflo_hq.research_questions WHERE id=$1", [first.id])).rows[0].decided_by, mady.id);
-  // Opening it again clears the decision; the database holds the two together.
+  // The decision is also a decision note on each item the question touches, where an item's page and its jobs read notes.
+  const chats = (await admin.query("SELECT to_regclass('threadflo_hq.chat_notes') IS NOT NULL AND to_regclass('threadflo_hq.chat_actions') IS NOT NULL AS found")).rows[0].found;
+  const notes = async () => (await admin.query("SELECT component, kind, summary, detail, author, connection, deleted_at IS NULL AS live FROM threadflo_hq.chat_notes WHERE key LIKE $1 ORDER BY key", ["rq\\_" + first.id + "%"])).rows;
+  if (chats) {
+    assert.equal(decision.saved, 2);
+    assert.deepEqual(await notes(), ["module:purchase", "integration:tally"].map(component => ({ component, kind: "decision", summary: "Allow it, as a credit against the supplier.",
+      detail: "Decided in Research, on the question “Returns without the invoice”.", author: mady.id, connection: null, live: true })));
+  } else assert.equal(decision.saved, 0);
+  // Opening it again clears the decision and takes the notes back; the database holds status and decision together.
   assert.equal((await setQuestion(app, advik, { id: first.id, version: 4, status: "exploring" })).question!.decision, null);
+  if (chats) assert.deepEqual((await notes()).map(note => note.live), [false, false]);
+  // Deciding again, with a long decision: the note's line is cut, and the whole decision is in its detail.
+  const long = "Allow it. " + "The return is recorded as a credit against the supplier and never against a bill. ".repeat(4).trim();
+  const again = await setQuestion(app, advik, { id: first.id, version: 5, status: "decided", decision: long });
+  if (chats) {
+    const live = (await notes()).filter(note => note.live);
+    assert.deepEqual([again.saved, live.length, live[0].summary.length <= 200, live[0].summary.endsWith("…"), live[0].detail.endsWith(long), live[0].author], [2, 2, true, true, true, advik.id]);
+  }
+  await setQuestion(app, advik, { id: first.id, version: 6, status: "exploring" });
   await assert.rejects(app.query("UPDATE threadflo_hq.research_questions SET status='decided' WHERE id=$1", [first.id]), code("23514"));
   // The app's login can never change what was asked, nor delete a question: removing hides it.
   await assert.rejects(app.query("UPDATE threadflo_hq.research_questions SET question='x'"), code("42501"));

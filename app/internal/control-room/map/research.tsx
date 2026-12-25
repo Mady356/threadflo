@@ -5,6 +5,7 @@ import { atlas } from "@/lib/living-map/atlas";
 import { sourceNames, type FoundChat, type ImportReport } from "@/lib/living-map/hq-research-import";
 import { byTopic, entryLine, filterEntries, readResearchView, researchLimits, researchMessage, type Disagreement, type RecapFields, type ResearchEntry, type ResearchView } from "@/lib/living-map/hq-research-view";
 import { chatName } from "@/lib/living-map/hq-chat-view";
+import type { Queue } from "./hq-work";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import { QuestionPage, Questions, useQuestions } from "./research-questions";
@@ -28,7 +29,7 @@ const plural = (n: number, one: string) => n + " " + one + (n === 1 ? "" : "s");
 type Item = { id: string; name: string };
 
 /** Research (Figma page 13, frames 100–102): what the founders' chats settled, by topic, and adding more from an export. */
-export function Research({ snapshot }: { snapshot: MapSnapshot }) {
+export function Research({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
   const [view, setView] = useState<ResearchView | null>(null);
   const [failed, setFailed] = useState(false);
@@ -59,9 +60,9 @@ export function Research({ snapshot }: { snapshot: MapSnapshot }) {
   if (!view) return page(<p role="status">{failed ? "Research couldn’t be loaded. Try again in a moment." : "Loading Research…"}</p>);
   if (adding) return page(<AddChats items={items} topics={topics} view={view} close={() => { setAdding(false); reload(); }} />);
   if (entry) return page(<Entry key={entry.id + entry.version} entry={entry} items={items} topics={topics} close={() => setOpen(null)} changed={() => { setOpen(null); reload(); }} />);
-  if (question) return page(<QuestionPage key={question.id} question={question} snapshot={snapshot} model={Boolean(questions.view?.model)} close={() => setAsked(null)} keep={questions.keep}
+  if (question) return page(<QuestionPage key={question.id} question={question} snapshot={snapshot} model={Boolean(questions.view?.model)} close={() => setAsked(null)} keep={questions.keep} queue={queue}
     removed={() => { setAsked(null); questions.reload(); }} />);
-  return page(<List view={view} items={items} open={setOpen} add={() => setAdding(true)} top={<Questions view={questions.view} open={setAsked} keep={questions.keep} />} />);
+  return page(<List view={view} items={items} open={setOpen} add={() => setAdding(true)} top={<Questions view={questions.view} open={setAsked} keep={questions.keep} recaps={view.entries} openRecap={setOpen} />} />);
 }
 
 function List({ view, items, open, add, top }: { view: ResearchView; items: Item[]; open: (id: string) => void; add: () => void; top: React.ReactNode }) {

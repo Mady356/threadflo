@@ -35,6 +35,14 @@ create index if not exists research_questions_recent on threadflo_hq.research_qu
 alter table threadflo_hq.research_limits drop constraint if exists research_limits_action_check;
 alter table threadflo_hq.research_limits add constraint research_limits_action_check check (action in ('recap', 'compare', 'draw'));
 
+-- A decision made on a question is saved as a decision note on every map item the question touches, where notes
+-- from chats already live (011). Such a note has no chat connection. Skipped when 011 has not been applied.
+do $$ begin
+  if to_regclass('threadflo_hq.chat_notes') is not null then
+    alter table threadflo_hq.chat_notes alter column connection drop not null;
+  end if;
+end $$;
+
 revoke all on threadflo_hq.research_questions from public, anon, authenticated, service_role;
 alter table threadflo_hq.research_questions enable row level security;
 -- Who asked and what they asked never change, and the app cannot delete a row: removing a question hides it.
