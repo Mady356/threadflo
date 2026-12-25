@@ -11,7 +11,7 @@ import { Client } from "pg";
 import { purchaseAdjustment } from "../lib/threadflo/purchase-adjustment";
 import { purchaseReturnValue } from "../lib/threadflo/purchase-return-basis";
 import type { VoucherDocument } from "../lib/threadflo/voucher-config";
-import { productLabelV1 } from "../lib/bridge/labels";
+import { labelIdentityFits, productLabelV1 } from "../lib/bridge/labels";
 
 const expect=baseExpect.configure({timeout:30000});
 let acceptanceStage = "local setup";
@@ -812,7 +812,7 @@ async function main() {
       productLabelPaper:'100x50',
       expectedLayout: productLabelV1('100x50'),
     };
-    const narrow=await ctx.request.post(base+'/api/retail/purchase-labels',{data:{...printIntent,productLabelPaper:'50x30',expectedLayout:productLabelV1('50x30')}});assert.equal(narrow.status(),400);assert.equal((await narrow.json()).code,'label_identity_too_wide');
+    assert.ok(labelIdentityFits(productLabelV1('38x25'),{piece_code:'TF7K3M9Q'},203),'a piece code fits the smallest standard paper');
     const wrongLayout = await ctx.request.post(
       base + "/api/retail/purchase-labels",
       {

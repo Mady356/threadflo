@@ -366,7 +366,7 @@ export type AgentInstructionResult = {
 // ---------------------------------------------------------------------------
 
 export type BridgeSettings = {
-  productLabelPaper: "50x25" | "50x30" | "100x50";
+  productLabelPaper: import("./labels").ProductLabelPaper;
   launchOnStartup: boolean;
   autoReconnect: boolean;
   allowOfflineQueue: boolean;

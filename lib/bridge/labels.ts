@@ -9,6 +9,7 @@
 
 export type LabelFieldKey =
   | "barcode"
+  | "piece_code"
   | "sku"
   | "item_name"
   | "size"
@@ -55,15 +56,19 @@ export type LineElement = { id: string; type: "line"; x: number; y: number; w: n
 export type LabelElement = BarcodeElement | QrElement | TextElement | LineElement;
 
 export type LabelLayout = { widthMm: number; heightMm: number; gapMm: number; elements: LabelElement[] };
-/** Match the existing agent's Code128-B encoding. Never queue a barcode that
- * must be clipped even at one printer dot per module; reserve quiet zones too.
- * Passing this fit check is not a physical print/scan quality certification. */
-export function labelIdentityFits(layout:LabelLayout,barcode:string,dpi:number){
- return layout.elements.every(element=>element.type!=='barcode'||element.field!=='barcode'||element.symbology!=='code128'||Math.floor(element.w*dpi/25.4)>=11*(barcode.length+2)+13+20);
+/** Whether every piece barcode on this layout can be printed thick enough to scan: at least two printer dots to the
+ * thinnest bar (0.25 mm at 203 dpi). Matches the agent's Code 128-B encoding. It does not certify a printed label. */
+export function labelIdentityFits(layout:LabelLayout,fields:Record<string,string>,dpi:number){
+ return layout.elements.every(element=>{
+  if(element.type!=='barcode'||element.symbology!=='code128'||(element.field!=='barcode'&&element.field!=='piece_code'))return true;
+  const value=fields[element.field]||'';
+  return Boolean(value)&&Math.floor(element.w*dpi/25.4)>=2*(11*(value.length+2)+13);
+ });
 }
 
 export const LABEL_FIELDS: { key: LabelFieldKey; label: string; sample: string }[] = [
   { key: "barcode", label: "Barcode number", sample: "8901234567890" },
+  { key: "piece_code", label: "Short piece code", sample: "TF7K3M9Q" },
   { key: "sku", label: "SKU", sample: "KUR-BLU-M" },
   { key: "item_name", label: "Item name", sample: "Cotton Kurta" },
   { key: "size", label: "Size", sample: "M" },
@@ -259,20 +264,43 @@ export const STARTER_TEMPLATES: Starter[] = [
   },
 ];
 
-/** Versioned product design; choosing paper does not create another identity
- * or mutate a saved job/template. Explicit advanced layouts remain separate. */
-export function productLabelV1(paper: "50x25" | "50x30" | "100x50"): LabelLayout {
+export const PRODUCT_LABEL_PAPERS = ["38x25", "50x25", "50x30", "100x50"] as const;
+export type ProductLabelPaper = (typeof PRODUCT_LABEL_PAPERS)[number];
+
+/** Standard product label: the piece's short code as an ordinary barcode, which every scanner reads and a person can type.
+ * Choosing paper does not create another identity or mutate a saved job/template; jobs queued with the earlier design
+ * keep it. Explicit advanced layouts remain separate. */
+export function productLabelV1(paper: ProductLabelPaper, code: "piece_code" | "barcode" = "piece_code"): LabelLayout {
   const [widthMm, heightMm] = paper.split("x").map(Number);
-  const base = STARTER_TEMPLATES[0].layout;
-  const sx = widthMm / base.widthMm, sy = heightMm / base.heightMm;
-  return sanitizeLayout({ widthMm, heightMm, gapMm: base.gapMm, elements: base.elements.map(e => ({
-    ...e, x: e.x * sx, y: e.y * sy,
-    ...("w" in e ? { w: e.w * sx } : {}),
-    ...("h" in e ? { h: e.h * sy } : {}),
-    ...("fontSize" in e ? { fontSize: e.fontSize * Math.min(sx, sy) } : {}),
-  })) });
+  // `bar` is the barcode's width, sized so its thinnest bar is a whole number of printer dots and it sits in the middle.
+  const p = {
+    "38x25": { bar: 32, y: 4.8, h: 11.4, name: 2, small: 1.7, row: 17.4, sku: 20.9, edge: 2 },
+    "50x25": { bar: 32, y: 4.8, h: 11.4, name: 2.2, small: 1.8, row: 17.4, sku: 20.9, edge: 2.5 },
+    "50x30": { bar: 32, y: 5.8, h: 14, name: 2.4, small: 2, row: 21, sku: 25.4, edge: 2.5 },
+    "100x50": { bar: 78, y: 10, h: 22, name: 4, small: 3.2, row: 34, sku: 42, edge: 5 },
+  }[paper];
+  // An ordinary item barcode can be longer than a piece code, so it gets the whole width.
+  const wide = widthMm - 2 * p.edge, bar = code === "piece_code" ? p.bar : wide;
+  return sanitizeLayout({ widthMm, heightMm, gapMm: 3, elements: [
+    t("name", p.edge, 1.3, wide, p.name, "item_name", { bold: true, align: "center" }),
+    { id: "code", type: "barcode", x: (widthMm - bar) / 2, y: p.y, w: bar, h: p.h, field: code, symbology: "code128", showText: true },
+    t("size", p.edge, p.row, wide * 0.4, p.small, "size", { bold: true }),
+    t("colour", p.edge + wide * 0.4, p.row, wide * 0.6, p.small, "colour", { align: "right" }),
+    t("sku", p.edge, p.sku, wide, p.small, "sku", { align: "center" }),
+  ] });
 }
 
+/** Printers print a too-long line over itself or off the edge, so words are cut to the width they have. Codes are never cut. */
+export function fitLabelText(layout: LabelLayout, fields: Record<string, string>): Record<string, string> {
+  const coded = new Set(layout.elements.flatMap((e) => (e.type === "barcode" || e.type === "qr" ? [e.field] : [])));
+  const out = { ...fields };
+  for (const e of layout.elements) {
+    if (e.type !== "text" || e.field === "text" || coded.has(e.field) || !out[e.field]) continue;
+    const room = Math.max(3, Math.floor(e.w / (e.fontSize * (/[a-z]/.test(out[e.field]) ? 0.78 : 0.95))) - e.text.length);
+    if (out[e.field].length > room) out[e.field] = `${out[e.field].slice(0, room - 2).trimEnd()}..`;
+  }
+  return out;
+}
 // ---------------------------------------------------------------------------
 // EAN-13 (Code 128 and QR reuse lib/scannable-codes.ts)
 // ---------------------------------------------------------------------------

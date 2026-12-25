@@ -23,6 +23,9 @@ const CHANNEL_VALUE: Record<ChannelState, string> = {
   connected: "Connected",
   attention: "Needs attention",
 };
+/** Razorpay and Meta Ads stay out of the list until this server can connect them (founder, 25 December 2026).
+ * One that is already connected still shows, so it can be disconnected. */
+const offered = (state?: ChannelState | MetaState) => Boolean(state && state !== "unavailable");
 /** Connections directory, Figma 3051:72: one list, status on the right. */
 export function Connections() {
   const bridge = useMoreConnections();
@@ -66,17 +69,17 @@ export function Connections() {
               href="/more/integrations/zoho"
             />
           </section>
-          <section aria-label="Selling and payments">
-            <Heading>Selling and payments</Heading>
+          <section aria-label="Selling">
+            <Heading>{offered(razorpay?.state) ? "Selling and payments" : "Selling"}</Heading>
             <RecordRow title="Shopify" detail={shopify?.accountName || "Products, orders and stock"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />
-            <RecordRow title="Razorpay" detail={razorpay?.accountName || "Payments and settlements"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" />
+            {offered(razorpay?.state) ? <RecordRow title="Razorpay" detail={razorpay?.accountName || "Payments and settlements"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" /> : null}
           </section>
           <section aria-label="Shipping">
             <Heading>Shipping</Heading>
             <RecordRow title="Shiprocket" detail={shiprocket?.accountName || "Shipments and their status"} value={CHANNEL_VALUE[shiprocket?.state || "unavailable"]} href="/more/integrations/shiprocket" />
             <RecordRow title="Delhivery" detail={delhivery?.accountName || "Shipment tracking"} value={CHANNEL_VALUE[delhivery?.state || "unavailable"]} href="/more/integrations/delhivery" />
           </section>
-          <section aria-label="Marketing">
+          {offered(meta?.state) ? <section aria-label="Marketing">
             <Heading>Marketing</Heading>
             <RecordRow
               title="Meta Ads"
@@ -84,7 +87,7 @@ export function Connections() {
               value={META_VALUE[meta?.state || "unavailable"]}
               href="/more/integrations/meta-ads"
             />
-          </section>
+          </section> : null}
         </>
       )}
     </MoreSurface>

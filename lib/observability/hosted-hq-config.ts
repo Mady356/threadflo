@@ -5,6 +5,9 @@ const merchantProjects = new Set([
   "sfspqwxkkurnajxywekc", // Merchant pilot staging
 ]);
 
+/** The merchant app's own projects. No HQ setting may ever point at one. */
+export const isMerchantProject = (ref: string) => merchantProjects.has(ref);
+
 const integrationProject = "ddteqtrpqmsmfklgbrov";
 const pilotOrigin = "https://threadflo-hq-pilot-satvaseekr.vercel.app";
 

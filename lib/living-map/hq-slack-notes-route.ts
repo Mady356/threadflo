@@ -6,6 +6,8 @@ import { slackConfig, type MatchItem, type SlackConfig } from "./hq-slack";
 import { gatewayModel, gatewayToken, gatewayUnderstand, notesApi, notesBodyLimit, slackFounders, type NoteItem, type NotesOptions, type SlackFounders,
   type SlackAnswer } from "./hq-slack-notes";
 import { pictureReader } from "./hq-picture";
+import { filesConfig, filesMissing, filesStorage } from "./hq-files-storage";
+import { slackFileReader, storeSlackFiles } from "./hq-files-slack";
 import { commandTask, pressed, type PlansDeps } from "./hq-slack-plans";
 import { announce, founderAccount, founderOf, kickCloud, workerDatabase, workerReply } from "./hq-worker-http";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
@@ -19,8 +21,9 @@ export const matchItems = (): MatchItem[] => componentRegistry().components.map(
 
 /** What tasks in Slack threads need from this request: the founders and their HQ accounts, the model, the deployed commit. */
 export function plansDeps(db: Pool, config: SlackConfig, founders: SlackFounders, oidc: string | null): PlansDeps {
-  const items = noteItems(), token = gatewayToken(process.env, oidc);
-  return { config, founders, items, match: matchItems(), send: notesApi(config), pin: { repository, baseline: componentRegistry().revision },
+  const items = noteItems(), token = gatewayToken(process.env, oidc), bucket = filesConfig();
+  return { config, founders, items, match: matchItems(), send: notesApi(config),
+    files: input => storeSlackFiles(db, input, { config, storage: bucket && filesStorage(bucket), missing: filesMissing(), read: slackFileReader(config), match: matchItems() }), pin: { repository, baseline: componentRegistry().revision },
     understand: token ? gatewayUnderstand({ token, model: gatewayModel(), items, founders: [...founders.values()], today: new Date().toISOString().slice(0, 10) }) : null,
     account: founderAccount, label: founderOf, tell: notice => announce(db, notice), cloud: Boolean(cloudConfig()), picture: pictureReader(config).check };
 }
