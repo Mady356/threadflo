@@ -103,6 +103,8 @@ export const SUITES = [
   { name: 'agents-listing-health', area: 'Online listing health: ranked fix list from a Shopify products export', cmd: npm('test:agents:listing-health'), script: 'test:agents:listing-health' },
   { name: 'agents-review-digest', area: 'Customer review themes, trend and routed handoffs', cmd: npm('test:agents:review-digest'), script: 'test:agents:review-digest' },
   { name: 'agents-marketplace-payout-audit', area: 'Marketplace settlement report audit against its own columns and the shop order list', cmd: npm('test:agents:marketplace-payout-audit'), script: 'test:agents:marketplace-payout-audit' },
+  { name: 'agents-money-position', area: 'Where is my money: position statement from any one bucket, never a profit figure', cmd: npm('test:agents:money-position'), script: 'test:agents:money-position' },
+  { name: 'agents-occasion-list', area: 'Occasion call list for staff: consent, do-not-contact, cadence not forecast', cmd: npm('test:agents:occasion-list'), script: 'test:agents:occasion-list' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

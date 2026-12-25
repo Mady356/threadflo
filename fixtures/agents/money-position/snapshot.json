@@ -1,0 +1,215 @@
+{
+  "note": "Synthetic. Every id, party and amount is invented for tests. Amounts are integer paise.",
+  "asOf": "2026-12-24",
+  "scope": "fixture-shop-anjuman",
+  "stock": {
+    "asOf": "2026-12-24",
+    "source": { "kind": "export", "label": "stock-list.csv" },
+    "rows": [
+      {
+        "id": "S1",
+        "quantity": 4,
+        "unitCostPaise": 250000,
+        "receivedOn": "2026-12-10"
+      },
+      {
+        "id": "S2",
+        "quantity": 10,
+        "unitCostPaise": 80000,
+        "receivedOn": "2026-10-01"
+      },
+      {
+        "id": "S3",
+        "quantity": 2,
+        "unitCostPaise": 1200000,
+        "receivedOn": "2026-05-01"
+      },
+      {
+        "id": "S4",
+        "quantity": 6,
+        "unitCostPaise": null,
+        "receivedOn": "2026-11-20"
+      },
+      {
+        "id": "S5",
+        "quantity": 12.5,
+        "unitCostPaise": 40000,
+        "receivedOn": null
+      }
+    ]
+  },
+  "withKarigars": {
+    "asOf": "2026-12-23",
+    "source": { "kind": "typed", "label": "karigar register" },
+    "rows": [
+      {
+        "id": "K1",
+        "karigarId": "KAR-01",
+        "givenQuantity": 20,
+        "returnedQuantity": 12,
+        "unitCostPaise": 60000,
+        "givenOn": "2026-11-15"
+      },
+      {
+        "id": "K2",
+        "karigarId": "KAR-02",
+        "givenQuantity": 5,
+        "returnedQuantity": 5,
+        "unitCostPaise": 70000,
+        "givenOn": "2026-11-01"
+      },
+      {
+        "id": "K3",
+        "karigarId": "KAR-02",
+        "givenQuantity": 10,
+        "returnedQuantity": null,
+        "unitCostPaise": 90000,
+        "givenOn": "2026-12-01"
+      },
+      {
+        "id": "K4",
+        "karigarId": "KAR-03",
+        "givenQuantity": 3,
+        "returnedQuantity": 4,
+        "unitCostPaise": 50000,
+        "givenOn": "2026-12-05"
+      }
+    ]
+  },
+  "outOnApproval": {
+    "asOf": "2026-12-24",
+    "source": { "kind": "typed", "label": "approval book" },
+    "rows": [
+      {
+        "id": "A1",
+        "partyId": "BUY-07",
+        "kind": "approval",
+        "quantity": 3,
+        "unitCostPaise": 400000,
+        "tagPricePaise": 650000,
+        "sentOn": "2026-12-18"
+      },
+      {
+        "id": "A2",
+        "partyId": "SHOP-02",
+        "kind": "consignment",
+        "quantity": 5,
+        "unitCostPaise": 150000,
+        "tagPricePaise": null,
+        "sentOn": "2026-09-01"
+      }
+    ]
+  },
+  "receivables": {
+    "asOf": "2026-12-24",
+    "source": { "kind": "export", "label": "outstanding.xlsx" },
+    "rows": [
+      {
+        "id": "R1",
+        "buyerId": "BUY-01",
+        "amountPaise": 3000000,
+        "invoicedOn": "2026-12-01"
+      },
+      {
+        "id": "R2",
+        "buyerId": "BUY-02",
+        "amountPaise": 1250000,
+        "invoicedOn": "2026-09-10"
+      },
+      {
+        "id": "R3",
+        "buyerId": "BUY-01",
+        "amountPaise": 500000,
+        "invoicedOn": "2026-03-01"
+      }
+    ]
+  },
+  "codNotRemitted": {
+    "asOf": "2026-12-22",
+    "source": { "kind": "file", "label": "courier-cod.csv" },
+    "rows": [
+      {
+        "id": "C1",
+        "courierId": "COURIER-A",
+        "amountPaise": 199900,
+        "deliveredOn": "2026-12-15"
+      },
+      {
+        "id": "C2",
+        "courierId": "COURIER-A",
+        "lowPaise": 240000,
+        "highPaise": 249900,
+        "deliveredOn": "2026-12-18"
+      },
+      { "id": "C3", "courierId": "COURIER-B", "deliveredOn": "2026-12-20" }
+    ]
+  },
+  "advancesPaid": {
+    "asOf": "2026-12-24",
+    "source": { "kind": "typed" },
+    "rows": [
+      {
+        "id": "AD1",
+        "partyId": "SUP-01",
+        "partyKind": "supplier",
+        "amountPaise": 1000000,
+        "paidOn": "2026-12-05"
+      },
+      {
+        "id": "AD2",
+        "partyId": "KAR-01",
+        "partyKind": "karigar",
+        "amountPaise": 150000,
+        "paidOn": "2026-11-28"
+      }
+    ]
+  },
+  "payables": {
+    "asOf": "2026-12-24",
+    "source": { "kind": "export", "label": "supplier-bills.csv" },
+    "rows": [
+      {
+        "id": "P1",
+        "supplierId": "SUP-01",
+        "amountPaise": 2000000,
+        "dueOn": "2026-12-10"
+      },
+      {
+        "id": "P2",
+        "supplierId": "SUP-02",
+        "amountPaise": 900000,
+        "dueOn": "2026-12-29"
+      },
+      {
+        "id": "P3",
+        "supplierId": "SUP-03",
+        "amountPaise": 600000,
+        "dueOn": "2027-02-15"
+      },
+      {
+        "id": "P4",
+        "supplierId": "SUP-02",
+        "amountPaise": 300000,
+        "dueOn": null
+      }
+    ]
+  },
+  "customerAdvances": {
+    "asOf": "2026-12-24",
+    "source": { "kind": "typed" },
+    "rows": [
+      {
+        "id": "CA1",
+        "customerId": "CUST-11",
+        "amountPaise": 500000,
+        "receivedOn": "2026-12-12"
+      },
+      {
+        "id": "CA2",
+        "customerId": "CUST-12",
+        "amountPaise": 250000,
+        "receivedOn": "2026-12-20"
+      }
+    ]
+  }
+}
