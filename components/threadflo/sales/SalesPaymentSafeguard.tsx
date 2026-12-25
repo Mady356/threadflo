@@ -70,7 +70,7 @@ export function SalesPaymentSafeguard({
         <p className="order-fulfilment-status" data-attention>Not sure if it was saved</p>
         <div className="tf-review-value">
           <span>Payment</span>
-          <strong>{original || "Check original request"}</strong>
+          <strong>{(original || "Not known").replace(/ \d{4}$/, "")}</strong>
         </div>
         <p className="checkout-note">
           We could not confirm this payment was saved. Check before recording

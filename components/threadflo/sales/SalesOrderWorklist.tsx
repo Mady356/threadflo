@@ -83,7 +83,7 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
         {grouped?<h3 className="tf-list-group-heading">{group.title}</h3>:null}
         {group.orders.map(order=>{const late=orderDaysLate(order);return(
         <DirectoryRecord key={order.id} className={"so-order-row"+(late>0?" tf-attention":"")} name={order.customer.name}
-          detail={[order.reference,grouped?orderRowSummary(order,summaries[order.id]):orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production'),grouped&&order.neededBy?`needed ${shortDate(order.neededBy)}`:"",grouped&&late>0?`${late} ${late===1?"day":"days"} late`:""].filter(Boolean).join(" · ")}
+          detail={[order.reference,grouped?orderRowSummary(order,summaries[order.id]):orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production'),!serviceView&&order.neededBy&&(grouped||!late)?`needed ${shortDate(order.neededBy)}`:"",late>0?`${late} ${late===1?"day":"days"} late`:""].filter(Boolean).join(" · ")}
           value={group.title==="Ready to invoice"?"Invoice":undefined}
           href={`/sales/orders/fulfilment?id=${order.id}&entity=${entity}`} />
       );})}</div>:null)}

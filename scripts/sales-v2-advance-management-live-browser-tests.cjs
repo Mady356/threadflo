@@ -239,7 +239,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByRole("button", { name: "Manage advance", exact: true })
       .click();
     await page.getByRole("button", { name: /Refund advance/ }).click();
-    await page.getByLabel("Amount to refund", { exact: true }).fill("50");
+    await page.getByLabel("Refund amount", { exact: true }).fill("50");
     await page
       .getByRole("button", { name: "Confirm refund", exact: true })
       .click();

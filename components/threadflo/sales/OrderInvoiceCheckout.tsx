@@ -195,11 +195,12 @@ export function OrderInvoiceCheckout({
           ? combined && reviewing
             ? "Ready-made items"
             : "Ready-made pieces"
-          : (model.kind === "remaining" ? "Finished " : "") +
-            (originalNames.join(" + ") || "Custom pieces");
+          : model.kind === "remaining"
+            ? "Finished " + (originalNames.join(" + ") || "custom pieces").replace(/^./, (c) => c.toLowerCase())
+            : originalNames.join(" + ") || "Custom pieces";
       const detail = reviewing
         ? group.quantity +
-          (combined ? " pcs · exact barcodes" : " pcs")
+          " pcs"
         : combined
           ? group.description
           : group.quantity +

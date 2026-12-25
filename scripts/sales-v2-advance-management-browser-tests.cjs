@@ -581,7 +581,7 @@ function result(intent) {
         return;
       }
       await screen
-        .getByRole("button", { name: /Refund handling/ })
+        .getByRole("button", { name: /When/ })
         .click();
       await dialog()
         .getByRole("button", {
@@ -643,13 +643,13 @@ function result(intent) {
     assert.equal(posts.length, beforeChoice);
     await refund();
     await shot("ADV03", "Refund amount editable; no command before review.");
-    await screen.getByRole("button", { name: /Refund handling/ }).click();
+    await screen.getByRole("button", { name: /When/ }).click();
     await shot(
       "ADV04",
       "All four native handling methods; Close/Escape preserves form.",
     );
     await dialog()
-      .getByRole("button", { name: /^Record for later/ })
+      .getByRole("button", { name: /^Refund later/ })
       .click();
     await reviewForm();
     await shot("ADV05", "Refund due review explicitly has no cash payout.");
@@ -815,7 +815,7 @@ function result(intent) {
 
     await open();
     await refund();
-    await screen.getByLabel("Amount to refund").fill("400");
+    await screen.getByLabel("Refund amount").fill("400");
     await reviewForm();
     await confirm();
     assert.equal(state.remaining, 600);
@@ -905,19 +905,19 @@ function result(intent) {
 
     await open();
     await refund();
-    await screen.getByLabel("Amount to refund").fill("1000.001");
+    await screen.getByLabel("Refund amount").fill("1000.001");
     await expect(
       screen
         .locator(".advance-footer")
         .getByRole("button", { name: "Confirm refund" }),
     ).toBeDisabled();
-    await screen.getByLabel("Amount to refund").fill("0");
+    await screen.getByLabel("Refund amount").fill("0");
     await expect(
       screen
         .locator(".advance-footer")
         .getByRole("button", { name: "Confirm refund" }),
     ).toBeDisabled();
-    await screen.getByLabel("Amount to refund").fill("1000.50");
+    await screen.getByLabel("Refund amount").fill("1000.50");
     await expect(
       screen
         .locator(".advance-footer")

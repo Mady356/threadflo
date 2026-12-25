@@ -463,7 +463,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Review tax details", exact: true }),
+      page.getByRole("heading", { name: "Tax details", exact: true }),
     ).toBeVisible();
     await shot("actual-order-tax-guard");
     assert.deepEqual(f.record.document.payments, originalTaxDraft.payments);
@@ -476,7 +476,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review item tax details", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Review tax details", exact: true })
+      .getByRole("button", { name: "Tax details", exact: true })
       .click();
     await page.getByRole("button", { name: /Seller and supply state/ }).click();
     const gstEditor = page.getByRole("dialog", {

@@ -231,7 +231,7 @@ export function SalesCheckoutTaxException({
       data-figma-node="2956:29118"
     >
       <TaskHeader
-        title="Review tax details"
+        title="Tax details"
         context="Invoice not issued"
         onBack={back}
         backIcon="invoice"

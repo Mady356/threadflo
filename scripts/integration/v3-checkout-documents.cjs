@@ -153,7 +153,7 @@ exports.verify = async function verify({
     if (missingTax) {
       const ex = page.getByRole("region", { name: "Invoice needs details" });
       await expect(
-        ex.getByRole("heading", { name: "Review tax details" }),
+        ex.getByRole("heading", { name: "Tax details" }),
       ).toBeVisible();
       await expect(ex).toContainText("HSN or SAC not verified");
       await expect(

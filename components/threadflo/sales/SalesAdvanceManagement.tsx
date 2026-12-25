@@ -1205,7 +1205,7 @@ function AdvanceManagementWorkspace({
                         ? "Amount to transfer"
                         : mode === "payout"
                           ? "Amount paid"
-                          : "Amount to refund"
+                          : "Refund amount"
                     }
                     value={amount}
                     onChange={(v) => setAmount(String(v))}
@@ -1261,7 +1261,7 @@ function AdvanceManagementWorkspace({
                       <strong>
                         {mode === "transfer"
                           ? "To Sales Order"
-                          : "Refund handling"}
+                          : "When"}
                       </strong>
                       <small>
                         {mode === "transfer"
@@ -1269,7 +1269,7 @@ function AdvanceManagementWorkspace({
                             ? `${target.reference} · ${target.customerName}`
                             : "Choose Sales Order"
                           : handling === "later"
-                            ? "Record for later"
+                            ? "Refund later"
                             : `${methodLabel} · already ${handling === "Cash" ? "returned" : "sent"}`}
                       </small>
                     </span>
@@ -1452,7 +1452,7 @@ function AdvanceManagementWorkspace({
                       compact
                       title={
                         item === "later"
-                          ? "Record for later"
+                          ? "Refund later"
                           : item === "Bank transfer"
                             ? "Bank"
                             : item

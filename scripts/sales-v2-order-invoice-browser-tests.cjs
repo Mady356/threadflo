@@ -396,7 +396,7 @@ const canonical = {
     gate = new Promise((r) => (release = r));
     await page.goto(url);
     await expect(page.getByRole("status")).toHaveText(
-      "Opening original linked invoices…",
+      "Opening invoices…",
     );
     await shot("I31-loading-390", false);
     gate = null;
