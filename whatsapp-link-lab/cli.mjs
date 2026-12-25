@@ -2,7 +2,7 @@
 // link: link a phone by code and choose chats, then keep reading. run: keep reading later. report: counts for the project.
 // check: look for a marker that should not be there. unlink: remove the link and everything kept.
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { onlyCopy } from '../hq-whatsapp-mac/mac.mjs';
@@ -142,6 +142,35 @@ const commands = {
     await show({ data: () => gather(p.vault), file: (ref, id) => { const chat = chatOf(p.vault, ref); return chat ? photoOf(p.vault, chat, id) : null; }, mark: (k, ok, note) => mark(p.vault, k, ok, note), prefer: (k, best) => prefer(p.vault, k, best) });
   },
   async summary() { const p = await parts(); if (!p) return say('Not linked yet.'); const { summary } = await import('./read.mjs'); say(summary(p.vault)); },
+  async try() {
+    const path = process.argv[3];
+    if (!path) return say('Use: npm run try -- "/path/to/WhatsApp Chat with Kiran Fabrics.zip"\nOn the phone: open the chat > More > Export chat > Include media.');
+    const { keepExport, openExport, parse, senders } = await import('./export.mjs'), { Outbox } = await import('../hq-whatsapp-mac/vault.mjs');
+    const chat = openExport(path), messages = parse(chat.text), who = senders(messages);
+    say(`\n${chat.title}: ${messages.length} messages from ${who.length} people. No WhatsApp number is linked for this.\n`);
+    who.slice(0, 12).forEach((s, i) => say(`  ${i + 1}. ${s.name} (${s.count})`));
+    const me = who[Number(await ask('\nWhich number is you? ')) - 1]?.name;
+    if (!me) return say('That is not one of the numbers above.');
+    let ai = await key.get('ai-key');
+    if (!ai) { ai = await ask('AI key (from console.anthropic.com). It is saved on this computer: ', { hidden: true }); await key.set(ai, 'ai-key'); }
+    const voice = await key.get('voice-key'), voice2 = await key.get('voice2-key');
+    say(`\nUp to 500 of the newest messages, with their photos, go to the AI service to be read.${voice || voice2 ? ' Voice notes go to the voice services you gave a key for.' : ' Voice notes are skipped: run "npm run keys" to add a voice key.'}`);
+    say('The other people in this chat have not been asked. Use a work chat only.');
+    if ((await ask('Type yes to read it: ')).toLowerCase() !== 'yes') return say('Nothing was sent.');
+    // Its own folder and a key that is never stored: closing this window makes whatever is left unreadable.
+    const dir = join(home, `try-${randomBytes(4).toString('hex')}`);
+    mkdirSync(home, { recursive: true, mode: 0o700 });
+    const vault = new Vault(dir, randomBytes(32));
+    try {
+      const kept = keepExport({ vault, archive: new Outbox(vault), chat, messages, me });
+      if (kept.missing) say(`${kept.missing} photo(s) or voice note(s) are not in the export. Export again with "Include media" to read them.`);
+      const { claude, openai, sarvam } = await import('./ai.mjs'), { chatOf, gather, mark, photoOf, prefer, read, summary } = await import('./read.mjs');
+      const done = await read({ vault, ask: claude({ key: ai }), hear: { sarvam: voice ? sarvam({ key: voice }) : null, openai: voice2 ? openai({ key: voice2 }) : null }, limit: 500, log: say });
+      say(`\nRead ${done.messages} message(s) and drafted ${done.items} record(s).\n`);
+      await show({ data: () => gather(vault), file: (ref, id) => { const c = chatOf(vault, ref); return c ? photoOf(vault, c, id) : null; }, mark: (k, ok, note) => mark(vault, k, ok, note), prefer: (k, best) => prefer(vault, k, best) }, 47834);
+      say(`\n${summary(vault)}`);
+    } finally { vault.wipe(); rmSync(dir, { recursive: true, force: true }); say('\nEverything read from this export has been deleted here. The export file itself is still where you saved it.'); }
+  },
   async export() {
     const p = await parts();
     if (!p) return say('Not linked yet. Run "npm run link".');
@@ -183,5 +212,5 @@ const commands = {
   }),
 };
 
-if (!commands[command]) { say('Use: npm run link, start, report, check, keys, read, view, summary, export, open or unlink'); process.exit(1); }
+if (!commands[command]) { say('Use: npm run link, start, report, check, keys, read, view, summary, export, open, try or unlink'); process.exit(1); }
 commands[command]().then(() => process.exit(0), error => { say(`\n${error.message}`); process.exit(1); });

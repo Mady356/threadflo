@@ -16,6 +16,7 @@
     "read": "node cli.mjs read",
     "view": "node cli.mjs view",
     "summary": "node cli.mjs summary",
+    "try": "node cli.mjs try",
     "export": "node cli.mjs export",
     "open": "node cli.mjs open",
     "unlink": "node cli.mjs unlink",

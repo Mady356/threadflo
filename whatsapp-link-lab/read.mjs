@@ -36,6 +36,8 @@ const TOOL = { name: 'record_reading', description: 'Record the type of each new
       fields: { type: 'array', items: { type: 'object', required: ['label', 'value'], properties: { label: { type: 'string' }, value: { type: 'string' } } } },
       missing: { type: 'array', items: { type: 'string' } }, reply: { type: 'string' } } } } } } };
 
+/** From the first bytes, in base64. */
+const imageType = data => (data.startsWith('iVBOR') ? 'image/png' : data.startsWith('UklGR') ? 'image/webp' : 'image/jpeg');
 const BATCH = 30, CONTEXT = 6, PHOTOS = 6;
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\p{Cc}]+/gu, ' ').trim().slice(0, max) : '');
 export const VOICES = ['sarvam', 'openai'], BEST = ['sarvam', 'openai', 'both', 'neither'];
@@ -118,7 +120,7 @@ export async function read({ vault, ask, hear = null, limit = 400, log = () => {
       const photos = [], tags = {};
       for (const m of fresh) if (m.media === 'image' && photos.length < PHOTOS) { const data = photoOf(vault, chat, m.id); if (data) { tags[m.id] = photos.length + 1; photos.push(data); } }
       const content = [{ type: 'text', text: `${chat.endsWith('@g.us') ? 'A group chat.' : 'A one-to-one chat.'}\n\n${before.length ? `EARLIER (already read, for context only):\n${before.map(m => line(m, heard)).join('\n')}\n\n` : ''}NEW:\n${fresh.map(m => line(m, heard, tags[m.id])).join('\n')}` }];
-      photos.forEach((data, n) => content.push({ type: 'text', text: `Photo ${n + 1}:` }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } }));
+      photos.forEach((data, n) => content.push({ type: 'text', text: `Photo ${n + 1}:` }, { type: 'image', source: { type: 'base64', media_type: imageType(data), data } }));
       const { answer, tokens } = await ask({ system: SYSTEM, content, tool: TOOL });
       const got = accept(answer, fresh, new Set([...before, ...fresh].map(m => m.id)));
       Object.assign(r.types, got.types); r.items.push(...got.items);

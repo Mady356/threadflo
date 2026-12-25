@@ -71,6 +71,17 @@ npm run open -- "/path/to/Threadflo link test 2026-12-26.tflab"
 ```
 It opens in memory only and can be looked at, not changed. Delete the file from both Macs when the test ends.
 
+## Trying it on one exported chat, with nothing linked
+A shop can see what Threadflo would make of one chat without linking a number, so there is no risk to it.
+On the phone: open the chat > More > Export chat > Include media, and get the .zip onto this computer. Then:
+
+```
+npm run try -- "/path/to/WhatsApp Chat with Kiran Fabrics.zip"
+```
+
+It asks which sender is you, reads the newest 500 messages, and opens the same page. When you press Ctrl-C it prints
+the counts and deletes everything it read. The marks are not kept, so note the counts. PDFs in a chat are listed, not read.
+
 ## What it keeps, and where
 `~/Library/Application Support/Threadflo WhatsApp link test/` on a Mac, encrypted with a key in the Keychain. On
 Windows: `%APPDATA%\Threadflo WhatsApp link test\`, with keys in files only that Windows account can unlock.
