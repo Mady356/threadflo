@@ -105,6 +105,17 @@ async function issued(
     );
   return rows;
 }
+/** The short code printed on each piece's label, by its permanent code. */
+async function shortCodes(db: ReturnType<typeof createSupabaseAdminClient>, barcodes: string[]) {
+  const codes = new Map<string, string>();
+  for (let at = 0; at < barcodes.length; at += 200) {
+    const { data, error } = await db.from("piece_codes").select("code,barcode").in("barcode", barcodes.slice(at, at + 200));
+    if (error) throw new BridgeError("Could not read the pieces' label codes. No labels were queued. Try again.", 503);
+    for (const row of data) codes.set(row.barcode, row.code);
+  }
+  if (barcodes.some((barcode) => !codes.has(barcode))) throw new BridgeError("Some pieces have no label code yet. No labels were queued.", 409);
+  return codes;
+}
 export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
   const id = new URL(request.url).searchParams.get("purchase") || "",
     { actor, db, doc, lineIds } = await source(id);
@@ -175,6 +186,7 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
         (a, b) => order(a) - order(b) || a.barcode.localeCompare(b.barcode),
       )
     : eligible;
+  const codes = await shortCodes(db, displayed.map((unit) => unit.barcode));
   return {
     paper: settings.productLabelPaper,
     job: prior || null,
@@ -193,6 +205,7 @@ export const GET = bridgeRoute(async (ctx, _body, _params, request) => {
       return {
         id: u.id,
         barcode: u.barcode,
+        pieceCode: codes.get(u.barcode)!,
         name: line?.name || u.sku,
         code: line?.code || "",
         supplierCode: line?.supplierCode || "",
@@ -231,6 +244,7 @@ export const POST = bridgeRoute(async (ctx, body) => {
       "Choose exact issued pieces from this receipt batch. No labels were queued.",
       409,
     );
+  const codes = await shortCodes(db, selected.map((unit) => unit.barcode));
   const labels = selected
     .sort((a, b) => a.barcode.localeCompare(b.barcode))
     .map((u) => {
@@ -241,6 +255,7 @@ export const POST = bridgeRoute(async (ctx, body) => {
         copies: 1,
         fields: {
           barcode: u.barcode,
+          piece_code: codes.get(u.barcode)!,
           item_name: String(line?.name || "Item"),
           item_code: String(line?.code || ""),
           sku: String(line?.code || ""),

@@ -18,7 +18,7 @@ Five places, one top navigation:
   - **Technologies**: what Threadflo built and runs underneath.
   - **Integrations**: someone else's system that can break without a Threadflo change.
 - **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
-- **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
+- **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, documents and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)). Since 25 December 2026 HQ also stores files, sorted into categories, in a private bucket ([hq-files.md](hq-files.md)).
 - **Research** (23 December 2026): what the founders' Claude and ChatGPT chats settled, by topic. See [hq-research.md](hq-research.md).
 
 Vocabulary shown to founders: goal, note, work, decision.

@@ -928,10 +928,10 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
 
   const hold = settings.holdLabelsAbove > 0 && kind === "labels" && quantity > settings.holdLabelsAbove;
   if(input.productLabelPaper&&!PRODUCT_LABEL_PAPERS.includes(input.productLabelPaper))throw new BridgeError('Choose an approved label paper size.',400);
-  const standard = kind === "labels" && !input.templateId && (!input.templateKind || input.templateKind === "product") ? productLabelV1(input.productLabelPaper||settings.productLabelPaper) : null;
+  const standard = kind === "labels" && !input.templateId && (!input.templateKind || input.templateKind === "product") ? productLabelV1(input.productLabelPaper||settings.productLabelPaper, labels.every(row=>row.fields.piece_code)?"piece_code":"barcode") : null;
   const actualLayout=standard||(template?{widthMm:template.width_mm,heightMm:template.height_mm,gapMm:template.gap_mm,elements:template.elements}:null);
   if(input.expectedLayout!==undefined&&JSON.stringify(input.expectedLayout)!==JSON.stringify(actualLayout))throw new BridgeError('The label paper or layout changed after preview. Review it again before printing.',409,'label_layout_changed');
-  if(input.expectedLayout!==undefined&&actualLayout&&labels.some(row=>!labelIdentityFits(actualLayout,row.fields.barcode||'',printer.dpi)))throw new BridgeError('This paper is too small for the piece code. Choose wider paper in Printer / size and review again.',400,'label_identity_too_wide');
+  if(input.expectedLayout!==undefined&&actualLayout&&labels.some(row=>!labelIdentityFits(actualLayout,row.fields,printer.dpi)))throw new BridgeError('The piece barcode cannot be printed clearly on this paper. Choose wider paper in Printer / size and review again.',400,'label_identity_too_wide');
   const nudge = settings.labelNudge[printer.id];
   const requestedFrom = REQUESTED_FROM.has(input.requestedFrom as RequestedFrom) ? input.requestedFrom! : "threadflo_web";
   const first = labels[0].fields;
