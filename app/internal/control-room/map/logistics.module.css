@@ -82,6 +82,14 @@
 .list li[data-status="missing"] svg:first-child { color: var(--hq-warn); }
 .list li > button > svg:last-child { width: 16px; height: 16px; color: var(--hq-ink); }
 .page.page .plainButton { min-height: 0; display: block; margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+/* Documents: a stored file's Open, Edit and Delete, and the two ways to add one. */
+.rowActions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.page.page .rowActions button {
+  min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: var(--hq-accent); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.page.page .rowActions button:disabled { opacity: .56; cursor: default; }
+.page.page .rowActions .add { margin-top: 10px; }
+.list small.warnText { color: var(--hq-warn); }
 
 /* Every month */
 .payers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; }
