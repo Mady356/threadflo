@@ -62,10 +62,12 @@ export function Research({ snapshot, queue }: { snapshot: MapSnapshot; queue: Qu
   if (entry) return page(<Entry key={entry.id + entry.version} entry={entry} items={items} topics={topics} close={() => setOpen(null)} changed={() => { setOpen(null); reload(); }} />);
   if (question) return page(<QuestionPage key={question.id} question={question} snapshot={snapshot} model={Boolean(questions.view?.model)} close={() => setAsked(null)} keep={questions.keep} queue={queue}
     removed={() => { setAsked(null); questions.reload(); }} />);
-  return page(<List view={view} items={items} open={setOpen} add={() => setAdding(true)} top={<Questions view={questions.view} open={setAsked} keep={questions.keep} recaps={view.entries} openRecap={setOpen} />} />);
+  return page(<List view={view} items={items} open={setOpen} add={() => setAdding(true)} top={(chats, count) => <Questions view={questions.view} open={setAsked} keep={questions.keep} recaps={view.entries} openRecap={setOpen} chats={chats} chatCount={count} />} />);
 }
 
-function List({ view, items, open, add, top }: { view: ResearchView; items: Item[]; open: (id: string) => void; add: () => void; top: React.ReactNode }) {
+function List({ view, items, open, add, top }: { view: ResearchView; items: Item[]; open: (id: string) => void; add: () => void;
+  /** The questions and the tabs. Every chat is its "All chats" tab, so a chat is listed in one place at a time. */
+  top: (chats: React.ReactNode, count: number) => React.ReactNode }) {
   const [query, setQuery] = useState(""), [app, setApp] = useState(""), [item, setItem] = useState("");
   const { entries } = view, shown = filterEntries(entries, { query, app, item });
   const apps = [...new Set(entries.map(entry => entry.app))].sort(), used = items.filter(row => entries.some(entry => entry.component === row.id));
@@ -73,8 +75,7 @@ function List({ view, items, open, add, top }: { view: ResearchView; items: Item
   return <>
     <header className={work.head}><div><h1>Research</h1><p>Ask HQ what an idea would touch, and keep what your Claude and ChatGPT chats settled.</p></div>
       <button type="button" className={work.btn} data-primary disabled={view.state !== "ready"} onClick={add}><Glyph name="plus" />Add chats</button></header>
-    {top}
-    <h2 className={styles.from}>From your chats</h2>
+    {top(<>
     {view.state !== "ready" && <div className={work.calm} role="status"><strong>{view.state === "unstored" ? "Adding chats isn’t set up yet." : "HQ can’t reach its database right now."}</strong>
       <p>{view.state === "unstored" ? "HQ’s database is missing the Research tables (migration 014). What connected chats saved is shown below." : "Try again in a moment. Nothing was changed."}</p></div>}
     {entries.length > 0 && <>
@@ -99,6 +100,7 @@ function List({ view, items, open, add, top }: { view: ResearchView; items: Item
           <em className={work.tag} data-tone={entry.shared ? "accent" : "neutral"}>{entry.mine ? entry.shared ? "Shared" : "Only you" : "From " + chatName(entry.label)}</em></span>
       </button></li>)}</ul>
     </section>)}
+    </>, entries.length)}
   </>;
 }
 
