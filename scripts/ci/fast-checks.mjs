@@ -89,6 +89,7 @@ export const SUITES = [
   { name: 'payment-claims', area: 'Cash agent payment-claim matching', cmd: npm('test:agents:payment-claims'), script: 'test:agents:payment-claims' },
   { name: 'courier-bill-audit', area: 'Cash agent courier bill audit', cmd: npm('test:agents:courier-bill-audit'), script: 'test:agents:courier-bill-audit' },
   { name: 'courier-chooser', area: 'Order Operations courier chooser', cmd: npm('test:agents:courier-chooser'), script: 'test:agents:courier-chooser' },
+  { name: 'agent-network', area: 'Agent handoffs, abstention explainer and morning summary (build-for-review)', cmd: npm('test:agents:agent-network'), script: 'test:agents:agent-network' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];
