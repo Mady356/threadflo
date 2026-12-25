@@ -9,7 +9,7 @@ import { jobShip, shipText } from "./hq-ship";
 import type { VerdictSummary } from "./manifesto-verdict";
 
 /**
- * Today v2 (docs/architecture/hq-today.md): what waits on a founder and what runs now, worked out in the page from the
+ * Today (docs/architecture/hq-today.md): what waits on a founder and what runs now, worked out in the page from the
  * one founder API read the whole HQ already makes. Pure and safe in the browser. Only real data: every row comes from
  * a job, an event, a note, a Logistics entry, a setting or a verdict HQ holds. Nothing here starts or changes anything:
  * every action opens the place where a founder decides.
@@ -37,13 +37,6 @@ export type AttentionItem = {
 
 /** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
 export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "whatsapp", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
-const nouns: Record<AttentionKind, [string, string]> = {
-  stopped: ["stopped job", "stopped jobs"], tokens: ["subscription out of tokens", "subscriptions out of tokens"], stalled: ["stalled job", "stalled jobs"],
-  plan: ["plan to approve", "plans to approve"], mac: ["job waiting on a Mac", "jobs waiting on a Mac"], question: ["open question", "open questions"], whatsapp: ["WhatsApp chat", "WhatsApp chats"],
-  renewal: ["renewal", "renewals"], owner_only: ["one-person account", "one-person accounts"], vault: ["account missing from the vault", "accounts missing from the vault"],
-  setting: ["setting to fix", "settings to fix"], unfiled: ["unfiled note", "unfiled notes"], stale: ["rating out of date", "ratings out of date"],
-};
-
 /** A job that failed is shown for three days: the queue has no way to close a failed job. */
 export const stoppedWindowMs = 3 * 86_400_000;
 /** A job whose Mac has been silent this long is stalled on Today. A shorter silence shows in Running now. */
@@ -222,16 +215,25 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     .map(({ rank: _rank, ...item }) => item);
 }
 
-/** The number beside Today and in the tab title: every attention item, shown or folded. */
-export const attentionCount = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now = Date.now()) =>
-  data ? attentionItems(data, { ...defaultContext(now), revisionOf }).length : 0;
-
-/** "3 more, less urgent: 1 unfiled note, 1 rating out of date, 1 one-person account". */
-export function foldedSummary(rest: Pick<AttentionItem, "kind">[]) {
-  if (!rest.length) return "";
-  const counts = attentionOrder.map(kind => [kind, rest.filter(item => item.kind === kind).length] as const).filter(([, count]) => count > 0);
-  return rest.length + " more, less urgent: " + counts.map(([kind, count]) => count + " " + nouns[kind][count === 1 ? 0 : 1]).join(", ");
+/**
+ * Where each row lives since Today v3 (Figma frame 110). Today shows only what waits on a founder before work can go on;
+ * stopped jobs and spent subscriptions sit with Active work; Logistics rows are counted on the Logistics tab. Unfiled
+ * notes and out-of-date ratings are not on Today: a to-do note is already on a to-do list, a job draft is on Work,
+ * and a rating is on its item.
+ */
+export const waitingKinds: AttentionKind[] = ["stalled", "plan", "question", "whatsapp"];
+export const logisticsKinds: AttentionKind[] = ["renewal", "owner_only", "vault", "setting"];
+export function todayParts(items: AttentionItem[]) {
+  const of = (...kinds: AttentionKind[]) => items.filter(item => kinds.includes(item.kind));
+  return { waiting: of(...waitingKinds), stopped: of("stopped"), tokens: of("tokens"), logistics: of(...logisticsKinds) };
 }
+const partsOf = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now: number) =>
+  todayParts(data ? attentionItems(data, { ...defaultContext(now), revisionOf }) : []);
+/** The number beside Today and in the tab title: what waits on a founder. */
+export const attentionCount = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now = Date.now()) => partsOf(data, revisionOf, now).waiting.length;
+/** The number beside Logistics: renewals, accounts and settings to look at. */
+export const logisticsCount = (data: TodayData | null | undefined, now = Date.now()) => partsOf(data, () => undefined, now).logistics.length;
+
 /** "1 thing", "3 things". */
 export const thingCount = (count: number) => count === 1 ? "1 thing waits for you" : count + " things wait for you";
 
@@ -329,6 +331,18 @@ export function runningCards(data: TodayData, ctx: TodayContext = defaultContext
 }
 
 export type MacRow = { id: string; name: string; state: "busy" | "free" | "offline"; detail: string };
+/** Finished jobs whose draft pull request waits for a founder: the newest three of the last seven days. */
+export function reviewCards(data: TodayData, ctx: TodayContext = defaultContext()): RunningCard[] {
+  return data.jobs.filter(job => job.state === "awaiting_delivery" && !isJudgeJob(job) && !isStewardJob(job) && ctx.now - Date.parse(job.updatedAt) < 7 * 86_400_000
+      && jobDelivery(job)?.state === "opened" && !["merged", "closed", "replaced"].includes(jobShip(job)?.state ?? ""))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
+    .map(job => ({ goal: job.goal, title: ctx.titleOf(job), eyebrow: jobItem(job, ctx) ?? "HQ job", tag: "Ready to review", tone: "ok" as const, icon: "git-pull-request",
+      phase: null, fraction: null, line: "Draft pull request " + jobDelivery(job)!.number, elapsed: ctx.day(job.updatedAt), mac: macOf(data.devices, job.worker, job.proposedByName), agent: null, readOnly: false }));
+}
+
+/** "Mady’s Mac is busy · Advik’s Mac is free": the Macs in one line. */
+export const macLine = (rows: MacRow[]) => rows.map(row => row.name + " is " + row.state).join(" · ");
+
 /** Enrolled Macs for the strip under Running now: busy with how many jobs, free, or offline since when. */
 export function macRows(devices: WorkerDeviceView[], jobs: WorkerJobView[], now: number): MacRow[] {
   return devices.filter(device => !device.revokedAt).map(device => {

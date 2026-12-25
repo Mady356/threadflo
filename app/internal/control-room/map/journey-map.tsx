@@ -4,16 +4,17 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { JOURNEYS, journeyByComponent, type Journey } from "@/lib/living-map/journeys";
 import { mapRoute } from "@/lib/living-map/component-workspace";
-import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, logisticsUrl, researchUrl, connectUrl } from "./journey-model";
+import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, salesUrl, logisticsUrl, researchUrl, connectUrl } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import { SearchHq } from "./hq-search";
 import styles from "./journey-map.module.css";
 
 type Selection = ReturnType<typeof journeyState>;
-export type Place = "today" | "map" | "work" | "logistics" | "research" | "connect";
+export type Place = "today" | "sales" | "map" | "work" | "logistics" | "research" | "connect";
 const places = [
   ["today", "Today", "sun", todayUrl],
+  ["sales", "Sales", "store", salesUrl],
   ["map", "Map", "map", directoryUrl("modules")],
   ["work", "Work", "repeat-2", workUrl],
   ["logistics", "Logistics", "briefcase", logisticsUrl],
@@ -45,10 +46,12 @@ function Tools({ id }: { id?: string }) {
   </details>;
 }
 
-export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0 }: {
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0, logistics = 0 }: {
   selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
-  /** Things that need a founder: every row of Today's "Needs attention". Shown beside Today wherever the founder is in HQ. */
+  /** What waits on a founder: Today's "Waiting on you". Shown beside Today wherever the founder is in HQ. */
   waiting?: number;
+  /** Renewals, accounts and settings to look at. Shown beside Logistics. */
+  logistics?: number;
 }) {
   const founders = snapshot?.today?.founders ?? [];
   const map = place === "map";
@@ -85,7 +88,9 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
         <Link key={key} href={url} prefetch={false} aria-current={key === place ? "page" : undefined}>
           <Glyph name={icon} />{label}
           {key === "today" && waiting > 0 && <span className={styles.count} data-waiting={waiting}
-            aria-label={waiting === 1 ? "1 thing needs attention" : waiting + " things need attention"}>{waiting > 99 ? "99+" : waiting}</span>}
+            aria-label={waiting === 1 ? "1 thing waits on you" : waiting + " things wait on you"}>{waiting > 99 ? "99+" : waiting}</span>}
+          {key === "logistics" && logistics > 0 && <span className={styles.count} data-waiting={logistics}
+            aria-label={logistics === 1 ? "1 thing to look at" : logistics + " things to look at"}>{logistics > 99 ? "99+" : logistics}</span>}
         </Link>)}</nav>
       {fixture && <span className={styles.tag}>Sample data</span>}
       <div className={styles.aside}>

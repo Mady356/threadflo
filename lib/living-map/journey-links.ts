@@ -22,6 +22,24 @@ const labels: Record<string, string> = {
   more: "More home", inventory: "Stock", bridge: "Print queue", sync: "ERP sync",
 };
 
+const appFile = "https://embed.figma.com/proto/ecM1Kq4dgHe4s4uuesqtK7/Threadflo", proto = (frame: string) => "node-id=" + frame + "&starting-point-node-id=" + frame;
+const isFrame = (frame: string) => /^\d+-\d+$/.test(frame);
+/**
+ * The approved design as a prototype a founder can click through, starting at one frame, for an <iframe>. Figma shows
+ * it only to someone signed in to Figma who can open the file. Null for anything that is not a frame id.
+ * With HQ's Figma client id, Figma also tells the page which screen is showing (`design-screens.ts`).
+ */
+export const prototypeEmbed = (frame: string, client: string | null = null) => isFrame(frame) ? appFile + "?embed-host=threadflo-hq&" + proto(frame)
+  + "&footer=false&viewport-controls=false&device-frame=false&scaling=scale-down&content-scaling=fixed" + (client ? "&client-id=" + client : "") : null;
+/**
+ * The client id of HQ's app at Figma, from NEXT_PUBLIC_THREADFLO_HQ_FIGMA_CLIENT_ID. It is not a secret: Figma sends
+ * screen changes only to the origins a founder listed for that app. Null when unset or not in the shape of one.
+ */
+export const figmaClient = (value: string | undefined = process.env.NEXT_PUBLIC_THREADFLO_HQ_FIGMA_CLIENT_ID) =>
+  value && /^[A-Za-z0-9_-]{8,64}$/.test(value) ? value : null;
+/** The same prototype in Figma itself, in a new tab. */
+export const prototypeOpen = (frame: string) => isFrame(frame) ? appFile.replace("embed.figma.com", "www.figma.com") + "?" + proto(frame) + "&scaling=scale-down" : null;
+
 // Some architecture and scanner frames have a canonical Figma link only.
 export function hasJourneyPreview(id: string) {
   return /^\d+-\d+$/.test(id) && Object.hasOwn(frameTitles, id.replace("-", ":"));

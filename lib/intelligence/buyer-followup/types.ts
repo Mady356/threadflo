@@ -3,7 +3,8 @@
 export type WholesaleBuyer = {
   id: string;
   name: string;
-  kind: "boutique" | "retailer" | "other";
+  /** "customer" is a shopper with a due date, not a trade buyer: the wording leaves out business talk. */
+  kind: "boutique" | "retailer" | "other" | "customer";
   contactName?: string | null;
   /** Source fields; never copied into output. */
   phone?: string | null;

@@ -165,9 +165,9 @@ function buildItem(
       title: cleanText(p.title, 70).text,
       code: code ?? "Code not recorded",
       details,
-      price: `${formatPaise(tp.pricePaise)} / piece`,
+      price: `${formatPaise(tp.pricePaise)} / piece${req.pricesIncludeGst ? ", with GST" : ""}`,
       pricePaise: tp.pricePaise,
-      moq: moqValid ? `MOQ ${tp.moq} ${unit}` : "MOQ on request",
+      moq: moqValid ? `MOQ ${tp.moq} ${unit}` : "Smallest order: ask us",
       pack: tp.pack ? cleanText(tp.pack.label, 40).text || null : null,
       variants: lines,
     },
@@ -308,7 +308,7 @@ export function planCatalogue(
     businessName,
     contactLine: cleanText(branding.contactLine, 120, false).text,
     gstin,
-    note: "Prices are per piece for trade buyers. Stock and terms are confirmed when you place the order.",
+    note: `Prices are per piece for trade buyers${req.pricesIncludeGst ? " and include GST" : ""}. Stock and terms are confirmed when you place the order.`,
   });
   if (!items.length) caveats.push("No products qualify for this catalogue.");
 

@@ -11,6 +11,8 @@ export type Bootstrap = {
   activeEntityId: string;
   /** Server-side switches. `ask` is true only when the server has Ask switched on. */
   flags?: { ask?: boolean };
+  /** Branches where the in-app checks are switched on. Absent means none. */
+  checksOn?: string[];
 };
 type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void; refresh: () => void };
 const Context = createContext<Value | null>(null);

@@ -1,0 +1,4 @@
+.tf-check-reason { min-height: 61px; }
+.tf-check-reason dt { min-width: 0; font: 500 14px/20px var(--tf-font); overflow-wrap: anywhere; }
+.tf-check-reason dt small { display: block; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-check-reason dd { flex: none; }

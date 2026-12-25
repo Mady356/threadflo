@@ -615,6 +615,10 @@ export async function founderControl(db: Pool, founder: string, input: Json) {
       else if (job.waiting || ["queued", "paused", "stalled", "awaiting_delivery"].includes(job.state)) {
         await set("state='cancelled', stalled_at=NULL, control=NULL, control_by=$2", founder);
       } else throw new WorkerError("invalid_transition");
+    } else if (action === "dismiss") {
+      // A stopped job has nothing left to run. A founder who has seen why puts it away: it keeps its reason and its history.
+      if (job.state !== "failed") throw new WorkerError("invalid_transition");
+      await set("state='cancelled', control=NULL, control_by=$2", founder);
     } else if (action === "open_pull_request") {
       // A founder asks for the draft pull request of a finished build job. Only the Mac that built it has the patches.
       const before = jobDelivery(job);
