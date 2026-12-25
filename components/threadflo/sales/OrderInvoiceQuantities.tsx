@@ -263,7 +263,7 @@ export function OrderInvoiceQuantities({
         {loading ? <p role="status">Checking stock…</p> : null}
         {more && loadMore ? (
           <Button disabled={loading || busy} onClick={loadMore}>
-            Load more eligible pieces
+            Load more pieces
           </Button>
         ) : null}
         {!loading && !available ? (

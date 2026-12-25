@@ -125,7 +125,7 @@ export function FulfilmentStockConflict({
     };
     return (
       <section
-        className="sales-v2-fulfilment sales-v2-piece-task sales-v2-stock-conflict sales-v3-reserve sales-v3-reservation-conflict"
+        className="sales-v2-fulfilment sales-v2-piece-task sales-v3-exact sales-v2-stock-conflict sales-v3-reserve sales-v3-reservation-conflict"
         data-figma-node="2957:29760"
       >
         <TaskHeader

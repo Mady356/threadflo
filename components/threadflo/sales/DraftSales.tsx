@@ -137,7 +137,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
               `${count} pcs`,
               row.localOnly ? "On this device" : "", savedTime(row.updated_at).replace(/^Saved (?=\d)/,"")
             ].filter(Boolean).join(" · ")}/>
-            <span className="tf-directory-value">{money(visitTotals(visit).net)}</span>
+            <span className="tf-directory-value">{money(visitTotals(visit).net)}</span><img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" />
           </button>
         </article>;
       })}

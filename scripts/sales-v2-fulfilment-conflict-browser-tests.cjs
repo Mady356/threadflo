@@ -352,7 +352,7 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(posts.length, 1);
     await expect(screen.locator(".sales-v2-exact-mark").nth(1)).toHaveText("!");
     await expect(
-      screen.getByText("Unavailable · select an alternative", { exact: true }),
+      screen.getByText("No longer available · choose another", { exact: true }),
     ).toBeVisible();
     await expect(
       screen.getByRole("button", { name: "Choose pieces" }),
@@ -369,9 +369,6 @@ fs.mkdirSync(out, { recursive: true });
       .filter({ hasText: "TF-REPLACEMENT" })
       .click();
     await select.getByRole("button", { name: "Hold" }).click();
-    await page
-      .getByRole("button", { name: "Confirm reservation", exact: true })
-      .click();
     await expect(
       page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
@@ -651,7 +648,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Scan exact barcode", exact: true })
       .click();
     const scanner = page.getByRole("dialog", {
-      name: "Scan item or enter code",
+      name: "Scan for Sales",
       exact: true,
     });
     await expect(scanner).toBeVisible();
