@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import registry from "../docs/implementation/2026-11-27-v3/parity/state-registry.json";
 import { JOURNEYS, journeyParents } from "../lib/living-map/journeys";
-import { hasJourneyPreview, journeyFrames, journeyPullRequests, nextCheck, prototypeEmbed, prototypeOpen } from "../lib/living-map/journey-links";
+import { figmaClient, hasJourneyPreview, journeyFrames, journeyPullRequests, nextCheck, prototypeEmbed, prototypeOpen } from "../lib/living-map/journey-links";
+import { screenBelongs, screenCount, screenItem } from "../lib/living-map/design-screens";
 
 const visible = new Set(Object.values(JOURNEYS).map(entry => entry.componentId).filter(Boolean));
 
@@ -97,4 +98,21 @@ test("a design opens as a prototype that starts at the item's own frame, and not
   assert.match(embed, /footer=false&viewport-controls=false&device-frame=false&scaling=scale-down&content-scaling=fixed$/);
   assert.equal(prototypeOpen("2931-22227"), "https://www.figma.com/proto/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22227&starting-point-node-id=2931-22227&scaling=scale-down");
   for (const bad of ["", "2931:22227", "2931-22227&x=1", "https://example.com", "a-b"]) assert.deepEqual([prototypeEmbed(bad), prototypeOpen(bad)], [null, null]);
+  // HQ's client id at Figma is added only when it looks like one.
+  assert.match(prototypeEmbed("2931-22227", figmaClient("AbCd1234efGH"))!, /&content-scaling=fixed&client-id=AbCd1234efGH$/);
+  for (const bad of [undefined, "", "short", "has space 12345", "x&client-id=1234567"]) assert.equal(figmaClient(bad), null);
+});
+
+test("a screen of the prototype leads to its own Map item, else to the item that lists it, else to its module", () => {
+  const item = (node: unknown) => screenItem(node)?.componentId ?? null;
+  // An item's own frame, in either spelling of the id.
+  assert.deepEqual([item("2931:22227"), item("2931-22227"), item("2956:26634")], ["module:purchase", "module:purchase", "workflow:sales.sale"]);
+  // The Sales home is also the Sell feature's screen. On either page it is that page's own, so nothing points away.
+  assert.deepEqual([screenBelongs("2956:26634", "module:sales"), screenBelongs("2956-26634", "workflow:sales.sale"), screenBelongs("2956:26634", "module:purchase"), screenBelongs("2956:26634", "nothing:here")], [true, true, false, false]);
+  // A frame three items name as theirs belongs to the feature, not to its step or model.
+  assert.equal(item("2873:90094"), "workflow:purchase.new");
+  // A screen no item names falls to the module whose approved section holds it.
+  assert.equal(item("2931:22299"), "module:purchase");
+  assert.ok(screenCount() > 500);
+  for (const unknown of ["1:2", "", "javascript:1", null, 7, "2931:22227 x"]) assert.equal(item(unknown), null);
 });

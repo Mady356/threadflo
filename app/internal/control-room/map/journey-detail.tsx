@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, X } from "lucide-react";
 import { atlas, childrenOf, ROOT_ID } from "@/lib/living-map/atlas";
 import { JOURNEYS, journeyByComponent, journeyReferences, type Journey } from "@/lib/living-map/journeys";
-import { hasJourneyPreview, journeyFrames, nextCheck, prototypeEmbed, prototypeOpen } from "@/lib/living-map/journey-links";
+import { figmaClient, hasJourneyPreview, journeyFrames, nextCheck, prototypeEmbed, prototypeOpen } from "@/lib/living-map/journey-links";
+import { screenBelongs, screenItem } from "@/lib/living-map/design-screens";
 import { journeyEvidence } from "@/lib/living-map/journey-evidence";
 import { mapHref, mapRoute, type Component } from "@/lib/living-map/component-workspace";
 import { itemGoal } from "@/lib/living-map/directory-items";
@@ -75,12 +76,33 @@ function Gallery({ frames, selected, select }: { frames: Frames; selected?: numb
 /**
  * The item's approved design as a prototype to click through (Figma page 13, frame 111). Figma shows it only to someone
  * signed in to Figma in this browser who can open the file, so the saved picture of every screen stays one click away.
+ *
+ * When HQ's Figma client id is set, Figma tells this page which screen is showing. A screen that belongs to another
+ * item gets one line under the prototype that leads to that item's page. The page itself never changes under a click.
  */
-function Prototype({ frames, name, picture }: { frames: Frames; name: string; picture: (index: number) => void }) {
+function Prototype({ frames, name, picture, component, visible }: { frames: Frames; name: string; picture: (index: number) => void; component: string; visible: ReadonlySet<string> }) {
   const [at, setAt] = useState(0);
   const [round, setRound] = useState(0);
+  const [shown, setShown] = useState<string | null>(null);
+  const [signIn, setSignIn] = useState(false);
+  const view = useRef<HTMLIFrameElement>(null);
   const frame = frames[Math.min(at, frames.length - 1)];
-  const embed = frame && prototypeEmbed(frame.id);
+  const embed = frame && prototypeEmbed(frame.id, figmaClient());
+  useEffect(() => {
+    // Only Figma's own window inside this frame is believed, and only for which screen it shows.
+    function hear(event: MessageEvent) {
+      if (event.origin !== "https://www.figma.com" || !view.current || event.source !== view.current.contentWindow) return;
+      const message = event.data as { type?: unknown; data?: { presentedNodeId?: unknown } } | null;
+      if (message?.type === "LOGIN_SCREEN_SHOWN") setSignIn(true);
+      else if (message?.type === "INITIAL_LOAD") setSignIn(false);
+      else if (message?.type === "PRESENTED_NODE_CHANGED" && typeof message.data?.presentedNodeId === "string" && screenItem(message.data.presentedNodeId)) setShown(message.data.presentedNodeId);
+    }
+    window.addEventListener("message", hear);
+    return () => window.removeEventListener("message", hear);
+  }, []);
+  useEffect(() => { setShown(null); setSignIn(false); }, [frame?.id, round]);
+  const there = shown && !screenBelongs(shown, component) ? screenItem(shown) : null;
+  const elsewhere = there && there.componentId !== component && visible.has(there.componentId) ? there : null;
   return <section className={styles.design} aria-label="Design">
     <div className={styles.heading}><h2>Design</h2>
       {frame && <a className={styles.text} href={prototypeOpen(frame.id) ?? frame.href} target="_blank" rel="noreferrer">Open in Figma <Glyph name="arrow-up-right" /></a>}</div>
@@ -89,10 +111,13 @@ function Prototype({ frames, name, picture }: { frames: Frames; name: string; pi
         {frames.map((design, index) => <button key={design.id} type="button" aria-pressed={index === at} data-frame={design.id} onClick={() => setAt(index)}>{design.label}</button>)}
       </div>}
       <div className={styles.device}>
-        {embed ? <iframe key={frame.id + round} src={embed} title={"Design of " + frame.title + ", to click through"} loading="lazy" allowFullScreen referrerPolicy="no-referrer" />
+        {embed ? <iframe ref={view} key={frame.id + round} src={embed} title={"Design of " + frame.title + ", to click through"} loading="lazy" allowFullScreen referrerPolicy="no-referrer" />
           : <Preview frame={frame} full />}
       </div>
-      <p className={styles.muted}>Click through it as in the app. If it stays empty, sign in to Figma in this browser.</p>
+      {elsewhere && <p className={styles.follow} role="status"><span>You’re on <strong>{elsewhere.name}</strong></span>
+        <Link href={detailUrl(elsewhere)} prefetch={false}>Open its page <Glyph name="chevron-right" /></Link></p>}
+      <p className={styles.muted}>{signIn ? "Figma is asking you to sign in. Sign in there with an account that can open the Threadflo design file."
+        : "Click through it as in the app. If it stays empty, sign in to Figma in this browser."}</p>
       <div className={styles.links}>
         <button type="button" className={styles.text} onClick={() => setRound(value => value + 1)}>Start again</button>
         <button type="button" className={styles.text} onClick={() => picture(Math.min(at, frames.length - 1))}>See it as a picture</button>
@@ -255,7 +280,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
 
       <div hidden={page !== null}>
         <div className={styles.top}>
-          <Prototype frames={frames} name={entry.name} picture={open} />
+          <Prototype key={id} frames={frames} name={entry.name} picture={open} component={id} visible={visible} />
           <div className={styles.readme}>
             {/* An integration shows its connection status before its rating. */}
             {manifesto ? <ManifestoSection manifesto={manifesto} verdict={verdict} title="Readme">
