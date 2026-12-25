@@ -42,10 +42,11 @@ function remembered(key: string): ImportIdentity | null {
 
 const count = (amount: number, name: string) => amount + " " + name + (amount === 1 ? "" : "s");
 
-export function ListImport({ entity, actor, canImport, children }: {
+export function ListImport({ entity, actor, canImport, vyapar = false, children }: {
   entity: string;
   actor: string;
   canImport: { items: boolean; supplier: boolean; customer: boolean };
+  vyapar?: boolean;
   children: ReactNode;
 }) {
   const key = "threadflo:merchant-import:" + actor + ":" + entity;
@@ -137,6 +138,7 @@ export function ListImport({ entity, actor, canImport, children }: {
     <Screen title="Import / export" back="/more/settings" detail>
       <section className="tf-stack">
         <h2 className="tf-eyebrow">Import</h2>
+        {vyapar ? <NavigationRow title="From Vyapar" detail="Items, customers and suppliers from a backup" href="/more/import-export/vyapar" /> : null}
         <div className="tf-fields">
           <Field label="Import list" value={kind} options={Object.entries(masterLists).map(([value, list]) => ({ value, label: list.label }))}
             onChange={value => { if (isMasterKind(String(value))) { setKind(String(value) as MasterKind); setMessage(""); } }} />
