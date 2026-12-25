@@ -8,6 +8,12 @@ import { answerSlackEvent, linkedGoals, mentionsIn, readSlackEvent, screenSlackN
   slackPermalink, slackVariables, textLimit, verifySlackSignature, type MatchItem, type SlackConfig } from "../lib/living-map/hq-slack";
 import { isUnfiled, readSlackView, slackBoundary, slackFiledText, slackPlain, slackStateText } from "../lib/living-map/hq-slack-view";
 import { slackNotice, type NoticeJob, type WorkerNotice } from "../lib/living-map/hq-notify";
+import { slackFileLimits, slackFileReader, storeSlackFiles, type SlackFileRead, type StoreDeps } from "../lib/living-map/hq-files-slack";
+import { forgetFilesStored } from "../lib/living-map/hq-files";
+import { StorageFailure, type FilesStorage } from "../lib/living-map/hq-files-storage";
+import { fileLimits, slackCategory, slackTitle, storeRequest } from "../lib/living-map/hq-files-view";
+import { pictureLimits, pictureReader } from "../lib/living-map/hq-picture";
+import { heardMessage, plainWords, type PlansDeps } from "../lib/living-map/hq-slack-plans";
 
 // Offline. No database, no network and no real Slack: every secret here is made for the test and thrown away, and
 // Slack's Web API is a local fake.
@@ -286,4 +292,265 @@ test("no Slack secret or address is written in the code; the setup guide names e
   const migration = readFileSync(new URL("../supabase/hq/005_slack.sql", import.meta.url), "utf8");
   assert.ok(!/\b(drop table|alter table threadflo_hq\.(worker|push|ledger)|truncate|delete from)\b/i.test(migration));
   assert.equal([...migration.matchAll(/create table (?!if not exists)/gi)].length, 0);
+});
+
+// ------------------------------------------------------------------ "Store this" (docs/architecture/hq-files.md)
+
+test("store or save after the mention stores the files; any other words are a task, as before", () => {
+  const bot = "U0HQBOT";
+  const asked = (text: string) => storeRequest(plainWords(text, bot))?.rest ?? null;
+  assert.equal(asked("<@U0HQBOT> store Meera Textiles bill for November"), "Meera Textiles bill for November");
+  assert.equal(asked("<@U0HQBOT> Save this: karigar slip, Lakshmi"), "karigar slip, Lakshmi");
+  assert.equal(asked("<@U0HQBOT>   STORE these"), "");
+  assert.equal(asked("<@U0HQBOT> save"), "");
+  assert.equal(asked("<@U0HQBOT> save: pitch deck v3"), "pitch deck v3");
+  assert.equal(asked("store it under company <@U0HQBOT>"), "under company");
+  for (const text of ["<@U0HQBOT> this button is cut off", "<@U0HQBOT>", "<@U0HQBOT> please store this", "<@U0HQBOT> stored bills look wrong", "<@U0HQBOT> files are missing on the purchase screen",
+    "<@U0HQBOT> keeper list is empty", "<@U0HQBOT> file a bug: the total is wrong", "<@U0HQBOT> keep the button blue", "<@U0HQBOT> saves fail on the sales screen", "<@U0HQBOT> fix the store page", "<@U0HQBOT> file-upload button is broken", "<@U0HQBOT> cloud: store the report"]) {
+    assert.equal(asked(text), null, text);
+  }
+  // The files of a signed message: Slack's ids only, each once, kept by Slack itself, twenty at most.
+  const event = (files: unknown) => readSlackEvent(message({ subtype: "file_share", text: "<@U0HQBOT> store", files }), config) as { fileIds?: string[]; files: boolean };
+  assert.deepEqual(event([{ id: "F0BILLNOV01", name: "x.pdf", url_private: "https://files.slack.com/x" }, { id: "F0BILLNOV01" }, { id: "F0SLIP00002" }]).fileIds, ["F0BILLNOV01", "F0SLIP00002"]);
+  assert.deepEqual(Object.keys(event([{ id: "F0BILLNOV01", name: "x.pdf", url_private: "https://files.slack.com/x" }])).filter(key => /file/i.test(key)).sort(), ["fileIds", "files"]);
+  assert.equal(event([{ id: "F0DRIVE0001", is_external: true }, { id: "not an id" }, "F0BILLNOV01", null]).fileIds, undefined);
+  assert.equal(event(Array.from({ length: 30 }, (_value, index) => ({ id: "F0MANY" + String(index).padStart(4, "0") }))).fileIds!.length, 20);
+  assert.equal((readSlackEvent(message({ text: "hello" }), config) as { fileIds?: string[] }).fileIds, undefined);
+});
+
+test("the category comes from the message: one named outright wins, else everyday words, else Other", () => {
+  for (const [words, category] of [
+    ["Meera Textiles bill for November", "supplier-bills"], ["invoice from the zari supplier", "supplier-bills"], ["purchase order to Meera Textiles", "supplier-bills"],
+    ["sales invoice 114", "sales-documents"], ["Diwali sale summary", "sales-documents"], ["order from Ananya Boutique", "sales-documents"],
+    ["karigar slip, Lakshmi", "job-work"], ["job work bill for embroidery", "job-work"], ["dyeing slips", "job-work"],
+    ["photo of the new lehenga", "product-photos"], ["product pictures", "product-photos"],
+    ["stock register, October", "stock-reports"], ["month end report", "stock-reports"],
+    ["pitch deck v3", "pitch"], ["investor update", "pitch"],
+    ["screenshot of the purchase screen", "screens"], ["figma export", "screens"], ["new design for the bill print", "supplier-bills"], ["home screen design", "screens"],
+    ["shop visit notes", "merchant-notes"], ["questionnaire answers", "merchant-notes"], ["user research", "merchant-notes"],
+    ["founders agreement", "company"], ["GST registration", "company"], ["legal opinion", "company"],
+    ["", "other"], ["the thing from yesterday", "other"], ["billing address list", "other"],
+    // Named outright: the id, the full name, or one word after as, under, in or category.
+    ["Meera Textiles bill under company", "company"], ["sales invoice as other", "other"], ["photo in pitch", "pitch"], ["this bill, category: stock-reports", "stock-reports"],
+    ["supplier bill in Company and legal", "company"], ["karigar slip merchant-notes", "merchant-notes"], ["the pitch deck under Screenshots and designs", "screens"],
+    ["invoice as Sales invoices and orders", "sales-documents"], ["the other bill", "supplier-bills"], ["company registration", "company"],
+  ] as const) assert.equal(slackCategory(words), category, words);
+  // The title: the founder's words, else the file's name; with several files the name is added. Never one that looks like a secret.
+  assert.equal(slackTitle("Meera Textiles bill for November", "scan0012.pdf", false), "Meera Textiles bill for November");
+  assert.equal(slackTitle("Meera Textiles bills", "nov_page_1.pdf", true), "Meera Textiles bills · nov page 1");
+  assert.equal(slackTitle("", "karigar_slip_lakshmi.jpg", false), "karigar slip lakshmi");
+  assert.equal(slackTitle("", "IMG_4821.jpg", true), "IMG 4821");
+  assert.equal(slackTitle("", randomBytes(16).toString("hex") + ".pdf", false), "File from Slack");
+  assert.equal(slackTitle("the November bills", randomBytes(16).toString("hex") + ".pdf", true), "the November bills");
+  const long = slackTitle("x".repeat(300), "a.pdf", true);
+  assert.ok(long.length <= fileLimits.title, String(long.length));
+});
+
+const founder = randomUUID();
+const mapItems: MatchItem[] = [{ id: "module:purchase", names: ["Purchase", "Purchase Orders"] }];
+const pdf = (size = 2048) => Buffer.concat([Buffer.from("%PDF-1.7 made up "), Buffer.alloc(Math.max(0, size - 17), 0x20)]);
+function bucket() {
+  const kept = new Map<string, Buffer>(), rows: Record<string, unknown>[] = [];
+  const db = { async query(sql: string, params: unknown[] = []) {
+    if (sql.includes("to_regclass")) return { rows: [{ found: true }], rowCount: 1 };
+    if (sql.includes("WHERE slack_file=$1")) return { rows: [], rowCount: rows.some(row => row.slackFile === params[0]) ? 1 : 0 };
+    if (sql.includes("INSERT INTO threadflo_hq.files")) {
+      const [id, category, title, component, name, mime, bytes, sha256, path, slackFile, permalink, by] = params;
+      if (rows.some(row => row.slackFile === slackFile)) return { rows: [], rowCount: 0 };
+      rows.push({ id, category, title, component, name, mime, bytes, sha256, path, slackFile, permalink, by });
+      return { rows: [], rowCount: 1 };
+    }
+    throw new Error("the fake database does not know this");
+  } } as unknown as Pool;
+  const storage: FilesStorage = { signUpload: async () => { throw new Error("not for Slack"); }, info: async () => null, signDownload: async () => { throw new Error("not for Slack"); },
+    upload: async (path, bytes) => { kept.set(path, Buffer.from(bytes)); }, remove: async path => { kept.delete(path); } };
+  return { db, storage, kept, rows };
+}
+const reading = (files: Record<string, { name: string; type?: string; bytes: Buffer } | { problem: "scope" | "unavailable" | "too_big" | "empty"; name?: string }>) => {
+  const asked: string[] = [];
+  const read: SlackFileRead = async file => { asked.push(file); return files[file] ?? { problem: "unavailable" }; };
+  return { read, asked };
+};
+const storeDeps = (over: Partial<StoreDeps>): StoreDeps => ({ config, storage: null, missing: [], read: async () => ({ problem: "unavailable" }), match: mapItems, ...over });
+
+test("HQ stores each file of a store message once, under one category, and says so in one reply", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const { db, storage, kept, rows } = bucket();
+  const { read, asked } = reading({ F0BILLNOV01: { name: "meera_nov.pdf", type: "application/pdf", bytes: pdf() }, F0SLIP00002: { name: "IMG_4821.jpg", type: "image/jpeg", bytes: pdf(900) },
+    F0HUGE00003: { problem: "too_big", name: "all-bills.zip" }, F0PAGE00004: { name: "export.html", type: "text/html", bytes: pdf(300) } });
+  const input = { files: ["F0BILLNOV01", "F0SLIP00002", "F0HUGE00003", "F0PAGE00004", "F0BILLNOV01"], rest: "Meera Textiles bills for module:purchase", founder, ts: "1766311200.000100" };
+  const first = await storeSlackFiles(db, input, storeDeps({ storage, read }));
+  assert.equal(first.stored, 3);
+  assert.deepEqual(asked, ["F0BILLNOV01", "F0SLIP00002", "F0HUGE00003", "F0PAGE00004"]);
+  assert.deepEqual(rows.map(row => [row.category, row.title, row.name, row.mime, row.bytes, row.component, row.slackFile, row.by, row.permalink]), [
+    ["supplier-bills", "Meera Textiles bills for module:purchase · meera nov", "meera_nov.pdf", "application/pdf", 2048, "module:purchase", "F0BILLNOV01", founder, slackPermalink(config.channel, input.ts)],
+    // A camera's name looks like a password to the screen: the title is kept as its name. An HTML page is plain bytes.
+    ["supplier-bills", "Meera Textiles bills for module:purchase · IMG 4821", "Meera Textiles bills for module:purchase · IMG 4821.jpg", "image/jpeg", 900, "module:purchase", "F0SLIP00002", founder, slackPermalink(config.channel, input.ts)],
+    ["supplier-bills", "Meera Textiles bills for module:purchase · export", "export.html", "application/octet-stream", 300, "module:purchase", "F0PAGE00004", founder, slackPermalink(config.channel, input.ts)]]);
+  for (const row of rows) {
+    assert.match(String(row.path), new RegExp(`^supplier-bills/\\d{4}/${row.id}-[A-Za-z0-9._-]+$`));
+    assert.match(String(row.sha256), /^[0-9a-f]{64}$/);
+    assert.ok(kept.has(String(row.path)));
+  }
+  assert.equal(kept.size, 3);
+  assert.equal(first.text, ["Stored 3 files in HQ under *Supplier bills*:", "• “Meera Textiles bills for module:purchase · meera nov” (meera_nov.pdf, 2 KB)",
+    "• “Meera Textiles bills for module:purchase · IMG 4821” (Meera Textiles bills for module:purchase · IMG 4821.jpg, 900 bytes)",
+    "• “Meera Textiles bills for module:purchase · export” (export.html, 300 bytes)", "Not stored:", "• all-bills.zip: it is larger than 50 MB. HQ stores files up to 50 MB.",
+    `<${origin}/internal/control-room/map?area=logistics#logistics-documents|Open Documents in HQ>`].join("\n"));
+
+  // The same message again (a retried event that slipped through, or the same files re-shared): nothing is read or stored twice.
+  asked.length = 0;
+  const again = await storeSlackFiles(db, { ...input, files: ["F0BILLNOV01", "F0SLIP00002"] }, storeDeps({ storage, read }));
+  assert.deepEqual([again.stored, asked, rows.length, kept.size], [0, [], 3, 3]);
+  assert.equal(again.text, "HQ stored nothing.\n• One file: it is already in HQ.\n• One file: it is already in HQ.");
+  // Two requests at the same moment: the database keeps one row, and the loser's bytes are removed.
+  const race = bucket();
+  const racing = { ...race.db, query: async (sql: string, params?: unknown[]) => sql.includes("WHERE slack_file=$1") ? { rows: [], rowCount: 0 }
+    : (race.db as unknown as { query: (sql: string, params?: unknown[]) => Promise<unknown> }).query(sql, params) } as unknown as Pool;
+  const one = { ...input, files: ["F0BILLNOV01"] };
+  assert.equal((await storeSlackFiles(racing, one, storeDeps({ storage: race.storage, read }))).stored, 1);
+  const lost = await storeSlackFiles(racing, one, storeDeps({ storage: race.storage, read }));
+  assert.deepEqual([lost.stored, race.rows.length, race.kept.size], [0, 1, 1]);
+  assert.match(lost.text, /already in HQ/);
+
+  // One file, in plain words.
+  const single = bucket();
+  const alone = await storeSlackFiles(single.db, { files: ["F0BILLNOV01"], rest: "", founder, ts: input.ts }, storeDeps({ storage: single.storage, read }));
+  assert.equal(alone.text, `Stored in HQ under *Other*: “meera nov” (meera_nov.pdf, 2 KB).\n<${origin}/internal/control-room/map?area=logistics#logistics-documents|Open Documents in HQ>`);
+});
+
+test("at most ten files a message; a file that cannot be stored is named with the reason; nothing is stored before HQ is set up", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const errors = console.error; console.error = () => undefined; t.after(() => { console.error = errors; });
+  const ids = Array.from({ length: 13 }, (_value, index) => "F0PAGE" + String(index).padStart(5, "0"));
+  const all = Object.fromEntries(ids.map((id, index) => [id, { name: `page ${index + 1}.pdf`, bytes: pdf(100 + index) }]));
+  const many = bucket(), { read, asked } = reading(all);
+  const result = await storeSlackFiles(many.db, { files: ids, rest: "stock register", founder, ts: "1766311200.000100" }, storeDeps({ storage: many.storage, read }));
+  assert.deepEqual([result.stored, asked.length, many.rows.length, many.kept.size], [10, 10, 10, 10]);
+  assert.deepEqual(asked, ids.slice(0, 10));
+  assert.match(result.text, /^Stored 10 files in HQ under \*Stock registers and reports\*:/);
+  assert.match(result.text, /HQ stores at most 10 files from one message, so it left out 3\. Post them in another message\./);
+
+  // Each reason, in words. A name that looks like a secret is not repeated in Slack.
+  const mixed = bucket(), secretName = "Hunter2024!.pdf";
+  const failing: FilesStorage = { ...mixed.storage, upload: async path => { if (path.includes("broken")) throw new StorageFailure("answer"); } };
+  const outcome = await storeSlackFiles(mixed.db, { files: ["F0SCOPE0001", "F0GONE00002", "F0EMPTY0003", "F0BROKEN004", "F0SECRET005", "F0FINE00006"], rest: "", founder, ts: "1766311200.000100" },
+    storeDeps({ storage: failing, read: reading({ F0SCOPE0001: { problem: "scope" }, F0EMPTY0003: { problem: "empty", name: "blank.pdf" }, F0BROKEN004: { name: "broken.pdf", bytes: pdf() },
+      F0SECRET005: { problem: "too_big", name: secretName }, F0FINE00006: { name: "a <b> & c.pdf", bytes: pdf(64) } }).read }));
+  assert.equal(outcome.stored, 1);
+  assert.deepEqual(outcome.text.split("\n"), ["Stored in HQ under *Other*: “a &lt;b&gt; &amp; c” (a &lt;b&gt; &amp; c.pdf, 64 bytes).", "Not stored:",
+    "• One file: HQ isn’t allowed to open files in Slack yet. In the Slack app’s settings, under OAuth & Permissions, add the bot scope files:read and reinstall the app.",
+    "• One file: HQ couldn’t open it in Slack. Post it again.", "• blank.pdf: it is empty.", "• broken.pdf: HQ couldn’t reach its file storage. Post it again in a moment.",
+    "• One file: it is larger than 50 MB. HQ stores files up to 50 MB.", `<${origin}/internal/control-room/map?area=logistics#logistics-documents|Open Documents in HQ>`]);
+  assert.ok(!outcome.text.includes("Hunter"));
+  assert.deepEqual([mixed.rows.length, mixed.kept.size], [1, 0]);
+
+  // Out of time: what HQ did not get to is said, and nothing is half stored.
+  const slow = bucket();
+  let clock = 0;
+  const late = await storeSlackFiles(slow.db, { files: ids.slice(0, 3), rest: "", founder, ts: "1766311200.000100" },
+    storeDeps({ storage: slow.storage, read: async file => { clock += 30_000; return all[file]; }, now: () => clock }));
+  assert.deepEqual([late.stored, slow.rows.length, slow.kept.size], [2, 2, 2]);
+  assert.match(late.text, /• One file: HQ ran out of time before it got to it\. Post it again on its own\./);
+  assert.equal(slackFileLimits.budgetMs, 45_000);
+
+  // Not set up: says exactly what is missing; Slack is not asked for anything.
+  const unset = bucket(), never = reading(all);
+  assert.deepEqual(await storeSlackFiles(unset.db, { files: ids, rest: "", founder, ts: "1766311200.000100" }, storeDeps({ storage: null, missing: ["THREADFLO_HQ_FILES_URL", "THREADFLO_HQ_FILES_KEY"], read: never.read })),
+    { stored: 0, text: "File storage isn’t set up on this HQ yet: the settings THREADFLO_HQ_FILES_URL and THREADFLO_HQ_FILES_KEY are missing or not in the right shape. Nothing was stored." });
+  forgetFilesStored();
+  const bare = { query: async () => ({ rows: [{ found: false }], rowCount: 1 }) } as unknown as Pool;
+  assert.deepEqual(await storeSlackFiles(bare, { files: ids, rest: "", founder, ts: "1766311200.000100" }, storeDeps({ storage: unset.storage, read: never.read })),
+    { stored: 0, text: "File storage isn’t set up on this HQ yet: its database is missing the files table (migration 018). Nothing was stored." });
+  assert.deepEqual([never.asked, unset.rows, unset.kept.size], [[], [], 0]);
+});
+
+test("HQ reads a file from Slack with the bot token, from Slack's two addresses only, and only when it is what Slack says it is", async () => {
+  const bytes = pdf(4096), signal = () => AbortSignal.timeout(5000);
+  const info = (over: Record<string, unknown> = {}) => ({ ok: true, file: { id: "F0BILLNOV01", name: "meera_nov.pdf", title: "Meera", mimetype: "application/pdf", size: bytes.length, mode: "hosted",
+    channels: [config.channel], url_private: "https://files.slack.com/files-pri/T0-F0/meera_nov.pdf", url_private_download: "https://files.slack.com/files-pri/T0-F0/download/meera_nov.pdf", ...over } });
+  const slack = (answer: unknown, file: () => Response = () => new Response(bytes, { status: 200 })) => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const send = (async (url: RequestInfo | URL, init?: RequestInit) => { calls.push({ url: String(url), init: init! }); return String(url).startsWith("https://slack.com/api/") ? Response.json(answer) : file(); }) as typeof fetch;
+    return { calls, read: slackFileReader(config, { send }) };
+  };
+  const good = slack(info());
+  const found = await good.read("F0BILLNOV01", signal());
+  assert.ok("bytes" in found && found.bytes.equals(bytes));
+  assert.deepEqual("bytes" in found && [found.name, found.type], ["meera_nov.pdf", "application/pdf"]);
+  assert.deepEqual(good.calls.map(call => [call.url, call.init.method ?? "GET", call.init.redirect]), [["https://slack.com/api/files.info", "POST", "error"],
+    ["https://files.slack.com/files-pri/T0-F0/download/meera_nov.pdf", "GET", "manual"]]);
+  for (const call of good.calls) assert.equal((call.init.headers as Record<string, string>).authorization, "Bearer " + config.token);
+  assert.equal(good.calls[0].init.body, "file=F0BILLNOV01");
+
+  const problem = async (answer: unknown, file?: () => Response, id = "F0BILLNOV01") => { const made = slack(answer, file); const result = await made.read(id, signal()); return ["problem" in result ? result.problem : "read", made.calls.length]; };
+  // Refused before the token goes anywhere but slack.com.
+  assert.deepEqual(await problem(info(), undefined, "not a file"), ["unavailable", 0]);
+  assert.deepEqual(await problem({ ok: false, error: "missing_scope" }), ["scope", 1]);
+  assert.deepEqual(await problem({ ok: false, error: "file_not_found" }), ["unavailable", 1]);
+  assert.deepEqual(await problem(info({ id: "F0SOMEONE99" })), ["unavailable", 1]);
+  assert.deepEqual(await problem(info({ is_external: true })), ["unavailable", 1]);
+  assert.deepEqual(await problem(info({ mode: "snippet" })), ["unavailable", 1]);
+  assert.deepEqual(await problem(info({ channels: ["C0OTHER123"] })), ["unavailable", 1]);
+  assert.deepEqual(await problem(info({ size: fileLimits.bytes + 1 })), ["too_big", 1]);
+  assert.deepEqual(await problem(info({ size: 0 })), ["empty", 1]);
+  for (const address of ["https://files.slack.com.example.test/x", "http://files.slack.com/x", "https://slack-files.com/x", "https://user:pass@files.slack.com/x", "https://files.slack.com:8443/x", undefined]) {
+    assert.deepEqual(await problem(info({ url_private: address, url_private_download: address })), ["unavailable", 1], String(address));
+  }
+  // A redirect (Slack's sign-in page) is not followed, and a page of another size is never stored as the file.
+  assert.deepEqual(await problem(info(), () => new Response(null, { status: 302, headers: { location: "https://example.test/signin" } })), ["unavailable", 2]);
+  assert.deepEqual(await problem(info(), () => new Response("<html>Sign in to Slack</html>", { status: 200 })), ["unavailable", 2]);
+  assert.deepEqual(await problem(info(), () => new Response(null, { status: 404 })), ["unavailable", 2]);
+  // A file shared into the channel counts; the picture path for a job is as strict as it was.
+  assert.deepEqual(await problem(info({ channels: [], shares: { public: { [config.channel]: [{ ts: "1766311200.000100" }] } } })), ["read", 2]);
+  assert.equal(pictureLimits.bytes, 3_000_000);
+  const picture = pictureReader(config, { send: (async () => Response.json(info())) as unknown as typeof fetch });
+  assert.equal(await picture.check("F0BILLNOV01"), "picture_unsupported");
+});
+
+test("in the channel: a founder's store message stores and starts nothing; the same files with other words are a task as before", async t => {
+  forgetFilesStored(); t.after(forgetFilesStored);
+  const bot = "U0HQBOT", said: string[] = [], stored: { files: string[]; rest: string; founder: string; ts: string }[] = [], queries: string[] = [];
+  // A database with none of HQ's tables: the task path stops at its first question, which is enough to see which path was taken.
+  const db = { query: async (sql: string) => { queries.push(sql); return { rows: [{ found: null }], rowCount: 1 }; } } as unknown as Pool;
+  const deps = { config, founders: new Map([["U0MADY", "mady"], ["U0ADVIK", "advik"], ["U0NEWHIRE", "zoya"]]), items: [], match: mapItems, understand: null, pin: { repository: "threadflo", baseline: null },
+    send: async (_method: string, body: Record<string, unknown>) => { said.push(String(body.text)); return { ok: true, ts: "1766311300.000100" }; },
+    account: (label: string) => label === "zoya" ? null : founder, label: () => "mady", tell: () => undefined,
+    files: async (input: { files: string[]; rest: string; founder: string; ts: string }) => { stored.push(input); return { text: "Stored in HQ under *Supplier bills*." }; } } as unknown as PlansDeps;
+  const heard = (text: string, over: Record<string, unknown> = {}) => {
+    const event = readSlackEvent(message({ subtype: "file_share", text, files: [{ id: "F0BILLNOV01", mimetype: "application/pdf", mode: "hosted" }, { id: "F0SLIP00002", mimetype: "application/pdf", mode: "hosted" }], ...over },
+      { authorizations: [{ is_bot: true, user_id: bot }] }), config);
+    assert.equal(event.kind, "message");
+    return heardMessage(db, event as Extract<typeof event, { kind: "message" }>, deps);
+  };
+  assert.equal(await heard(`<@${bot}> store Meera Textiles bill for November`), "files");
+  assert.deepEqual(stored, [{ files: ["F0BILLNOV01", "F0SLIP00002"], rest: "Meera Textiles bill for November", founder, ts: "1766311200.000100" }]);
+  assert.deepEqual(said, ["Stored in HQ under *Supplier bills*."]);
+  // A reply in a thread, and a picture: stored all the same, never read as a picture for a job.
+  assert.equal(await heard(`<@${bot}> save`, { thread_ts: "1766311100.000200", files: [{ id: "F0PHOTO0003", mimetype: "image/gif", mode: "hosted" }] }), "files");
+  assert.deepEqual([stored.length, stored[1].files, stored[1].rest, said.length], [2, ["F0PHOTO0003"], "", 2]);
+
+  // Not a store message: HQ's file storage is never called, and the message goes down the task path it always took.
+  const before = { stored: stored.length, queries: queries.length };
+  said.length = 0;
+  assert.equal(await heard(`<@${bot}> the bill print cuts off the GSTIN, fix it`), "unstored");
+  assert.deepEqual(said, ["HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)."]);
+  assert.equal(await heard("store Meera Textiles bill for November"), "ignored");
+  assert.equal(await heard(`<@${bot}> store Meera Textiles bill`, { files: undefined, subtype: undefined }), "unstored");
+  assert.equal(stored.length, before.stored);
+  assert.ok(queries.length > before.queries);
+  // Only a founder, only with an HQ account, and never with a secret in the words.
+  said.length = 0;
+  assert.equal(await heard(`<@${bot}> store this`, { user: "U0SOMEONE" }), "refused");
+  assert.equal(await heard(`<@${bot}> store this`, { user: "U0NEWHIRE" }), "refused");
+  assert.equal(await heard(`<@${bot}> store the bill, portal key ghp_${"a".repeat(36)}`), "private");
+  assert.equal(stored.length, before.stored);
+  assert.match(said[0], /only the founders can give HQ work/);
+  assert.match(said[1], /can’t store files for you from Slack.*Nothing was stored\./);
+  assert.match(said[2], /HQ did nothing with it/);
+  // Without file storage wired in, HQ says so and still starts no task.
+  said.length = 0;
+  assert.equal(await heardMessage(db, readSlackEvent(message({ subtype: "file_share", text: `<@${bot}> save`, files: [{ id: "F0BILLNOV01" }] }, { authorizations: [{ is_bot: true, user_id: bot }] }), config) as never,
+    { ...deps, files: undefined }), "files_unset");
+  assert.deepEqual(said, ["File storage isn’t set up on this HQ yet. Nothing was stored."]);
 });

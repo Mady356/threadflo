@@ -12,6 +12,7 @@ import {
 import { settingGroups, settingHint } from "@/lib/living-map/hq-logistics-settings";
 import { connectUrl } from "./journey-model";
 import { macsUrl, Tag, type Queue } from "./hq-work";
+import { Documents, FilePanel, useFiles, type FileEditing } from "./logistics-files";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import base from "./overview.module.css";
@@ -22,6 +23,7 @@ import styles from "./logistics.module.css";
  * Logistics, HQ's fourth place (Figma page 13, frames 80 Logistics, 81 Add or edit an account, 82 Empty state).
  * Accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, people and documents, house
  * rules. HQ never stores a secret, and works out every status itself. See docs/architecture/hq-logistics.md.
+ * Documents lists links and the files HQ stores (logistics-files.tsx, docs/architecture/hq-files.md).
  */
 
 const endpoint = "/api/internal/hq-worker/logistics";
@@ -81,12 +83,19 @@ type Editing = { kind: LogisticsKind; entry: AccountView | CostView | ContactVie
 export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
   const load = useLogistics(founder, snapshot);
+  const files = useFiles(founder, snapshot);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [fileEditing, setFileEditing] = useState<FileEditing | null>(null);
   const close = useCallback(() => setEditing(null), []);
+  const closeFile = useCallback(() => setFileEditing(null), []);
   if (!founder) return <div className={base.surface}><div className={base.body}><p role="status">Sign in as a founder to see Logistics.</p></div></div>;
   const data = load.data;
-  const open = (next: Editing) => setEditing(next);
+  // One side panel at a time.
+  const open = (next: Editing) => { setFileEditing(null); setEditing(next); };
+  const openFile = (next: FileEditing) => { setEditing(null); setFileEditing(next); };
   const saved = () => { setEditing(null); load.reload(); };
+  const savedFile = () => { setFileEditing(null); files.reload(); };
+  const who = (id: string) => editor(snapshot, id);
 
   if (load.status === "loading") return <div className={base.surface}><div className={base.body}><p role="status">Loading Logistics…</p></div></div>;
   if (!data) return <div className={`${base.surface} ${work.hq}`}><div className={base.body}>
@@ -97,23 +106,24 @@ export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Q
     </div>
   </div></div>;
 
-  const empty = data.state !== "ready" || !(data.accounts.length || data.costs.length || data.contacts.length || data.documents.length || data.rules.length);
+  const empty = data.state !== "ready" || !(data.accounts.length || data.costs.length || data.contacts.length || data.documents.length || data.rules.length ||
+    files.data?.files.length);
   const editable = data.state === "ready";
-  return <div className={`${base.surface} ${work.hq} ${styles.page}`} data-panel={Boolean(editing) || undefined}>
-    {empty ? <EmptyState data={data} open={open} />
+  return <div className={`${base.surface} ${work.hq} ${styles.page}`} data-panel={Boolean(editing || fileEditing) || undefined}>
+    {empty ? <EmptyState data={data} open={open} upload={files.data?.state === "ready" ? () => openFile({ kind: "upload" }) : undefined} />
       : <>
         <header className={`${work.head} ${styles.full}`}>
           <div><h1>Logistics</h1><p>Accounts, money, keys and contacts that keep Threadflo running.</p></div>
           <button type="button" className={work.btn} data-primary onClick={() => open({ kind: "account", entry: null })}><Glyph name="plus" />Add account</button>
         </header>
-        {!editing && <Vault className={styles.full} />}
-        <Accounts data={data} compact={Boolean(editing)} selected={editing?.kind === "account" ? editing.entry?.id : undefined}
+        {!editing && !fileEditing && <Vault className={styles.full} />}
+        <Accounts data={data} compact={Boolean(editing || fileEditing)} selected={editing?.kind === "account" ? editing.entry?.id : undefined}
           open={entry => open({ kind: "account", entry })} />
       </>}
     <div className={base.body}>
       {!empty && <Money data={data} open={open} />}
       <Settings settings={data.settings} />
-      {!empty && <Contacts data={data} open={open} />}
+      {!empty && <Contacts data={data} open={open} files={files} who={who} openFile={openFile} />}
     </div>
     <aside className={base.rail}>
       <Devices queue={queue} />
@@ -125,6 +135,7 @@ export function Logistics({ snapshot, queue }: { snapshot: MapSnapshot; queue: Q
       {editable && !empty && <Rules rules={data.rules} open={open} />}
     </aside>
     {editing && <Panel key={(editing.entry?.id ?? "new") + editing.kind} editing={editing} data={data} snapshot={snapshot} close={close} saved={saved} />}
+    {fileEditing && <FilePanel key={fileEditing.kind === "file" ? fileEditing.entry.id + String(Boolean(fileEditing.confirm)) : "upload"} editing={fileEditing} who={who} close={closeFile} saved={savedFile} />}
   </div>;
 }
 
@@ -135,7 +146,7 @@ function Vault({ className = "" }: { className?: string }) {
 
 // ---------------------------------------------------------------- Empty state (frame 82)
 
-function EmptyState({ data, open }: { data: LogisticsView; open: (next: Editing) => void }) {
+function EmptyState({ data, open, upload }: { data: LogisticsView; open: (next: Editing) => void; upload?: () => void }) {
   const ready = data.state === "ready";
   return <section className={`${styles.full} ${styles.empty}`} aria-labelledby="logistics-empty">
     <span className={styles.badge}><Glyph name="briefcase" /></span>
@@ -149,13 +160,14 @@ function EmptyState({ data, open }: { data: LogisticsView; open: (next: Editing)
     <div className={styles.emptyActions}>
       <button type="button" className={work.btn} data-primary disabled={!ready} onClick={() => open({ kind: "account", entry: null })}><Glyph name="plus" />Add your first account</button>
       <button type="button" className={work.btn} disabled={!ready} onClick={() => open({ kind: "contact", entry: null })}><Glyph name="user" />Add a contact</button>
+      {upload && <button type="button" className={work.btn} disabled={!ready} onClick={upload}><Glyph name="plus" />Upload a file</button>}
     </div>
     <p className={styles.vault}><Glyph name="lock" /><span>HQ never stores passwords, keys or codes. Keep them in the 1Password Threadflo vault and link the vault item here.</span></p>
     <ul className={styles.sections}>
       <li><Glyph name="key-round" /><span><strong>Accounts &amp; access</strong><small>Owner, who else can sign in, where the login lives, who has 2FA</small></span></li>
       <li><Glyph name="indian-rupee" /><span><strong>Money &amp; renewals</strong><small>Plans, monthly costs and the next renewal date</small></span></li>
       <li><Glyph name="sliders-horizontal" /><span><strong>Keys &amp; settings</strong><small>Names of the settings HQ relies on, never their values</small></span></li>
-      <li><Glyph name="users" /><span><strong>Contacts &amp; docs</strong><small>CA, accountant, bank, lawyer, pilot shops and company papers</small></span></li>
+      <li><Glyph name="users" /><span><strong>Contacts &amp; docs</strong><small>CA, accountant, bank, lawyer, pilot shops, company papers and stored files</small></span></li>
     </ul>
   </section>;
 }
@@ -297,9 +309,10 @@ function Settings({ settings }: { settings: SettingView[] }) {
 
 // ---------------------------------------------------------------- Contacts & docs
 
-function Contacts({ data, open }: { data: LogisticsView; open: (next: Editing) => void }) {
+function Contacts({ data, open, files, who, openFile }: { data: LogisticsView; open: (next: Editing) => void; files: ReturnType<typeof useFiles>;
+  who: (id: string) => string; openFile: (next: FileEditing) => void }) {
   return <section className={base.section} aria-labelledby="logistics-contacts">
-    <h2 id="logistics-contacts">Contacts &amp; docs<small>Documents are stored in Google Drive and linked here.</small></h2>
+    <h2 id="logistics-contacts">Contacts &amp; docs<small>Files are kept in HQ’s private storage. A link opens where that document is kept.</small></h2>
     <h3 className={styles.sub}>People</h3>
     {data.contacts.length ? <ul className={styles.list}>{data.contacts.map(contact => <li key={contact.id}>
       <button type="button" onClick={() => open({ kind: "contact", entry: contact })}>
@@ -307,16 +320,7 @@ function Contacts({ data, open }: { data: LogisticsView; open: (next: Editing) =
         <span /><Glyph name="chevron-right" />
       </button></li>)}</ul> : <p className={styles.note}>No contacts yet.</p>}
     <button type="button" className={`${work.link} ${styles.add}`} onClick={() => open({ kind: "contact", entry: null })}><Glyph name="plus" /> Add a contact</button>
-    <h3 className={styles.sub}>Company documents</h3>
-    {data.documents.length ? <ul className={styles.list}>{data.documents.map(doc => <li key={doc.id}>
-      <div>
-        <Glyph name="file-text" />
-        <button type="button" className={styles.plainButton} onClick={() => open({ kind: "document", entry: doc })} aria-label={"Edit " + doc.title}>
-          <strong>{doc.title}</strong>{doc.detail && <small>{doc.detail}</small>}</button>
-        <span />
-        <a className={styles.where} href={doc.url} target="_blank" rel="noreferrer noopener"><Glyph name="external-link" /><span>{linkHost(doc.url)}</span></a>
-      </div></li>)}</ul> : <p className={styles.note}>No documents linked yet.</p>}
-    <button type="button" className={`${work.link} ${styles.add}`} onClick={() => open({ kind: "document", entry: null })}><Glyph name="plus" /> Link a document</button>
+    <Documents documents={data.documents} files={files} who={who} openLink={entry => open({ kind: "document", entry })} openFile={openFile} />
   </section>;
 }
 
@@ -496,7 +500,7 @@ function Panel({ editing, data, snapshot, close, saved }: { editing: Editing; da
       {editing.kind === "document" && <>
         {text("title", "Document", limits.title, { required: true })}
         {text("detail", "Details (optional)", limits.documentDetail)}
-        {text("url", "Link", limits.url, { required: true, type: "url", placeholder: "https://drive.google.com/…", hint: "A link to where the document is kept. HQ never holds the file." })}
+        {text("url", "Link", limits.url, { required: true, type: "url", placeholder: "https://drive.google.com/…", hint: "A link to where the document is kept. To keep the file itself in HQ, use Upload file instead." })}
       </>}
       {editing.kind === "rule" && text("text", "Rule", limits.rule, { required: true, multiline: true })}
       {error && <p className={styles.problem} role="alert"><Glyph name="triangle-alert" /><span>{error}</span></p>}
