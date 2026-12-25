@@ -108,6 +108,47 @@
 .subpage .row + .external, .subpage p + .external { margin-top: 12px; }
 .preview { display: grid; place-items: center; margin: 14px 0; padding: 14px; background: var(--hq-hover); border-radius: 12px; }
 .preview img { width: auto; max-width: 100%; max-height: min(55dvh,490px); border-radius: 6px; box-shadow: 0 2px 9px rgb(27 31 53 / .09); }
+/* The item page (Figma page 13, frame 111): the design to click through beside the readme, then the rating, then notes. */
+.top { display: grid; gap: 28px; }
+.readme > :first-child { margin-top: 0; }
+.screens { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.body .screens button {
+  min-height: 30px; padding: 4px 11px; border: 1px solid var(--hq-rule); border-radius: 8px; background: var(--hq-paper);
+  color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600;
+}
+.body .screens button[aria-pressed="true"] { border-color: var(--hq-accent); background: var(--hq-soft); color: var(--hq-accent); }
+.device {
+  display: grid; place-items: center; height: min(74dvh, 720px); min-height: 420px; overflow: hidden;
+  border: 1px solid var(--hq-rule); border-radius: 16px; background: var(--hq-hover);
+}
+.device iframe { width: 100%; height: 100%; border: 0; }
+.device img { max-width: 100%; max-height: 100%; }
+.design .muted { display: block; margin-top: 10px; }
+.body .design .links { margin-top: 2px; }
+.rated { display: inline-flex; align-items: baseline; gap: 8px; margin: 0 auto 0 4px; font-size: 13px; }
+.rated strong { font-weight: 700; }
+.rated [data-suggested] { color: var(--hq-accent); font-size: 12px; font-weight: 600; }
+.ladder { display: grid; gap: 8px; margin: 6px 0 10px; padding: 0; list-style: none; }
+.ladder li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 10px; padding: 12px 14px;
+  border: 1px solid var(--hq-rule); border-radius: 12px; color: var(--hq-muted); font-size: 12px; line-height: 18px;
+}
+.ladder b {
+  grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--hq-hover); color: var(--hq-muted); font-size: 12px; font-weight: 700;
+}
+.ladder strong { color: var(--hq-ink); font-size: 13px; line-height: 20px; font-weight: 700; }
+.ladder li[data-met] b { background: var(--hq-accent); color: var(--hq-paper); }
+/* A suggestion is outlined, never filled: only an approved rating is solid. */
+.ladder li[data-suggested] b { background: var(--hq-soft); color: var(--hq-accent); box-shadow: inset 0 0 0 1.5px var(--hq-accent); }
+.ladder li[aria-current] { border-color: var(--hq-accent); background: var(--hq-soft); color: var(--hq-ink); }
+@media (min-width: 1000px) {
+  .pane[data-expanded="true"] .body { max-width: 1264px; padding-inline: 40px; }
+  .pane[data-expanded="true"] .top { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .pane[data-expanded="true"] .ladder { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pane[data-expanded="true"] .ladder li { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; }
+  .pane[data-expanded="true"] .ladder b { grid-row: auto; margin-bottom: 4px; }
+}
 .pane { scroll-padding-bottom: 90px; }
 .body:has(> div[hidden]) { padding-bottom: 0; }
 .body > div:last-child { padding-bottom: 18px; }

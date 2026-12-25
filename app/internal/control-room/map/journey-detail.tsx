@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, X } from "lucide-react";
 import { atlas, childrenOf, ROOT_ID } from "@/lib/living-map/atlas";
 import { JOURNEYS, journeyByComponent, journeyReferences, type Journey } from "@/lib/living-map/journeys";
-import { hasJourneyPreview, journeyFrames, nextCheck } from "@/lib/living-map/journey-links";
+import { hasJourneyPreview, journeyFrames, nextCheck, prototypeEmbed, prototypeOpen } from "@/lib/living-map/journey-links";
 import { journeyEvidence } from "@/lib/living-map/journey-evidence";
 import { mapHref, mapRoute, type Component } from "@/lib/living-map/component-workspace";
 import { itemGoal } from "@/lib/living-map/directory-items";
@@ -72,6 +72,35 @@ function Gallery({ frames, selected, select }: { frames: Frames; selected?: numb
   </>;
 }
 
+/**
+ * The item's approved design as a prototype to click through (Figma page 13, frame 111). Figma shows it only to someone
+ * signed in to Figma in this browser who can open the file, so the saved picture of every screen stays one click away.
+ */
+function Prototype({ frames, name, picture }: { frames: Frames; name: string; picture: (index: number) => void }) {
+  const [at, setAt] = useState(0);
+  const [round, setRound] = useState(0);
+  const frame = frames[Math.min(at, frames.length - 1)];
+  const embed = frame && prototypeEmbed(frame.id);
+  return <section className={styles.design} aria-label="Design">
+    <div className={styles.heading}><h2>Design</h2>
+      {frame && <a className={styles.text} href={prototypeOpen(frame.id) ?? frame.href} target="_blank" rel="noreferrer">Open in Figma <Glyph name="arrow-up-right" /></a>}</div>
+    {!frame ? <p className={styles.muted}>No design is linked to {name} yet.</p> : <>
+      {frames.length > 1 && <div className={styles.screens} role="group" aria-label="Start from">
+        {frames.map((design, index) => <button key={design.id} type="button" aria-pressed={index === at} data-frame={design.id} onClick={() => setAt(index)}>{design.label}</button>)}
+      </div>}
+      <div className={styles.device}>
+        {embed ? <iframe key={frame.id + round} src={embed} title={"Design of " + frame.title + ", to click through"} loading="lazy" allowFullScreen referrerPolicy="no-referrer" />
+          : <Preview frame={frame} full />}
+      </div>
+      <p className={styles.muted}>Click through it as in the app. If it stays empty, sign in to Figma in this browser.</p>
+      <div className={styles.links}>
+        <button type="button" className={styles.text} onClick={() => setRound(value => value + 1)}>Start again</button>
+        <button type="button" className={styles.text} onClick={() => picture(Math.min(at, frames.length - 1))}>See it as a picture</button>
+      </div>
+    </>}
+  </section>;
+}
+
 function PullRequests({ entry, reports }: { entry: Journey; reports: Reviews }) {
   const reviews = componentReviews(entry, reports.feed);
   const matches = possibleLinks(entry, reports.feed);
@@ -132,7 +161,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
   const queue = useWorkerQueue(allowed, null, snapshot, id);
   const listed = queue.data?.verdicts?.find(verdict => verdict.component === id);
   const verdict = listed?.criteria ? { ...listed, criteria: listed.criteria, gaps: listed.gaps ?? [], nextCheck: listed.nextCheck ?? "" } as AgentVerdict : null;
-  const [expanded, setExpanded] = useState(false);
+  // An item opens as a full page: its design beside its readme. The map comes back beside it on request.
+  const [expanded, setExpanded] = useState(true);
   const [page, setPage] = useState<number | "history" | null>(null);
   // The session index truncates before ranking. Read the same scoped page as History.
   const history = useDecisionHistory(id, allowed && page === "history");
@@ -224,71 +254,76 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
       </section>}
 
       <div hidden={page !== null}>
-        {/* An integration shows its connection status before its rating. */}
-        {manifesto ? <ManifestoSection manifesto={manifesto} verdict={verdict}>
-          {entry.badge && <p className={styles.muted}>{entry.badge}</p>}
-          {goal?.revision && <p className={styles.muted}><strong>Approved goal</strong> · {goal.text}</p>}
-          {status}
-        </ManifestoSection> : <>
-          <div className={styles.heading}><h2 className={styles.label}>{goal?.revision ? "Approved goal" : "Goal"}</h2>
-            {entry.badge && entry.goal !== null && <span className={styles.muted}>{entry.badge}</span>}</div>
-          {outcome ? <p className={styles.goal}>{outcome}</p> : <p className={styles.muted}>No goal written yet.</p>}
-          {status}
-        </>}
-        <AgentVerdictBlock id={id} manifesto={manifesto} status={allowed ? queue.status : "unset"} data={queue.data} founder={allowed}
-          rateable={Boolean(registered)} reload={queue.reload} />
-        {/* What the founders said about this item in Slack. Display only; hidden when there is nothing. */}
-        {/* Decisions, questions, to-dos and job drafts the founders sent to HQ about this item. Hidden when there are none. */}
-        {allowed && <NotesBlock queue={queue} snapshot={snapshot} />}
-        {allowed && <SlackBlock queue={queue} snapshot={snapshot} />}
-        {id === ROOT_ID && allowed && <>
-          <p className={styles.muted} style={{ marginTop: 14 }}>Agent verdicts across the map, apart from founder-approved ratings</p>
-          <VerdictCountsLine items={Object.values(JOURNEYS).map(node => node.componentId).filter(key => visible.has(key))} data={queue.data} status={queue.status} />
-        </>}
-        <details className={styles.progress}>
-          <summary>
-            <span className={styles.scale} aria-hidden="true">{[1,2,3,4,5].map(n =>
-              <i key={n} data-met={n <= (approved?.assessment.score ?? suggested ?? 0)} />)}</span>
+        <div className={styles.top}>
+          <Prototype frames={frames} name={entry.name} picture={open} />
+          <div className={styles.readme}>
+            {/* An integration shows its connection status before its rating. */}
+            {manifesto ? <ManifestoSection manifesto={manifesto} verdict={verdict} title="Readme">
+              {entry.badge && <p className={styles.muted}>{entry.badge}</p>}
+              {goal?.revision && <p className={styles.muted}><strong>Approved goal</strong> · {goal.text}</p>}
+              {status}
+            </ManifestoSection> : <>
+              <div className={styles.heading}><h2 className={styles.label}>{goal?.revision ? "Approved goal" : "Goal"}</h2>
+                {entry.badge && entry.goal !== null && <span className={styles.muted}>{entry.badge}</span>}</div>
+              {outcome ? <p className={styles.goal}>{outcome}</p> : <p className={styles.muted}>No goal written yet.</p>}
+              {status}
+            </>}
+          </div>
+        </div>
+        <section className={styles.section} aria-label="Rating">
+          <div className={styles.heading}><h2>Rating</h2>
             {/* Only an approved score is the item's rating. A suggestion always says so. */}
-            {approved || !suggested ? <strong data-assessment>{approved ? approved.assessment.score + "/5 · Approved" : "Not rated"}</strong>
-              : <><strong>{suggested}/5</strong><span data-suggested>Suggested · {goalScale[suggested - 1]?.[0]}</span></>}
-            <Glyph name="chevron-down" />
-          </summary>
-          <div className={styles.evidence}>
-            {approved && <><p>{approved.rationale}</p>
-              <Link prefetch={false} href={sessionHref(id, approved.sessionId) + "&explore=1#decision-" + approved.id}>View approved revision</Link></>}
-            {suggested && <p>This suggestion is based on the review below. Only founder approval publishes a rating.</p>}
-            {effective && effective !== outcome && <p><strong>Assessment goal</strong> · {effective}</p>}
-            {evidence && <><h3>Evidence review</h3><p>{evidence.observed}</p>
-              <a href={evidence.url} target="_blank" rel="noreferrer">View evidence · 12 Dec 2026 ↗</a></>}
-            {!manifesto && entry.check !== check && <><h3>Success check</h3><p>{entry.check}</p></>}
-            {!manifesto && !!record.criteria.length && <ul>{record.criteria.map(c => <li key={c}>{c}</li>)}</ul>}
-            <div className={styles.links}>
-              <button className={styles.text} type="button" onClick={showScale}>Rating guide</button>
-              {allowed && registered && <>
+            <span className={styles.rated}>{approved || !suggested ? <strong data-assessment>{approved ? approved.assessment.score + "/5 · Approved" : "Not rated"}</strong>
+              : <><strong>{suggested}/5</strong><span data-suggested>Suggested</span></>}</span>
+            <button className={styles.text} type="button" onClick={showScale}>Rating guide</button>
+          </div>
+          <ol className={styles.ladder} aria-label="The five levels">{goalScale.map(([name, meaning], index) => {
+            const level = index + 1, at = approved?.assessment.score ?? suggested ?? 0;
+            return <li key={name} data-met={level <= at || undefined} data-suggested={!approved && level <= at || undefined} aria-current={level === at ? "step" : undefined}>
+              <b>{level}</b><strong>{name}</strong><span>{meaning}</span></li>;
+          })}</ol>
+          <p className={styles.muted}>{approved ? "A founder approved this rating." : suggested ? "A suggestion from the review below. Only a founder’s approval makes it the rating." : "No founder has approved a rating for this item yet."}</p>
+          {approved && <div className={styles.evidence}><p>{approved.rationale}</p>
+            <Link prefetch={false} href={sessionHref(id, approved.sessionId) + "&explore=1#decision-" + approved.id}>View approved revision</Link></div>}
+          <p className={styles.next}><strong className={styles.label}>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
+          {changed && <p role="note">Evidence needs a fresh check. The audit below describes its original revision.</p>}
+          <details className={styles.progress}>
+            <summary><strong>Evidence and how it is judged</strong><Glyph name="chevron-down" /></summary>
+            <div className={styles.evidence}>
+              {effective && effective !== outcome && <p><strong>Assessment goal</strong> · {effective}</p>}
+              {evidence && <><h3>Evidence review</h3><p>{evidence.observed}</p>
+                <a href={evidence.url} target="_blank" rel="noreferrer">View evidence · 12 Dec 2026 ↗</a></>}
+              {!manifesto && entry.check !== check && <><h3>Success check</h3><p>{entry.check}</p></>}
+              {!manifesto && !!record.criteria.length && <ul>{record.criteria.map(c => <li key={c}>{c}</li>)}</ul>}
+              {!evidence && (manifesto || (entry.check === check && !record.criteria.length)) && !(effective && effective !== outcome) && <p>No evidence review is recorded yet.</p>}
+              {allowed && registered && <div className={styles.links}>
                 <Link href={session + "&focus=goal"} prefetch={false}>Suggest goal edit</Link>
                 <Link href={session + "&focus=assessment"} prefetch={false}>Propose assessment</Link>
-              </>}
+              </div>}
             </div>
-          </div>
-        </details>
-        <p className={styles.next}><strong className={styles.label}>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
-        {changed && <p role="note">Evidence needs a fresh check. The audit below describes its original revision.</p>}
-        <ComponentWorkPanel id={id} snapshot={snapshot} feed={reviews.feed} />
-        <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />
-        <section className={styles.section}>
-          <div className={styles.heading}><h2>Figma designs</h2>
-            {!!frames.length && <button type="button" className={styles.text} onClick={() => open(0)}>View all ({frames.length}) <Glyph name="chevron-right" /></button>}
-          </div>
-          {frames.length ? <Gallery frames={frames} select={open} /> : <p className={styles.muted}>No exact frame linked yet.</p>}
+          </details>
+          <AgentVerdictBlock id={id} manifesto={manifesto} status={allowed ? queue.status : "unset"} data={queue.data} founder={allowed}
+            rateable={Boolean(registered)} reload={queue.reload} />
+          {id === ROOT_ID && allowed && <>
+            <p className={styles.muted} style={{ marginTop: 14 }}>Agent verdicts across the map, apart from founder-approved ratings</p>
+            <VerdictCountsLine items={Object.values(JOURNEYS).map(node => node.componentId).filter(key => visible.has(key))} data={queue.data} status={queue.status} />
+          </>}
         </section>
-        {reach(links.dependsOn, "Depends on")}
-        {reach(links.usedBy, "Used by")}
-        <PullRequests entry={entry} reports={reviews} />
-        <section className={styles.section}>
+        <section className={styles.section} aria-label="Notes">
           {allowed && snapshot.author ? <ComponentNotes checkedAt={snapshot.checkedAt} component={{ ...item, name: entry.name }} author={snapshot.author} goals={goals} sidebar />
             : <><div className={styles.heading}><h2>Notes</h2></div><p className={styles.muted}>Founder access is required for notes and sessions.</p></>}
+          {/* Decisions, questions, to-dos and job drafts the founders sent to HQ about this item, and what they said in Slack. Hidden when there are none. */}
+          {allowed && <NotesBlock queue={queue} snapshot={snapshot} />}
+          {allowed && <SlackBlock queue={queue} snapshot={snapshot} />}
         </section>
+        <details className={styles.related}>
+          <summary>Work, pull requests and connections <Glyph name="chevron-down" /></summary>
+          <ComponentWorkPanel id={id} snapshot={snapshot} feed={reviews.feed} />
+          <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />
+          {reach(links.dependsOn, "Depends on")}
+          {reach(links.usedBy, "Used by")}
+          <PullRequests entry={entry} reports={reviews} />
+        </details>
         <details className={styles.related}>
           <summary>Related work &amp; sources <Glyph name="chevron-down" /></summary>
           {connections(children, "Inside " + entry.name)}

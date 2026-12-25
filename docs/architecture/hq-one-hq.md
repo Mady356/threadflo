@@ -17,6 +17,7 @@ Five places, one top navigation:
   - **Agents**: what proposes or acts for a staff member.
   - **Technologies**: what Threadflo built and runs underneath.
   - **Integrations**: someone else's system that can break without a Threadflo change.
+  - **An item's page** (v2, 25 December 2026; Figma page 13, frame 111): clicking an item opens it as a full page. On top, its approved design as a prototype to click through, beside its readme (the manifesto). Then the rating as five levels with what each means, then notes. Work, pull requests and connections are folded underneath. The prototype is Figma's own embed of the Threadflo design file, started at the item's frame (`prototypeEmbed` in `lib/living-map/journey-links.ts`): it shows only to someone signed in to Figma in that browser who can open the file, so "See it as a picture" keeps the saved picture one click away. An approved level is filled; a suggested one is outlined. The button beside the title brings the map back beside a narrow pane.
 - **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
 - **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
 - **Research** (23 December 2026): what the founders' Claude and ChatGPT chats settled, by topic. See [hq-research.md](hq-research.md).

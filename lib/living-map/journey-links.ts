@@ -22,6 +22,17 @@ const labels: Record<string, string> = {
   more: "More home", inventory: "Stock", bridge: "Print queue", sync: "ERP sync",
 };
 
+const appFile = "https://embed.figma.com/proto/ecM1Kq4dgHe4s4uuesqtK7/Threadflo", proto = (frame: string) => "node-id=" + frame + "&starting-point-node-id=" + frame;
+const isFrame = (frame: string) => /^\d+-\d+$/.test(frame);
+/**
+ * The approved design as a prototype a founder can click through, starting at one frame, for an <iframe>. Figma shows
+ * it only to someone signed in to Figma who can open the file. Null for anything that is not a frame id.
+ */
+export const prototypeEmbed = (frame: string) => isFrame(frame) ? appFile + "?embed-host=threadflo-hq&" + proto(frame)
+  + "&footer=false&viewport-controls=false&device-frame=false&scaling=scale-down&content-scaling=fixed" : null;
+/** The same prototype in Figma itself, in a new tab. */
+export const prototypeOpen = (frame: string) => isFrame(frame) ? appFile.replace("embed.figma.com", "www.figma.com") + "?" + proto(frame) + "&scaling=scale-down" : null;
+
 // Some architecture and scanner frames have a canonical Figma link only.
 export function hasJourneyPreview(id: string) {
   return /^\d+-\d+$/.test(id) && Object.hasOwn(frameTitles, id.replace("-", ":"));

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import registry from "../docs/implementation/2026-11-27-v3/parity/state-registry.json";
 import { JOURNEYS, journeyParents } from "../lib/living-map/journeys";
-import { hasJourneyPreview, journeyFrames, journeyPullRequests, nextCheck } from "../lib/living-map/journey-links";
+import { hasJourneyPreview, journeyFrames, journeyPullRequests, nextCheck, prototypeEmbed, prototypeOpen } from "../lib/living-map/journey-links";
 
 const visible = new Set(Object.values(JOURNEYS).map(entry => entry.componentId).filter(Boolean));
 
@@ -89,4 +89,12 @@ test("previews use registered Figma references and keep link-only frames explici
   }
   assert.ok(!hasJourneyPreview("../actual/2931-22227"));
   assert.ok(!hasJourneyPreview("constructor"));
+});
+
+test("a design opens as a prototype that starts at the item's own frame, and nothing else is turned into an address", () => {
+  const embed = prototypeEmbed("2931-22227")!;
+  assert.match(embed, /^https:\/\/embed\.figma\.com\/proto\/ecM1Kq4dgHe4s4uuesqtK7\/Threadflo\?embed-host=threadflo-hq&node-id=2931-22227&starting-point-node-id=2931-22227&/);
+  assert.match(embed, /footer=false&viewport-controls=false&device-frame=false&scaling=scale-down&content-scaling=fixed$/);
+  assert.equal(prototypeOpen("2931-22227"), "https://www.figma.com/proto/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22227&starting-point-node-id=2931-22227&scaling=scale-down");
+  for (const bad of ["", "2931:22227", "2931-22227&x=1", "https://example.com", "a-b"]) assert.deepEqual([prototypeEmbed(bad), prototypeOpen(bad)], [null, null]);
 });
