@@ -67,7 +67,8 @@
       "codex/founder-staging-1211": false,
       "claude/gst-compliance-agent": false,
       "claude/connection-health-books-posting-agents": false,
-      "claude/export-format-mapping-agents": false
+      "claude/export-format-mapping-agents": false,
+      "claude/customer-inbox-agent": false
     }
   }
 }
