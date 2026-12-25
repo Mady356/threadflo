@@ -62,6 +62,10 @@ export const SUITES = [
   { name: 'customer-assistance-advisors', area: 'Customer Assistance size advisor, care answers and colour families (staff-first, unsent drafts)', cmd: npm('test:intelligence:customer-message-advisors'), script: 'test:intelligence:customer-message-advisors' },
   { name: 'agents-handoff-worker', area: 'HQ handoff queue: leases, fencing, replay', cmd: npm('test:agents:handoff-worker'), script: 'test:agents:handoff-worker' },
   { name: 'agents-brain-keeper', area: 'HQ decision citations and Brain update drafts', cmd: npm('test:agents:brain-keeper'), script: 'test:agents:brain-keeper' },
+  { name: 'agent-listing-studio', area: 'Listing Studio agent (draft Shopify listings, propose only)', cmd: npm('test:agents:listing-studio'), script: 'test:agents:listing-studio' },
+  { name: 'agent-listing-studio-background', area: 'Listing Studio background step (cut-out checks, product pixels preserved)', cmd: npm('test:agents:listing-studio-background'), script: 'test:agents:listing-studio-background' },
+  { name: 'agent-listing-studio-capture', area: 'Listing Studio capture tools (colour truth, detail crops, bulk grouping; propose only)', cmd: npm('test:agents:listing-studio-capture'), script: 'test:agents:listing-studio-capture' },
+  { name: 'agent-listing-studio-search', area: 'Listing Studio buyer search words (reviewed facts only)', cmd: npm('test:agents:listing-studio-search'), script: 'test:agents:listing-studio-search' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

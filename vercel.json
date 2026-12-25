@@ -69,7 +69,8 @@
       "claude/connection-health-books-posting-agents": false,
       "claude/export-format-mapping-agents": false,
       "claude/customer-inbox-agent": false,
-      "claude/handoff-worker-brain-keeper": false
+      "claude/handoff-worker-brain-keeper": false,
+      "claude/listing-studio-agent": false
     }
   }
 }
