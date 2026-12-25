@@ -1,0 +1,7 @@
+{
+  "note": "Synthetic saree hero: plain body, checked border band at the bottom, one motif patch. Rendered in memory.",
+  "size": [2400, 3000],
+  "motif": { "left": 900, "top": 1000, "width": 700, "height": 700 },
+  "missingAngles": ["border close-up", "pallu"],
+  "expect": { "borderRole": "border_detail", "fills": "border close-up" }
+}

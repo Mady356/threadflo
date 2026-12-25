@@ -1,0 +1,140 @@
+{
+  "note": "Synthetic. Supplier, buyer, GSTINs, numbers and items are invented.",
+  "asOf": "2026-12-24",
+  "invoice": {
+    "document_type": "purchase_invoice",
+    "supplier": {
+      "name": "Example Weaves (fictional)",
+      "gstin": "24ABCDE1234F1Z6",
+      "phone": null,
+      "address": "Fictional Textile Market, Surat",
+      "state": "Gujarat"
+    },
+    "buyer": { "gstin": "33PQRSX5678K1Z5", "state": "Tamil Nadu" },
+    "tax_summary": { "cgst": null, "sgst": null, "igst": 1652.6 },
+    "invoice": {
+      "invoice_number": "EW/26-27/0412",
+      "invoice_date": "2026-12-18",
+      "due_date": "2027-01-17",
+      "currency": "INR",
+      "place_of_supply": "33-Tamil Nadu"
+    },
+    "items": [
+      {
+        "description": "Banarasi silk saree",
+        "supplier_item_code": "BS-101",
+        "hsn_sac": "5007",
+        "quantity": 10,
+        "unit": "pcs",
+        "rate": 2450,
+        "discount_percent": null,
+        "discount_amount": null,
+        "gst_percent": 5,
+        "cgst_percent": null,
+        "sgst_percent": null,
+        "igst_percent": 5,
+        "tax_amount": 1225,
+        "line_amount": 24500,
+        "page_number": 1,
+        "confidence": 0.97
+      },
+      {
+        "description": "Cotton dupatta",
+        "supplier_item_code": "CD-22",
+        "hsn_sac": "6214",
+        "quantity": 24,
+        "unit": "pcs",
+        "rate": 310.5,
+        "discount_percent": null,
+        "discount_amount": null,
+        "gst_percent": 5,
+        "cgst_percent": null,
+        "sgst_percent": null,
+        "igst_percent": 5,
+        "tax_amount": 372.6,
+        "line_amount": 7452,
+        "page_number": 1,
+        "confidence": 0.95
+      },
+      {
+        "description": "Zari lace",
+        "supplier_item_code": "ZL-7",
+        "hsn_sac": "580810",
+        "quantity": 12.5,
+        "unit": "mtr",
+        "rate": 88,
+        "discount_percent": null,
+        "discount_amount": null,
+        "gst_percent": 5,
+        "cgst_percent": null,
+        "sgst_percent": null,
+        "igst_percent": 5,
+        "tax_amount": 55,
+        "line_amount": 1100,
+        "page_number": 1,
+        "confidence": 0.93
+      }
+    ],
+    "totals": {
+      "subtotal": 33052,
+      "discount": null,
+      "tax": 1652.6,
+      "rounding": 0.4,
+      "grand_total": 34705
+    },
+    "payment_terms": "30 days",
+    "confidence": {
+      "overall": 0.95,
+      "supplier": 0.96,
+      "invoice_number": 0.97,
+      "invoice_date": 0.96,
+      "items": 0.95,
+      "totals": 0.96
+    },
+    "quality_issues": []
+  },
+  "history": [
+    {
+      "reference": "earlier-bill-1",
+      "supplierGstin": "24ABCDE1234F1Z6",
+      "invoiceNumber": "EW/26-27/0355",
+      "invoiceDate": "2026-11-20",
+      "grandTotalPaise": 2572500,
+      "lines": [
+        {
+          "itemCode": "BS-101",
+          "description": "Banarasi silk saree",
+          "unit": "pc",
+          "ratePaise": 220000
+        },
+        {
+          "itemCode": "CD-22",
+          "description": "Cotton dupatta",
+          "unit": "pcs",
+          "ratePaise": 31050
+        },
+        {
+          "itemCode": "ZL-7",
+          "description": "Zari lace",
+          "unit": "roll",
+          "ratePaise": 400000
+        }
+      ]
+    },
+    {
+      "reference": "earlier-bill-0",
+      "supplierGstin": "24ABCDE1234F1Z6",
+      "invoiceNumber": "EW/26-27/0290",
+      "invoiceDate": "2026-10-02",
+      "grandTotalPaise": 1050000,
+      "lines": [
+        {
+          "itemCode": "BS-101",
+          "description": "Banarasi silk saree",
+          "unit": "pcs",
+          "ratePaise": 210000
+        }
+      ]
+    }
+  ]
+}

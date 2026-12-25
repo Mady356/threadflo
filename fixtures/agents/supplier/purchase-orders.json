@@ -1,0 +1,138 @@
+{
+  "note": "Synthetic. Suppliers, orders and quantities are invented.",
+  "asOf": "2026-12-24",
+  "purchaseOrders": [
+    {
+      "poId": "PO-101",
+      "supplier": "Example Weaves (fictional)",
+      "orderDate": "2026-12-01",
+      "expectedDate": "2026-12-15",
+      "status": "open",
+      "lines": [
+        {
+          "lineId": "1",
+          "item": "Banarasi silk saree BS-101",
+          "unit": "pcs",
+          "orderedQty": 20
+        },
+        {
+          "lineId": "2",
+          "item": "Cotton dupatta CD-22",
+          "unit": "pcs",
+          "orderedQty": 48
+        },
+        {
+          "lineId": "3",
+          "item": "Zari lace ZL-7",
+          "unit": "mtr",
+          "orderedQty": 50
+        }
+      ]
+    },
+    {
+      "poId": "PO-102",
+      "supplier": "Sample Fabrics Co (fictional)",
+      "orderDate": "2026-12-10",
+      "expectedDate": null,
+      "status": "open",
+      "lines": [
+        {
+          "lineId": "1",
+          "item": "Kota doria fabric",
+          "unit": "mtr",
+          "orderedQty": 100
+        }
+      ]
+    },
+    {
+      "poId": "PO-103",
+      "supplier": "Sample Fabrics Co (fictional)",
+      "orderDate": "2026-12-18",
+      "expectedDate": "2026-12-30",
+      "status": "open",
+      "lines": [
+        {
+          "lineId": "1",
+          "item": "Bandhani dupatta",
+          "unit": "pcs",
+          "orderedQty": 30
+        }
+      ]
+    },
+    {
+      "poId": "PO-104",
+      "supplier": "Example Weaves (fictional)",
+      "orderDate": "2026-11-20",
+      "expectedDate": "2026-12-05",
+      "status": "open",
+      "lines": [
+        {
+          "lineId": "1",
+          "item": "Chanderi stole",
+          "unit": "pcs",
+          "orderedQty": 12
+        },
+        {
+          "lineId": "2",
+          "item": "Mirror work blouse piece",
+          "unit": "pcs",
+          "orderedQty": 10
+        }
+      ]
+    },
+    {
+      "poId": "PO-105",
+      "supplier": "Example Weaves (fictional)",
+      "orderDate": "2026-11-01",
+      "expectedDate": "2026-11-10",
+      "status": "cancelled",
+      "lines": [
+        {
+          "lineId": "1",
+          "item": "Cancelled item",
+          "unit": "pcs",
+          "orderedQty": 5
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    {
+      "receiptId": "GRN-1",
+      "poId": "PO-101",
+      "lineId": "2",
+      "receivedDate": "2026-12-14",
+      "receivedQty": 30,
+      "unit": "pcs"
+    },
+    {
+      "receiptId": "GRN-2",
+      "poId": "PO-101",
+      "lineId": "3",
+      "receivedDate": "2026-12-16",
+      "receivedQty": 55,
+      "unit": "m"
+    },
+    {
+      "receiptId": "GRN-3",
+      "poId": "PO-104",
+      "item": "Chanderi stole",
+      "receivedDate": "2026-12-08",
+      "receivedQty": 12
+    },
+    {
+      "receiptId": "GRN-4",
+      "poId": "PO-104",
+      "lineId": "2",
+      "receivedDate": "2026-12-08",
+      "receivedQty": null
+    },
+    {
+      "receiptId": "GRN-5",
+      "poId": "PO-999",
+      "lineId": "1",
+      "receivedDate": "2026-12-09",
+      "receivedQty": 4
+    }
+  ]
+}

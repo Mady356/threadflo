@@ -1,0 +1,185 @@
+{
+  "note": "Plain-data adapters describing where each build-for-review agent keeps its codes. Shapes read from origin/claude/* branches on 2026-12-20; nothing is imported from those branches.",
+  "adapters": [
+    {
+      "id": "returns-insight",
+      "agent": "returns-insight",
+      "branch": "claude/returns-costing-agents",
+      "rules": [
+        {
+          "each": "cases[]",
+          "code": "reasonCodes",
+          "answer": "id"
+        }
+      ]
+    },
+    {
+      "id": "costing-pricing",
+      "agent": "costing-pricing",
+      "branch": "claude/returns-costing-agents",
+      "rules": [
+        {
+          "each": "designs[].cases[]",
+          "code": "reasonCodes",
+          "answer": "id",
+          "subjectKind": "product",
+          "subjectId": "design"
+        }
+      ]
+    },
+    {
+      "id": "festive-planner",
+      "agent": "festive-planner",
+      "branch": "claude/festive-karigar-planners",
+      "rules": [
+        {
+          "each": "caveats[]",
+          "code": "code"
+        },
+        {
+          "each": "plans[]",
+          "code": "quantity.reason",
+          "answer": "fingerprint"
+        }
+      ]
+    },
+    {
+      "id": "karigar-planner",
+      "agent": "karigar-planner",
+      "branch": "claude/festive-karigar-planners",
+      "rules": [
+        {
+          "each": "caveats[]",
+          "code": "code"
+        },
+        {
+          "each": "allocations[]",
+          "code": "reasons",
+          "answer": "fingerprint"
+        }
+      ]
+    },
+    {
+      "id": "listing-studio",
+      "agent": "listing-studio",
+      "branch": "claude/listing-studio-agent",
+      "rules": [
+        {
+          "each": "gapReport.products[]",
+          "code": "reasons",
+          "answer": "designId",
+          "subjectKind": "product",
+          "subjectId": "designId"
+        }
+      ]
+    },
+    {
+      "id": "wholesale-catalogue",
+      "agent": "wholesale-catalogue",
+      "branch": "claude/wholesale-catalogue-buyer-followup",
+      "rules": [
+        {
+          "each": "excluded[]",
+          "code": "reasons",
+          "answer": "productId",
+          "subjectKind": "product",
+          "subjectId": "productId"
+        }
+      ]
+    },
+    {
+      "id": "wholesale-catalogue/share",
+      "agent": "wholesale-catalogue",
+      "branch": "claude/wholesale-catalogue-buyer-followup",
+      "rules": [
+        {
+          "each": "drafts[]",
+          "code": "holdReasons",
+          "answer": "buyerId",
+          "subjectKind": "buyer",
+          "subjectId": "buyerId",
+          "when": {
+            "path": "status",
+            "equals": "held"
+          }
+        }
+      ]
+    },
+    {
+      "id": "buyer-followup",
+      "agent": "buyer-followup",
+      "branch": "claude/wholesale-catalogue-buyer-followup",
+      "rules": [
+        {
+          "each": "positions[].invoices[]",
+          "code": "holdReasons",
+          "answer": "invoiceId"
+        }
+      ]
+    },
+    {
+      "id": "gst-compliance",
+      "agent": "gst-compliance",
+      "branch": "claude/gst-compliance-agent",
+      "rules": [
+        {
+          "each": "findings[]",
+          "code": "code",
+          "answer": "fingerprint"
+        }
+      ]
+    },
+    {
+      "id": "merchant-onboarding",
+      "agent": "merchant-onboarding",
+      "branch": "claude/merchant-onboarding-agent",
+      "rules": [
+        {
+          "each": "reviewCases[]",
+          "code": "kind",
+          "answer": "id"
+        }
+      ]
+    },
+    {
+      "id": "connection-health",
+      "agent": "connection-health",
+      "branch": "claude/connection-health-books-posting-agents",
+      "rules": [
+        {
+          "each": "cases[]",
+          "code": "reasonCode",
+          "answer": "fingerprint",
+          "subjectKind": "connection",
+          "subjectId": "connectionIds[]"
+        }
+      ]
+    },
+    {
+      "id": "books-posting",
+      "agent": "books-posting",
+      "branch": "claude/connection-health-books-posting-agents",
+      "rules": [
+        {
+          "each": "entries[]",
+          "code": "classification",
+          "answer": "entryId",
+          "subjectKind": "connection",
+          "subjectId": "connectionId"
+        }
+      ]
+    },
+    {
+      "id": "customer-assistance",
+      "agent": "customer-assistance",
+      "branch": "claude/customer-inbox-agent",
+      "rules": [
+        {
+          "each": "",
+          "code": "caveats",
+          "answer": "messageRevision"
+        }
+      ]
+    }
+  ]
+}
