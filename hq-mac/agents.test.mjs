@@ -288,7 +288,10 @@ test('service pipe: prose → planned → approved → the Mac asks, without pla
  await failed;
  assert.equal(confirms.length,1);
  assert.equal(confirms[0].digest,job.planSha256);assert.equal(confirms[0].planned,true);
- assert.match(confirms[0].text,/^Planned on this Mac by codex \(one read-only start\)/);
+ // First what happens to a finished result (no gh sign-in in this fixture), then where the plan came from.
+ assert.equal(job.plan.delivery.mode,'keep');
+ assert.ok(confirms[0].text.startsWith('When it finishes\n'+job.plan.delivery.text+'\n'));
+ assert.match(confirms[0].text,/\nPlanned on this Mac by codex \(one read-only start\)/);
  assert.ok(confirms[0].text.includes(prose)&&confirms[0].text.includes('Exact objective approved in HQ\n\n'+drill));
  assert.deepEqual(reports.at(-1),{goal:job.goal,fence:2,state:'failed',reason:'mac_declined'});
  // Planned once, and no builder or reviewer started.
@@ -739,7 +742,7 @@ test('service pipe: a plan with cloud-built tasks names the service through both
  // The plan names the builder as cloud, with the service and model, and a subscription reviewer for each task.
  assert.deepEqual(job.plan.tasks.map(x=>[x.difficulty,x.builder,x.reviewer]),[['simple','cloud','claude'],['simple','cloud','codex'],['simple','cloud','claude']]);
  assert.deepEqual(job.plan.openModel,{backend:'openrouter',model:'qwen/qwen3-coder:free'});
- assert.deepEqual([job.plan.limits.cloudCorrections,job.plan.limits.cloudMinutes,job.plan.limits.maxStarts],['1','10','12']);
+ assert.deepEqual([job.plan.limits.cloudCorrections,job.plan.limits.cloudMinutes,job.plan.limits.maxStarts],['1','10','24']);
  // Restart with the plan approved, so the parked wait is short.
  s.proc.kill('SIGKILL');await new Promise(r=>setTimeout(r,200));
  const file=join(s.app,'worker-job.json');
@@ -750,7 +753,7 @@ test('service pipe: a plan with cloud-built tasks names the service through both
  assert.equal(confirms.length,1);assert.equal(confirms[0].digest,job.planSha256);
  const text=confirms[0].text;
  assert.ok(text.includes('\nSimple tasks are sent to OpenRouter (qwen/qwen3-coder:free). Free tiers may log prompts.\n'));
- assert.ok(text.includes('Task 1 · simple · built by Open model on OpenRouter (qwen/qwen3-coder:free) · reviewed by Claude Code'));
+ assert.ok(text.includes('Task 1 · simple · built by Open model on OpenRouter (qwen/qwen3-coder:free), then Codex if that model cannot finish it · reviewed by Claude Code'));
  assert.ok(text.includes('cloud-model tasks: 1 correction, 10 minutes per start'));
  assert.deepEqual(reports.at(-1),{goal:job.goal,fence:2,state:'failed',reason:'mac_declined'});
  // Planned once by Codex. No builder started, so the key was never asked for.
@@ -759,4 +762,28 @@ test('service pipe: a plan with cloud-built tasks names the service through both
  // Nothing sent towards HQ or printed, and no file, holds the key.
  assert.ok(!JSON.stringify(reports).includes(cloudKey)&&!s.lines.some(l=>l.includes(cloudKey)));
  assert.deepEqual(filesWith(s.f.home,cloudKey),[]);
+});
+
+test('service pipe: the small-jobs switch is off, follows only the menu, and is kept on this Mac',{timeout:60000},async t=>{
+ const f=fixture(t),app=join(f.home,'Library/Application Support/Threadflo HQ'),file=join(app,'hq-small-jobs.json');
+ mkdirSync(app,{recursive:true});
+ const seen=[];let proc;
+ const start=()=>{
+  proc=spawn(process.execPath,[fileURLToPath(new URL('./service.mjs',import.meta.url))],{cwd:f.home,env:f.env,stdio:['pipe','pipe','inherit']});
+  createInterface({input:proc.stdout}).on('line',line=>{const m=JSON.parse(line);if('smallJobs' in m)seen.push(m.smallJobs)});
+ };
+ const say=async x=>{const n=seen.length;proc.stdin.write(JSON.stringify(x)+'\n');for(let i=0;i<200&&seen.length===n;i++)await new Promise(r=>setTimeout(r,25));return seen.at(-1)};
+ t.after(()=>proc?.kill('SIGKILL'));
+ start();
+ assert.equal(await say({accepting:false,enrolled:false}),false);
+ assert.equal(existsSync(file),false);
+ assert.equal(await say({smallJobs:true}),true);
+ assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),{smallJobs:true});
+ // Anything but a plain yes or no from the menu changes nothing.
+ proc.stdin.write(JSON.stringify({smallJobs:'false'})+'\n');
+ proc.kill('SIGKILL');await new Promise(r=>setTimeout(r,200));
+ start();
+ assert.equal(await say({accepting:false,enrolled:false}),true);
+ assert.equal(await say({smallJobs:false}),false);
+ assert.deepEqual(JSON.parse(readFileSync(file,'utf8')),{smallJobs:false});
 });

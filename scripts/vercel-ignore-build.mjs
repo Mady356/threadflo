@@ -1,26 +1,27 @@
 #!/usr/bin/env node
 // Vercel's ignore step for both projects that build from this repository (vercel.json "ignoreCommand").
 // Exit 1 = build, exit 0 = skip. Branches listed as false in vercel.json never reach this script.
-// `main` MUST stay false there: it is the merchant app's production branch, so a Git build of it would be a
-// production deploy. This script cannot tell that apart from a production deploy a founder makes by hand.
 //
 // - threadflo-hq (the founder HQ) builds only the branches HQ follows, as Preview deployments, so
 //   hq.threadflo.in updates by itself on every merge. Every other branch is skipped there.
-// - Any other project (the merchant app) keeps its old rule for those branches: never built from Git.
-//   Its production deploys stay manual and always build. Every other branch builds as before.
+// - Any other project (the merchant app) never builds those branches, whatever Vercel calls the build. A merge to
+//   main must not put the merchant app live. Every other branch builds as before.
+// - Branches named hq/… hold code that agents wrote in an HQ job. No project ever builds them: a preview would run
+//   that code with preview settings before a person has read it. vercel.json switches them off as well.
 export const HQ_PROJECT_ID = "prj_6QTZfmBrh7pkJ8s3g7Qnn95sr7cW";
-export const HQ_BRANCHES = ["claude/hq-worker-queue"];
+export const HQ_BRANCHES = ["main", "claude/hq-worker-queue"];
 
-export function shouldBuild({ project, branch, env }) {
+export const isJobBranch = branch => /^hq\//i.test(branch);
+
+export function shouldBuild({ project, branch }) {
+  if (isJobBranch(branch)) return false;
   if (project === HQ_PROJECT_ID) return HQ_BRANCHES.includes(branch);
-  // The merchant app's production deploys (made by hand from main) always build.
-  if (env === "production") return true;
   return !HQ_BRANCHES.includes(branch);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const project = process.env.VERCEL_PROJECT_ID ?? "", branch = process.env.VERCEL_GIT_COMMIT_REF ?? "", env = process.env.VERCEL_ENV ?? "";
-  const build = shouldBuild({ project, branch, env });
-  console.log(`${build ? "Building" : "Skipping"} ${branch || "(no branch)"} for ${project === HQ_PROJECT_ID ? "threadflo-hq" : project || "(no project)"}`);
+  const project = process.env.VERCEL_PROJECT_ID ?? "", branch = process.env.VERCEL_GIT_COMMIT_REF ?? "";
+  const build = shouldBuild({ project, branch });
+  console.log(`${build ? "Building" : "Skipping"} ${branch || "(no branch)"} for ${project === HQ_PROJECT_ID ? "threadflo-hq" : project || "(no project)"} as ${process.env.VERCEL_ENV || "(no environment)"}`);
   process.exit(build ? 1 : 0);
 }

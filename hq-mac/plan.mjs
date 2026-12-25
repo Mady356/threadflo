@@ -4,6 +4,7 @@ import {galleryPath} from './gallery.mjs';
 import {parseV3} from './contract.mjs';
 import {Stop,sensitive} from './handoff.mjs';
 import {salesPath} from './sales.mjs';
+import {openBuilders} from './local.mjs';
 function must(ok,why){if(!ok)throw new Stop(why)}
 export function parseBatch(brief,first,rest){
  must(brief.provider==='claude'&&['HQ V4: batch','HQ V4: investigate'].includes(first),'V4 requires the Claude Code HQ queue and an exact batch header.');
@@ -55,10 +56,12 @@ export function route(plan,policy){
  if(plan.routing){
   must(plan.routing.length===plan.tasks.length,'Missing approved routing.');
   return plan.tasks.map((t,i)=>{
-   const {builder,reviewer}=plan.routing[i];
+   const {builder,reviewer,backup}=plan.routing[i];
    // An open model (local or cloud) may build. It never reviews.
-   must(['claude','codex','gemini','local','cloud'].includes(builder)&&['claude','codex','gemini','cursor'].includes(reviewer)&&builder!==reviewer&&allowed(builder)&&allowed(reviewer),'Check independent builder and reviewer availability.');
-   return {...t,builder,reviewer,v3:true,v4:true};
+   must(['claude','codex','gemini','cursor','local','cloud'].includes(builder)&&['claude','codex','gemini','cursor'].includes(reviewer)&&builder!==reviewer&&allowed(builder)&&allowed(reviewer),'Check independent builder and reviewer availability.');
+   // The backup of an open model: a subscription agent, never the one that reviews.
+   must(backup===undefined||openBuilders.includes(builder)&&['claude','codex','gemini','cursor'].includes(backup)&&backup!==reviewer&&allowed(backup),'Check backup builder availability.');
+   return {...t,builder,reviewer,...(backup?{backup}:{}),v3:true,v4:true};
   });
  }
  must(allowed('claude')&&allowed('codex'),'Enable verified Claude Code and Codex accounts for V4.');

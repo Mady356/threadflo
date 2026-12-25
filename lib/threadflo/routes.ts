@@ -78,7 +78,8 @@ export function canonicalAppHref(href: string): string {
 
 export function isControlRoomPath(path: string): boolean {
   return ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
-    "/internal/control-room/goals/plans", "/internal/control-room/chatgpt-consent"].includes(path);
+    "/internal/control-room/goals/plans", "/internal/control-room/chatgpt-consent", "/internal/control-room/connect-claude",
+    "/internal/communication-pilot"].includes(path);
 }
 
 export function signInDestination(next: string | null, localFounder = false): string {

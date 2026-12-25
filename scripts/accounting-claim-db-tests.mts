@@ -8,6 +8,8 @@ import { claimPendingSyncEvents, completeSyncEvent } from "../lib/integrations/a
 import { assertRecovery } from "./recovery-conformance";
 import { encryptSecret } from "../lib/integrations/accounting/crypto";
 import { processAccountingOutbox } from "../lib/integrations/accounting/sync-engine";
+// This suite exercises posting itself. The lock has its own suite: zoho-write-lock-tests.ts.
+process.env.ZOHO_BOOKS_WRITES = "on";
 
 const db = new PGlite();
 const syntheticOrigin = "https://accounting-fixture.invalid";

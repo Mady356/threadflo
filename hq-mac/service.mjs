@@ -2,6 +2,8 @@ import {SITE_FEATURES,retired,siteCall} from './site.mjs';
 import {ledger,components} from './ledger.mjs';
 import {worker,team,participants,screened,cloudChoice} from './worker.mjs';
 import {stewards} from './steward.mjs';
+import {jobSize,smallJobsOn} from './size.mjs';
+import {runPart} from './parts.mjs';
 import {recovery} from './recovery.mjs';
 import {coordinator} from './objective.mjs';
 import {Stop} from './handoff.mjs';
@@ -14,6 +16,7 @@ import {verifier,providers} from './checks.mjs';
 import * as local from './agents.mjs';
 import {usageBook,names as exhaustedNames} from './exhaustion.mjs';
 import {validModel} from './local.mjs';
+import {contextLines,noteLines} from './context.mjs';
 import {backends,cloudLabel,sentTo,validCloudModel} from './cloud.mjs';
 process.umask(0o077);
 // The repository every packet must name. agents.mjs already refuses any other checkout.
@@ -21,9 +24,9 @@ const repository='https://github.com/Mady356/threadflo.git';
 const idle='Ready · HQ jobs paused';
 const dir=join(homedir(),'Library/Application Support/Threadflo HQ'),root=join(homedir(),'Threadflo-HQ-sessions');
 const send=value=>process.stdout.write(JSON.stringify(value)+'\n');
-let exiting=false,seq=0,ready={},nextProbe=0,timer,running=false,accepting=false,enrolled=false;
+let stale=false,exiting=false,seq=0,ready={},nextProbe=0,timer,running=false,accepting=false,enrolled=false;
 // Network calls go to Swift, which owns the base URL, the device secret and the
-// access token. This process names one of four worker routes and a JSON body. It
+// access token. This process names one of five worker routes and a JSON body. It
 // never sees a credential. The body travels as text so key order is kept for the
 // plan digest, and Swift returns the reply bytes untouched for the same reason.
 const waiting=new Map();
@@ -84,8 +87,12 @@ local.watchExhaustion(entry=>{
  if(!known&&!taken&&line)send({notice:{title:entry.provider==='cloud'?'Free-tier limit reached':'Out of tokens',body:line.slice(0,200)}});
  send({usage:book.lines()});
 });
+// "Run small jobs without asking". Off unless a person at this Mac switched it on in the menu. Kept in its own file
+// here; HQ has no route to it, and which jobs are small is decided by size.mjs alone.
+const smallFile=join(dir,'hq-small-jobs.json');
+let smallJobs=(()=>{try{return smallJobsOn(readFileSync(smallFile,'utf8'))}catch{return false}})();
 // The on-Mac approval. Swift shows the existing V5 dialog with this exact text.
-let asked=0,confirmed=false;
+let asked=0,confirmed=false,automatic=false;
 const asks=new Map();
 function confirm(request,signal){
  return new Promise(resolve=>{
@@ -104,6 +111,22 @@ function confirm(request,signal){
     '\n'+plan.boundary].join('\n')}});
    return;
   }
+  // A part job builds the next steps of a plan on main. Its dialog shows every step and every file it may change.
+  if(request.part){
+   const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id,t=plan.tasks[0];
+   // main.swift takes a count of 1 to 4 and shows `loop` in place of its usual limits sentence.
+   send({confirm:{id,goal:request.goal,digest:request.planSha256,count:1,planned:false,loop:'Builds '+plan.tasks.length+(plan.tasks.length===1?' step':' steps')+' one after the other: at most '+limits.maxStarts+' agent starts and '+limits.minutes+' minutes in all.',text:[
+    'Builds\n'+plan.goal+'\nfrom '+plan.source,
+    ...(plan.confirms?['\nThis says is already done\n'+plan.confirms]:[]),
+    '\nSteps, one after the other\n\n'+plan.tasks.map(x=>x.instructions).join('\n\n'),
+    '\nWho works\nBuilt by '+who(t.builder)+' · the whole part reviewed once by '+who(t.reviewer)+(plan.unavailable?'\nPlanned around: '+plan.unavailable.map(who).join(', ')+' out of tokens':''),
+    '\nChecked on this Mac after every step, inside the macOS sandbox\n'+t.checks,
+    ...(plan.delivery?['\nWhen it finishes\n'+plan.delivery.text]:[]),
+    '\nFiles it may change\n'+request.files.join('\n'),
+    '\nLimits\nup to '+limits.maxStarts+' agent starts · '+limits.minutes+' minutes · '+limits.corrections+' corrections per step',
+    '\nCommit\n'+plan.base,'\n'+plan.boundary].join('\n')}});
+   return;
+  }
   // A judge job only reads. Its dialog says so and names the two judges.
   if(request.assess){
    const who=id=>({codex:'Codex',claude:'Claude Code',gemini:'Gemini'})[id]||id;
@@ -120,26 +143,45 @@ function confirm(request,signal){
   const planned=plan.origin==='planned';
   const agent=id=>id==='local'?'Local model ('+plan.localModel+')':id==='cloud'?'Open model on '+(backends[plan.openModel?.backend]?.name||'a cloud service')+' ('+(plan.openModel?.model||'model not named')+')'
    :({codex:'Codex',claude:'Claude Code',gemini:'Gemini',cursor:'Cursor'})[id]||id;
-  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,...(plan.openModel?{sentTo:sentTo(plan.openModel)}:{}),text:[
+  send({confirm:{id,goal:request.goal,digest:request.planSha256,count:request.count,planned,...(plan.openModel?{sentTo:sentTo(plan.openModel)}:{}),
+   ...(plan.loop?{loop:'This job repeats until it passes: at most '+plan.loop.rounds+' rounds, '+plan.loop.hours+(plan.loop.hours==='1'?' hour':' hours')+' and '+limits.maxStarts+' agent starts in all. '+(plan.loop.until.length?'It also runs this repository\'s own tests on the drafts, sealed off from the network and your files.':'No repository test is run.')}:{}),text:[
+   // What happens to a finished result, said first: it is the only way code from this job leaves this Mac for GitHub.
+   ...(plan.delivery?['When it finishes\n'+plan.delivery.text+'\n']:[]),
+   'Big or small, decided by this Mac\n'+(size=>(size.size==='big'?'Big: '+size.reason+'. This one click covers the whole job.':'Small: '+size.reason+'. "Run small jobs without asking" is off on this Mac.'))(jobSize(plan))+'\n',
+   // A loop runs more than once on this one approval: said before the plan itself, with its limits.
+   ...(plan.loop?['This job repeats until it passes\n'+plan.loop.text+'\nThis confirmation covers every round. A pause or cancel in HQ, or Stop in this menu, ends it.\n']:[]),
    ...(planned?['Planned on this Mac by '+plan.planner+' (one read-only start) from the prose goal below. Check that the objective does what the goal asks.',
-    '\nProse goal from HQ\n\n'+plan.prose,'']:[]),
+    '\nProse goal from HQ\n\n'+plan.prose,'',
+    // What the planner read besides the goal. The agents that build get none of it.
+    ...(plan.picture?['What the planner understood from the founder\'s picture\n'+plan.picture.saw,'']:[]),
+    ...(plan.context?['What HQ told the planner, as background\n\n'+contextLines(plan.context).join('\n\n'),'']:[]),
+    ...(plan.notes?['What every agent is told besides, as background\n\n'+noteLines(plan).join('\n\n'),'']:[])]:[]),
    request.preview,
    // Where code goes when a cloud service builds a task, said before anything else about agents.
    ...(plan.openModel?['\n'+sentTo(plan.openModel)]:[]),
-   '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+' · reviewed by '+agent(t.reviewer)).join('\n')+
+   '\nWho works on each task\n'+plan.tasks.map((t,k)=>'Task '+(k+1)+' · '+(t.difficulty||'hard')+' · built by '+agent(t.builder)+(t.backup?', then '+agent(t.backup)+' if that model cannot finish it':'')+' · reviewed by '+agent(t.reviewer)).join('\n')+
     (plan.unavailable?'\nPlanned around: '+plan.unavailable.map(id=>id==='cloud'?'the cloud model (free-tier limit reached)':agent(id)+' (out of tokens)').join(', '):''),
    '\nFiles\n'+request.files.join('\n'),
-   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+' with '+limits.corrections+' corrections per task · '+limits.minutes+' minutes'+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
+   '\nLimits\n'+limits.sessions+' sessions · '+limits.tasks+' tasks · '+limits.starts+' starts, up to '+limits.maxStarts+(plan.loop?' over all '+plan.loop.rounds+' rounds':'')+' with '+limits.corrections+' corrections per task'+(plan.loop?' in each round · '+limits.minutes+' minutes a round, '+plan.loop.hours+(plan.loop.hours==='1'?' hour':' hours')+' in all':' · '+limits.minutes+' minutes')+(limits.planningStarts?' · '+limits.planningStarts+' planning start already used':'')+
     (limits.localCorrections?' · local-model tasks: '+limits.localCorrections+' correction, '+limits.localMinutes+' minutes per start':'')+
-    (limits.cloudCorrections?' · cloud-model tasks: '+limits.cloudCorrections+' correction, '+limits.cloudMinutes+' minutes per start':''),
+    (limits.cloudCorrections?' · cloud-model tasks: '+limits.cloudCorrections+' correction, '+limits.cloudMinutes+' minutes per start':'')+
+    (limits.backupCorrections?' · when another agent takes over: '+limits.backupCorrections+' correction':''),
    '\n'+plan.boundary,'\nExact objective approved in HQ\n\n'+plan.objective,'\nExact session requests\n\n'+request.requests.join('\n\n')].join('\n')}});
  });
 }
+// A picture left by a planning start that this app did not see end.
+local.clearPlanning();
 const locks=['objective-pending.json','pending.json','verification-pending.json','review-pending.json'];
 jobs=worker({dir,root,repository,call:rpc,confirm,objectives,local,receipts:verified,agents:()=>ready,team:()=>crew,usage:()=>book.active(),
- planner:({provider,prompt,base},{signal})=>local.planObjective(provider,prompt,base,signal),
+ planner:({provider,prompt,base,picture},{signal})=>local.planObjective(provider,prompt,base,signal,picture),
+  pulls:signal=>local.openPulls(signal),
  judge:({provider,spec},{signal})=>local.judgeItem(provider,spec,signal,screened),
  steward:{ready:agent=>local.stewardReady(agent),run:({agent,spec,ranAt},{signal})=>local.runSteward(agent,spec,signal,ranAt)},
+ delivery:{ready:base=>local.pullRequestReady(base),open:(request,signal)=>local.openPullRequest(request,signal),ship:(request,signal)=>local.shipPullRequest(request,signal)},
+ parts:{source:(base,path)=>local.sourceAt(base,path),ready:(base,names)=>local.partReady(base,names),
+  run:({plan,...rest},signal)=>runPart({...rest,plan,repo:local.sourceRepo,start:request=>local.partStart({...request,base:plan.base},signal),check:request=>local.partCheck({...request,base:plan.base,signal})})},
+ suites:{ready:(base,names)=>local.loopTestsReady(base,names),run:request=>local.runLoopTests(request)},
+ small:()=>smallJobs,started:()=>{confirmed=automatic=true;send({autoStarted:true})},
  pending:()=>locks.some(f=>existsSync(join(dir,f))),allow:list=>sessions.expect(list),notify:jobState=>send({jobState}),
  alert:notice=>send({notice})});
 let lease='null';
@@ -212,7 +254,8 @@ async function verify(provider,id){
  }
 }
 // The only source of work from HQ is the worker queue: one claimed job at a time,
-// planned here, approved by a founder in HQ and confirmed again on this Mac.
+// planned here, approved by a founder in HQ and confirmed again on this Mac (by a person,
+// or by the Mac itself for a small job where a person switched that on).
 async function loop(){
  if(exiting||running||verifying||objectiveMode)return;
  running=true;
@@ -233,11 +276,12 @@ async function loop(){
   else if(!accepting){state=idle;delay=60000}
   else if(!enrolled){state='Not enrolled · HQ jobs unavailable';delay=60000}
   else{
-   if(Date.now()>=nextProbe){ready=local.probe(participants(crew));nextProbe=Date.now()+300000}
-   confirmed=false;
+   if(Date.now()>=nextProbe){ready=local.probe(participants(crew));stale=local.outdated();nextProbe=Date.now()+300000}
+   confirmed=automatic=false;
    state=await jobs.tick();
+   if(state==='Waiting for HQ jobs'&&stale)state+=' · app update ready, run install.sh';
    // A person confirmed a job in this tick: release the menu, as an objective does when it ends.
-   if(confirmed)send({objectiveEnd:state});
+   if(confirmed)send({objectiveEnd:state,quiet:automatic});
    // The claim is a long poll, so an idle Mac asks again at once. A parked plan or an unready Mac waits.
    delay=jobs.phase==='waiting'||state.startsWith('HQ jobs paused')?15000:1000;
   }
@@ -245,7 +289,7 @@ async function loop(){
   state=[401,403].includes(e.status)?'Enrol this Mac in HQ':'HQ unreachable · retrying';
   delay=20000;
  }finally{
-  send({state,ready,base,checks:checks.last(),team:crew,usage:book.lines()});
+  send({state,ready,base,checks:checks.last(),team:crew,smallJobs,usage:book.lines()});
   running=false;timer=setTimeout(loop,delay);
  }
 }
@@ -264,6 +308,11 @@ lines.on('line',line=>{
  else if(msg.objectiveStop){jobs.stop();site?.loops8.stop();site?.desk7.stop();retries.stop();objectives.stop()}
  else if(msg.loopPreview||msg.loopStart||msg.deskPreview||msg.deskStart||msg.planPreview===true||msg.reviewPreview!==undefined||msg.reviewStart||msg.objectivePreview!==undefined||msg.objectiveStart){
   if(!objectiveMode)void handleObjective(msg);
+ }
+ // From the menu only, at any time: it is read once, right before a job would start.
+ else if(typeof msg.smallJobs==='boolean'){
+  try{write(smallFile,{smallJobs:msg.smallJobs});smallJobs=msg.smallJobs}catch{smallJobs=false}
+  send({smallJobs});
  }
  else if(objectiveMode)return;
  else if(msg.verify)void verify(msg.verify,msg.id);

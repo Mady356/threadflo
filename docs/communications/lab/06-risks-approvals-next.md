@@ -41,7 +41,7 @@
 ## Proposed Brain entries (not applied)
 
 - **DEC-COMM-01 (proposed):** Communication providers are replaceable behind `CommunicationProvider`; Threadflo never depends on provider ids or schemas.
-- **DEC-COMM-02 (proposed):** Threadflo will not build, run or recommend unofficial WhatsApp clients (Baileys, whatsapp-web.js and similar) or evasion of WhatsApp controls.
+- **DEC-COMM-02 (proposed):** Threadflo will not build, run or recommend unofficial WhatsApp clients (Baileys, whatsapp-web.js and similar) or evasion of WhatsApp controls. **Not adopted for founders' own numbers** (Maadhavan, 22 Dec 2026): HQ has its own read-only connector for those ([hq-whatsapp-mac](../../../hq-whatsapp-mac/README.md)). Still proposed for merchants, and evasion stays ruled out.
 - **DEC-COMM-03 (proposed):** A message is a claim. Communication never writes operational records; insights are proposals with evidence and need approval.
 - **DEC-COMM-04 (proposed):** Connecting a number grants access to all its chats. Consent must say so; access limits are enforced inside Threadflo.
 - **FINDING (proposed):** No authorized API reads existing WhatsApp groups (Dec 2026).
