@@ -826,7 +826,7 @@ export function ProductionOrders({
       <section
         className="production-orders-home"
         aria-label={
-          records ? "Completed Production Orders" : "Active Production Orders"
+          records ? "Completed orders" : "Active orders"
         }
       >
         <ProductionSearchScan
@@ -834,7 +834,7 @@ export function ProductionOrders({
           placeholder={
             records
               ? "Search completed production orders"
-              : "Search active production orders"
+              : "Search order, customer or item"
           }
           value={query}
           onChange={setQuery}
@@ -842,7 +842,7 @@ export function ProductionOrders({
           disabled={busy}
         />
         <h2 className="production-orders-section-title">
-          {records ? "Completed Production Orders" : "Active Production Orders"}
+          {records ? "Completed orders" : "Active orders"}
         </h2>
         {notice ? (
           <p role="status" className="production-caption">
@@ -921,6 +921,7 @@ export function ProductionOrders({
           key={`${user}:${entity}:${draft.id}`}
           entity={entity}
           orderId={draft.id}
+          requestJobId={params.get("requestJob") || undefined}
           salesSummary={params.get("salesSummary") || undefined}
           user={user}
           onIssue={order => {
@@ -1087,7 +1088,7 @@ export function ProductionOrders({
               <h2>What is this production for?</h2>
               <DirectoryRecord
                 name="From Sales Orders"
-                detail="Choose one or more compatible order lines"
+                detail="Choose items from one or more orders"
                 disabled={blocked || sourceLoading}
                 onClick={() => {
                   selectionReturn.current = "choose";
@@ -1109,7 +1110,7 @@ export function ProductionOrders({
                   setView("form");
                 }}
               />
-              <p className="production-caption">Creating a Production Order is a plan. Stock moves when work is issued or received.</p>
+              <p className="production-caption">This is only a plan. Stock moves when you give out or receive work.</p>
               {sourceLoading ? (
                 <p role="status">Loading actual Sales demand…</p>
               ) : null}
@@ -1153,7 +1154,7 @@ export function ProductionOrders({
                   }),
                 )}
               <p className="production-caption">
-                {choices.length > 1 ? "Select compatible specifications and source lines." : "Select compatible order lines to plan work."}
+                Choose items that need the same work.
               </p>
               {sourceNext !== null ? (
                 <Button
@@ -1219,7 +1220,7 @@ export function ProductionOrders({
                       aria-label="Edit source quantities" disabled={blocked} onClick={() => setSourceSheet(true)}>
                       <span>Make · {grouped.unit}</span><strong>{grouped.quantity}</strong>
                     </button>
-                    <div className="production-issue-field"><span>Intended output</span><strong>{grouped.name}</strong></div>
+                    <div className="production-issue-field"><span>Will become</span><strong>{grouped.name}</strong></div>
                   </div>
                   <DirectoryRecord name="Instructions" detail={grouped.instructions} onClick={() => setSourceSheet(true)} />
                   <DirectoryRecord name="Photos / video / voice" detail="View source references" onClick={() => setSourceSheet(true)} />
@@ -1230,7 +1231,7 @@ export function ProductionOrders({
                     <strong>{row.description || "New item"}</strong>
                     <small>{choices[index]
                       ? [[choices[index].line.colour, choices[index].line.size].filter(Boolean).join(" "), choices[index].source.reference].filter(Boolean).join(" · ")
-                      : "Intended output"}</small>
+                      : "Will become"}</small>
                   </div>
                   <div className="production-plan-two">
                     <div className="production-issue-field">
@@ -1255,7 +1256,7 @@ export function ProductionOrders({
                       />
                     </div>
                     <label className="production-issue-field">
-                      <span>Intended output</span>
+                      <span>Will become</span>
                       <input aria-label={`Planned item ${index + 1}`} maxLength={500}
                         value={row.description} readOnly={Boolean(choices.length)} disabled={blocked}
                         onChange={event => change(draft => { draft.items[index].description = event.target.value; })} />
@@ -1286,7 +1287,7 @@ export function ProductionOrders({
                   + Add item
                 </button>
               }
-              <p className="production-caption">No stock moves until the plan is executed.</p>
+              <p className="production-caption">No stock moves yet.</p>
             </>
           ) : draft ? (
             <>
@@ -1341,7 +1342,7 @@ export function ProductionOrders({
                     <span>{job.reference}</span>
                     <small>View ›</small>
                   </div>
-                  <small>{job.status} · actual issued work</small>
+                  <small>{job.status} · given out</small>
                 </Link>
               ))}
               {historyNext !== null ? (

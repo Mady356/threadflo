@@ -1,4 +1,5 @@
 import {
+  grouped,
   heldStock,
   materialRemaining,
   outstanding,
@@ -54,3 +55,17 @@ export function jobScanQuery(raw: string): {
   }
   return { search: value };
 }
+
+/** Whole days past the due date, counted on the business's own calendar day. */
+export function jobDaysLate(job: Pick<Job, "status" | "due">, today: string) {
+  if (job.status === "completed" || !/^\d{4}-\d{2}-\d{2}$/.test(job.due || "") || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return 0;
+  return Math.max(0, Math.round((Date.parse(today) - Date.parse(job.due)) / 86_400_000));
+}
+/** Home order: the longest-late job first, then the rest as they came. */
+export function jobHomeGroups(jobs: Job[], today: string) {
+  const late = jobs.filter((job) => jobDaysLate(job, today) > 0)
+    .sort((a, b) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id));
+  return { late, open: jobs.filter((job) => !late.includes(job)) };
+}
+/** Quantities as staff say them: "1 pc", "10 pcs + 2 m". */
+export const countText = (rows: { quantity: number; unit: string }[]) => grouped(rows).replace(/\b1 pcs\b/g, "1 pc").replaceAll(" · ", " + ");

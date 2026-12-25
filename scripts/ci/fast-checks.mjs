@@ -28,6 +28,7 @@ export const SUITES = [
   { name: 'business-calendar', area: 'transaction dates on the business timezone on any device', cmd: tsx('scripts/business-calendar-device-tests.ts'), requires: ['scripts/business-calendar-device-tests.ts'] },
   { name: 'purchase-item-search', area: 'an item or piece code finds its original invoices, within one store', cmd: tsx('scripts/purchase-item-search-tests.ts'), requires: ['scripts/purchase-item-search-tests.ts'] },
   { name: 'purchase-to-receive', area: 'recorded purchases with goods still to arrive', cmd: tsx('scripts/purchase-to-receive-tests.ts'), requires: ['scripts/purchase-to-receive-tests.ts'] },
+  { name: 'production-write-offs', area: 'lost material and pieces, karigar rate approval, expected items', cmd: tsx('scripts/production-write-off-and-rate-tests.ts'), requires: ['scripts/production-write-off-and-rate-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },
   { name: 'shiprocket-connection', area: 'password never stored, three requests only', cmd: tsx('scripts/shiprocket-connection-tests.ts'), requires: ['scripts/shiprocket-connection-tests.ts'] },

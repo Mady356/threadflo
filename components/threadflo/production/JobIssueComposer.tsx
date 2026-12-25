@@ -3,7 +3,7 @@ import { sameLabel } from "@/lib/scanner/identity";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { JobIssueSurface } from "./JobIssueSurface";
-import { RecordedIssue } from "./RecordedIssue";
+import { JobIssueSlip } from "./JobIssueSlip";
 import { workerUnavailable } from "@/lib/production/workers";
 import { validProductionPlan } from "@/lib/production/plan-work-state";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
@@ -149,7 +149,7 @@ export function JobIssueComposer({
               )
             )
               throw Error(
-                "Production Orders could not be verified. Retry before choosing a plan.",
+                "Production Orders could not be read. Try again.",
               );
             if (!controller.signal.aborted) {
               setOrders((old) =>
@@ -268,7 +268,7 @@ export function JobIssueComposer({
       !group ||
       !group.snapshot.items.some((item) => item.id === orderItemId)
     ) {
-      setError("Choose the exact original planned item for this material.");
+      setError("Choose which item this material is for.");
       return;
     }
     // One lot can supply several planned items. Never overwrite another
@@ -284,7 +284,7 @@ export function JobIssueComposer({
             input.orderItemId === orderItemId,
         );
     if (editingId && !existing) {
-      setError("Original material row unavailable. Reopen the Job Issue.");
+      setError("This material changed. Open the Job Issue again.");
       return;
     }
     const product =
@@ -343,7 +343,7 @@ export function JobIssueComposer({
       setQuery(code);
       setScan(false);
       setError(
-        "Several source quantities share this code. Select the source to hand over.",
+        "More than one lot has this code. Choose the one you are giving.",
       );
       return true;
     }
@@ -397,7 +397,7 @@ export function JobIssueComposer({
     }
     if (confirm && !document.inputs.length) {
       setError(
-        "Enter the quantities physically handed over before confirming.",
+        "Enter what you are giving the karigar before confirming.",
       );
       return;
     }
@@ -407,7 +407,7 @@ export function JobIssueComposer({
       document.inputs.some((input) => !input.orderItemId)
     ) {
       setError(
-        "Choose the original planned item for every material allocation before confirming.",
+        "Choose which item each material is for before confirming.",
       );
       return;
     }
@@ -424,7 +424,7 @@ export function JobIssueComposer({
       });
       if (!result?.job) {
         setError(
-          "Save not confirmed. Go back to check the original save status; your entries are retained.",
+          "We could not confirm this was saved. Go back to check; what you entered is kept.",
         );
         return;
       }
@@ -439,7 +439,7 @@ export function JobIssueComposer({
         });
         if (!issued?.job) {
           setError(
-            "Draft saved. Handover not confirmed: go back to check the original operation before retrying.",
+            "The draft is saved, but we could not confirm the job was issued. Go back to check before trying again.",
           );
           return;
         }
@@ -458,11 +458,12 @@ export function JobIssueComposer({
   }
   if (recorded)
     return (
-      <RecordedIssue
+      <JobIssueSlip
         job={recorded}
-        data={data}
-        onDone={onClose}
-        onWork={() => onSaved(recorded)}
+        worker={workers.concat(data.workers).find((worker) => worker.id === recorded.worker)?.name || "Karigar"}
+        source={data.locations.find((location) => location.id === recorded.source)?.name || "Location unavailable"}
+        entity={data.entities.find((row) => row.id === recorded.entity)?.name || "Business"}
+        onClose={onClose}
       />
     );
   return (

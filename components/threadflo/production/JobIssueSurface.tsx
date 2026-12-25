@@ -1,10 +1,13 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
-import { Button, DirectoryRecord, EditableActionField, EditableField, RecordIdentity, SearchInput, Sheet } from "../ui";
+import { Button, DirectoryRecord, EditableActionField, EditableField, InlineAddAction, RecordIdentity, SearchInput, Sheet } from "../ui";
+import { FooterSummary } from "./RecordParts";
+import { KarigarRateSheet, quoteText } from "./KarigarSheets";
 import { ProductionTask } from "./ProductionTask";
 import type { ProductionData } from "./useProduction";
-import type { Job, Stock, Material } from "@/lib/production/workspace";
+import { type Job, type Stock, type Material } from "@/lib/production/workspace";
+import { countText } from "@/lib/production/presentation";
 import type { ProductionOrder } from "@/lib/production/orders";
 import "./production-issue.css";
 import { ProductionSearchScan } from "./ProductionActions";
@@ -75,7 +78,7 @@ export function JobIssueSurface(props: Props) {
   const [meta, setMeta] = useState(!job.orderGroups?.length),
     [workerSheet, setWorkerSheet] = useState(false),
     [scanWorker, setScanWorker] = useState(false),
-    [candidate, setCandidate] = useState(job.worker),
+    [rating, setRating] = useState(false),
     [orderSheet, setOrderSheet] = useState(false),
     [selectedOrders, setSelectedOrders] = useState<ProductionOrder[]>([]),
     [selectedStock, setSelectedStock] = useState<Stock | null>(null),
@@ -183,6 +186,8 @@ export function JobIssueSurface(props: Props) {
     props.setQuery("");
     props.setPicker(groupId);
   }
+  const rateRow = <DirectoryRecord name="Karigar’s rate" disabled={disabled} onClick={() => setRating(true)}
+    detail={job.quote ? `Asked for ${quoteText(job.quote)}` : "Optional · add now or after the work is done"} />;
   return (
     <ProductionTask
       title="Job Issue"
@@ -202,6 +207,7 @@ export function JobIssueSurface(props: Props) {
       onBack={props.onClose}
       footer={
         <>
+          {positive.length ? <FooterSummary>{`${countText(positive)} from ${source} · ${job.orderGroups?.length || 0} ${job.orderGroups?.length === 1 ? "order" : "orders"}`}</FooterSummary> : null}
           <Button
             variant="primary"
             disabled={disabled || submitting || !valid}
@@ -229,7 +235,7 @@ export function JobIssueSurface(props: Props) {
               onChange={event => edit(job => { job.name = event.target.value; })} />
           </EditableField>
           <EditableActionField label="Karigar" value={workerLabel} disabled={disabled}
-            onClick={() => { setCandidate(job.worker); setWorkerSheet(true); }} />
+            onClick={() => { setWorkerSheet(true); }} />
           <div className="production-issue-date-pair">
             <EditableField label="Issue date">
               <input type="date" value={job.issueDate || ""} disabled={disabled}
@@ -261,10 +267,11 @@ export function JobIssueSurface(props: Props) {
           detail={[job.issueDate && formatAccountingDate(job.issueDate), source, job.due && `Due ${formatAccountingDate(job.due)}`].filter(Boolean).join(" · ")}
           label={`Edit issue details for ${workerLabel}`} disabled={disabled} onClick={() => setMeta(true)} />
       )}
+      {!job.orderGroups?.length ? rateRow : null}
       <ProductionSearchScan label="Find Production Order" placeholder="Find Production Order"
         onOpen={openOrders} disabled={disabled} scanLabel="Scan Production Order"
         onScan={() => { openOrders(); props.scanOrder(); }} />
-      {!job.orderGroups?.length && <p className="production-caption">Select an order and its source materials.</p>}
+      {!job.orderGroups?.length && <p className="production-caption">Choose an order, then the material to give.</p>}
       {job.orderGroups?.map(group => {
         const instructions = group.snapshot.items.map(item => item.instructions.text).filter(Boolean);
         const title = [group.snapshot.reference, group.snapshot.name || group.snapshot.customer?.name].filter(Boolean).join(" · ");
@@ -278,39 +285,30 @@ export function JobIssueSurface(props: Props) {
                 detail={`${input.code} · ${quantity} selected${stock ? ` / ${stock.quantity} available` : ""}`}
                 disabled={disabled} onClick={() => material(group.id, input)} />;
             })}
-            {multipleOrders ? <button type="button" className="production-picker-add" aria-label="Add material" disabled={disabled || !job.source} onClick={() => material(group.id)}>+ Add material</button> : <>
-              <DirectoryRecord name="Instructions" detail={instructions.join(" · ") || "View item instructions and reference files"}
-                onClick={() => setInstruction({ group: group.id, item: "" })} />
-              <DirectoryRecord name="Add material" detail="Choose source pieces or quantities" label="Add material"
-                disabled={disabled || !job.source} onClick={() => material(group.id)} />
-            </>}
+            <InlineAddAction disabled={disabled || !job.source} onClick={() => material(group.id)}>+ Add material</InlineAddAction>
+            {!multipleOrders ? <DirectoryRecord name="Instructions" detail={instructions.join(" · ") || "View instructions and reference files"}
+              onClick={() => setInstruction({ group: group.id, item: "" })} /> : null}
           </section>
         );
       })}
-      {multipleOrders && <p className="production-caption">Select an order heading to view its instructions and reference files.</p>}
+      {job.orderGroups?.length ? rateRow : null}
+      {rating ? <KarigarRateSheet before context={["New job", worker?.name].filter(Boolean).join(" · ")} initial={job.quote} onClose={() => setRating(false)}
+        onSave={quote => { edit(job => { job.quote = { ...quote, by: "", at: "" }; }); setRating(false); }}
+        onClear={() => { edit(job => { delete job.quote; }); setRating(false); }} /> : null}
       {workerSheet ? (
         <ProductionTask title="Select karigar" context="Job Issue" node="2940:22823"
-          className="production-issue-picker" onBack={() => setWorkerSheet(false)}
-          footer={<>
-            <Button variant="primary" disabled={disabled || !workers.some(row => row.id === candidate && !workerUnavailable(row))}
-              onClick={() => {
-                const selected = workers.find(row => row.id === candidate);
-                edit(job => { job.worker = candidate; job.process ||= selected?.metadata?.workTypes?.[0] || ""; });
-                setWorkerSheet(false);
-              }}>Use selected karigar</Button>
-            <Button onClick={() => setWorkerSheet(false)}>Cancel</Button>
-          </>}>
+          className="production-issue-picker" onBack={() => setWorkerSheet(false)}>
           <SearchInput value={props.workerQuery} onChange={props.setWorkerQuery} placeholder="Search name or phone"
             onScan={() => setScanWorker(true)} scanLabel="Scan karigar reference" />
           {workers.filter(row => !workerUnavailable(row)).map(row => (
-            <button type="button" key={row.id} className="tf-directory-row production-picker-row"
-              aria-pressed={candidate === row.id} onClick={() => setCandidate(row.id)}>
-              <span className="tf-selection-circle" aria-hidden="true" data-selected={candidate === row.id} />
-              <RecordIdentity name={row.name} detail={[...(row.metadata?.workTypes || []), row.metadata?.city].filter(Boolean).join(" · ")} />
-            </button>
+            <DirectoryRecord key={row.id} name={row.name} disabled={disabled} value={job.worker === row.id ? "Chosen" : undefined}
+              detail={[...(row.metadata?.workTypes || []), row.metadata?.city].filter(Boolean).join(" · ") || row.phone || "Karigar"}
+              onClick={() => {
+                edit(job => { job.worker = row.id; job.process ||= row.metadata?.workTypes?.[0] || ""; });
+                setWorkerSheet(false);
+              }} />
           ))}
-          <button className="production-picker-add" type="button"
-            disabled={disabled || data.permissions?.createWorker === false} onClick={props.onNewWorker}>+ Add karigar</button>
+          <InlineAddAction disabled={disabled || data.permissions?.createWorker === false} onClick={props.onNewWorker}>+ Add karigar</InlineAddAction>
           {props.newWorker}
           {scanWorker && <WorkerScanner open title="Scan karigar reference" manualPlaceholder="Name or phone"
             onClose={() => setScanWorker(false)} onScanValue={async value => {
@@ -347,7 +345,7 @@ export function JobIssueSurface(props: Props) {
           {props.orderError && <p role="alert">{props.orderError} <Button onClick={props.retryOrders}>Retry</Button></p>}
           {!props.orderLoading && !props.orderError && !visibleOrders.length && <p>No matching active Production Orders.</p>}
           {props.orderNext !== null && <Button disabled={props.orderLoading} onClick={props.moreOrders}>More Production Orders</Button>}
-          <p className="production-caption">Select one or more active orders for this karigar.</p>
+          <p className="production-caption">Choose one or more orders.</p>
         </ProductionTask>
       ) : null}
       {picker && group && !props.scanner ? (
@@ -406,13 +404,13 @@ export function JobIssueSurface(props: Props) {
                 <h2>Selected material</h2>
                 {group.snapshot.items.length > 1 ? (
                   <label className="production-issue-field">
-                    <span>For planned item</span>
+                    <span>For which item</span>
                     <select
                       aria-label="For planned item"
                       value={planned}
                       onChange={(event) => setPlanned(event.target.value)}
                     >
-                      <option value="">Choose original planned item</option>
+                      <option value="">Choose the item</option>
                       {group.snapshot.items.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.description}
@@ -433,7 +431,7 @@ export function JobIssueSurface(props: Props) {
                     onChange={(event) => setQuantity(event.target.value)}
                   />
                 </label>
-                <p className="production-caption">Only available stock from {source} can be issued.</p>
+                <p className="production-caption">Showing stock at {source}.</p>
               </section>
             ) : null}
         </ProductionTask>

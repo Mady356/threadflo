@@ -67,18 +67,17 @@ export function TransferHistory({
     <Sheet
       compact
       closeLabel="Close"
-      title="Source movement history"
+      title="Stock movement"
       onClose={onClose}
     >
       <p className="production-caption">
-        {document.reference} · original recorded movements; viewing cannot move
-        stock.
+        {document.reference} · what changed at each place
       </p>
       {rows.map((row) => (
         <section className="production-transfer-context" key={row.id}>
           <strong>{row.reason}</strong>
           <p>
-            {place(row.from)} → {place(row.to)} · {row.quantity}
+            {place(row.from)}{row.to ? ` → ${place(row.to)}` : ""} · {row.quantity}
             {new Set(
               document.lines
                 .filter((line) => line.productId === row.product)
@@ -88,22 +87,21 @@ export function TransferHistory({
               : ""}
           </p>
           <small>
-            {row.at} · authorized by {row.actor}
+            {new Date(row.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
           </small>
-          <small>Movement {row.id}</small>
         </section>
       ))}
-      {loading ? <p role="status">Loading original movements…</p> : null}
+      {loading ? <p role="status">Loading…</p> : null}
       {error ? (
         <p role="alert">
           {error}
           <Button onClick={() => setAttempt((value) => value + 1)}>
-            Retry history
+            Try again
           </Button>
         </p>
       ) : null}
       {!rows.length && !loading && !error ? (
-        <p>No physical movement recorded.</p>
+        <p>No stock has moved.</p>
       ) : null}
       {next !== null ? (
         <Button disabled={loading} onClick={() => setOffset(next)}>

@@ -6,16 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
 import { readStockIdentity } from "@/lib/inventory/stock-identity";
-import type { Transfer, TransferLine } from "@/lib/production/transfers";
+import { transferOutstanding, type Transfer, type TransferLine } from "@/lib/production/transfers";
 import type { TransferIntent } from "@/lib/production/transfer-intent";
 import { validTransferIntent } from "@/lib/production/transfer-intent";
 import type { ProductionData } from "./useProduction";
-import { Button, RecordIdentity } from "../ui";
+import { Button, DirectoryRecord, EditableField, InlineAddAction, RecordIdentity } from "../ui";
+import { FooterSummary, RecordLine } from "./RecordParts";
+import { WriteOffPieceSheet } from "./KarigarSheets";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionTask } from "./ProductionTask";
 import { TransferStockPicker, type TransferStock } from "./TransferStockPicker";
-import { TransferMovementPreview, useTransferSourceAvailability } from "./TransferMovementPreview";
+import { useTransferMovement, useTransferSourceAvailability } from "./TransferMovementPreview";
 import { TransferRecordDetails } from "./TransferRecordDetails";
 import { TransferPieceArrival } from "./TransferPieceArrival";
 import { TransferHistory } from "./TransferHistory";
@@ -45,7 +47,7 @@ const groupKey = (row: TransferStock) =>
     serial(row) ? "" : row.stock.id,
   ]);
 type View =
-  "home" | "form" | "review" | "detail" | "arrival" | "discrepancy" | "result";
+  "home" | "form" | "detail" | "arrival" | "discrepancy" | "result";
 type Group = {
   key: string;
   name: string;
@@ -80,7 +82,7 @@ function itemGroups(document: Transfer, stockRows: TransferStock[]): Group[] {
 }
 function quantities(
   document: Transfer,
-  amount: "quantity" | "received" | "outstanding" = "quantity",
+  amount: "quantity" | "received" | "outstanding" | "writtenOff" = "quantity",
 ) {
   const units = new Map<string, number>();
   for (const line of document.lines)
@@ -88,8 +90,8 @@ function quantities(
       line.unit,
       (units.get(line.unit) || 0) +
         (amount === "outstanding"
-          ? line.quantity - line.received
-          : line[amount]),
+          ? transferOutstanding(line)
+          : line[amount] || 0),
     );
   return [...units]
     .map(
@@ -160,7 +162,7 @@ export function TransferWorkspace({
     [addNote, setAddNote] = useState(false),
     [resultAction, setResultAction] =
       useState<TransferIntent["action"]>("save"),
-    [resultHadArrival, setResultHadArrival] = useState(false);
+    [writingOff, setWritingOff] = useState<string | null>(null);
   const [dismissedOperation, setDismissedOperation] = useState<string | null>(
     null,
   );
@@ -184,9 +186,7 @@ export function TransferWorkspace({
   const operation = useTransferOperation(scope, (saved, request) => {
     setDocument(saved);
     setResultAction(request.action);
-    setResultHadArrival(
-      request.document.lines.some((line) => line.received > 0),
-    );
+    setWritingOff(null);
     setView(request.action === "save" ? "form" : "result");
     setWanted({});
     setArrivals({});
@@ -248,7 +248,7 @@ export function TransferWorkspace({
       }
     } catch {
       setError(
-        "The retained draft could not be read. Your device copy has not been removed.",
+        "The draft on this device could not be opened. It has not been removed.",
       );
     }
     draftReady.current = draftCache;
@@ -421,7 +421,8 @@ export function TransferWorkspace({
         }),
       );
       setWanted({});
-      setArrivals({});
+      // Material counted in metres has no pieces to tick: start from what was sent.
+      setArrivals(Object.fromEntries(current.lines.filter((line) => transferOutstanding(line) > 0 && line.unit !== "pcs").map((line) => [line.id, String(transferOutstanding(line))])));
       setVerified([]);
       setView(
         current.status === "draft"
@@ -501,18 +502,18 @@ export function TransferWorkspace({
         ),
       });
   }
-  async function submit(action: TransferIntent["action"]) {
+  async function submit(action: TransferIntent["action"], writeOff?: TransferIntent["writeOff"]) {
     if (!document || locked || !canMove) return;
     if (action === "discrepancy")
       try {
         if (await hasPendingPlanMedia(scope.actor, entity, document.id)) {
           setError(
-            "Retry the retained discrepancy photo before recording this report.",
+            "The photo has not been saved yet. Try it again before saving this report.",
           );
           return;
         }
       } catch {
-        setError("Could not verify the retained photo. Nothing submitted.");
+        setError("We could not check the photo. Nothing was saved.");
         return;
       }
     const request: TransferIntent = {
@@ -520,6 +521,7 @@ export function TransferWorkspace({
       operation: crypto.randomUUID(),
       action,
       document: structuredClone(document),
+      ...(action === "write_off" && writeOff ? { writeOff } : {}),
       ...(action === "arrive"
         ? {
             arrivals: document.lines.map((line) => ({
@@ -549,14 +551,14 @@ export function TransferWorkspace({
       return true;
     }
     if (view === "arrival") {
-      const matches = document.lines.filter(line => line.received < line.quantity && [
+      const matches = document.lines.filter(line => transferOutstanding(line) > 0 && [
         selected.find(row=>row.stock.id===line.stockId)?.stock.barcode,
         data.stocks.find(stock=>stock.id===line.custodyId || stock.id===line.stockId)?.barcode,
       ].some(label=>sameLabel(label,value)));
-      if(matches.length>1)return {kind:"ambiguous" as const,title:"Several outstanding pieces match",detail:"Select the exact transfer line."};
+      if(matches.length>1)return {kind:"ambiguous" as const,title:"More than one piece matches",detail:"Tick the piece in the list."};
       const line=matches[0];
       if (!line) {
-        return {kind:"ineligible" as const,title:"No outstanding piece on this transfer",detail:value};
+        return {kind:"ineligible" as const,title:"This piece is not on this transfer",detail:value};
       }
       setVerified((old) => (old.includes(line.id) ? old : [...old, line.id]));
       setArrivals((old) => ({ ...old, [line.id]: "1" }));
@@ -602,12 +604,7 @@ export function TransferWorkspace({
     return true;
   }
   const savedRecord = view === "detail" || view === "result";
-  const receiptAction =
-    savedRecord &&
-    document?.status === "in_transit" &&
-    !(view === "result" && resultAction === "discrepancy");
-  const measuredRecord = receiptAction && document.lines.length > 0 && document.lines.every(line => line.unit === "m");
-  const receiveInDock = receiptAction && !measuredRecord;
+  const receiveInDock = savedRecord && document?.status === "in_transit";
   const pending = operation.pending;
   const recoveryOpen =
     operation.corrupt || (pending && dismissedOperation !== pending.operation);
@@ -649,49 +646,8 @@ export function TransferWorkspace({
       </button>
     </div>
   );
-  const contextCard = (doc: Transfer, status?: string) => (
-    <section className="production-transfer-context">
-      <div>
-        <strong>
-          {doc.reference}
-          {status ? ` · ${status}` : ""}
-        </strong>
-        {!status ? (
-          <small>
-            {doc.status === "arrived"
-              ? "Arrived"
-              : doc.lines.some((line) => line.received > 0)
-                ? "Partially received"
-                : doc.status === "draft"
-                  ? "Draft"
-                  : "In transit"}
-          </small>
-        ) : null}
-      </div>
-      {status ? <p>{doc.date}</p> : null}
-      <div>
-        <span>From</span>
-        <small>{place(doc.from)}</small>
-      </div>
-      <div>
-        <span>To</span>
-        <small>{place(doc.to)}</small>
-      </div>
-      {doc.lines.map((line) => (
-        <div key={line.id}>
-          <span>{line.name}</span>
-          <small>
-            {n(line.quantity)} {line.unit}
-            {line.received && line.received < line.quantity
-              ? ` · ${n(line.received)} arrived`
-              : ""}
-          </small>
-        </div>
-      ))}
-    </section>
-  );
   const remaining =
-      document?.lines.filter((line) => line.quantity > line.received) || [],
+      document?.lines.filter((line) => transferOutstanding(line) > 0) || [],
     arrivalTotal = remaining.reduce(
       (sum, line) => sum + Number(arrivals[line.id] || 0),
       0,
@@ -709,7 +665,7 @@ export function TransferWorkspace({
           Boolean(stock) &&
           Number.isFinite(q) &&
           q >= 0 &&
-          q <= line.quantity - line.received &&
+          q <= transferOutstanding(line) &&
           (!isPiece || q === 0 || (q === 1 && verified.includes(line.id)))
         );
       });
@@ -731,7 +687,7 @@ export function TransferWorkspace({
     document?.lines.reduce((count, line) => count + line.received, 0) ?? 0;
   const transferCount =
     document?.lines.reduce((count, line) => count + line.quantity, 0) ?? 0;
-  const outstandingCount = transferCount - receivedCount;
+  const outstandingCount = document?.lines.reduce((count, line) => count + transferOutstanding(line), 0) ?? 0;
   const remainingAction = piecesOnly
     ? outstandingCount === 1
       ? "Receive remaining piece"
@@ -754,7 +710,7 @@ export function TransferWorkspace({
       barcode: barcodes.get(line.id),
       max: Math.max(
         0,
-        line.quantity - line.received - (reported.get(line.id) ?? 0),
+        transferOutstanding(line) - (reported.get(line.id) ?? 0),
       ),
     }))
     .filter((row) => row.max > 0);
@@ -769,7 +725,7 @@ export function TransferWorkspace({
         amount <=
           Math.max(
             0,
-            line.quantity - line.received - (reported.get(line.id) ?? 0),
+            transferOutstanding(line) - (reported.get(line.id) ?? 0),
           ) &&
         (line.unit !== "pcs" || Number.isInteger(amount))
       );
@@ -785,54 +741,43 @@ export function TransferWorkspace({
     setAddNote(false);
     setView("discrepancy");
   }
-  const unresolved = remaining.filter(
-    (line) => (reported.get(line.id) ?? 0) > 0,
-  );
-  let recordStatus =
-    document?.status === "arrived"
-      ? "Arrived · destination receipt confirmed"
-      : "In transit · awaiting arrival";
-  if (
-    document?.status === "arrived" &&
-    resultAction === "receive_now" &&
-    view === "result"
-  )
-    recordStatus = "Completed · " + document.date;
-  if (
-    view === "result" &&
-    document?.status === "arrived" &&
-    resultAction === "arrive" &&
-    resultHadArrival
-  )
-    recordStatus = "Completed · remaining arrival confirmed";
-  if (document?.status === "in_transit" && priorReceived)
-    recordStatus =
-      "Partially received · " +
-      (piecesOnly
-        ? n(receivedCount) + " of " + n(transferCount)
-        : quantities(document, "received") + " received");
-  if (unresolved.length)
-    recordStatus = unresolved.every((line) => barcodes.has(line.id))
-      ? "Discrepancy open · " + unresolved.length + " unresolved"
-      : "Discrepancy recorded · goods outstanding";
-  const callout = (text: string) => (
-    <p className="production-transfer-callout">{text}</p>
-  );
+  // Pieces already reported missing that nobody has received or closed yet.
+  const missing = remaining
+    .map((line) => ({ line, barcode: barcodes.get(line.id), quantity: Math.min(transferOutstanding(line), reported.get(line.id) ?? 0) }))
+    .filter((row) => row.quantity > 0);
+  const writing = missing.find((row) => row.line.id === writingOff);
+  const pc = (value: number, unit: string) => `${n(value)} ${unit === "pcs" && value === 1 ? "pc" : unit}`;
+  const movement = useTransferMovement({
+    entity,
+    from: document?.from || "",
+    to: document?.to || "",
+    fromName: place(document?.from || ""),
+    toName: place(document?.to || ""),
+    immediate: choice === "receive_now",
+    sample: view === "form" && groups.length === 1 && groups[0].rows.every((row) => row.stock.status === "in_stock") ? groups[0].rows[0]?.stock : undefined,
+    amount: groups.length === 1 ? groups[0].quantity : 0,
+    unit: groups.length === 1 ? groups[0].unit : undefined,
+    quantities: document ? quantities(document) : "",
+  });
+  const short = groups.find((group) => issues.has(group.key) && availability(group) !== undefined && Number(wanted[group.key] ?? group.quantity) > availability(group)!);
+  const formSummary = !groups.length ? ""
+    : short ? `${wanted[short.key] ?? n(short.quantity)} ${short.unit} chosen · only ${n(availability(short)!)} available`
+      : issues.size ? [...issues.values()][0] : movement;
+  const arrivalUnit = remaining[0]?.unit;
+  const arrivalSummary = `${n(arrivalTotal)} of ${n(outstandingCount)} ${remaining.every((line) => line.unit === arrivalUnit) ? arrivalUnit : ""} received`.replace("  ", " ") +
+    (arrivalTotal >= outstandingCount ? " · transfer complete" : ` · ${n(Math.max(0, outstandingCount - arrivalTotal))} still on the way`);
   return (
     <>
       <section
-        className="production-transfer-home"
+        className="production-transfer-home production-home-content"
         aria-label={records ? "Completed transfers" : "Active transfers"}
       >
         {search}
-        <h2 className="production-transfer-section-title">
-          {records ? "Completed transfers" : "Active transfers"}
-        </h2>
         {error && view === "home" ? (
           <p role="alert">
             {error}
             <Button onClick={() => setRefresh((value) => value + 1)}>
-              Retry transfers
+              Try again
             </Button>
           </p>
         ) : null}
@@ -846,68 +791,35 @@ export function TransferWorkspace({
                 : "No active transfers."}
           </p>
         ) : null}
-        {rows.map((row) => (
-          <button
-            type="button"
-            className={
-              records
-                ? "production-transfer-list-card production-transfer-record-row"
-                : "tf-directory-row production-transfer-list-card"
-            }
-            key={row.id}
-            disabled={locked}
-            onClick={() => void open(row)}
-          >
-            {records ? (
-              <>
-                <span className="production-transfer-row-copy">
-                  <strong>{row.reference} · Completed</strong>
-                  <small>
-                    {place(row.from)} → {place(row.to)} · {quantities(row)} ·{" "}
-                    {new Date(`${row.date}T00:00:00`).toLocaleDateString(
-                      "en-IN",
-                      { day: "numeric", month: "short" },
-                    )}
-                  </small>
-                </span>
-                <Image
-                  src="/approved/icons/filter-chevron.svg"
-                  width={16}
-                  height={16}
-                  alt=""
-                />
-              </>
-            ) : (
-              <>
-                <RecordIdentity
-                  name={`${row.reference} · ${
-                    row.status === "draft"
-                      ? "Draft"
-                      : row.status === "arrived"
-                        ? "Arrived"
-                        : row.discrepancies?.length
-                          ? "Discrepancy open"
-                          : row.lines.some((line) => line.received > 0)
-                            ? "Partial arrival"
-                            : "In transit"
-                  }`}
-                  detail={`${place(row.from)} → ${place(row.to)} · ${transferListQuantity(row)}`}
-                />
-                <Image
-                  src="/approved/icons/people-chevron.svg"
-                  width={16}
-                  height={16}
-                  alt=""
-                />
-              </>
-            )}
-          </button>
-        ))}
+        {records && rows.length ? <h2 className="production-list-title">Completed transfers</h2> : null}
+        {records ? rows.map((row) => (
+          <DirectoryRecord key={row.id} disabled={locked} onClick={() => void open(row)}
+            name={`${row.reference} · ${row.writeOffs?.length ? "Closed" : "Completed"}`}
+            detail={`${place(row.from)} → ${place(row.to)} · ${quantities(row)} · ${new Date(`${row.date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`} />
+        )) : <>
+          {rows.some((row) => row.status === "in_transit") ? <h2 className="production-list-title">To receive</h2> : null}
+          {rows.filter((row) => row.status === "in_transit").map((row) => (
+            <button type="button" className="tf-directory-row" data-attention="" key={row.id} disabled={locked} onClick={() => void open(row)}>
+              <RecordIdentity name={`${place(row.from)} → ${place(row.to)}`}
+                detail={`${row.reference} · ${row.discrepancies?.length ? `${quantities(row, "outstanding")} missing` : row.lines.some((line) => line.received > 0) ? transferListQuantity(row) : `${quantities(row)} on the way`}`} />
+              <span className="tf-directory-value">Receive</span>
+              <Image src="/approved/icons/people-chevron.svg" width={16} height={16} alt="" />
+            </button>
+          ))}
+          {rows.some((row) => row.status === "draft") ? <h2 className="production-list-title">Draft transfers</h2> : null}
+          {rows.filter((row) => row.status === "draft").map((row) => (
+            <DirectoryRecord key={row.id} disabled={locked} onClick={() => void open(row)} name={`${place(row.from)} → ${place(row.to)}`} detail={`${row.reference} · ${quantities(row)} · not sent yet`} />
+          ))}
+        </>}
         {next !== null ? (
           <Button disabled={loading} onClick={() => void more()}>
-            Load more transfers
+            Load more
           </Button>
         ) : null}
+        {!records && !query ? <>
+          <h2 className="production-list-title">Past transfers</h2>
+          <DirectoryRecord name="Completed transfers" detail="See all" href={`/production?${new URLSearchParams({ entity, records: "1", recordType: "transfers" })}`} />
+        </> : null}
       </section>
       {!records || (pending && !recoveryOpen) ? (
         <PrimaryActionBar className="production-home-dock">
@@ -949,7 +861,7 @@ export function TransferWorkspace({
                 }
               >
                 {operation.absent
-                  ? "Retry original transfer"
+                  ? "Send it again"
                   : "Check transfer status"}
               </Button>
               {pending && !operation.corrupt && (
@@ -963,8 +875,8 @@ export function TransferWorkspace({
           <section className="transfer-saved-record transfer-document">
             <p className="transfer-operational-status">
               {operation.busy
-                ? "Checking the original transfer…"
-                : "Submission interrupted · outcome unknown"}
+                ? "Checking…"
+                : "Connection lost · not sure if it was sent"}
             </p>
             {pending && (
               <>
@@ -981,34 +893,33 @@ export function TransferWorkspace({
                   barcodes.has(line.id),
                 ) && (
                   <div>
-                    <span>Barcodes verified</span>
+                    <span>Barcodes scanned</span>
                     <span>{pending.document.lines.length}</span>
                   </div>
                 )}
               </>
             )}
-            <h2>Posting status</h2>
+            <h2>Status</h2>
             <div>
               <span>
                 {pending?.action === "dispatch"
-                  ? "Dispatch request"
-                  : "Transfer request"}
+                  ? "Dispatch"
+                  : "Transfer"}
               </span>
               <span>
                 {operation.absent
-                  ? "Not recorded at last check"
+                  ? "Not saved when we last checked"
                   : "Not confirmed"}
               </span>
             </div>
             <div>
-              <span>Stock effect</span>
+              <span>Stock</span>
               <span>
-                {operation.absent ? "Not recorded at last check" : "Unknown"}
+                {operation.absent ? "Not saved when we last checked" : "Unknown"}
               </span>
             </div>
             <p className="production-caption">
-              Check the existing request before retrying. Do not submit a second
-              transfer until the outcome is known.
+              Check before sending again, so stock does not move twice.
             </p>
           </section>
           {operation.error && (operation.corrupt || !/failed to fetch|networkerror|load failed/i.test(operation.error)
@@ -1021,105 +932,44 @@ export function TransferWorkspace({
           title={
             view === "form"
               ? "New Transfer"
-              : view === "review"
-                ? "Review transfer"
-                : view === "discrepancy"
-                  ? "Report discrepancy"
-                  : view === "arrival"
-                    ? priorReceived && !pieceArrival
-                      ? remainingAction
-                      : "Receive transfer"
-                    : "Transfer record"
+              : view === "discrepancy"
+                ? "Report missing piece"
+                : view === "arrival"
+                  ? "Receive transfer"
+                  : "Transfer"
           }
           context={
-            view === "review"
-              ? `${document.reference} · ${place(document.from)} → ${place(document.to)}`
-              : savedRecord || pieceArrival || view === "discrepancy"
-                ? document.reference
-                : undefined
+            view === "arrival" || view === "discrepancy" ? document.reference : undefined
           }
-          className={`production-transfer-task ${view === "review" ? "production-transfer-review" : ""} ${savedRecord || pieceArrival || view === "discrepancy" ? "transfer-record-v3" : view === "review" || view === "form" ? "transfer-editor-v3" : ""}`}
+          className={`production-transfer-task ${view === "form" ? "transfer-editor-v3" : savedRecord || !pieceArrival && view === "arrival" ? "production-record-page" : "transfer-record-v3"}`}
           node={
             view === "form"
-              ? issues.size
-                ? "2435:5780"
-                : groups.length &&
-                    groups.every((group) =>
-                      [
-                        "m",
-                        "mtr",
-                        "metre",
-                        "meter",
-                        "kg",
-                        "g",
-                        "l",
-                        "litre",
-                      ].includes(group.unit.toLowerCase()),
-                    )
-                  ? "2435:5727"
-                  : choice === "dispatch"
-                    ? "2435:5425"
-                    : "2435:5351"
-              : view === "review"
-                ? groups.length &&
-                  groups.every((group) =>
-                    [
-                      "m",
-                      "mtr",
-                      "metre",
-                      "meter",
-                      "kg",
-                      "g",
-                      "l",
-                      "litre",
-                    ].includes(group.unit.toLowerCase()),
-                  )
-                  ? "2435:5756"
-                  : choice === "dispatch"
-                    ? "2435:5454"
-                    : "2435:5380"
-                : view === "arrival"
-                  ? priorReceived
-                    ? "2435:5599"
-                    : arrivalTotal > 0 &&
-                        arrivalTotal <
-                          remaining.reduce(
-                            (sum, line) => sum + line.quantity - line.received,
-                            0,
-                          )
-                      ? "2435:5549"
-                      : "2435:5499"
-                  : view === "discrepancy"
-                    ? "2435:5628"
-                    : view === "result"
-                      ? resultAction === "dispatch"
-                        ? "2435:5478"
-                        : resultAction === "discrepancy"
-                          ? "2435:5661"
-                          : document.status === "in_transit"
-                            ? "2435:5578"
-                            : resultAction === "receive_now"
-                              ? "2435:5404"
-                              : resultHadArrival
-                                ? "2435:7227"
-                                : "2435:5528"
-                      : "2435:5706"
+              ? issues.size ? "2941:24844" : groups.length && groups.every((group) => group.unit !== "pcs" && !group.serialized) ? "2941:24756"
+                : choice === "dispatch" ? "2941:24112" : "2941:24015"
+              : view === "arrival"
+                ? !pieceArrival ? "3127:41549" : priorReceived ? "2941:25744" : arrivalTotal > 0 && arrivalTotal < outstandingCount ? "2941:24493" : "2941:24424"
+                : view === "discrepancy" ? "2941:24632"
+                  : document.writeOffs?.length && document.status === "arrived" ? "3127:41436"
+                    : missing.length ? "2941:24683"
+                      : document.status === "in_transit" ? !piecesOnly ? "2941:25684" : priorReceived ? "2941:24562" : "2941:24362"
+                        : "2941:24303"
           }
           locked={operation.busy}
           onBack={() => {
-            if (view === "review") setView("form");
-            else if (view === "arrival" || view === "discrepancy")
+            if (view === "arrival" || view === "discrepancy")
               setView("detail");
             else home();
           }}
           footer={
             <>
+              {view === "form" && formSummary ? <FooterSummary>{formSummary}</FooterSummary> : null}
+              {view === "arrival" && !pieceArrival && arrivalTotal > 0 ? <FooterSummary>{arrivalSummary}</FooterSummary> : null}
               <Button
                 variant="primary"
                 disabled={
                   locked ||
                   (!canMove &&
-                    ["form", "review", "arrival", "discrepancy"].includes(
+                    ["form", "arrival", "discrepancy"].includes(
                       view,
                     )) ||
                   (receiveInDock && (!canMove || loading)) ||
@@ -1129,8 +979,7 @@ export function TransferWorkspace({
                 }
                 loading={operation.busy}
                 onClick={() => {
-                  if (view === "form") setView("review");
-                  else if (view === "review") void submit(choice);
+                  if (view === "form") void submit(choice);
                   else if (receiveInDock) void open(document, true);
                   else if (view === "arrival") void submit("arrive");
                   else if (view === "discrepancy") void submit("discrepancy");
@@ -1138,31 +987,17 @@ export function TransferWorkspace({
                 }}
               >
                 {view === "form"
-                  ? "Review transfer"
-                  : view === "review"
-                    ? choice === "receive_now"
-                      ? "Complete transfer"
-                      : "Dispatch transfer"
-                    : view === "arrival"
-                      ? priorReceived
-                        ? pieceArrival
-                          ? "Confirm arrival"
-                          : "Confirm remaining arrival"
-                        : arrivalTotal <
-                            remaining.reduce(
-                              (sum, line) =>
-                                sum + line.quantity - line.received,
-                              0,
-                            )
-                          ? "Record partial receipt"
-                          : "Confirm arrival"
-                      : view === "discrepancy"
-                        ? "Record discrepancy"
-                        : receiveInDock
-                          ? priorReceived
-                            ? remainingAction
-                            : "Receive transfer"
-                          : "Done"}
+                  ? choice === "receive_now" ? "Complete transfer" : "Dispatch transfer"
+                  : view === "arrival"
+                    ? arrivalTotal > 0 && arrivalTotal < outstandingCount && pieceArrival
+                      ? `Confirm ${pc(arrivalTotal, "piece").replace(/piece$/, arrivalTotal === 1 ? "piece" : "pieces")}`
+                      : "Confirm arrival"
+                    : view === "discrepancy"
+                      ? "Save report"
+                      : receiveInDock
+                        ? missing.length ? outstandingCount === 1 ? "Receive piece if found" : "Receive if found"
+                          : priorReceived ? remainingAction : "Receive transfer"
+                        : "Done"}
               </Button>
               {view === "form" && (
                 <Button
@@ -1170,11 +1005,6 @@ export function TransferWorkspace({
                   onClick={() => void submit("save")}
                 >
                   Save draft
-                </Button>
-              )}
-              {view === "review" && (
-                <Button disabled={locked} onClick={() => setView("form")}>
-                  Back to transfer
                 </Button>
               )}
               {receiveInDock && <Button onClick={home}>Done</Button>}
@@ -1291,26 +1121,13 @@ export function TransferWorkspace({
                     className="transfer-item-identity transfer-barcode-row" type="button" onClick={() => setPicker(group.key)}>
                     <RecordIdentity name="Select barcodes" detail={availability(group) !== undefined && Number(wanted[group.key] ?? group.quantity) > availability(group)!
                       ? `Only ${n(availability(group)!)} pieces available`
-                      : `${group.lines.length} of ${wanted[group.key] ?? n(group.quantity)} verified`} />
+                      : `${group.lines.length} of ${wanted[group.key] ?? n(group.quantity)} scanned`} />
                     <Image src="/approved/icons/people-chevron.svg" width={16} height={16} alt="" />
                   </button>}
                   {issues.has(group.key) && <p className="production-caption transfer-quantity-error" role="alert">{issues.get(group.key)}</p>}
                 </section>
               ))}
-              <button
-                type="button"
-                className="production-transfer-add"
-                disabled={!document.from || locked}
-                onClick={() => setPicker("")}
-              >
-                <Image
-                  src="/approved/icons/production-add.svg"
-                  width="15"
-                  height="15"
-                  alt=""
-                />{" "}
-                Add item
-              </button>
+              <InlineAddAction disabled={!document.from || locked} onClick={() => setPicker("")}>+ Add item</InlineAddAction>
                 <>
                   <p className="production-transfer-prompt">
                     When will the{" "}
@@ -1336,61 +1153,12 @@ export function TransferWorkspace({
                       </span>
                       <small>
                         {action === "receive_now"
-                          ? `Already physically at ${place(document.to)}`
-                          : "Confirm destination arrival in a second step"}
+                          ? `Already at ${place(document.to)}`
+                          : `Confirm when it reaches ${place(document.to)}`}
                       </small>
                     </button>
                   ))}
                 </>
-            </>
-          ) : view === "review" ? (
-            <>
-              <p className="transfer-operational-status">
-                {choice === "receive_now"
-                  ? "Immediate transfer · already at destination"
-                  : `Dispatch to ${place(document.to)}`}
-              </p>
-              <h2>Items selected</h2>
-              {groups.map((group) => (
-                <section
-                  className="production-transfer-review-card"
-                  key={group.key}
-                >
-                  <div>
-                    <span>{group.name}</span>
-                    <span>
-                      {n(group.quantity)} {group.unit}
-                    </span>
-                  </div>
-                  {group.serialized && <div>
-                    <span>Individual barcodes</span>
-                    <span>{group.lines.length} verified</span>
-                  </div>}
-                </section>
-              ))}
-              <h2>Stock movement</h2>
-              <TransferMovementPreview
-                entity={entity}
-                from={document.from}
-                to={document.to}
-                fromName={place(document.from)}
-                toName={place(document.to)}
-                immediate={choice === "receive_now"}
-                sample={
-                  groups.length === 1 &&
-                  groups[0].rows.every((r) => r.stock.status === "in_stock")
-                    ? groups[0].rows[0]?.stock
-                    : undefined
-                }
-                amount={groups.length === 1 ? groups[0].quantity : 0}
-                unit={groups.length === 1 ? groups[0].unit : undefined}
-                quantities={quantities(document)}
-              />
-              <p className="production-caption">
-                {choice === "receive_now"
-                  ? "Both source and destination update together only after arrival is verified."
-                  : "Destination stock remains unavailable until arrival is confirmed."}
-              </p>
             </>
           ) : pieceArrival ? (
             <TransferPieceArrival
@@ -1400,37 +1168,30 @@ export function TransferWorkspace({
               pieces={arrivalPieces}
               verified={verified}
               arrivals={arrivals}
+              disabled={locked}
               onScan={() => setScan(true)}
-              onQuantity={(id, value) =>
-                setArrivals((old) => ({ ...old, [id]: value }))
-              }
-              onReport={openReport}
+              onTick={(id, ticked) => {
+                setVerified((old) => ticked ? [...new Set([...old, id])] : old.filter((row) => row !== id));
+                setArrivals((old) => ({ ...old, [id]: ticked ? "1" : "0" }));
+              }}
             />
           ) : savedRecord ? (
-            <>
             <TransferRecordDetails
               document={document}
-              from={place(document.from)}
+              route={`${place(document.from)} → ${place(document.to)}`}
               to={place(document.to)}
-              status={recordStatus}
+              sent={quantities(document)}
               received={quantities(document, "received")}
               outstanding={quantities(document, "outstanding")}
+              writtenOff={quantities(document, "writtenOff")}
               barcodes={barcodes}
-              canReport={canMove && !locked}
+              missing={missing}
+              canAct={canMove && !locked}
+              onWriteOff={setWritingOff}
               onReport={openReport}
               onHistory={() => setShowHistory(true)}
-              reportLabel={
-                reportable.length && (priorReceived || view === "detail")
-                  ? reportable.length === 1 && reportable[0].barcode
-                    ? "One outstanding piece"
-                    : quantities(document, "outstanding") + " outstanding"
-                  : undefined
-              }
+              reportLabel={reportable.length ? reportable.length === 1 && reportable[0].barcode ? `${reportable[0].barcode} did not arrive` : `${quantities(document, "outstanding")} not here yet` : undefined}
             />
-            {measuredRecord && <details className="transfer-check-details"><summary>Arrival actions</summary>
-              <Button disabled={locked || !canMove || loading} onClick={() => void open(document, true)}>{priorReceived ? remainingAction : "Receive transfer"}</Button>
-            </details>}
-            </>
           ) : view === "discrepancy" ? (
             <section className="transfer-saved-record transfer-document transfer-report-form">
               <p className="transfer-operational-status">
@@ -1441,12 +1202,12 @@ export function TransferWorkspace({
                 {piecesOnly
                   ? n(outstandingCount)
                   : quantities(document, "outstanding")}{" "}
-                outstanding
+                missing
               </p>
               <h2>
                 {reportable.length === 1 && reportable[0].barcode
-                  ? "Outstanding piece"
-                  : "Outstanding items"}
+                  ? "Missing piece"
+                  : "What did not arrive"}
               </h2>
               {reportable.map(({ line, max, barcode }) =>
                 barcode && max === 1 ? (
@@ -1471,7 +1232,7 @@ export function TransferWorkspace({
                 ) : (
                   <label className="production-transfer-field" key={line.id}>
                     <span>
-                      {line.name} · {n(max)} {line.unit} outstanding
+                      {line.name} · up to {n(max)} {line.unit} missing
                     </span>
                     <input
                       aria-label={"Not received " + line.name}
@@ -1497,7 +1258,7 @@ export function TransferWorkspace({
               <label className="production-transfer-field">
                 <span>Reason</span>
                 <input
-                  aria-label="Discrepancy reason"
+                  aria-label="Reason"
                   value={reason}
                   maxLength={1500}
                   onChange={(e) => setReason(e.target.value)}
@@ -1509,22 +1270,22 @@ export function TransferWorkspace({
                 aria-expanded={addNote}
               >
                 <span>
-                  Photo or note<small>Add supporting evidence</small>
+                  Photo or note<small>Add a photo or note</small>
                 </span>
                 <span aria-hidden="true">›</span>
               </button>
               {addNote ? (
                 <>
                   <label className="production-transfer-field">
-                    <span>Evidence note</span>
+                    <span>Note</span>
                     <textarea
-                      aria-label="Discrepancy evidence note"
+                      aria-label="Note about the missing piece"
                       maxLength={400}
                       value={note}
                       onChange={(event) => setNote(event.target.value)}
                     />
                     <small>
-                      Photos and notes remain linked to the original transfer.
+                      Photos and notes stay with this transfer.
                     </small>
                   </label>
                   <ProductionPlanMedia
@@ -1544,59 +1305,43 @@ export function TransferWorkspace({
                 </>
               ) : null}
               <p className="production-caption">
-                Reporting does not create, remove or mark stock as received.
+                Stock does not change yet. You can still receive the piece or write it off.
               </p>
             </section>
           ) : (
             <>
-              {contextCard(document)}
-              {callout(
-                "In transit · outstanding goods are unavailable at both locations",
-              )}
-              <div className="production-transfer-field">
-                <span>Arrived at</span>
-                <strong>{place(document.to)}</strong>
-              </div>
-              {remaining.map((line) => (
-                <label className="production-transfer-field" key={line.id}>
-                  <span>
-                    {line.name} ·{" "}
-                    {priorReceived ? "Receive more" : "Received now"} ·{" "}
-                    {line.unit} · {n(line.quantity - line.received)} outstanding
-                  </span>
-                  <input
-                    aria-label={"Received now " + line.name}
-                    type="number"
-                    min="0"
-                    max={line.quantity - line.received}
-                    step={line.unit === "pcs" ? "1" : "0.001"}
-                    value={arrivals[line.id] ?? ""}
-                    onChange={(e) =>
-                      setArrivals((old) => ({
-                        ...old,
-                        [line.id]: e.target.value,
-                      }))
-                    }
-                  />
-                </label>
-              ))}
-              <button
-                type="button"
-                className="production-transfer-quiet"
-                onClick={() => setScan(true)}
-              >
-                Verify arrived barcode · {verified.length} scanned ›
-              </button>
-              <button
-                type="button"
-                className="production-transfer-quiet"
-                disabled={!canMove || !reportable.length}
-                onClick={openReport}
-              >
-                Report discrepancy ›
-              </button>
+              <p className="production-caption">{place(document.from)} → {place(document.to)} · {quantities(document, "outstanding")} expected</p>
+              {remaining.map((line) => {
+                const barcode = barcodes.get(line.id), unit = line.unit;
+                return <div className="production-material-line" key={line.id}>
+                  <RecordLine name={line.name} detail={[barcode || line.code, `${pc(transferOutstanding(line), unit)} ${priorReceived ? "still on the way" : "sent"}`].filter(Boolean).join(" · ")} />
+                  <EditableField label={`Received · ${unit}`}>
+                    <input
+                      aria-label={"Received now " + line.name}
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      max={transferOutstanding(line)}
+                      step={unit === "pcs" ? "1" : "0.001"}
+                      value={arrivals[line.id] ?? ""}
+                      disabled={locked}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setArrivals((old) => ({ ...old, [line.id]: value }));
+                        if (barcode) setVerified((old) => value === "1" ? [...new Set([...old, line.id])] : old.filter((id) => id !== line.id));
+                      }}
+                    />
+                  </EditableField>
+                </div>;
+              })}
             </>
           )}
+          {writing ? (
+            <WriteOffPieceSheet busy={operation.busy} error={operation.error || undefined} onClose={() => setWritingOff(null)}
+              context={`${document.reference} · ${pc(writing.quantity, writing.line.unit)} did not reach ${place(document.to)}`}
+              item={{ label: writing.barcode ? "Piece" : "Item", value: [writing.barcode, writing.line.name].filter(Boolean).join(" · "), button: `Write off ${pc(writing.quantity, writing.line.unit)}` }}
+              onSave={(value) => void submit("write_off", { ...value, lines: [{ id: writing.line.id, quantity: writing.quantity }] })} />
+          ) : null}
           {picker !== null ? (
             <TransferStockPicker
               entity={entity}
@@ -1620,7 +1365,7 @@ export function TransferWorkspace({
               onClose={() => setScan(false)}
               title={
                 view === "arrival"
-                  ? "Verify arrived barcode"
+                  ? "Scan arrived piece"
                   : "Scan transfer barcode"
               }
               onScanValue={scanValue}

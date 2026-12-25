@@ -5,6 +5,7 @@ import {
   productionAccess,
   productionLocalDB,
   productionLimitedRows,
+  productionActorName,
 } from "./production-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hashPayload, type OperationalActor } from "./operational/authz";
@@ -14,6 +15,7 @@ import {
   type Transfer,
   type TransferAction,
   type TransferDiscrepancy,
+  type TransferWriteOff,
 } from "@/lib/production/transfers";
 import type { Stock } from "@/lib/production/workspace";
 import { businessDisplayCode } from "@/lib/threadflo/display-code";
@@ -220,6 +222,7 @@ export async function recordTransfer(
     document: Transfer;
     arrivals?: { id: string; quantity: number }[];
     discrepancy?: TransferDiscrepancy;
+    writeOff?: TransferWriteOff;
   },
 ) {
   await productionAccess(actor, body.entity, "move");
@@ -231,7 +234,7 @@ export async function recordTransfer(
     input.entity !== body.entity ||
     !Number.isSafeInteger(input.revision) ||
     input.revision < 0 ||
-    !["save", "dispatch", "arrive", "receive_now", "discrepancy"].includes(
+    !["save", "dispatch", "arrive", "receive_now", "discrepancy", "write_off"].includes(
       body.action,
     )
   )
@@ -296,7 +299,7 @@ export async function recordTransfer(
   }
   if (current?.status === "draft" && current.createdBy !== actor.userId)
     throw new AuthError("Transfer unavailable.", 404);
-  const receiving = body.action === "arrive" || body.action === "discrepancy";
+  const receiving = ["arrive", "discrepancy", "write_off"].includes(body.action);
   const candidate = receiving ? current : input;
   if (
     !candidate ||
@@ -383,6 +386,8 @@ export async function recordTransfer(
       new Date().toISOString(),
       randomUUID,
       body.discrepancy,
+      body.writeOff,
+      body.action === "write_off" ? await productionActorName(actor) : undefined,
     );
   } catch (error) {
     throw new AuthError(
@@ -418,6 +423,22 @@ export async function recordTransfer(
         throw new AuthError(
           "Transfer completion requires the approved transfer database update. Your draft is retained.",
           503,
+        );
+    }
+    if (body.action === "write_off") {
+      const version = local
+        ? await local
+            .query("select production_transfer_write_off_version() version")
+            .then((result) => result.rows[0].version)
+            .catch(() => null)
+        : await createSupabaseAdminClient()
+            .rpc("production_transfer_write_off_version")
+            .then(({ data, error }) => (error ? null : data));
+      if (version !== 1)
+        throw new AuthError(
+          "Writing off a missing piece needs the approved database update. Nothing was changed.",
+          503,
+          "transfer_not_committed",
         );
     }
     if (local)

@@ -101,12 +101,13 @@ async function main() {
         url = new URL(request.url());
       if (url.pathname === "/api/production/home")
         return route.fulfill({
-          json: { ...fixture.production, jobs, stocks, today: "2026-11-18" },
+          json: { ...fixture.production, permissions: { issue: true, receive: true, createWorker: true, account: true, move: true, approveRate: true }, jobs, stocks, today: "2026-11-18" },
         });
       if (url.pathname.startsWith("/api/production/jobs/"))
         return route.fulfill({
           json: {
             ...fixture.production,
+            permissions: { issue: true, receive: true, createWorker: true, account: true, move: true, approveRate: true },
             job: jobs.find((job) => job.id === url.pathname.split("/").at(-1)),
             jobs,
             stocks,
@@ -209,10 +210,13 @@ async function main() {
     await sheet
       .getByRole("button", { name: /^Ramesh.*Embroidery/ })
       .click();
-    await capture("P03", "2435:4439");
-    await sheet
-      .getByRole("button", { name: "Use selected karigar", exact: true })
-      .click();
+    // One tap chooses the karigar and returns to the job.
+    await expect(sheet).toHaveCount(0);
+    await task.getByRole("button", { name: /Karigar’s rate/ }).click();
+    await page.getByLabel("Karigar’s rate in rupees").fill("150");
+    await page.getByRole("button", { name: "Save rate", exact: true }).click();
+    await expect(task.getByRole("button", { name: /Karigar’s rate/ })).toContainText("Asked for ₹150 for each piece");
+    await capture("P03", "2940:22772");
     await task
       .getByRole("textbox", { name: "Find Production Order", exact: true })
       .click();
@@ -224,7 +228,7 @@ async function main() {
     await sheet.getByRole("button", { name: "Add selected orders", exact: true }).click();
     async function addMaterial(index, quantity, item) {
       await task
-        .getByRole("button", { name: "Add material", exact: true })
+        .getByRole("button", { name: "+ Add material", exact: true })
         .last()
         .click();
       sheet = page.getByRole("dialog", { name: "Add material", exact: true });
@@ -278,9 +282,9 @@ async function main() {
       .getByRole("button", { name: "Confirm Job Issue", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Job Issue recorded", exact: true }),
+      page.getByRole("heading", { name: "Issue slip", exact: true }),
     ).toBeVisible();
-    await capture("P07", "2435:4611");
+    await capture("P07", "2940:23017");
     assert.equal(
       writes.length,
       2,
@@ -295,21 +299,40 @@ async function main() {
       ),
       [2, 2],
     );
-    await page
-      .getByRole("button", { name: "Issue slip Preview", exact: false })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "Issue slip", exact: true }),
-    ).toBeVisible();
-    await capture("P08", "2435:4642");
-    await page.getByRole("button", { name: "Back", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Back to Jobs", exact: true })
-      .click();
+    assert.deepEqual([jobs[0].quote.rate, jobs[0].quote.by, jobs[0].rate.status], [150, "u-owner", "to_agree"], "An asked rate is not an agreement");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Production", exact: true }),
     ).toBeVisible();
     assert.equal(writes.length, 2);
+    // The job's own page: late first on Home, then a loss and the owner's decision on the rate.
+    jobs[0].due = "2026-11-15";
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Late", exact: true })).toBeVisible();
+    const row = page.locator(".production-job-row").first();
+    await expect(row).toContainText("3 days late");
+    await capture("late-home", "2940:22547");
+    await row.locator(".production-job-source").click();
+    let work = page.getByRole("dialog", { name: "Job", exact: true });
+    await expect(work.locator(".production-record-status")).toHaveText("3 days late");
+    await capture("job-late", "3123:40664");
+    await work.getByRole("button", { name: /Lost or spoiled material/ }).click();
+    await page.getByLabel("Why it was lost or spoiled").selectOption("Lost by karigar");
+    await capture("job-lost", "3125:40683");
+    await page.getByRole("button", { name: "Record 1 pc", exact: true }).click();
+    await expect(work.locator("strong", { hasText: "Lost by karigar" })).toBeVisible();
+    assert.equal(writes.at(-1).action, "write_off_material");
+    await work.getByRole("button", { name: /Karigar’s rate/ }).click();
+    const approve = page.getByRole("dialog", { name: "Approve rate", exact: true });
+    await approve.getByRole("button", { name: "Change rate", exact: true }).click();
+    await page.getByLabel("Karigar’s rate in rupees").fill("140");
+    await page.getByRole("button", { name: "Save rate", exact: true }).click();
+    await expect(work.getByRole("button", { name: /Karigar’s rate/ })).toContainText("₹140");
+    await work.getByRole("button", { name: /Karigar’s rate/ }).click();
+    await capture("job-approve", "3125:40653");
+    await approve.getByRole("button", { name: "Approve rate", exact: true }).click();
+    await expect(work.getByRole("button", { name: /Karigar’s rate/ })).toContainText("Approved · ₹140 for each piece");
+    assert.deepEqual([jobs[0].rate.rate, jobs[0].rate.due, jobs[0].quote], [140, "acceptance", undefined]);
     assert.deepEqual(errors, []);
     fs.writeFileSync(
       `${out}/results.json`,

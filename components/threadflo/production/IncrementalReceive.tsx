@@ -1,47 +1,31 @@
 "use client";
 import { beginRefreshActivity } from "@/lib/pwa-refresh";
-import { LinkedReceiptRows, linkedReceiptOutputs, ReceiptDetails } from "./LinkedReceiptRows";
-import { Fragment, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import {
   materialRemaining,
   quantity,
-  grouped,
   type Job,
   type Command,
 } from "@/lib/production/workspace";
-import { Button, RecordIdentity, Sheet } from "../ui";
+import { countText } from "@/lib/production/presentation";
+import { Button, DirectoryRecord, EditableField, InlineAddAction, RecordIdentity, Sheet } from "../ui";
 import { ProductionTask } from "./ProductionTask";
 import { OutputVariantPicker } from "./OutputVariantPicker";
 import { readReviewedReceipt } from "@/lib/production/output-identity-review";
 import type { AmendmentPiece } from "@/lib/production/amendments";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
 import type { ProductionData } from "./useProduction";
+import {
+  expectedOutputs, receiptEdit, followMaterials, outputsFitMaterial,
+  type Allocation, type MaterialEdit, type OutputEdit, type ReceiptEdit,
+} from "@/lib/production/receive-draft";
+import { FooterSummary, RecordLabel, RecordLine } from "./RecordParts";
+import { KarigarRateSheet, LostMaterialSheet, quoteText, rateSummary, type QuoteInput } from "./KarigarSheets";
+import "../retail/purchase-receiving.css";
 import "./fulfilment-receive.css";
 import { operationHash } from "@/lib/production/operation-hash";
 import { RecordedJobReceipt } from "./RecordedJobReceipt";
 
-type Allocation = { location: string; quantity: string };
-type MaterialEdit = {
-  inputId: string;
-  used: string;
-  unused: string;
-  allocations: Allocation[];
-};
-type OutputEdit = {
-  id: string;
-  orderGroupId: string;
-  orderItemId: string;
-  name: string;
-  productId: string;
-  colour?: string;
-  size?: string;
-  unit: string;
-  quantity: string;
-  stage: "finished" | "wip";
-  allocations: Allocation[];
-};
-type ReceiptEdit = { materials: MaterialEdit[]; outputs: OutputEdit[] };
 type ReceiptRequest = {
   entity: string;
   operation: string;
@@ -73,6 +57,7 @@ export function IncrementalReceive({
   selectionCache,
   onClose,
   onRecorded,
+  onOpenJob,
 }: {
   jobs: Job[];
   declinedPieces?: AmendmentPiece[];
@@ -81,28 +66,19 @@ export function IncrementalReceive({
   selectionCache: string;
   onClose: () => void;
   onRecorded: () => void;
+  /** Leaves the finished receipt for the job's own page. */
+  onOpenJob?: (job: Job, rate?: boolean) => void;
 }) {
   const basis = useRef(initialJobs).current;
   const [jobs, setJobs] = useState(basis);
-  const [allItems, setAllItems] = useState(false);
+  const fresh = (job: Job) => receiptEdit(job, declinedPieces);
   const [edits, setEdits] = useState<Record<string, ReceiptEdit>>(() =>
-    Object.fromEntries(
-      initialJobs.map((job) => [
-        job.id,
-        {
-          materials: job.inputs.map((input) => ({
-            inputId: input.id,
-            used: "0",
-            unused: "0",
-            allocations: [{ location: job.source, quantity: "0" }],
-          })),
-          outputs: [],
-        },
-      ]),
-    ),
+    Object.fromEntries(initialJobs.map((job) => [job.id, fresh(job)])),
   );
-  const [view, setView] = useState<"edit" | "review" | "recorded">("edit");
-  const [prepared, setPrepared] = useState<ReceiptRequest | null>(null);
+  const [losing, setLosing] = useState<string | null>(null),
+    [rating, setRating] = useState(false),
+    [uploading, setUploading] = useState("");
+  const [view, setView] = useState<"edit" | "recorded">("edit");
   const [pending, setPending] = useState<ReceiptRequest | null>(null),
     [result, setResult] = useState<ReceiptResult | null>(null);
   const [ready, setReady] = useState(false),
@@ -113,33 +89,47 @@ export function IncrementalReceive({
   const [adding, setAdding] = useState<{
     jobId: string;
     line: OutputEdit;
+    /** Completing an expected item, not adding another. */
+    replaces?: string;
   } | null>(null);
   const lock = useRef(false);
-  const cache = `threadflo:incremental-receive:v2:${user}:${basis[0].entity}:${basis
+  const cacheScope = `${user}:${basis[0].entity}:${basis
     .map((job) => job.id)
     .sort()
     .join(",")}`;
+  const cache = `threadflo:incremental-receive:v3:${cacheScope}`,
+    // Receipts begun before the expected items were filled in. An interrupted
+    // confirmation there must still be finished, never entered again.
+    earlier = `threadflo:incremental-receive:v2:${cacheScope}`;
   const locations = data.locations.filter(
     (location) => location.company_entity_id === jobs[0].entity,
   );
   const worker = (job: Job) =>
-    data.workers.find((worker) => worker.id === job.worker)?.name || "Worker";
-  const place = (id: string) =>
-    locations.find((location) => location.id === id)?.name ||
-    "Location unavailable";
-  const date = new Date(
-    result?.results[0]?.recordedAt || Date.now(),
-  ).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  const blocked = busy || Boolean(pending) || !ready || rejected;
+    data.workers.find((worker) => worker.id === job.worker)?.name || "Karigar";
+  const blocked = busy || Boolean(pending) || !ready || rejected || Boolean(uploading);
   useEffect(() => {
     let active = true;
     async function recover() {
       try {
-        const saved = JSON.parse(localStorage.getItem(cache) || "null");
+        let saved = JSON.parse(localStorage.getItem(cache) || "null");
+        if (!saved) {
+          const before = JSON.parse(localStorage.getItem(earlier) || "null");
+          if (before?.pending || before?.result) saved = before;
+        }
+        // Something else was recorded on this job since the draft (a rate, a
+        // loss, another receipt). Its old quantities would only be refused.
+        if (saved && !saved.pending && !saved.result && Array.isArray(saved.jobs) &&
+          saved.jobs.some((job: Job) => basis.some((now) => now.id === job.id && now.revision !== job.revision))) {
+          const unchanged = basis.every((now) => {
+            const old = saved.jobs.find((job: Job) => job.id === now.id) as Job | undefined;
+            return old && JSON.stringify([old.inputs, old.outputs]) === JSON.stringify([now.inputs, now.outputs]);
+          });
+          if (unchanged) saved = { ...saved, jobs: basis };
+          else {
+            saved = null;
+            if (active) setNotice("This job changed, so the quantities were filled in again.");
+          }
+        }
         if (saved) {
           if (
             !Array.isArray(saved.jobs) ||
@@ -232,9 +222,9 @@ export function IncrementalReceive({
           setEdits(saved.edits);
           setPending(saved.pending || null);
           setResult(saved.result || null);
-          setView(
-            saved.result ? "recorded" : saved.pending ? "review" : "edit",
-          );
+          setView(saved.result ? "recorded" : "edit");
+          if (saved.pending && !saved.result)
+            setError("This receipt was sent but not confirmed. Check it before entering anything again.");
         }
         setReady(true);
       } catch {
@@ -248,7 +238,7 @@ export function IncrementalReceive({
     return () => {
       active = false;
     };
-  }, [cache, basis]);
+  }, [cache, earlier, basis]);
   function retain(nextEdits = edits, request = pending, ack = result) {
     try {
       localStorage.setItem(
@@ -333,30 +323,34 @@ export function IncrementalReceive({
     const materials = job.inputs.map((input) => {
       const row = edit.materials.find((row) => row.inputId === input.id);
       if (!row) throw Error("Original material changed. Reload this issue.");
+      if (row.used.trim() === "")
+        throw Error(`Enter how much ${input.name} was used.`);
       const used = quantity(row.used, input.unit, true),
-        unused = quantity(row.unused, input.unit, true);
-      if (rounded(used + unused) > materialRemaining(input))
+        unused = quantity(row.unused || "0", input.unit, true),
+        lost = quantity(row.lost || "0", input.unit, true);
+      if (rounded(used + unused + lost) > materialRemaining(input))
         throw Error(
-          `${input.name}: Used and Came back exceed the material still with worker.`,
+          `${input.name}: used, came back and lost add up to more than the ${materialRemaining(input)} ${input.unit} still with the karigar.`,
         );
-      physical += used + unused;
+      physical += used + unused + lost;
       return {
         inputId: input.id,
         used,
         unused,
-        allocations: allocations(row.allocations, unused, input.unit),
+        allocations: allocations(row.allocations.map((a, _, all) => all.length === 1 ? { ...a, quantity: String(unused) } : a), unused, input.unit),
+        ...(lost ? { lost, lossReason: row.lossReason, ...(row.lossNote ? { lossNote: row.lossNote } : {}) } : {}),
       };
     });
-    const outputs = edit.outputs.map((row) => {
+    const outputs = edit.outputs.filter((row) => Number(row.quantity) !== 0).map((row) => {
       const n = quantity(row.quantity, row.unit),
         group = job.orderGroups?.find((group) => group.id === row.orderGroupId),
         item = group?.snapshot.items.find(
           (item) => item.id === row.orderItemId,
         );
       if (!item || item.unit !== row.unit)
-        throw Error("Choose an exact original planned item.");
+        throw Error("Choose which item this is on the Production Order.");
       if (row.stage === "finished" && !row.productId)
-        throw Error("Choose the finished Item Master variant.");
+        throw Error(`Choose the item for ${row.name} before confirming.`);
       if (
         n +
           job.outputs
@@ -368,7 +362,7 @@ export function IncrementalReceive({
             .reduce((sum, output) => sum + output.returned, 0) >
         item.quantity
       )
-        throw Error("Received output exceeds this original planned quantity.");
+        throw Error(`${row.name}: more received than the Production Order asks for.`);
       if (
         !job.inputs.some(
           (input) =>
@@ -380,93 +374,68 @@ export function IncrementalReceive({
               0,
         )
       )
-        throw Error("Record the used source material for each finished item.");
+        throw Error(`Enter the material used for ${row.name}.`);
       physical += n;
+      const { expected: _expected, touched: _touched, ...line } = row;
       return {
-        ...row,
+        ...line,
         quantity: n,
         allocations: allocations(row.allocations, n, row.unit),
       };
     });
     if (
       !outputs.length &&
-      (!materials.some((row) => row.unused > 0) ||
-        materials.some((row) => row.used > 0))
+      materials.some((row) => row.used > 0)
     )
-      throw Error(
-        "Material-only receipts require positive unchanged returns and no source consumption.",
-      );
+      throw Error("Add the finished items this material was used for, or enter only what came back.");
     if (!physical)
       throw Error(
-        `${job.reference}: enter a positive received output or source-material quantity.`,
+        `${job.reference}: enter what was received or came back.`,
       );
-    return { version: 2, location: job.source, materials, outputs };
+    return { version: 2, location: job.source, materials, outputs, ...(edit.quote ? { quote: edit.quote } : {}) };
   }
-  async function review() {
-    if (lock.current || busy) return;
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      const original: ReceiptRequest = {
-        entity: jobs[0].entity,
-        operation: crypto.randomUUID(),
-        commands: jobs.map((job) => ({
-          id: job.id,
-          revision: job.revision,
-          operationId: crypto.randomUUID(),
-          action: "receive",
-          payload: payload(job),
-        })),
-      };
-      const response = await fetch("/api/production/receive-batch/prepare", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(original),
-        }),
-        body = await response.json();
-      if (!response.ok)
-        throw Error(
-          body.error ||
-            "Output barcodes could not be prepared. Review before confirming.",
-        );
-      const verified = readReviewedReceipt(body, original);
-      if (retain()) {
-        setPrepared(verified);
-        setView("review");
-      }
-    } catch (error) {
-      setError((error as Error).message);
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
+  /** Piece barcodes are worked out from the entered receipt without changing
+   * anything, then that exact request is kept and recorded once. */
+  async function prepare(): Promise<ReceiptRequest> {
+    const original: ReceiptRequest = {
+      entity: jobs[0].entity,
+      operation: crypto.randomUUID(),
+      commands: jobs.map((job) => ({
+        id: job.id,
+        revision: job.revision,
+        operationId: crypto.randomUUID(),
+        action: "receive",
+        payload: payload(job),
+      })),
+    };
+    const response = await fetch("/api/production/receive-batch/prepare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(original),
+      }),
+      body = await response.json();
+    if (!response.ok)
+      throw Error(body.error || "Nothing was recorded. Check the quantities and try again.");
+    return readReviewedReceipt(body, original);
   }
   async function confirm() {
-    if (lock.current || !ready || rejected) return;
+    if (lock.current || busy || !ready || rejected || uploading) return;
     const retry = Boolean(pending);
-    let request: ReceiptRequest;
-    try {
-      if (!pending && !prepared)
-        throw Error("Review the exact output barcodes before confirming.");
-      request = pending || prepared!;
-    } catch (error) {
-      setError((error as Error).message);
-      return;
-    }
-    if (!retain(edits, request, null)) return;
-    try {
-      localStorage.setItem(selectionCache, JSON.stringify({ jobs, data }));
-    } catch {
-      setError("Cannot retain the selected sources. Nothing submitted.");
-      return;
-    }
     lock.current = true;
     const endActivity = beginRefreshActivity();
     setBusy(true);
-    setPending(request);
     setError("");
+    setNotice("");
     try {
+      const request = pending || (await prepare());
+      if (!retain(edits, request, null)) return;
+      try {
+        localStorage.setItem(selectionCache, JSON.stringify({ jobs, data }));
+      } catch {
+        retain(edits, null, null);
+        throw Error("This phone could not keep a copy of the receipt. Nothing was recorded.");
+      }
+      setPending(request);
       const requestHash = await operationHash(request);
       const response = await fetch("/api/production/receive-batch", {
           method: "POST",
@@ -484,7 +453,7 @@ export function IncrementalReceive({
         }
         throw Error(
           body.error ||
-            "Receipt outcome unconfirmed. Retry the original request.",
+            "We could not confirm this receipt. Check it again before entering anything.",
         );
       }
       if (
@@ -510,18 +479,16 @@ export function IncrementalReceive({
             ),
         )
       )
-        throw Error(
-          "Incomplete receipt acknowledgement. Retry the original request.",
-        );
-      // Keep the immutable request and acknowledgement together until Back to Jobs.
+        throw Error("The reply was incomplete. Check this receipt again before entering anything.");
+      // Keep the immutable request and acknowledgement together until Done.
       if (!retain(edits, request, body))
-        throw Error(
-          "Receipt was acknowledged but device recovery could not be updated. Retry the original request to recover it.",
-        );
+        throw Error("The receipt was recorded, but this phone could not save a copy. Check it again to open it.");
       setResult(body);
       setView("recorded");
     } catch (error) {
-      setError((error as Error).message);
+      setError(/failed to fetch|networkerror|load failed/i.test((error as Error).message)
+        ? "No connection. Check this receipt again when you are back online."
+        : (error as Error).message);
     } finally {
       lock.current = false;
       endActivity();
@@ -537,838 +504,414 @@ export function IncrementalReceive({
           JSON.stringify({ jobs, edits }),
         );
       localStorage.removeItem(cache);
+      localStorage.removeItem(earlier);
       localStorage.removeItem(selectionCache);
       onRecorded();
     } else onClose();
   }
-  function locationRows(
-    job: Job,
-    line: MaterialEdit | OutputEdit,
-    total: string,
-    update: (change: (line: MaterialEdit | OutputEdit) => void) => void,
-  ) {
-    const unit = "unit" in line ? line.unit : job.inputs.find(input => input.id === line.inputId)?.unit;
-    return (
-      <div className="production-location-allocations">
-        {line.allocations.map((allocation, index) => (
-          <div className="production-location-row" key={index}>
-            <Image
-              src="/approved/icons/production-location.svg"
-              width="18"
-              height="18"
-              alt=""
-            />
-            <select
-              aria-label={`${"name" in line ? line.name : job.inputs.find((input) => input.id === line.inputId)?.name} receiving location ${index + 1}`}
-              value={allocation.location}
-              disabled={blocked}
-              onChange={(event) =>
-                update((current) => {
-                  current.allocations[index].location = event.target.value;
-                })
-              }
-            >
-              {locations.map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name}
-                </option>
-              ))}
-            </select>
-            <label className="production-location-quantity">
-              <span>{unit ? "Qty · " + unit : "Qty"}</span>
-              <input
-                aria-label={`Received at location ${index + 1}`}
-                inputMode="decimal"
-                type="number"
-                min="0"
-                value={allocation.quantity}
-                disabled={blocked || line.allocations.length === 1}
-                onChange={(event) =>
-                  update((current) => {
-                    current.allocations[index].quantity = event.target.value;
-                  })
-                }
-              />
-            </label>
-            {line.allocations.length > 1 ? (
-              <button
-                aria-label={`Remove receiving location ${index + 1}`}
-                disabled={blocked}
-                onClick={() =>
-                  update((current) => {
-                    current.allocations.splice(index, 1);
-                    setTotal(current.allocations, total);
-                  })
-                }
-              >
-                ×
-              </button>
-            ) : null}
-          </div>
-        ))}
-        <button
-          className="production-tertiary"
-          disabled={blocked || line.allocations.length >= locations.length}
-          onClick={() =>
-            update((current) => {
-              current.allocations.push({
-                location:
-                  locations.find(
-                    (location) =>
-                      !current.allocations.some(
-                        (row) => row.location === location.id,
-                      ),
-                  )?.id || "",
-                quantity: "0",
-              });
-            })
-          }
-        >
-          <Image src="/approved/icons/plus.svg" width="16" height="16" alt="" />
-          Add location
-        </button>
-      </div>
-    );
+  function openJob(job: Job, rate = false) {
+    localStorage.removeItem(cache);
+    localStorage.removeItem(earlier);
+    localStorage.removeItem(selectionCache);
+    if (onOpenJob) onOpenJob(job, rate);
+    else onRecorded();
+  }
+  async function addPhoto(job: Job, output: OutputEdit, file: File) {
+    if (blocked) return;
+    setUploading(output.id);
+    setError("");
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      const response = await fetch(`/api/production/media?${new URLSearchParams({ entity: job.entity, job: job.id, for: "receipt" })}`, { method: "POST", body: form }),
+        body = await response.json();
+      if (!response.ok) throw Error(body.error || "The photo was not added.");
+      setEdits((current) => {
+        const next = structuredClone(current);
+        const line = next[job.id].outputs.find((row) => row.id === output.id);
+        if (line) line.photo = body.url;
+        return next;
+      });
+    } catch (reason) {
+      setError((reason as Error).message);
+    } finally {
+      setUploading("");
+    }
   }
   const count = jobs.length;
-  const splitOutput = count === 1 && edits[jobs[0].id].outputs.some(output =>
-    new Set(output.allocations.filter(row => Number(row.quantity) > 0).map(row => row.location)).size > 1);
-  const originalIssueLink = (job: Job) => (
-    <a
-      className="tf-directory-row"
-      href={`/production?job=${job.id}&entity=${job.entity}`}
-      target="_blank"
-      rel="noreferrer"
-    >
-      <RecordIdentity
-        name={
-          count > 1
-            ? job.reference + " · " + worker(job)
-            : [worker(job), job.process].filter(Boolean).join(" · ")
-        }
-        detail={[
-          count > 1 ? job.name : job.reference,
-          ...(job.orderGroups || []).map(
-            (group) => group.snapshot.reference,
-          ),
-          date,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      />
-      <Image
-        src="/approved/icons/people-chevron.svg"
-        width={16}
-        height={16}
-        alt=""
-      />
-    </a>
-  );
-  const addFinishedItem = (job: Job) => (
-    <button
-      className="production-tertiary"
-      disabled={blocked}
-      onClick={() =>
-        setAdding({
-          jobId: job.id,
-          line: {
-            id: crypto.randomUUID(),
-            orderGroupId: "",
-            orderItemId: "",
-            name: "",
-            productId: "",
-            unit: "pcs",
-            quantity: "1",
-            stage: "finished",
-            allocations: [{ location: job.source, quantity: "1" }],
-          },
-        })
-      }
-    >
-      <Image
-        src="/approved/icons/plus.svg"
-        width="16"
-        height="16"
-        alt=""
-      />
-      Add finished item
-    </button>
-  );
-  const materialOnly = jobs.every((job) => !edits[job.id].outputs.length);
-  const returned = grouped(
-    jobs.flatMap((job) =>
-      job.inputs.map((input) => ({
-        quantity: Number(
-          edits[job.id].materials.find((row) => row.inputId === input.id)
-            ?.unused || 0,
-        ),
-        unit: input.unit,
-      })),
-    ),
-  );
+  const editing = blocked;
+  const materialRow = (job: Job, id: string) => edits[job.id].materials.find((row) => row.inputId === id);
+  const value = (text?: string) => Number(text) || 0;
   const left = jobs.flatMap((job) =>
-    job.inputs.map((input) => ({
-      quantity: rounded(
-        materialRemaining(input) -
-          Number(
-            edits[job.id].materials.find((row) => row.inputId === input.id)
-              ?.used || 0,
-          ) -
-          Number(
-            edits[job.id].materials.find((row) => row.inputId === input.id)
-              ?.unused || 0,
-          ),
-      ),
-      unit: input.unit,
-    })),
+    job.inputs.map((input) => {
+      const row = materialRow(job, input.id);
+      return { unit: input.unit, quantity: Math.max(0, rounded(materialRemaining(input) - value(row?.used) - value(row?.unused) - value(row?.lost))) };
+    }),
   );
-  const withWorker = left.some((line) => line.quantity > 0);
-  const linked = view === "review" && count === 1 && !withWorker
-    ? linkedReceiptOutputs(jobs[0], (pending || prepared)?.commands.find(command => command.id === jobs[0].id))
-    : [];
-  const sourceReview = linked.length > 0;
-  const finished = grouped(
-    jobs.flatMap((job) =>
-      edits[job.id].outputs.map((output) => ({
-        quantity: Number(output.quantity),
-        unit: output.unit,
-      })),
-    ),
-  );
+  const returned = jobs.flatMap((job) => job.inputs.map((input) => ({ unit: input.unit, quantity: value(materialRow(job, input.id)?.unused) })));
+  const lost = jobs.flatMap((job) => job.inputs.flatMap((input) => {
+    const row = materialRow(job, input.id);
+    return value(row?.lost) > 0 ? [{ job, input, row: row!, unit: input.unit, quantity: value(row!.lost) }] : [];
+  }));
+  const outputs = jobs.flatMap((job) => edits[job.id].outputs);
+  const withKarigar = left.some((row) => row.quantity > 0);
+  const materialOnly = !outputs.some((row) => value(row.quantity) > 0);
+  const positive = jobs.every((job) =>
+    edits[job.id].materials.some((row) => value(row.used) > 0 || value(row.unused) > 0 || value(row.lost) > 0) ||
+    edits[job.id].outputs.some((row) => value(row.quantity) > 0));
+  const zero = (rows: { quantity: number; unit: string }[]) =>
+    rows.some((row) => row.quantity > 0) ? countText(rows) : `0 ${rows[0]?.unit || "pcs"}`;
+
   if (view === "recorded" && result) {
-    const commands = pending?.commands || prepared?.commands;
-    if (!commands)
+    if (!pending)
       return (
-        <ProductionTask title="Job receipt" onBack={leave} node="2940:24161">
-          <p role="alert">
-            The original receipt allocation is unavailable on this device. Open
-            the saved Job Issue to review its records.
-          </p>
+        <ProductionTask title="Job receipt" onBack={leave} node="2940:24161" className="production-record-page">
+          <p role="alert">This receipt was recorded. Open the job to see it.</p>
           <Button onClick={leave}>Done</Button>
         </ProductionTask>
       );
     return (
       <RecordedJobReceipt
         records={result.results}
-        commands={commands}
+        commands={pending.commands}
         declinedPieces={declinedPieces}
         data={data}
         onDone={leave}
+        onOpenJob={onOpenJob ? openJob : undefined}
       />
     );
   }
-  const title = view === "review" ? "Review Job Receive" : "Job Receive";
+
   const issue = jobs[0];
-  const affected = (declinedPieces || []).flatMap(piece => {
-    const input = issue.inputs.find(row => row.stockId === piece.stockId && row.orderItemId === piece.itemId);
+  // A declined change: only its own pieces come back, each chosen by barcode.
+  const affected = (declinedPieces || []).flatMap((piece) => {
+    const input = issue.inputs.find((row) => row.stockId === piece.stockId && row.orderItemId === piece.itemId);
     if (!input || quantityUnit(input.unit) !== "pcs" || materialRemaining(input) !== 1) return [];
-    const row = edits[issue.id].materials.find(row => row.inputId === input.id);
-    return row ? [{piece, input, row}] : [];
+    const row = materialRow(issue, input.id);
+    return row ? [{ piece, input, row }] : [];
   });
-  const affectedInputs = new Set(affected.map(({input}) => input.id));
-  const edit = edits[issue.id];
-  // A retained mixed receipt must remain fully visible and editable.
-  const declinedEditor = Boolean(declinedPieces) && !allItems && !edit.outputs.length &&
-    edit.materials.every(row => !Number(row.used) && (!Number(row.unused) ||
-      (affectedInputs.has(row.inputId) && Number(row.unused) === 1 && row.allocations.length === 1)));
-  const selectedPieces = affected.filter(({row}) => Number(row.unused) === 1);
-  const destinations = new Set(selectedPieces.map(({row}) => row.allocations[0].location));
-  const pieceEditor = declinedEditor && destinations.size <= 1;
-  const destination = selectedPieces[0]?.row.allocations[0].location || affected[0]?.row.allocations[0]?.location || issue.source;
-  const context =
-    count > 1
-      ? `${count} Job Issues${view === "edit" ? " · selected" : ""}`
-      : `${jobs[0].reference} · ${worker(jobs[0])}`;
-  const positive = jobs.every(
-    (job) =>
-      edits[job.id].materials.some(
-        (row) => Number(row.used) > 0 || Number(row.unused) > 0,
-      ) || edits[job.id].outputs.some((row) => Number(row.quantity) > 0),
+  const affectedInputs = new Set(affected.map(({ input }) => input.id));
+  const pieceEditor = Boolean(declinedPieces) && !edits[issue.id].outputs.length &&
+    edits[issue.id].materials.every((row) => !value(row.used) && !value(row.lost) &&
+      (!value(row.unused) || (affectedInputs.has(row.inputId) && value(row.unused) === 1)));
+  const chosen = affected.filter(({ row }) => value(row.unused) === 1);
+  const back = (job: Job) => edits[job.id].materials.find((row) => value(row.unused) > 0)?.allocations[0].location ||
+    edits[job.id].materials[0]?.allocations[0].location || job.source;
+  const backTo = (job: Job) => (
+    <EditableField label="Back to">
+      <select aria-label="Returned material location" value={back(job)} disabled={editing} onChange={(event) => {
+        const location = event.target.value;
+        patch(job.id, (edit) => {
+          for (const row of edit.materials) row.allocations = [{ location, quantity: row.unused || "0" }];
+        });
+      }}>
+        {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+      </select>
+    </EditableField>
   );
-  const backToReceipt = () => {
-    setPrepared(null);
-    setView("edit");
+
+  function changeOutput(job: Job, id: string, change: (line: OutputEdit) => void) {
+    patch(job.id, (edit) => {
+      change(edit.outputs.find((line) => line.id === id)!);
+      followMaterials(job, edit);
+    });
+  }
+  function changeMaterial(job: Job, id: string, change: (line: MaterialEdit) => void) {
+    patch(job.id, (edit) => {
+      change(edit.materials.find((line) => line.inputId === id)!);
+      outputsFitMaterial(job, edit, job.inputs.find((input) => input.id === id)!);
+      followMaterials(job, edit);
+    });
+  }
+  function addItem(job: Job) {
+    setAdding({
+      jobId: job.id,
+      line: {
+        id: crypto.randomUUID(), orderGroupId: "", orderItemId: "", name: "", productId: "", unit: "pcs",
+        quantity: "1", stage: "finished", allocations: [{ location: job.source, quantity: "1" }], touched: true,
+      },
+    });
+  }
+  const outputCard = (job: Job, output: OutputEdit) => {
+    const group = job.orderGroups?.find((row) => row.id === output.orderGroupId);
+    const split = output.allocations.length > 1;
+    const product = data.products.find((row) => row.id === output.productId);
+    const picture = output.photo || String(product?.metadata?.thumbnail_url || "");
+    const quantityInput = (
+      <input
+        aria-label={`${output.name} received quantity`}
+        type="number"
+        min="0"
+        inputMode="decimal"
+        step={quantityUnit(output.unit) === "pcs" ? 1 : 0.001}
+        value={output.quantity}
+        disabled={editing}
+        onChange={(event) => changeOutput(job, output.id, (line) => {
+          line.quantity = event.target.value;
+          line.touched = true;
+          setTotal(line.allocations, event.target.value);
+        })}
+      />
+    );
+    return (
+      <article className="purchase-receipt-card" key={output.id}>
+        <label className="purchase-photo-slot" aria-busy={uploading === output.id || undefined}>
+          {picture ? <img src={picture} alt="" /> : <><img src="/approved/icons/plus.svg" width="18" height="18" alt="" /><small>{uploading === output.id ? "Adding…" : "Add photo"}</small></>}
+          <input type="file" className="sr-only" aria-label={`Photo of ${output.name}`} accept="image/jpeg,image/png,image/webp" disabled={editing}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void addPhoto(job, output, file);
+            }} />
+        </label>
+        <div className="purchase-receipt-top">
+          <div>
+            <strong>{output.name}</strong>
+            <small>{output.expected ? `Expected · ${output.expected} ${output.unit}` : output.stage === "wip" ? "Work in progress" : "Added item"}</small>
+          </div>
+          {split ? <label className="purchase-received-field"><span>Received</span>{quantityInput}</label> : null}
+        </div>
+        <div className="purchase-received-sizes">{[output.colour, output.size, group?.snapshot.reference].filter(Boolean).join(" · ")}</div>
+        {output.stage === "finished" && !output.productId ? (
+          <InlineAddAction disabled={editing} onClick={() => setAdding({ jobId: job.id, line: structuredClone(output), replaces: output.id })}>+ Choose item</InlineAddAction>
+        ) : null}
+        <div className="purchase-receipt-locations">
+          {output.allocations.map((allocation, index) => (
+            <div className="purchase-location-row" key={index}>
+              <select
+                aria-label={`${output.name} receiving location ${index + 1}`}
+                value={allocation.location}
+                disabled={editing}
+                onChange={(event) => changeOutput(job, output.id, (line) => { line.allocations[index].location = event.target.value; })}
+              >
+                {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+              </select>
+              <div className="purchase-allocation-value">
+                <small>{split ? `Qty · ${output.unit}` : "Received"}</small>
+                {split ? <input
+                  aria-label={`${output.name} received at location ${index + 1}`}
+                  inputMode="decimal"
+                  type="number"
+                  min="0"
+                  value={allocation.quantity}
+                  disabled={editing}
+                  onChange={(event) => changeOutput(job, output.id, (line) => { line.allocations[index].quantity = event.target.value; })}
+                /> : quantityInput}
+              </div>
+              {split && index > 0 ? (
+                <button type="button" className="production-remove-location" aria-label={`Remove receiving location ${index + 1}`} disabled={editing}
+                  onClick={() => changeOutput(job, output.id, (line) => {
+                    line.allocations.splice(index, 1);
+                    setTotal(line.allocations, line.quantity);
+                  })}>×</button>
+              ) : null}
+            </div>
+          ))}
+          <InlineAddAction disabled={editing || output.allocations.length >= locations.length}
+            onClick={() => changeOutput(job, output.id, (line) => {
+              line.allocations.push({
+                location: locations.find((location) => !line.allocations.some((row) => row.location === location.id))?.id || "",
+                quantity: "0",
+              });
+            })}>
+            <img src="/approved/icons/add-location.svg" width="18" height="18" alt="" />
+            Add location
+          </InlineAddAction>
+        </div>
+      </article>
+    );
   };
-  const saveDraft = () => {
-    if (retain()) setNotice("Draft saved on this device.");
-  };
-  const hasSplit = jobs.some((job) =>
-    edits[job.id].outputs.some(
-      (output) =>
-        output.allocations.filter((a) => Number(a.quantity) > 0).length > 1,
-    ),
+  const materialsFor = (job: Job) => (
+    <>
+      {job.inputs.filter((input) => materialRemaining(input) > 0).map((input) => {
+        const row = materialRow(job, input.id)!;
+        const field = (label: string, name: string, current: string, change: (line: MaterialEdit, next: string) => void) => (
+          <EditableField label={`${label} · ${input.unit}`}>
+            <input aria-label={`${input.name} ${name}`} type="number" inputMode="decimal" min="0"
+              step={quantityUnit(input.unit) === "pcs" ? 1 : 0.001} value={current} disabled={editing}
+              onChange={(event) => changeMaterial(job, input.id, (line) => change(line, event.target.value))} />
+          </EditableField>
+        );
+        return (
+          <div className="production-material-line" key={input.id}>
+            <RecordLine name={input.name} detail={[input.code, `${materialRemaining(input)} ${input.unit} ${materialRemaining(input) === input.quantity ? "given" : "still with karigar"}`].filter(Boolean).join(" · ")} />
+            <div className="production-sheet-pair">
+              {field("Used", "used", row.used, (line, next) => { line.used = next; line.touched = true; })}
+              {field("Came back", "came back", row.unused, (line, next) => { line.unused = next; setTotal(line.allocations, next); })}
+            </div>
+          </div>
+        );
+      })}
+      {edits[job.id].materials.some((row) => value(row.unused) > 0) ? backTo(job) : null}
+    </>
   );
-  const groupByDestination = count === 1 && hasSplit && !sourceReview;
-  const node =
-    view === "review"
-      ? count > 1
-        ? "2940:23951"
-        : sourceReview
-          ? "2957:29820"
-          : hasSplit
-            ? "2941:26762"
-            : materialOnly
-              ? withWorker
-                ? "2941:25280"
-                : "2940:23904"
-              : withWorker
-                ? "2940:23857"
-                : "2940:23810"
-      : count > 1
-        ? "2940:23652"
-        : hasSplit
-          ? "2941:25852"
-          : materialOnly
-            ? "2940:23545"
-            : withWorker
-              ? "2940:23405"
-              : "2940:23256";
-  const totalOrZero = (rows: { quantity: number; unit: string }[]) =>
-    rows.some((r) => r.quantity > 0)
-      ? grouped(rows)
-      : [...new Set(rows.map((r) => r.unit))]
-          .map((unit) => "0 " + unit)
-          .join(" · ") || "0";
-  const reviewRow = (key: string, label: string, value: string) => (
-    <div key={key} className="tf-review-value receipt-review-line">
-      <span>{label}</span>
-      <span>{value}</span>
-    </div>
+  const lossFor = (job: Job) => (
+    <>
+      {lost.filter((row) => row.job.id === job.id).map(({ input, row, quantity: n }) => (
+        <DirectoryRecord key={input.id} name="Lost or spoiled" detail={`${input.name} · ${(row.lossReason || "").toLowerCase()}`}
+          value={`${n} ${n === 1 && input.unit === "pcs" ? "pc" : input.unit}`} disabled={editing} onClick={() => setLosing(`${job.id}:${input.id}`)} />
+      ))}
+      <InlineAddAction disabled={editing} onClick={() => setLosing(`${job.id}:`)}>+ Record lost or spoiled</InlineAddAction>
+    </>
   );
-  const footer = rejected ? (
-    <Button variant="primary" onClick={leave}>
-      Reload Jobs
-    </Button>
-  ) : (
-    <Button
-      variant="primary"
-      loading={busy}
-      disabled={!ready || busy || (view === "edit" && !positive)}
-      onClick={view === "edit" ? review : () => void confirm()}
-    >
-      {pending
-        ? "Retry original confirmation"
-        : view === "review"
-          ? "Confirm Job Receive"
-          : "Review Job Receive"}
-    </Button>
-  );
+  const [losingJob, losingInput] = (losing || "").split(":");
+  const lossJob = jobs.find((job) => job.id === losingJob);
+  const lossLine = lossJob && losingInput ? materialRow(lossJob, losingInput) : undefined;
+  const setLoss = (job: Job, id: string, loss?: { quantity: number; reason: string; note?: string }) =>
+    changeMaterial(job, id, (line) => {
+      if (loss) Object.assign(line, { lost: String(loss.quantity), lossReason: loss.reason, lossNote: loss.note });
+      else { delete line.lost; delete line.lossReason; delete line.lossNote; }
+      // Used follows again: the lost piece was not used.
+      line.touched = false;
+    });
+
+  const received = outputs.map((row) => ({ quantity: value(row.quantity), unit: row.unit }));
+  const expected = outputs.map((row) => ({ quantity: row.expected ?? value(row.quantity), unit: row.unit }));
+  const oneUnit = new Set(outputs.map((row) => row.unit)).size === 1;
+  const total = (rows: { quantity: number }[]) => rounded(rows.reduce((sum, row) => sum + row.quantity, 0));
+  const still = withKarigar ? `${countText(left).replace(/ pcs?$/, "")} still with karigar` : "";
+  const progress = oneUnit ? `${total(received)} of ${total(expected)} ${outputs[0].unit} received` : `${zero(received)} received`;
+  const lossText = lost.length ? `${lost.length === 1 || new Set(lost.map((row) => row.unit)).size === 1 ? total(lost) + (lost[0].unit === "pcs" ? "" : " " + lost[0].unit) : countText(lost)} ${lost.every((row) => /spoiled/i.test(row.row.lossReason || "")) ? "spoiled" : "lost"}` : "";
+  const summary = pieceEditor
+    ? `${chosen.length} ${chosen.length === 1 ? "pc" : "pcs"} coming back · ${still || "nothing left with karigar"}`
+    : count > 1
+      ? [progress, lossText, `${count} jobs${withKarigar ? "" : " complete"}`].filter(Boolean).join(" · ")
+      : materialOnly
+        ? ["0 finished", `${zero(returned)} came back`, lossText, still || "job complete"].filter(Boolean).join(" · ")
+        : [progress, lossText, still || (lossText ? "complete" : "job complete")].filter(Boolean).join(" · ");
+  const split = outputs.some((row) => row.allocations.length > 1);
+  const node = pieceEditor ? "2940:24090" : count > 1 ? "2940:23652" : lost.length ? "3125:41786" : split ? "2941:25852"
+    : materialOnly ? "2940:23545" : withKarigar ? "2940:23405" : "2940:23256";
+  const planned = expected.some((row) => row.quantity > 0) ? countText(expected) : "";
+  const agreed = issue.rate.status === "agreed" && !issue.quote;
+  const quote = edits[issue.id].quote;
+
   return (
     <ProductionTask
-      title={title}
-      context={pieceEditor ? issue.reference + " · Change declined" : context}
-      onBack={() =>
-        view === "review" && !pending
-          ? (setPrepared(null), setView("edit"))
-          : leave()
-      }
+      title="Job Receive"
+      context={count > 1 ? `${count} jobs · ${[...new Set(jobs.map(worker))].join(", ")}` : pieceEditor ? `${issue.reference} · Change declined` : `${issue.reference} · ${worker(issue)}`}
+      onBack={leave}
       locked={busy || (Boolean(pending) && !result)}
-      className={view === "review" ? "production-receive-v3 production-receive-review" : "production-receive-v3"}
-      footer={
-        <>
-          {footer}
-          {!rejected &&
-            (view === "edit" ? (
-              <Button disabled={blocked} onClick={saveDraft}>
-                Save draft
-              </Button>
-            ) : (
-              <Button
-                disabled={busy || Boolean(pending)}
-                onClick={backToReceipt}
-              >
-                {sourceReview || pieceEditor ? "Back" : "Back to receipt"}
-              </Button>
-            ))}
-        </>
-      }
-      node={pieceEditor && view === "edit" ? "2940:24090" : node}
+      className="production-record-page production-receive-v4"
+      node={node}
+      footer={rejected ? <Button variant="primary" onClick={leave}>Reload Jobs</Button> : <>
+        <FooterSummary>{summary}</FooterSummary>
+        <Button variant="primary" loading={busy} disabled={!ready || busy || Boolean(uploading) || (!pending && !positive)} onClick={() => void confirm()}>
+          {pending ? "Check this receipt" : "Confirm Job Receive"}
+        </Button>
+        {!pending ? <Button disabled={editing} onClick={() => { if (retain()) onClose(); }}>Save draft</Button> : null}
+      </>}
     >
-      {error ? (
-        <p role="alert" className="production-error">
-          {error}
-        </p>
+      {error ? <p role="alert" className="production-error">{error}</p> : null}
+      {notice ? <p role="status" className="production-caption">{notice}</p> : null}
+      {pieceEditor ? <>
+        <p className="production-caption">{worker(issue)} could not make the change. Take these pieces back before giving them out again.</p>
+        {affected.map(({ piece, input, row }) => (
+          <button key={input.id} type="button" className="tf-directory-row production-picker-row declined-piece" disabled={editing}
+            aria-pressed={value(row.unused) === 1}
+            onClick={() => patch(issue.id, (edit) => {
+              const line = edit.materials.find((material) => material.inputId === input.id)!;
+              line.unused = value(line.unused) === 1 ? "0" : "1";
+              line.allocations = [{ location: back(issue), quantity: line.unused }];
+            })}>
+            <span className="tf-selection-circle" aria-hidden="true" data-selected={value(row.unused) === 1} />
+            <RecordIdentity name={piece.barcode} detail={input.name} />
+            <span className="tf-directory-value">1 pc</span>
+          </button>
+        ))}
+        {affected.length ? backTo(issue) : <p role="status">None of these pieces are still with the karigar.</p>}
+      </> : jobs.map((job) => {
+        const lines = edits[job.id].outputs;
+        const used = job.inputs.map((input) => ({ unit: input.unit, quantity: value(materialRow(job, input.id)?.used) }));
+        const held = job.inputs.map((input) => ({ unit: input.unit, quantity: materialRemaining(input) }));
+        return (
+          <section className="production-receive-job" key={job.id} data-article-receiving="">
+            {count > 1 ? <RecordLabel>{job.reference} · {worker(job)}</RecordLabel>
+              : <p className="production-caption">{materialOnly ? "Nothing finished this time" : `${lines.length} ${lines.length === 1 ? "item" : "items"}${planned ? ` · ${planned} expected` : ""}`}</p>}
+            {lines.map((line) => outputCard(job, line))}
+            <InlineAddAction disabled={editing} onClick={() => addItem(job)}>{lines.length ? "+ Add another item" : "+ Add finished item"}</InlineAddAction>
+            {count > 1 ? (
+              <details className="production-material-details" open={job.inputs.some((input) => materialRow(job, input.id)?.used === "") || undefined}>
+                <summary><RecordIdentity name={`Material given to ${worker(job)}`} detail={`${zero(used)} of ${countText(held)} used`} /></summary>
+                {materialsFor(job)}
+              </details>
+            ) : <><RecordLabel>Material given to {worker(job)}</RecordLabel>{materialsFor(job)}</>}
+            {lossFor(job)}
+            {count === 1 ? (agreed
+              ? <RecordLine name="Karigar’s rate" detail={rateSummary(job)} />
+              : <DirectoryRecord name="Karigar’s rate" disabled={editing} onClick={() => setRating(true)}
+                  detail={quote ? `Asked for ${quoteText(quote)}` : job.quote ? rateSummary(job) : "Add now, or after the work is checked"} />) : null}
+          </section>
+        );
+      })}
+      {rating ? (
+        <KarigarRateSheet context={`${issue.reference} · ${worker(issue)} · ${zero(received)} received`} initial={quote || issue.quote}
+          received={total(received)}
+          onSave={(next) => { patch(issue.id, (edit) => { edit.quote = next as QuoteInput; }); setRating(false); }}
+          onClear={quote ? () => { patch(issue.id, (edit) => { delete edit.quote; }); setRating(false); } : undefined}
+          onClose={() => setRating(false)} />
       ) : null}
-      {notice ? (
-        <p role="status" className="production-caption">
-          {notice}
-        </p>
+      {lossJob ? (
+        <LostMaterialSheet context={`${lossJob.reference} · ${worker(lossJob)}`} recordsNow={false}
+          materials={losingInput ? lossJob.inputs.filter((input) => input.id === losingInput) : lossJob.inputs.filter((input) => !value(materialRow(lossJob, input.id)?.lost))}
+          limit={(input) => Math.max(0, rounded(materialRemaining(input) - value(materialRow(lossJob, input.id)?.unused)))}
+          initial={lossLine?.lost ? { inputId: losingInput, quantity: value(lossLine.lost), reason: lossLine.lossReason || "", note: lossLine.lossNote } : undefined}
+          onSave={(loss) => { setLoss(lossJob, loss.inputId, loss); setLosing(null); }}
+          onRemove={() => { setLoss(lossJob, losingInput); setLosing(null); }}
+          onClose={() => setLosing(null)} />
       ) : null}
-      {view === "edit" ? (
-        <>
-          {jobs.map((job) => (
-            <section className="production-receive-section" data-split-output={splitOutput || undefined} key={job.id}>
-              {!splitOutput && originalIssueLink(job)}
-              {!splitOutput && <h2>Finished items</h2>}
-              {!edits[job.id].outputs.length && (
-                <p className="production-caption">
-                  No finished items received.
-                </p>
-              )}
-              {pieceEditor ? <>
-                <h2>Affected source pieces</h2>
-                {affected.map(({piece, input, row}) => <button key={input.id} type="button"
-                  className="tf-directory-row production-picker-row declined-piece" disabled={blocked}
-                  aria-pressed={Number(row.unused) === 1}
-                  onClick={() => patch(job.id, current => {
-                    const material = current.materials.find(line => line.inputId === input.id)!;
-                    material.unused = Number(material.unused) === 1 ? "0" : "1";
-                    material.allocations = [{location:destination,quantity:material.unused}];
-                  })}>
-                  <span className="tf-selection-circle" aria-hidden="true" data-selected={Number(row.unused) === 1} />
-                  <RecordIdentity name={piece.barcode} detail={input.name} /><span className="tf-directory-value">1 pc</span>
-                </button>)}
-                {!affected.length && <p role="status">No individually identified pieces from this change are available to return.</p>}
-                {!!affected.length && <div className="declined-return-location">
-                  <label>Receiving location<select value={destination} disabled={blocked} onChange={event => {
-                    const location = event.target.value;
-                    patch(job.id, current => { for (const row of current.materials) {
-                      if (affectedInputs.has(row.inputId)) row.allocations = [{location, quantity:row.unused}];
-                    } });
-                  }}>{locations.map(location => <option value={location.id} key={location.id}>{location.name}</option>)}</select></label>
-                  <label>Qty · pcs<output>{selectedPieces.length}</output></label>
-                </div>}
-                <div className="tf-review-value"><span>Still with worker</span><span>{totalOrZero(left)}</span></div>
-                <p className="production-caption">Receive the declined-change pieces back at the boutique before a new issue.</p>
-                <button type="button" className="production-tertiary" disabled={blocked} onClick={() => setAllItems(true)}>Other receipt options</button>
-              </> : <>
-              {edits[job.id].outputs.map((output) => {
-                const group = job.orderGroups?.find(
-                    (group) => group.id === output.orderGroupId,
-                  ),
-                  item = group?.snapshot.items.find(
-                    (item) => item.id === output.orderItemId,
-                  );
-                const update = (
-                  change: (line: MaterialEdit | OutputEdit) => void,
-                ) =>
-                  patch(job.id, (edit) =>
-                    change(edit.outputs.find((line) => line.id === output.id)!),
-                  );
-                return (
-                  <article className="production-receive-card" key={output.id}>
-                    <div className="production-receive-card-top">
-                      <div>
-                        <details className="production-receipt-item-actions">
-                          <summary>{output.name}</summary>
-                          <button type="button" className="production-tertiary" disabled={blocked}
-                            onClick={() => patch(job.id, edit => {
-                              edit.outputs = edit.outputs.filter(line => line.id !== output.id);
-                            })}>
-                            Remove finished item
-                          </button>
-                        </details>
-                        <p className="production-caption">
-                          {[
-                            output.colour,
-                            output.size,
-                            group?.snapshot.reference,
-                            item
-                              ? `expected ${item.quantity} ${output.unit}`
-                              : null,
-                            output.stage === "wip" ? "Work in progress" : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                      <label className="production-quiet-field">
-                        Received · {output.unit}
-                        <input
-                          aria-label={`${output.name} received quantity`}
-                          type="number"
-                          min="0"
-                          inputMode="decimal"
-                          value={output.quantity}
-                          disabled={blocked}
-                          onChange={(event) =>
-                            update((line) => {
-                              (line as OutputEdit).quantity =
-                                event.target.value;
-                              setTotal(line.allocations, event.target.value);
-                            })
-                          }
-                        />
-                      </label>
-                    </div>
-                    {locationRows(job, output, output.quantity, update)}
-                  </article>
-                );
-              })}
-              {!splitOutput && addFinishedItem(job)}
-              <ReceiptDetails collapsed={count > 1} summary={`Source materials used · ${totalOrZero(job.inputs.map(input => ({
-                unit: input.unit, quantity: Number(edits[job.id].materials.find(row => row.inputId === input.id)?.used || 0),
-              })))}`}>
-              <h2 className="production-materials-heading">Materials issued</h2>
-              {job.inputs.map((input) => {
-                const row = edits[job.id].materials.find(
-                  (row) => row.inputId === input.id,
-                )!;
-                const remaining = rounded(
-                  materialRemaining(input) -
-                    Number(row.used) -
-                    Number(row.unused),
-                );
-                const update = (
-                  change: (line: MaterialEdit | OutputEdit) => void,
-                ) =>
-                  patch(job.id, (edit) =>
-                    change(
-                      edit.materials.find((row) => row.inputId === input.id)!,
-                    ),
-                  );
-                return (
-                  <ReceiptDetails key={input.id} collapsed={splitOutput}
-                    summary={`${input.name} · ${row.used} used · ${row.unused} returned`}>
-                  <article className="production-receive-card">
-                    <div className="production-receive-card-top">
-                      <div>
-                        <strong>{input.name}</strong>
-                        <p className="production-caption">{input.code}</p>
-                      </div>
-                      <span>
-                        {input.quantity} {input.unit} issued
-                      </span>
-                    </div>
-                    {input.used || input.unused ? (
-                      <p className="production-caption">
-                        Previously used {input.used} · returned {input.unused}{" "}
-                        {input.unit}
-                      </p>
-                    ) : null}
-                    <div className="production-material-balance">
-                      <label className="production-quiet-field">
-                        Used · {input.unit}
-                        <input
-                          aria-label={`${input.name} used`}
-                          type="number"
-                          inputMode="decimal"
-                          min="0"
-                          value={row.used}
-                          disabled={blocked}
-                          onChange={(event) =>
-                            update((line) => {
-                              (line as MaterialEdit).used = event.target.value;
-                            })
-                          }
-                        />
-                      </label>
-                      <label className="production-quiet-field">
-                        Came back · {input.unit}
-                        <input
-                          aria-label={`${input.name} came back`}
-                          type="number"
-                          inputMode="decimal"
-                          min="0"
-                          value={row.unused}
-                          disabled={blocked}
-                          onChange={(event) =>
-                            update((line) => {
-                              (line as MaterialEdit).unused =
-                                event.target.value;
-                              setTotal(line.allocations, event.target.value);
-                            })
-                          }
-                        />
-                      </label>
-                    </div>
-                    <div className="tf-review-value receipt-review-line">
-                      {" "}
-                      <span>Still with worker</span>
-                      <strong>
-                        {Number.isFinite(remaining) ? remaining : "—"}{" "}
-                        {input.unit}
-                      </strong>
-                    </div>
-                    {Number(row.unused) > 0
-                      ? locationRows(job, row, row.unused, update)
-                      : null}
-                  </article>
-                  </ReceiptDetails>
-                );
-              })}
-              </ReceiptDetails>
-              {splitOutput && <ReceiptDetails collapsed summary="Other receipt options">
-                {addFinishedItem(job)}
-                {originalIssueLink(job)}
-              </ReceiptDetails>}
-              </>}
-            </section>
-          ))}
-        </>
-      ) : (
-        <>
-          <p className="production-receipt-status">
-            {sourceReview ? finished.replace(/ pcs$/, " finished pcs") + " · 0 outstanding" : count > 1
-              ? "Each issue posts separately"
-              : materialOnly
-                ? `0 finished · ${returned.replace(/ pcs$/, " source pieces")} returned`
-                : `${finished.replace(/ pcs$/, " finished pieces")}${finished.endsWith(" pcs") ? "" : " finished"} · ${withWorker ? "job stays active" : "job complete"}`}
-          </p>
-          {sourceReview && <LinkedReceiptRows rows={linked} entity={jobs[0].entity} place={place} recorded={false} />}
-          {sourceReview && <p className="production-caption">Finished pieces enter stock only after confirming the receipt.</p>}
-          <ReceiptDetails collapsed={sourceReview} summary="Receipt details">
-          {jobs.map((job) => {
-            const edit = edits[job.id];
-            const materials = job.inputs.flatMap((input) => {
-              const line = edit.materials.find((m) => m.inputId === input.id);
-              return line
-                ? [
-                    {
-                      input,
-                      line,
-                      remaining: rounded(
-                        materialRemaining(input) -
-                          Number(line.used) -
-                          Number(line.unused),
-                      ),
-                    },
-                  ]
-                : [];
-            });
-            const remaining = materials.filter((m) => m.remaining > 0);
-            const barcodes: string[] =
-              (pending || prepared)?.commands
-                .find((c) => c.id === job.id)
-                ?.payload.identityReview?.outputs?.flatMap(
-                  (o: { pieces: { barcode: string }[] }) =>
-                    o.pieces.map((p) => p.barcode),
-                ) || [];
-            return (
-              <section key={job.id} className="receipt-review-group">
-                {!groupByDestination && (
-                  <h2>
-                    {count > 1 ? job.reference + " · " + worker(job)
-                      : materialOnly ? (withWorker ? "Returned pieces" : "Source items returned to stock")
-                      : "Finished items to stock"}
-                  </h2>
-                )}
-                {edit.outputs.map((out) => {
-                  const allocations = out.allocations.filter(a => Number(a.quantity) > 0);
-                  if (!allocations.length) return null;
-                  const name = out.name + (out.stage === "wip" ? " · WIP" : "");
-                  return (
-                    <Fragment key={out.id}>
-                      {groupByDestination && <h2>{name} · {out.quantity} {out.unit}</h2>}
-                      {allocations.map(a => reviewRow(a.location, groupByDestination ? place(a.location) : name,
-                        a.quantity + " " + out.unit + (groupByDestination ? "" : " · " + place(a.location))))}
-                    </Fragment>
-                  );
-                })}
-                {(materialOnly || count > 1) &&
-                  materials.flatMap(({ input, line }) =>
-                    line.allocations
-                      .filter(
-                        (a) =>
-                          Number(a.quantity) > 0 && Number(line.unused) > 0,
-                      )
-                      .map((a, i) =>
-                        reviewRow(
-                          input.id + i,
-                          (pieceEditor ? selectedPieces.find(p => p.input.id === input.id)?.piece.barcode || input.name : input.name) + (count > 1 ? " returned" : ""),
-                          `${a.quantity} ${pieceEditor ? "pc" : input.unit} · ${place(a.location)}`,
-                        ),
-                      ),
-                  )}
-                {count === 1 && (
-                  <h2>
-                    {materialOnly && withWorker
-                      ? "Remaining work"
-                      : "Materials reconciled"}
-                  </h2>
-                )}
-                {materials.map(({ input, line, remaining }) =>
-                  !materialOnly && count === 1
-                    ? reviewRow(
-                        input.id,
-                        input.name,
-                        [
-                          line.used + " used",
-                          Number(line.unused) > 0 || !remaining
-                            ? line.unused + " returned"
-                            : "",
-                          remaining ? remaining + " with worker" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") +
-                          (input.unit === "pcs" ? "" : " " + input.unit),
-                      )
-                    : Number(line.used) > 0
-                      ? reviewRow(
-                          input.id,
-                          input.name + " used",
-                          line.used + " " + input.unit,
-                        )
-                      : null,
-                )}
-                {materialOnly &&
-                  count === 1 &&
-                  !withWorker &&
-                  reviewRow(
-                    "used",
-                    "Used",
-                    totalOrZero(
-                      materials.map((m) => ({
-                        quantity: Number(m.line.used),
-                        unit: m.input.unit,
-                      })),
-                    ),
-                  )}
-                {(materialOnly || (count > 1 && remaining.length > 0)) &&
-                  reviewRow(
-                    "remaining",
-                    pieceEditor ? "Still with karigar" : "Still with worker",
-                    remaining.length
-                      ? grouped(
-                          remaining.map((m) => ({
-                            quantity: m.remaining,
-                            unit: m.input.unit,
-                          })),
-                        )
-                      : totalOrZero(
-                          materials.map((m) => ({
-                            quantity: 0,
-                            unit: m.input.unit,
-                          })),
-                        ),
-                  )}
-                {materialOnly && withWorker && remaining.length > 1 && (
-                  <details>
-                    <summary>Remaining materials</summary>
-                    {remaining.map(({ input, remaining }) =>
-                      reviewRow(
-                        input.id,
-                        input.name,
-                        remaining + " " + input.unit,
-                      ),
-                    )}
-                  </details>
-                )}
-                {barcodes.length > 0 && (
-                  <details
-                    className="production-reviewed-barcodes"
-                    open={sourceReview}
-                  >
-                    <summary>Exact output barcodes</summary>
-                    {barcodes.join(" + ")}
-                  </details>
-                )}
-              </section>
-            );
-          })}
-</ReceiptDetails>
-          {!sourceReview && (!groupByDestination || withWorker) && <p className="production-caption">
-            {count > 1
-              ? "Separate units and source records remain intact."
-              : materialOnly
-                ? withWorker
-                  ? pieceEditor ? "No finished stock created. A new Job Issue may only use returned pieces after confirmation." : "No finished stock created. Only returned materials enter stock after confirmation."
-                  : "No finished stock is created. All source pieces are returned."
-                : withWorker
-                  ? `The remaining ${grouped(left)} stay with the karigar.`
-                  : "All issued materials are reconciled. Confirm to record finished stock."}
-          </p>}
-        </>
-      )}
       {adding ? (
-        <Sheet
-          compact
-          closeLabel="Close"
-          className="production-selector-sheet"
-          title="Add finished item"
-          onClose={() => setAdding(null)}
-        >
-          <div className="production-add-output">
-            <label>
-              Original planned item
-              <select
-                aria-label="Original planned item"
-                value={`${adding.line.orderGroupId}:${adding.line.orderItemId}`}
-                onChange={(event) => {
-                  const [groupId, itemId] = event.target.value.split(":"),
-                    group = jobs
-                      .find((job) => job.id === adding.jobId)
-                      ?.orderGroups?.find((group) => group.id === groupId),
-                    item = group?.snapshot.items.find(
-                      (item) => item.id === itemId,
-                    );
-                  if (item)
-                    setAdding({
-                      ...adding,
-                      line: {
-                        ...adding.line,
-                        orderGroupId: groupId,
-                        orderItemId: itemId,
-                        name: item.description,
-                        unit: item.unit,
-                      },
-                    });
-                }}
-              >
-                <option value=":">Choose original source</option>
-                {jobs
-                  .find((job) => job.id === adding.jobId)
-                  ?.orderGroups?.flatMap((group) =>
+        <Sheet compact closeLabel="Close" className="production-record-sheet" title={adding.replaces ? "Choose item" : "Add finished item"} onClose={() => setAdding(null)}>
+          <div className="production-sheet-body">
+            {adding.replaces ? <p>{adding.line.name}</p> : (
+              <EditableField label="Item on the Production Order">
+                <select
+                  aria-label="Item on the Production Order"
+                  value={`${adding.line.orderGroupId}:${adding.line.orderItemId}`}
+                  onChange={(event) => {
+                    const [groupId, itemId] = event.target.value.split(":"),
+                      group = jobs.find((job) => job.id === adding.jobId)?.orderGroups?.find((row) => row.id === groupId),
+                      item = group?.snapshot.items.find((row) => row.id === itemId);
+                    if (item)
+                      setAdding({ ...adding, line: { ...adding.line, orderGroupId: groupId, orderItemId: itemId, name: item.description, unit: item.unit, productId: adding.line.productId || item.productId || "" } });
+                  }}
+                >
+                  <option value=":">Choose</option>
+                  {jobs.find((job) => job.id === adding.jobId)?.orderGroups?.flatMap((group) =>
                     group.snapshot.items.map((item) => (
-                      <option
-                        key={`${group.id}:${item.id}`}
-                        value={`${group.id}:${item.id}`}
-                      >
-                        {group.snapshot.reference} · {item.description}
-                      </option>
-                    )),
-                  )}
+                      <option key={`${group.id}:${item.id}`} value={`${group.id}:${item.id}`}>{group.snapshot.reference} · {item.description}</option>
+                    )))}
+                </select>
+              </EditableField>
+            )}
+            <EditableField label="Finished or still in work">
+              <select aria-label="Finished or still in work" value={adding.line.stage}
+                onChange={(event) => setAdding({ ...adding, line: { ...adding.line, stage: event.target.value as OutputEdit["stage"] } })}>
+                <option value="finished">Finished</option>
+                <option value="wip">Needs more work</option>
               </select>
-            </label>
-            <label>
-              Inventory stage
-              <select
-                aria-label="Received inventory stage"
-                value={adding.line.stage}
-                onChange={(event) =>
-                  setAdding({
-                    ...adding,
-                    line: {
-                      ...adding.line,
-                      stage: event.target.value as OutputEdit["stage"],
-                    },
-                  })
-                }
-              >
-                <option value="finished">Finished item</option>
-                <option value="wip">Work in progress</option>
-              </select>
-            </label>
+            </EditableField>
             <OutputVariantPicker
               entity={jobs[0].entity}
               value={adding.line.productId}
-              onChange={(id, variant) =>
-                setAdding({
-                  ...adding,
-                  line: {
-                    ...adding.line,
-                    productId: id,
-                    colour: variant?.colour,
-                    size: variant?.size,
-                  },
-                })
-              }
+              onChange={(id, variant) => setAdding({ ...adding, line: { ...adding.line, productId: id, colour: variant?.colour, size: variant?.size } })}
             />
             <Button
               variant="primary"
-              disabled={
-                !adding.line.orderItemId ||
-                (adding.line.stage === "finished" && !adding.line.productId)
-              }
+              disabled={!adding.line.orderItemId || (adding.line.stage === "finished" && !adding.line.productId)}
               onClick={() => {
+                const job = jobs.find((row) => row.id === adding.jobId)!;
                 patch(adding.jobId, (edit) => {
-                  edit.outputs.push(adding.line);
+                  if (adding.replaces) edit.outputs = edit.outputs.map((row) => row.id === adding.replaces ? { ...row, stage: adding.line.stage, productId: adding.line.productId, colour: adding.line.colour, size: adding.line.size } : row);
+                  else edit.outputs.push(adding.line);
+                  followMaterials(job, edit);
                 });
                 setAdding(null);
               }}
             >
-              Add finished item
+              {adding.replaces ? "Use this item" : "Add finished item"}
             </Button>
+            <Button onClick={() => setAdding(null)}>Cancel</Button>
           </div>
         </Sheet>
       ) : null}
