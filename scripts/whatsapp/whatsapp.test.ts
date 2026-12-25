@@ -6,6 +6,11 @@ import { PGlite } from "@electric-sql/pglite";
 import { chromium } from "@playwright/test";
 import { apply, look, plan, waLink, workOut, type Action, type Rows } from "../../lib/whatsapp/model";
 import { whatsappOn } from "../../lib/whatsapp/release";
+import { branchChecks, finishRecord } from "../../lib/whatsapp/finish";
+import { productionOrderFrom, purchaseFrom, readQuantity, readRate, salesOrderFrom } from "../../lib/whatsapp/hand-over";
+import { purchaseDraftId } from "../../lib/threadflo/purchase-drafts";
+import { validateSalesOrder } from "../../lib/threadflo/sales-order";
+import { validateOrder } from "../../lib/production/orders";
 import { SAMPLE_ME, sampleRows } from "../../lib/whatsapp/sample";
 import { act, mediaUrl, partsFor, readState } from "../../lib/whatsapp/server";
 
@@ -37,6 +42,21 @@ test("what a person sees, and what each tap changes", () => {
   assert.deepEqual(workOut([{ label: "a", value: "2", key: "quantity" }, { label: "b", value: "3", key: "quantity" }, { label: "r", value: "5", key: "rate" }, { label: "t", value: "9", key: "total" }])[3].value, "9", "several lines are never guessed"); assert.equal(waLink("919800000001", "Hi & bye"), "https://wa.me/919800000001?text=Hi%20%26%20bye");
 });
 
+test("only what was plainly said is filled in, and the rest stays in words", () => {
+  assert.deepEqual(readQuantity("60 m"), { quantity: 60, unit: "m", name: "" }); assert.deepEqual(readQuantity("1,200 pieces"), { quantity: 1200, unit: "pcs", name: "" }); assert.deepEqual(readQuantity("20 ivory kurtas"), { quantity: 20, unit: "pcs", name: "ivory kurtas" });
+  for (const unclear of ["60-70 m", "2 dozen", "about 20", "4 pieces, 2 red", "2.5 pieces", "0", "", null]) assert.equal(readQuantity(unclear), null, String(unclear));
+  for (const [text, rate] of [["₹300 a metre", 300], ["Rs. 1,250/- per piece", 1250], ["900", 900], ["₹300-320", null], ["₹5,000 total", null], ["₹5000 per lot", null], ["300 + GST", null], [null, null]] as const) assert.equal(readRate(text), rate, String(text));
+  const uuid = id(77), of = (key: string, more = {}) => ({ ...sampleRows(NOW).items.find((i) => i.id === key)!, id: uuid, ...more }), where = { companyEntities: [{ id: id(9), gstin: "" }], locations: [{ id: id(8), company_entity_id: id(9) }], activeEntityId: id(9), activeUser: { id: OWNER } };
+  const doc = purchaseFrom(of("purchase"), where, null); assert.equal(purchaseDraftId(doc.id), uuid); assert.deepEqual([doc.h.supplier_name, doc.h.purchase_supplier_state, doc.h.party, doc.h.bill_no], ["Kiran Fabrics", "new", "", undefined]); assert.deepEqual([doc.lines.length, doc.lines[0].name, doc.lines[0].qty, doc.lines[0].unit, doc.lines[0].rate, doc.lines[0].ocrUnresolved], [1, "Cotton cambric", 60, "m", 300, undefined]);
+  assert.equal(doc.sourceTotal, undefined, "a total said in chat never decides the bill"); assert.equal(doc.h.remarks, "From WhatsApp, 25 December. Total: ₹18,000. Expected: Tomorrow.");
+  const two = purchaseFrom(of("purchase", { data: { title: "x", source: "chat", fields: [{ label: "Cambric", value: "60 m", key: "quantity" }, { label: "Lace", value: "some", key: "quantity" }, { label: "Rate", value: "₹300", key: "rate" }] } }), where, null); assert.deepEqual(two.lines.map((l) => [l.name, l.qty, l.rate, l.ocrUnresolved]), [["Cambric", 60, "", true], ["Lace", "", "", true]], "one rate is never put on two items"); assert.match(String(two.h.remarks), /Lace: some\. Rate: ₹300\./); assert.equal(new Set(two.lines.map((l) => l.id)).size, 2);
+  const order = salesOrderFrom(of("order"), id(9), "Maroon lehenga", { id: id(5), name: "Meera Textiles", phone: "" }); validateSalesOrder(order); assert.deepEqual([order.id, order.lines[0].name, order.lines[0].quantity, order.lines[0].estimatedRate, order.neededBy], [uuid, "Maroon lehenga", 4, 0, ""]); assert.match(order.lines[0].instructions, /No price was agreed\./);
+  assert.throws(() => validateSalesOrder(salesOrderFrom(of("order"), id(9), null, null)), /Choose a customer/); assert.throws(() => validateSalesOrder(salesOrderFrom(of("order", { data: { title: "Order", source: "chat", fields: [{ label: "Quantity", value: null }] } }), id(9), null, { id: id(5), name: "M", phone: "" })), /quantities/, "an unknown quantity cannot be saved");
+  const job = productionOrderFrom(of("job"), id(9), null); validateOrder(job); assert.deepEqual([job.id, job.workType, job.items[0].description, job.items[0].quantity, job.due], [uuid, "Embroidery", "ivory kurtas", 20, ""]); assert.equal(job.items[0].instructions.text, "From WhatsApp, 25 December. Due: Friday. Karigar: Ramesh. Rate: ₹150 a piece.");
+  assert.equal(productionOrderFrom(of("job", { data: { title: "x", source: "chat", fields: [{ label: "Pieces", value: "5" }, { label: "Due", value: "2027-01-02" }] } }), id(9), "Blue dupatta").due, "2027-01-02");
+  assert.doesNotMatch(JSON.stringify([doc, order, job]), /bhej|Ok ji|Book 4|You gave him/, "the chat itself never leaves the WhatsApp part");
+});
+
 /** The parts of the database client this code uses, over real SQL, as the server's own role. */
 function client(pg: PGlite, log: string[], removed: string[]): any {
   const run = async (sql: string, args: unknown[]) => { log.push(sql); try { return { data: (await pg.query(sql, args)).rows as any[], error: null }; } catch (error) { return { data: null, error }; } };
@@ -45,7 +65,7 @@ function client(pg: PGlite, log: string[], removed: string[]): any {
     from(table: string) {
       const args: unknown[] = [], where: string[] = []; let cols = "*", tail = "", verb = "select", values: any, conflict = "", one = false; const p = (v: unknown) => `$${args.push(json(v))}`;
       const q: any = { select: (c: string) => { cols = c; return q; }, insert: (v: any) => { verb = "insert"; values = v; return q; }, update: (v: any) => { verb = "update"; values = v; return q; }, upsert: (v: any, o: any) => { verb = "insert"; values = v; conflict = o.onConflict; return q; },
-        eq: (c: string, v: unknown) => { where.push(`${c} = ${p(v)}`); return q; }, neq: (c: string, v: unknown) => { where.push(`${c} <> ${p(v)}`); return q; }, gte: (c: string, v: unknown) => { where.push(`${c} >= ${p(v)}`); return q; }, lt: (c: string, v: unknown) => { where.push(`${c} < ${p(v)}`); return q; }, in: (c: string, v: unknown[]) => { where.push(`${c}::text = any(${p(v)}::text[])`); return q; }, match: (m: object) => { for (const [c, v] of Object.entries(m)) q.eq(c, v); return q; },
+        eq: (c: string, v: unknown) => { where.push(`${c} = ${p(v)}`); return q; }, neq: (c: string, v: unknown) => { where.push(`${c} <> ${p(v)}`); return q; }, gte: (c: string, v: unknown) => { where.push(`${c} >= ${p(v)}`); return q; }, lt: (c: string, v: unknown) => { where.push(`${c} < ${p(v)}`); return q; }, in: (c: string, v: unknown[]) => { where.push(`${c}::text = any(${p(v)}::text[])`); return q; }, ilike: (c: string, v: unknown) => { where.push(`${c} ilike ${p(v)}`); return q; }, match: (m: object) => { for (const [c, v] of Object.entries(m)) q.eq(c, v); return q; },
         order: (c: string, o?: any) => { tail = ` order by ${c}${o?.ascending === false ? " desc" : ""}`; return q; }, limit: (n: number) => { tail += ` limit ${n}`; return q; }, maybeSingle: () => { one = true; return q; },
         then: (ok: any, no: any) => { const names: string[] = values ? Object.keys(values) : [], cond = () => (where.length ? ` where ${where.join(" and ")}` : "");
           const sql = verb === "select" ? `select ${cols} from ${table}${cond()}${tail}` : verb === "update" ? `update ${table} set ${names.map((k) => `${k} = ${p(values[k])}`).join(", ")}${cond()} returning ${cols}` : `insert into ${table}(${names.join(",")}) values(${names.map((k) => p(values[k])).join(",")})${conflict ? ` on conflict(${conflict}) do update set ${names.map((k) => `${k} = excluded.${k}`).join(", ")}` : ""} returning ${cols}`;
@@ -110,4 +130,26 @@ test("the screens work on a phone: approve, correct, answer, tell buyers, stop",
     await tab("More"); await press(/Stop reading my WhatsApp/); await press("Stop reading"); await tab("Home"); await title("Before you link your number"); const link = page.getByRole("button", { name: "Link my number" }); await link.click(); await page.getByText(/still being tested/).waitFor(); await fits();
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
+});
+
+test("an approved record is finished once, by the person who approved it, in a part the shop uses", async () => {
+  const { pg, db } = await shop(), ENTITY = id(40), GROUP = id(41), full = { ...owner, businessGroupId: GROUP } as any, open = { purchase: async () => {}, sales: async () => {}, production: async () => {} } as typeof branchChecks, go = (n: number, who = full, check = open) => finishRecord(who, id(n), ENTITY, db, check);
+  await pg.exec(`reset role; create table company_entities(id uuid, business_group_id uuid, gstin text, default_godown_id uuid, reporting_timezone text); create table inventory_locations(id uuid, company_entity_id uuid); create table external_parties(id uuid, business_group_id uuid, name text, party_type text); create table customers(id uuid, business_group_id uuid, name text, phone text);
+    create table sales_orders(id uuid, business_id uuid, company_entity_id uuid); create table production_orders(id uuid, business_id uuid, company_entity_id uuid);
+    insert into company_entities values('${ENTITY}','${GROUP}','',null,null); insert into inventory_locations values('${id(42)}','${ENTITY}'); insert into external_parties values('${id(43)}','${GROUP}','KIRAN fabrics','supplier'),('${id(44)}','${id(99)}','Kiran Fabrics','supplier'); insert into customers values('${id(45)}','${GROUP}','Meera T','+91 98000 00001'),('${id(46)}','${GROUP}','Someone','9800000002');`);
+  await pg.exec(readFileSync("supabase/migrations/028_voucher_drafts.sql", "utf8"));
+  await pg.exec(`insert into whatsapp_items(id,business_id,user_id,kind,person,role,phone,design_id,data) values('${id(50)}','${SHOP}','${OWNER}','order','Meera','buyer','919800000001','${LEHENGA}','{"title":"Order for Meera","source":"chat","fields":[{"label":"Quantity","value":"4 pieces"}]}'),('${id(51)}','${SHOP}','${OWNER}','job','Ramesh','karigar',null,null,'{"title":"Job","source":"chat","fields":[{"label":"Pieces","value":"5 kurtas"}]}'); set role service_role`);
+  await assert.rejects(go(30), /Approve this first/); let s = await readState(owner, Date.now(), db); assert.equal(s.finish.length, 0);
+  for (const n of [30, 50, 51]) s = await act(owner, { do: "approve", id: id(n) }, Date.now(), db); assert.deepEqual(s.finish.map((i) => i.id), [id(30), id(50), id(51)]);
+  await assert.rejects(go(30, { ...full, userId: WORKER }), /Approve this first/, "nobody else can open it"); await assert.rejects(go(30, full, { ...open, purchase: async () => { throw Error("no branch"); } }), /no branch/); assert.equal((await pg.query("select 1 from voucher_drafts")).rows.length, 0);
+  // The purchase is saved as this person's draft, once, and their later edits are never written over.
+  assert.equal((await go(30)).href, `/purchase/purchase-entry?draft=${id(30)}`); const [draft] = (await pg.query<any>("select * from voucher_drafts")).rows; assert.equal(draft.draft_key, `threadflo:draft:v1:${GROUP}:${OWNER}:${ENTITY}:pe:${id(30)}`); assert.equal(draft.document.h.party, id(43)); assert.equal(draft.document.h.godown, id(42)); assert.doesNotMatch(JSON.stringify(draft.document), /bhej do/);
+  await pg.query("update voucher_drafts set document = jsonb_set(document, '{h,bill_no}', '\"EDITED\"')"); await pg.query("update whatsapp_items set data = data - 'placed' where id = $1", [id(30)]); await go(30); await go(30); assert.equal((await pg.query<any>("select document->'h'->>'bill_no' b from voucher_drafts")).rows[0].b, "EDITED");
+  // An order is only handed to the form. Once a person saved it, the record opens that order instead.
+  const order = await go(50); assert.equal(order.href, `/sales/orders?new=1&fromWhatsapp=${id(50)}`); assert.deepEqual(order.order!.customer, { id: id(45), name: "Meera T", phone: "+91 98000 00001" }); assert.equal(order.order!.lines[0].name, "Maroon lehenga"); assert.equal((await pg.query("select 1 from sales_orders")).rows.length, 0);
+  const job = await go(51); assert.match(job.href, /fromWhatsapp/); assert.equal(job.plan!.items[0].quantity, 5);
+  await pg.exec(`insert into sales_orders values('${id(50)}','${SHOP}','${ENTITY}'); insert into production_orders values('${id(51)}','${SHOP}','${ENTITY}')`); assert.deepEqual(await go(50), { href: `/sales/orders?id=${id(50)}` }); assert.match((await go(51)).href, new RegExp(`order=${id(51)}`));
+  assert.equal((await readState(owner, Date.now(), db)).finish.length, 0); await pg.query("delete from sales_orders"); assert.equal((await readState(owner, Date.now(), db)).finish.length, 1); assert.equal((await readState({ ...owner, role: "purchase" as any }, Date.now(), db)).finish.length, 0, "a role that cannot make orders is not asked to");
+  await act(owner, { do: "part", part: "sales", on: false }, Date.now(), db); assert.equal((await readState(owner, Date.now(), db)).finish.length, 0); await assert.rejects(go(50), /part is off/);
+  await pg.close();
 });
