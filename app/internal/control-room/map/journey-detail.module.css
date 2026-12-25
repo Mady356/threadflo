@@ -144,6 +144,8 @@
 .ladder li[aria-current] { border-color: var(--hq-accent); background: var(--hq-soft); color: var(--hq-ink); }
 @media (min-width: 1000px) {
   .pane[data-expanded="true"] .body { max-width: 1264px; padding-inline: 40px; }
+  /* As a full page the map is out of sight, so the way back is written out. */
+  .pane[data-expanded="true"] .body .back { display: inline-flex; margin-bottom: 12px; }
   .pane[data-expanded="true"] .top { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 48px; align-items: start; }
   .pane[data-expanded="true"] .ladder { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .pane[data-expanded="true"] .ladder li { grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; }
