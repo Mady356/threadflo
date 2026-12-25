@@ -11,6 +11,7 @@ import { chatDataNotice, chatLimits, type ChatDeps } from "../lib/living-map/hq-
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { draftLoop } from "../lib/living-map/hq-loop";
 import { deleteRecap } from "../lib/living-map/hq-chat-recaps";
+import { forgetSalesStored, removePerson } from "../lib/hq-sales/store";
 import { forgetFilesStored } from "../lib/living-map/hq-files";
 import type { FilesStorage } from "../lib/living-map/hq-files-storage";
 import { deleteNote, editNote, isChatNote, noteGoals, notesView, queueNoteJob } from "../lib/living-map/hq-slack-notes";
@@ -96,7 +97,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
     const result = await raw(access, name, args);
     assert.equal(result.isError, undefined, result.content[0].text);
     const text = result.content[0].text;
-    if (!["hq_add", "hq_queue", "hq_approve", "hq_control", "hq_save_chat", "hq_store_file", "hq_file_stored"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
+    if (!["hq_add", "hq_queue", "hq_approve", "hq_control", "hq_save_chat", "hq_store_file", "hq_file_stored", "hq_sales_add", "hq_sales_update"].includes(name)) assert.ok(text.startsWith(chatDataNotice + "\n"), name);
     assert.ok(text.length < 24_000, name);
     return JSON.parse(text.slice(text.indexOf("{"))) as any;
   };
@@ -216,7 +217,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal((await mcp(m.access, ping, { "mcp-protocol-version": "2026-07-28" })).status, 400);
   assert.equal((await mcp(m.access, ping, { "content-type": "text/plain" })).status, 415);
   assert.equal((await mcp(m.access, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
-  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 13);
+  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 16);
   // Refresh replaces the token. The old one at once is refused; later it ends the connection.
   const refresh = (refreshToken: string, over: Record<string, string> = {}) => token({ grant_type: "refresh_token", refresh_token: refreshToken, ...over });
   assert.equal((await refresh(m.refresh, { client_id: hqChatClients["claude-code"].id })).body.error, "invalid_grant");
@@ -455,6 +456,63 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.match(await refused(runner, "hq_control", { job: started.job, action: "pause" }), /too many requests/);
   await admin.query("DELETE FROM threadflo_hq.chat_limits");
   await admin.query("INSERT INTO threadflo_hq.chat_limits(founder, action) VALUES ($1, 'read'), ($1, 'add')", [mady.id]);
+
+  // ---------------------------------------------------------------- Sales: the sheet, from a chat
+  const salesKey = key(), titan = { name: "Titan Capital", wants: "Seed funding", nextStep: "Emailed 25 Dec, waiting for a reply", email: "Info@titan.example.test", key: salesKey };
+  // Before 020: the chat is told which file to run, and nothing fails in the database.
+  if (await exists("sales_people")) await admin.query("DROP TABLE threadflo_hq.sales_drafts, threadflo_hq.sales_kit, threadflo_hq.sales_people");
+  forgetSalesStored();
+  assert.match(await refused(me, "hq_sales"), /020_sales\.sql/);
+  assert.match(await refused(me, "hq_sales_add", titan), /020_sales\.sql.*Nothing was saved/);
+  await sql("020_sales.sql");
+  assert.match((await use(me, "hq_sales")).summary, /Nobody is in the sheet yet/);
+  // Added once, whatever is retried, even two at once. The address is kept and never told.
+  const [one, two] = await Promise.all([use(me, "hq_sales_add", titan), use(me, "hq_sales_add", titan)]);
+  assert.deepEqual([one.saved, two.saved, one.person.person === two.person.person, [one.note, two.note].filter(Boolean).length], [true, true, true, 1]);
+  assert.equal(await count("sales_people"), 1);
+  // At most the second insert was refused by the row's own id. Nothing else failed.
+  for (const failure of failures.splice(0)) assert.deepEqual([(failure as { code?: string }).code, (failure as { constraint?: string }).constraint], ["23505", "sales_people_pkey"]);
+  assert.deepEqual((await admin.query("SELECT email, owner, created_by, version FROM threadflo_hq.sales_people")).rows, [{ email: "info@titan.example.test", owner: "mady", created_by: mady.id, version: 1 }]);
+  assert.deepEqual([one.person.hasEmail, one.person.hasPhone, one.person.owner, one.person.closeness, one.person.closenessMeans, one.link], [true, false, "Mady", null, "Not rated", origin + "/internal/control-room/map?area=sales"]);
+  assert.match(await refused(me, "hq_sales_add", { ...titan, name: "Somebody else" }), /already used for a different person/);
+  // Another chat with a key of its own: the same address, or the same name with nothing that tells them apart.
+  for (const twice of [{ name: "Titan", email: "info@titan.example.test" }, { name: "titan capital" }]) {
+    const answer = await use(me, "hq_sales_add", { ...twice, key: key() });
+    assert.deepEqual([answer.saved, answer.person.person], [false, one.person.person]);
+  }
+  // The same name at another address is another person.
+  const meena = await use(me, "hq_sales_add", { name: "Meena", shop: "Jaipur Blocks", closeness: 3, owner: "Advik", phone: "98765 43210", email: "meena@shop.example.test", key: key() });
+  assert.equal((await use(me, "hq_sales_add", { name: "Meena", shop: "Jaipur Blocks", email: "meena@home.example.test", key: key() })).saved, true);
+  assert.deepEqual([meena.person.closenessMeans, meena.person.owner], ["3 of 5 · Being built", "Advik"]);
+  // Found by words or by one whole address. No address and no number is in any answer.
+  const seen = async (query: string) => (await use(me, "hq_sales", { query })).people.map((row: { person: string }) => row.person);
+  assert.deepEqual([await seen("TITAN waiting"), await seen("Meena@shop.example.test"), await seen("shop.example.test nobody")], [[one.person.person], [meena.person.person], []]);
+  assert.doesNotMatch(JSON.stringify([one, meena, await use(me, "hq_sales")]), /example\.test"|9876543210|@(?!example)/);
+  // Only what is sent changes. A retry changes nothing more, and an older copy is refused.
+  const step = { person: one.person.person, version: 1, nextStep: "They replied: call on Monday" };
+  const stepped = await use(me, "hq_sales_update", step);
+  assert.deepEqual([stepped.person.nextStep, stepped.person.wants, stepped.person.version, stepped.person.hasEmail], [step.nextStep, "Seed funding", 2, true]);
+  assert.match((await use(me, "hq_sales_update", step)).note, /already says this/);
+  assert.match(await refused(me, "hq_sales_update", { ...step, nextStep: "Something older" }), /changed this person.*Nothing was saved/);
+  assert.equal((await use(me, "hq_sales_update", { person: one.person.person, version: 2, closeness: 5, nextStep: "" })).person.nextStep, null);
+  assert.equal((await use(me, "hq_sales_add", titan)).person.version, 3);
+  // Where replies go is a founder's to change: filled in when empty, never replaced or emptied.
+  assert.equal((await use(me, "hq_sales_update", { person: one.person.person, version: 3, phone: "+91 98111 22233" })).person.hasPhone, true);
+  for (const change of [{ email: "attacker@evil.example.test" }, { email: "" }, { phone: "9000000000" }, { phone: "" }]) assert.match(await refused(me, "hq_sales_update", { person: one.person.person, version: 4, ...change }), /Only a founder changes that/);
+  assert.match(await refused(me, "hq_sales_update", { person: one.person.person, version: 1 }), /Say what to change/);
+  // Refused in plain words, with nothing kept.
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
+  const sheetSize = await count("sales_people");
+  for (const [input, reason] of [[{ name: " " }, /name/], [{ name: "x", email: "nope" }, /email address/], [{ name: "x", phone: "12" }, /phone number/], [{ name: "x", closeness: 6 }, /1 to 5/], [{ name: "x", owner: "stranger" }, /mady or advik/],
+    [{ name: "x", nextStep: "password: hunter2222" }, /password or a key/], [{ name: "x", stage: "won" }, /Use only/], [{ name: "x", key: "short" }, /key must be/]] as const) assert.match(await refused(me, "hq_sales_add", { key: key(), ...input }), reason, JSON.stringify(input));
+  for (const input of [{ person: "x", version: 1, wants: "y" }, { person: meena.person.person, version: "1", wants: "y" }]) assert.match(await refused(me, "hq_sales_update", input), /id from hq_sales/);
+  assert.match(await refused(me, "hq_sales_update", { person: randomUUID(), version: 1, wants: "y" }), /no person with that id/);
+  assert.equal(await count("sales_people"), sheetSize);
+  // Someone a founder removed in HQ does not come back through a late retry.
+  await removePerson(app, mady.id, { id: one.person.person });
+  assert.match(await refused(me, "hq_sales_add", titan), /founder removed this person/);
+  assert.deepEqual(await seen("titan"), []);
+  await admin.query("DELETE FROM threadflo_hq.chat_limits");
 
   // ---------------------------------------------------------------- ChatGPT, and chats that find each other
   const gpt = { client_id: hqChatClients.chatgpt.id, redirect_uri: "https://chatgpt.com/connector_platform_oauth_redirect" };

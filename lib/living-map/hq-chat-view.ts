@@ -18,6 +18,7 @@ export const chatCan = [
   "Read what is running or waiting, a job’s plan and result in short, open to-dos, recent decisions and map items",
   "Save a recap of the chat when you ask, and find and read recaps of your other chats, saved by a chat or imported on Research, or ones the other founder shared",
   "Store a file in HQ when you ask, by sending it to a one-time upload address, and list the files HQ stores: their titles, notes, names and sizes, never what is in them",
+  "Read the Sales sheet, add a person to it and change a person’s line when you ask. It sees whether someone has an email address or a phone number, never which",
 ];
 /** Only with "Allow, with queue and approve". */
 export const chatRuns = [
@@ -28,7 +29,8 @@ export const chatRuns = [
 export const chatCannot = [
   "Confirm a job on the Mac. A person presses Run there. Only small jobs skip that, and only where someone at that Mac switched it on",
   "Merge anything, or open a pull request the approved plan didn’t include",
-  "Change a rating, or edit or delete anything already in HQ",
+  "Change a rating, or edit or delete anything already in HQ, except a person’s line in Sales",
+  "Remove anyone from Sales, or change an address or a phone number that is already there",
   "Open, edit or delete a stored file",
   "See passwords, keys, Mac credentials, email addresses, WhatsApp chats, or anything in Logistics except the list of stored files",
 ];

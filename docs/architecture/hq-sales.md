@@ -23,6 +23,17 @@ This page replaces the board that [the earlier plan](../plans/hq-sales.md) descr
   - WhatsApp: "Send in WhatsApp" opens WhatsApp on the founder's own phone or computer with the text ready (`https://wa.me/<number>?text=…`). It goes out when the founder presses send there.
   - Gmail: "Copy for Gmail". The founder pastes it into the reply in Gmail.
 
+## From a chat
+
+Maadhavan's decision, 25 December 2026: a connected chat ([hq-chat-connector.md](hq-chat-connector.md)) can keep the sheet up to date with `hq_sales`, `hq_sales_add` and `hq_sales_update`.
+
+- **The same rules as the page:** the same field limits, secret screen, owners and one person per address and number. There are still no stages: where someone stands is in the next step, and how close Threadflo is stays 1 to 5.
+- **Nobody is added twice.** The row's id is made from the founder and the chat's `key`, so a retry finds the row it made, and needs no new column. With another key, someone with the same address or number is answered and not added; so is someone with the same name and shop, unless their address or number differs.
+- **A change carries the version it was read at**, like an edit on the page. An older one is refused.
+- **Addresses and numbers go in and never come out.** A chat is told only that HQ has one. It can fill in an empty one and never replace or empty one, because replies go there and a chat also reads text other people wrote.
+- **It cannot** remove a person, touch the kit or a reply draft, read a conversation, or send anything.
+- A line does not say that a chat wrote it: it names the founder whose chat it was.
+
 ## Not built yet
 
 - **Sending an email from HQ in one press.** The Gmail script would need Google's permission to send, so each founder makes a new script. Planned next.
@@ -55,7 +66,7 @@ Once: run `supabase/hq/020_sales.sql` in the `threadflo-hq` database. It is addi
 
 ## Tests
 
-`scripts/hq-sales-tests.ts` (in `test:atlas` and `test:hq-sales`): the rules. `scripts/hq-sales-db-tests.ts` (in `test:hq-worker`): real Postgres as HQ's own login, with a made-up WhatsApp account and a stand-in for the model. It proves that a founder who may not view a number gets no chat and nothing to send to the model, that opening a page or a chat never calls the model, and that nothing of a suggestion is stored.
+`scripts/hq-sales-tests.ts` (in `test:atlas` and `test:hq-sales`): the rules. `scripts/hq-sales-db-tests.ts` (in `test:hq-worker`): real Postgres as HQ's own login, with a made-up WhatsApp account and a stand-in for the model. It proves that a founder who may not view a number gets no chat and nothing to send to the model, that opening a page or a chat never calls the model, and that nothing of a suggestion is stored. The tools for chats are tested in `scripts/hq-chat-tests.ts` and `scripts/hq-chat-db-tests.ts`.
 
 ## Limits
 
