@@ -99,6 +99,8 @@ export const SUITES = [
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
   { name: 'scanner-camera-controls', area: 'Label camera torch and zoom appear only when the phone offers them', cmd: nodeTest('scripts/scanner-camera-controls.test.ts'), requires: ['scripts/scanner-camera-controls.test.ts'] },
   { name: 'bill-reading', area: 'Bill reading: model choice, provider contract and the scoring sheet', cmd: npm('test:bills'), script: 'test:bills' },
+  { name: 'bill-read-recovery', area: 'A bill read that dies midway: seen as stopped at the next look, read again by one reader only, plain words for staff', cmd: nodeTest('scripts/invoice-read-recovery.test.ts'), requires: ['scripts/invoice-read-recovery.test.ts'] },
+  { name: 'bill-read-dispatch', area: 'Reopening a purchase picks up only its own stopped bill read; a plain look never starts one', cmd: tsx('scripts/invoice-dispatch-tests.ts'), requires: ['scripts/invoice-dispatch-tests.ts'] },
   { name: 'agents-whatsapp-export-digest', area: 'Stand-alone WhatsApp exported-chat digest (off; INT-RESEARCH-07)', cmd: npm('test:agents:whatsapp-export-digest'), script: 'test:agents:whatsapp-export-digest' },
   { name: 'agents-books-export', area: 'Stand-alone books export explainer: ageing, changes, unusual entries', cmd: npm('test:agents:books-export'), script: 'test:agents:books-export' },
   { name: 'agents-approval-tracker', area: 'pieces out on approval and consignment, overdue and follow-up', cmd: npm('test:agents:approval-tracker'), script: 'test:agents:approval-tracker' },
