@@ -9,6 +9,7 @@
 
 export type LabelFieldKey =
   | "barcode"
+  | "piece_code"
   | "sku"
   | "item_name"
   | "size"
@@ -55,22 +56,19 @@ export type LineElement = { id: string; type: "line"; x: number; y: number; w: n
 export type LabelElement = BarcodeElement | QrElement | TextElement | LineElement;
 
 export type LabelLayout = { widthMm: number; heightMm: number; gapMm: number; elements: LabelElement[] };
-/** Match the existing agent's Code128-B encoding. Never queue a barcode that
- * must be clipped even at one printer dot per module; reserve quiet zones too.
- * Passing this fit check is not a physical print/scan quality certification. */
-export function labelIdentityFits(layout:LabelLayout,barcode:string,dpi:number){
+/** Whether every piece barcode on this layout can be printed thick enough to scan: at least two printer dots to the
+ * thinnest bar (0.25 mm at 203 dpi). Matches the agent's Code 128-B encoding. It does not certify a printed label. */
+export function labelIdentityFits(layout:LabelLayout,fields:Record<string,string>,dpi:number){
  return layout.elements.every(element=>{
-  if(element.type==='qr'&&element.field==='barcode')return Math.floor(element.size*dpi/25.4/qrModules(barcode.length))>=MIN_QR_DOTS;
-  return element.type!=='barcode'||element.field!=='barcode'||element.symbology!=='code128'||Math.floor(element.w*dpi/25.4)>=11*(barcode.length+2)+13+20;
+  if(element.type!=='barcode'||element.symbology!=='code128'||(element.field!=='barcode'&&element.field!=='piece_code'))return true;
+  const value=fields[element.field]||'';
+  return Boolean(value)&&Math.floor(element.w*dpi/25.4)>=2*(11*(value.length+2)+13);
  });
 }
-/** Squares per side the agent sizes a QR for; the same table as qr_modules in bridge-agent engine/label.rs. */
-const qrModules=(length:number)=>length<=14?21:length<=26?25:length<=42?29:length<=62?33:length<=84?37:41;
-/** 3 dots is 0.375 mm on a 203 dpi printer. Smaller squares are hard for a phone camera. */
-const MIN_QR_DOTS=3;
 
 export const LABEL_FIELDS: { key: LabelFieldKey; label: string; sample: string }[] = [
   { key: "barcode", label: "Barcode number", sample: "8901234567890" },
+  { key: "piece_code", label: "Short piece code", sample: "TF7K3M9Q" },
   { key: "sku", label: "SKU", sample: "KUR-BLU-M" },
   { key: "item_name", label: "Item name", sample: "Cotton Kurta" },
   { key: "size", label: "Size", sample: "M" },
@@ -269,25 +267,26 @@ export const STARTER_TEMPLATES: Starter[] = [
 export const PRODUCT_LABEL_PAPERS = ["38x25", "50x25", "50x30", "100x50"] as const;
 export type ProductLabelPaper = (typeof PRODUCT_LABEL_PAPERS)[number];
 
-/** Standard product label. A piece code is 39 characters, too long for bars on small paper, so it prints as a QR code:
- * the same code, on every size. Choosing paper does not create another identity or mutate a saved job/template; jobs
- * queued with the earlier barcode design keep it. Explicit advanced layouts remain separate. */
-export function productLabelV1(paper: ProductLabelPaper): LabelLayout {
+/** Standard product label: the piece's short code as an ordinary barcode, which every scanner reads and a person can type.
+ * Choosing paper does not create another identity or mutate a saved job/template; jobs queued with the earlier design
+ * keep it. Explicit advanced layouts remain separate. */
+export function productLabelV1(paper: ProductLabelPaper, code: "piece_code" | "barcode" = "piece_code"): LabelLayout {
   const [widthMm, heightMm] = paper.split("x").map(Number);
-  // Paper: QR size and position, then the name above it and the rest beside it. White space of 4 squares is kept around the QR.
+  // `bar` is the barcode's width, sized so its thinnest bar is a whole number of printer dots and it sits in the middle.
   const p = {
-    "38x25": { qr: 14.6, x: 2.5, y: 7, name: 2.1, small: 1.5, step: 4 },
-    "50x25": { qr: 18.2, x: 2.8, y: 5.4, name: 2, small: 2, step: 4.8 },
-    "50x30": { qr: 18.2, x: 3, y: 8, name: 2.4, small: 2.1, step: 5 },
-    "100x50": { qr: 33, x: 5.5, y: 13, name: 4, small: 3.4, step: 8 },
+    "38x25": { bar: 32, y: 4.8, h: 11.4, name: 2, small: 1.7, row: 17.4, sku: 20.9, edge: 2 },
+    "50x25": { bar: 32, y: 4.8, h: 11.4, name: 2.2, small: 1.8, row: 17.4, sku: 20.9, edge: 2.5 },
+    "50x30": { bar: 32, y: 5.8, h: 14, name: 2.4, small: 2, row: 21, sku: 25.4, edge: 2.5 },
+    "100x50": { bar: 78, y: 10, h: 22, name: 4, small: 3.2, row: 34, sku: 42, edge: 5 },
   }[paper];
-  const quiet = (p.qr / 29) * 4, left = p.x + p.qr + quiet, wide = widthMm - left - 1.5;
+  // An ordinary item barcode can be longer than a piece code, so it gets the whole width.
+  const wide = widthMm - 2 * p.edge, bar = code === "piece_code" ? p.bar : wide;
   return sanitizeLayout({ widthMm, heightMm, gapMm: 3, elements: [
-    t("name", p.x - 0.5, p.y > 7.5 ? 1.8 : 1.2, widthMm - 2 * (p.x - 0.5), p.name, "item_name", { bold: true }),
-    { id: "code", type: "qr", x: p.x, y: p.y, size: p.qr, field: "barcode" },
-    t("size", left, p.y + 0.5, wide, p.small * 1.4, "size", { bold: true }),
-    t("colour", left, p.y + 0.5 + p.step * 1.3, wide, p.small, "colour"),
-    t("sku", left, p.y + 0.5 + p.step * 2.3, wide, p.small, "sku"),
+    t("name", p.edge, 1.3, wide, p.name, "item_name", { bold: true, align: "center" }),
+    { id: "code", type: "barcode", x: (widthMm - bar) / 2, y: p.y, w: bar, h: p.h, field: code, symbology: "code128", showText: true },
+    t("size", p.edge, p.row, wide * 0.4, p.small, "size", { bold: true }),
+    t("colour", p.edge + wide * 0.4, p.row, wide * 0.6, p.small, "colour", { align: "right" }),
+    t("sku", p.edge, p.sku, wide, p.small, "sku", { align: "center" }),
   ] });
 }
 
