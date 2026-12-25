@@ -12,6 +12,7 @@
       "codex/threadflo-unified-integration": false,
       "codex/living-map-explorer": false,
       "claude/hq-one-shared-ledger": false,
+      "claude/order-cash-capabilities": false,
       "claude/hq-one-hq": false,
       "claude/hq-map-sync": false,
       "claude/hq-logistics": false,

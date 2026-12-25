@@ -2,6 +2,8 @@
 
 Status: **real-export compatibility pending** ([issue #94](https://github.com/Mady356/threadflo/issues/94)). Everything in this repository is synthetic. Do not commit, paste or attach the real files or the revealed report anywhere.
 
+Build-for-review additions (INT-AGT-008), the COD cash calendar and payment-claim matching, reuse these import shapes and are described in [Order and cash capabilities](agents/order-cash-capabilities.md).
+
 ## What we are asking Palitu for
 
 Three files, from the same courier account and the same bank account:
