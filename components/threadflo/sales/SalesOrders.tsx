@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -561,7 +562,7 @@ function SalesOrderEditor({
             <>
               {order.revision > 0 ? (
                 <p className="so-caption">
-                  {order.reference} · revision {order.revision} · {order.status}
+                  {shortRefs(order.reference)} · revision {order.revision} · {order.status}
                 </p>
               ) : null}
               {order.revision > 0 && !editing ? (

@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -293,7 +294,7 @@ export function SalesOrderDetails({
         className={`sales-v2-order-details${ready.length === order.lines.length ? " ready-only" : ""}`}
       >
         <div className="sales-v2-order-reference">
-          <h2>{order.reference}</h2>
+          <h2>{shortRefs(order.reference)}</h2>
           <span>
             {order.status === "open"
               ? fullyPlanned && planIds.length === 1
@@ -500,7 +501,7 @@ export function SalesOrderDetails({
       </div>
       <footer className="sales-v2-order-details-footer">
         <strong>
-          {order.reference} ·{" "}
+          {shortRefs(order.reference)} ·{" "}
           {unplanned
             ? justSaved && !planned
               ? `${unplanned} ${unplanned === 1 ? "piece needs" : "pieces need"} work`
@@ -555,7 +556,7 @@ export function SalesOrderActions({
       >
         <div className="sales-v2-source-context">
           <strong>
-            {order.reference} · {order.customer.name}
+            {shortRefs(order.reference)} · {order.customer.name}
           </strong>
           <small>
             {display.workStarted
@@ -566,7 +567,7 @@ export function SalesOrderActions({
           </small>
         </div>
         <div className="sales-v2-order-actions-summary">
-          <h2>{order.reference}</h2>
+          <h2>{shortRefs(order.reference)}</h2>
           <small>
             {display.ordered} ordered · {display.invoiced} invoiced ·{" "}
             {display.remaining} open

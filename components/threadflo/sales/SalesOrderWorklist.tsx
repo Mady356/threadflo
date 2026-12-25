@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {useRouter,useSearchParams} from "next/navigation";
@@ -78,7 +79,7 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
       <div className="sales-v2-order-tools">{showFilterSummary && filters.work.length>0?<div className="sales-v2-order-applied">{filters.work.map(value=><button type="button" key={value} aria-label={`Remove ${workOptions.find(([key])=>key===value)?.[1]} filter`} onClick={()=>reset({...filters,work:filters.work.filter(v=>v!==value)})}>{workOptions.find(([key])=>key===value)?.[1]} <span aria-hidden="true">×</span></button>)}</div>:null}<span className="tf-filter-tool"><IconButton icon="filter" label="Filter Sales Orders" aria-description={activeFilters ? `${activeFilters} active filters` : undefined} aria-haspopup="dialog" aria-expanded={sheet==="filter"} onClick={()=>setSheet("filter")}/>{showFilterSummary && activeFilters>0?<span className="final-filter-count">{activeFilters}</span>:null}</span><IconButton icon="sort" label="Sort Sales Orders" aria-haspopup="dialog" aria-expanded={sheet==="sort"} onClick={()=>setSheet("sort")}/></div>
       {grouped?null:<h2>{serviceView?"Customer alterations":filters.work.length===1?workOptions.find(([key])=>key===filters.work[0])?.[1]:"Open Sales Orders"}</h2>}
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(n=>n+1)}>Retry</Button></div>:null}
-      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{row.reference} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orderGroups.map(group=>group.orders.length?<div className="so-order-group" key={group.title}>
+      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{shortRefs(row.reference)} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orderGroups.map(group=>group.orders.length?<div className="so-order-group" key={group.title}>
         {grouped?<h3 className="tf-list-group-heading">{group.title}</h3>:null}
         {group.orders.map(order=>{const late=orderDaysLate(order);return(
         <DirectoryRecord key={order.id} className={"so-order-row"+(late>0?" tf-attention":"")} name={order.customer.name}

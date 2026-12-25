@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -766,7 +767,7 @@ export function CustomerLinkedAccount({
                       key={row.key}
                       href={`/sales/corrections?${new URLSearchParams({ visit: row.invoice_id, adjustment: row.source_id })}`}
                     >
-                      <strong>{row.reference} · Price correction</strong>
+                      <strong>{shortRefs(row.reference)} · Price correction</strong>
                       <b>−{money(row.amount)}</b>
                       <span>Recorded separately from the invoice</span>
                     </Link>

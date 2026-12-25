@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -261,7 +262,7 @@ export function SourceItemMatch({
         {!mixed && (
           <div className="source-order-context">
             <strong>
-              {order.reference} · {review ? "Custom line" : line.name}
+              {shortRefs(order.reference)} · {review ? "Custom line" : line.name}
             </strong>
             <small>
               {review ? "Different article code" : "Available stock only"}

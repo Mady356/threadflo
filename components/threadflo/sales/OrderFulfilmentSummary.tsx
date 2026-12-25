@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   loadOrderInvoicePage,
@@ -173,8 +174,8 @@ export function OrderFulfilmentSummary({
       detail = `${references} retained.`;
       footer =
         state.preference === "together"
-          ? `${order.reference} · Fulfilled and handed over`
-          : `${order.reference} · All ${v.handed} handed over`;
+          ? `${shortRefs(order.reference)} · Fulfilled and handed over`
+          : `${shortRefs(order.reference)} · All ${v.handed} handed over`;
       footnote =
         state.preference === "together"
           ? "No unfulfilled or undelivered pieces."
@@ -187,38 +188,38 @@ export function OrderFulfilmentSummary({
           ? `Advance ${money(appliedAdvance)} applied; ${money(remainingAdvance)} remains for later.`
           : "Physical handover has not been recorded yet.";
       footer = v.remaining
-        ? `${order.reference} · ${v.invoiced} invoiced · ${v.remaining} still open`
-        : `${order.reference} · ${v.handoverPending} pieces awaiting handover`;
+        ? `${shortRefs(order.reference)} · ${v.invoiced} invoiced · ${v.remaining} still open`
+        : `${shortRefs(order.reference)} · ${v.handoverPending} pieces awaiting handover`;
       footnote = "Invoice issuance is not proof of handover.";
     } else if (v.invoiced && v.ready) {
       note = `${v.ready} custom pieces received from Production.`;
       detail = "Only pieces not yet invoiced can go on the next invoice.";
-      footer = `${order.reference} · ${v.ready} pieces ready to invoice`;
+      footer = `${shortRefs(order.reference)} · ${v.ready} pieces ready to invoice`;
       footnote = "Earlier invoices and already applied advance stay unchanged.";
     } else if (v.handed) {
       note = `${v.handed} pieces delivered; ${v.remaining} custom pieces remain.`;
       detail = `Plan manufacturing separately for the ${v.unplanned || 0} still due.`;
-      footer = `${order.reference} · ${v.remaining} pieces still outstanding`;
+      footer = `${shortRefs(order.reference)} · ${v.remaining} pieces still outstanding`;
       footnote = "Handover and invoicing are separate records.";
     } else if (v.ready >= v.remaining && v.remaining) {
       note = `All ${v.ordered} pieces are now physically ready.`;
       detail = `${v.groups.filter((g) => g.key === "make").reduce((n, g) => n + g.count, 0)} new finished pieces received through Production.`;
-      footer = `${order.reference} · ${v.ready} ready for one invoice`;
+      footer = `${shortRefs(order.reference)} · ${v.ready} ready for one invoice`;
       footnote = "No invoice or handover has been recorded yet.";
     } else if (v.held && state.preference === "partial") {
       note = `${v.held} ready pieces remain reserved.`;
       detail = "Invoice those exact pieces or release them explicitly.";
-      footer = `${order.reference} · ${v.held} held · partial allowed`;
+      footer = `${shortRefs(order.reference)} · ${v.held} held · partial allowed`;
       footnote = "Reservations persist until fulfilled or explicitly released.";
     } else if (v.planned) {
       note = `${planReferences || "Production"} planned for ${v.planned} custom pieces.`;
       detail = "Production work has not been received yet.";
-      footer = `${order.reference} · ${v.held} held · ${awaiting} in production`;
+      footer = `${shortRefs(order.reference)} · ${v.held} held · ${awaiting} in production`;
       footnote = "Planning and dispatch do not create finished stock.";
     } else if (v.held) {
       note = `${v.held} exact pieces held for this customer.`;
       detail = `${v.unplanned || 0} custom pieces still need planning. Nothing invoiced.`;
-      footer = `${order.reference} · ${v.held} held · ${awaiting} not ready`;
+      footer = `${shortRefs(order.reference)} · ${v.held} held · ${awaiting} not ready`;
       footnote = "Reservation affects availability, not sold stock.";
     } else if (state.preference === "partial") {
       note = `${v.ready} ready pieces may be invoiced now.`;
@@ -228,12 +229,12 @@ export function OrderFulfilmentSummary({
     if (!v.pieceOnly) {
       note = "Original quantities and units retained.";
       detail = `${v.orderedLabel} ordered · ${v.cumulativeReadyLabel} physically ready or already invoiced.`;
-      footer = `${order.reference} · ${v.remainingLabel} uninvoiced`;
+      footer = `${shortRefs(order.reference)} · ${v.remainingLabel} uninvoiced`;
     }
     if (order.status === "cancelled") {
       note = "Uninvoiced quantities cancelled.";
       detail = "Original invoices, payments and handovers remain unchanged.";
-      footer = `${order.reference} · Cancelled`;
+      footer = `${shortRefs(order.reference)} · Cancelled`;
       footnote = "Original linked records retained.";
     }
   }

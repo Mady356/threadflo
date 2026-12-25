@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -1086,10 +1087,10 @@ function AdvanceManagementWorkspace({
                     {valueRow("Customer", data.order.customer.name)}
                     {valueRow("Transferred", money(last.amount))}
                     {valueRow(
-                      "Left on " + order.reference,
+                      "Left on " + shortRefs(order.reference),
                       money(lastResult?.state.remaining ?? data.remaining),
                     )}
-                    {valueRow("Added to " + ((transferEvent ? transferEvent.targetOrderReference : target?.reference) || "the other order"), money(last.amount))}
+                    {valueRow("Added to " + shortRefs((transferEvent ? transferEvent.targetOrderReference : target?.reference) || "the other order"), money(last.amount))}
                     <DirectoryRecord
                       name="From order"
                       detail={order.reference}

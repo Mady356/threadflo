@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ActionLink, Button, TaskHeader, money } from "../ui";
@@ -102,7 +103,7 @@ export function OrderInvoiceProgress({
           <>
             <div className="sales-v2-order-invoices-context">
               <strong>
-                {data.order.reference} · {data.order.customer.name}
+                {shortRefs(data.order.reference)} · {data.order.customer.name}
               </strong>
               <small>
                 {data.invoices.length > 1
@@ -242,7 +243,7 @@ export function OrderInvoiceProgress({
       {data ? (
         <footer className="sales-v2-fulfilment-footer">
           <strong>
-            {data.order.reference} ·{" "}
+            {shortRefs(data.order.reference)} ·{" "}
             {units.length > 1
               ? "Mixed-unit invoice progress"
               : `${data.quantity}${pieceOnly ? "" : ` ${units[0]}`} invoiced · ${pending}${pieceOnly ? "" : ` ${units[0]}`} to hand over`}

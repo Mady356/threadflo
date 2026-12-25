@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 
 import Link from "next/link";
 import {
@@ -156,7 +157,7 @@ export function TaskHeader({
       {context ? (
         <div className="tf-task-context-title tf-task-identity">
           <h1>{title}</h1>
-          <p>{context}</p>
+          <p>{shortRefs(context)}</p>
         </div>
       ) : (
         <h1>{title}</h1>
@@ -362,8 +363,8 @@ export function PeopleIdentity({name,detail,heading=false}: {name:string;detail:
 export function RecordIdentity({ name, detail }: { name: string; detail: string }) {
   return (
     <span className="tf-directory-identity">
-      <strong>{name}</strong>
-      <small>{detail}</small>
+      <strong>{shortRefs(name)}</strong>
+      <small>{shortRefs(detail)}</small>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import type { RefObject } from "react";
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import {
@@ -163,7 +164,7 @@ export function OrderInvoiceQuantities({
           </p>
         ) : null}
         <header className="order-invoice-quantities-source">
-          <strong>From {order.reference}</strong>
+          <strong>From {shortRefs(order.reference)}</strong>
           <small>{order.customer.name} · select quantities to bill</small>
           <p>Selling from · {place}</p>
         </header>

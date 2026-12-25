@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useState } from "react";
 import type {
   SalesOrder,
@@ -130,7 +131,7 @@ export function SalesOrderRevisionFlow({
         {!issuedReview && (
         <div className="sales-v2-source-context">
           <strong>
-            {order.reference}
+            {shortRefs(order.reference)}
             {stage === "review" && linked
               ? ` · ${linked}`
               : line

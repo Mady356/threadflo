@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import {
   isMixedCustomOrder,
   readyOrderGroupLabel,
@@ -167,7 +168,7 @@ export function SourceOrderOverview({
       <div className="source-order-scroll">
         <div className="source-order-context">
           <strong>
-            {order.reference} · {ready ? "Customer request" : line.name}
+            {shortRefs(order.reference)} · {ready ? "Customer request" : line.name}
           </strong>
           <small>
             {ready

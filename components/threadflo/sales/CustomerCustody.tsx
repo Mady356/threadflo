@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -640,7 +641,7 @@ function CustomerCustodyWorkspace() {
         ) : c && state ? (
           <>
             <div className="sales-v2-custody-context">
-              <h2>{state.reference}</h2>
+              <h2>{shortRefs(state.reference)}</h2>
               <small>{status}</small>
               <p>
                 {state.customer.name}

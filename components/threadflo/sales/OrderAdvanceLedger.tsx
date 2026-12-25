@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, Sheet, TaskHeader, money } from "../ui";
@@ -118,7 +119,7 @@ export function OrderAdvanceLedger({
           <>
             <div className="sales-v2-order-invoices-context">
               <strong>
-                {data.order.reference} · {data.order.customer.name}
+                {shortRefs(data.order.reference)} · {data.order.customer.name}
               </strong>
               <small>Advance allocation across partial invoices</small>
             </div>
@@ -221,7 +222,7 @@ export function OrderAdvanceLedger({
       {data ? (
         <footer className="sales-v2-fulfilment-footer">
           <strong>
-            {data.order.reference} · {money(remaining!)} unapplied advance
+            {shortRefs(data.order.reference)} · {money(remaining!)} unapplied advance
           </strong>
           <Link
             className="tf-button tf-primary"
@@ -239,7 +240,7 @@ export function OrderAdvanceLedger({
           onClose={() => setOpen(false)}
         >
           <small>
-            {order.reference} · {order.customer.name}
+            {shortRefs(order.reference)} · {order.customer.name}
           </small>
           <label>
             Amount actually received

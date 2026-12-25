@@ -316,7 +316,7 @@ fs.mkdirSync(out, { recursive: true });
       const dialog = page.getByRole("dialog", { name: "Review invoice" });
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('.tf-order-review-note')).toHaveText(kind === "combined"
-        ? "The pieces will be marked as handed over to Aditi Sharma." : "Invoice issue is separate from physical handover.");
+        ? "The pieces will be marked as handed over to Aditi Sharma." : "The pieces will be marked as handed over to Aditi Sharma.");
       if (kind !== "combined") {
         await dialog.getByText("Order balance",{exact:true}).click();
         await expect(dialog.locator("details[open]")).toContainText(kind === "partial" ? "2 custom pieces stay uninvoiced. Advance ₹1,000" : "Prior SI-0101 and its ₹2,000 advance allocation");

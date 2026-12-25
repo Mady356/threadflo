@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
@@ -322,7 +323,7 @@ export function CustomerProfile({
                         href={`/sales/orders?id=${order.id}`}
                         key={order.id}
                       >
-                        {order.reference} · {order.status}
+                        {shortRefs(order.reference)} · {order.status}
                       </Link>
                     ))
                   : null}

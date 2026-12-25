@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useState } from "react";
 import type { SalesOrder } from "@/lib/threadflo/sales-order";
 import {
@@ -176,7 +177,7 @@ export function SalesOrderCancellation({
         ) : null}
         <div className="sales-v2-source-context">
           <strong>
-            {order.reference} · {order.customer.name}
+            {shortRefs(order.reference)} · {order.customer.name}
           </strong>
           <small>
             {recorded ? "Open quantities canceled" : "Review cancellation"}

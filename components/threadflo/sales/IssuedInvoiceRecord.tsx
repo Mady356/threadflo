@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -382,7 +383,7 @@ export function IssuedInvoiceRecord({
                 money(latestCorrection.amount) +
                 " price correction"
               : orderSource.data
-                ? `From ${orderSource.data.order.reference} · ${issuedOrderDelivery(record, orderSource.data)} · ${issuedQuantityText(record)}`
+                ? `From ${shortRefs(orderSource.data.order.reference)} · ${issuedOrderDelivery(record, orderSource.data)} · ${issuedQuantityText(record)}`
                 : issuedInvoiceNote(record)}
           </small>
         ) : null}
