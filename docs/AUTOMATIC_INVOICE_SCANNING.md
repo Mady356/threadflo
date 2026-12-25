@@ -22,6 +22,19 @@ The route allows 240 seconds; invoice execution aborts after 180 seconds (provid
 
 The purchase screen polls with a 15-second request timeout and stops its waiting UI after 210 seconds, retaining the source and offering retry, manual entry and Save & leave. Manual entry prevents late extraction from replacing corrections. Add photo opens the camera directly; Upload PDF and Enter manually are available at the top. The intermediate Source invoice sheet is no longer used by purchases.
 
+### A read that dies midway (checked 25 December 2026)
+
+The technology audit asked whether a bill read can stay "processing" for ever when the server dies mid-read. It cannot once someone looks at the purchase again, and no background worker or migration was needed:
+
+- A dead read leaves its job `processing` with a 60-second lease that nobody renews (`lib/server/invoice-dispatch.ts`, heartbeat every 10 seconds). The lease, not a clock in the app, is the stale rule; it is far shorter than the route's `maxDuration` of 240 seconds.
+- The purchase screen sends `{ action: "resume" }` on its first look and every 30 seconds while the read is queued or processing (`components/threadflo/purchase-entry/PurchaseEntry.tsx`). `dispatchInvoiceRun` leaves a live lease alone and hands an expired one to `claim_capture_job`, which in one locked step notes `worker_interrupted`, puts the same job back in the queue with a short wait, and after three tries marks it `failed` (`worker_interrupted: retry limit reached`). GET polling never starts or retries anything.
+- One reader at a time: the claim takes the row with `for update skip locked` and a fresh claim token, so a second reader, a double press of Retry or a late answer from the dead reader is turned away. Retry and resume act on the same run, so no second job or draft is made.
+- The screen stops waiting after 210 seconds and offers Retry saved invoice, Enter manually or Replace invoice.
+- Changed on 25 December 2026: the screen used to show the job's short code (for example `worker_interrupted: retry limit reached`) as the reason. It now shows plain words from `lib/threadflo/invoice-read-message.ts`: "Reading stopped. Try again.", or after three tries "Reading stopped three times. Replace the invoice or enter it manually."
+- Not covered: a read that dies while nobody has the purchase open stays `processing` in the database until it is next opened. There is still no unattended recovery.
+
+Tests: `scripts/invoice-read-recovery.test.ts` runs the shipped claim function in an in-memory database (fast checks suite `bill-read-recovery`); `scripts/invoice-dispatch-tests.ts` is now in fast checks as `bill-read-dispatch`; `scripts/invoice-worker-tests.ts` remains the full database test.
+
 The historical worker-only rollout instructions and test results below describe the earlier milestone, not hosted validation of this fix. New dispatch policy test: `node --import tsx scripts/invoice-dispatch-tests.ts`. Real lease regression: `scripts/invoice-worker-tests.ts` against an explicitly isolated local test database. Hosted OCR/provider/storage and physical-camera validation must be distinguished from mocked browser checks.
 
 ## Scope and current limits (30 September 2026)

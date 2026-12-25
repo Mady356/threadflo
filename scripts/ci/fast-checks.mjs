@@ -19,7 +19,8 @@ const npm = script => ['npm', 'run', '-s', script];
 
 // area: what a failure means for the merchant pilot.
 export const SUITES = [
-  { name: 'typecheck', area: 'whole app', cmd: ['npx', '--no-install', 'tsc', '--noEmit', '--incremental', 'false'], requires: ['tsconfig.json'] },
+  // The whole-app typecheck needs more than Node's default heap; without this it runs out of memory on a laptop.
+  { name: 'typecheck', area: 'whole app', cmd: ['node', '--max-old-space-size=4096', 'node_modules/typescript/bin/tsc', '--noEmit', '--incremental', 'false'], requires: ['tsconfig.json'] },
   { name: 'inventory-integrity', area: 'stock ownership on transfer, sale, receive, return', cmd: npm('test:inventory'), script: 'test:inventory' },
   { name: 'production-contracts', area: 'production planning and transfers', cmd: npm('test:production:contracts'), script: 'test:production:contracts' },
   { name: 'sales-v2', area: 'Sales cart, finance, fulfilment, returns', cmd: npm('test:sales:v2'), script: 'test:sales:v2' },
@@ -46,6 +47,7 @@ export const SUITES = [
   { name: 'living-map', area: 'Living Map metrics and access', cmd: npm('test:living-map'), script: 'test:living-map' },
   { name: 'living-map-metric-reads', area: 'Living Map metric reads', cmd: npm('test:living-map-metric-reads'), script: 'test:living-map-metric-reads' },
   { name: 'intelligence-v4', area: 'Intelligence answers (deterministic eval)', cmd: npm('test:intelligence:v4'), script: 'test:intelligence:v4' },
+  { name: 'intelligence-ask-switch', area: 'Ask stays off unless switched on: no model call, nothing saved; reports unaffected', cmd: ['node', '--import', 'tsx', '--experimental-test-module-mocks', '--test', 'scripts/intelligence-ask-switch.test.ts', 'scripts/intelligence-ask-switch-route.test.ts'], requires: ['scripts/intelligence-ask-switch.test.ts', 'scripts/intelligence-ask-switch-route.test.ts'] },
   // Intelligence stack (#85 onward). Skipped on branches that do not have them.
   { name: 'product-stock-forecast', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-forecast-tests.ts'), requires: ['scripts/product-stock-forecast-tests.ts'] },
   { name: 'product-stock-v2', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-v2-tests.ts'), requires: ['scripts/product-stock-v2-tests.ts'] },
@@ -104,7 +106,10 @@ export const SUITES = [
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   { name: 'photo-reading', area: 'Product photo details from the hosted reader: questions, checks and dispatch', cmd: npm('test:photo-reading'), script: 'test:photo-reading' },
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
+  { name: 'scanner-camera-controls', area: 'Label camera torch and zoom appear only when the phone offers them', cmd: nodeTest('scripts/scanner-camera-controls.test.ts'), requires: ['scripts/scanner-camera-controls.test.ts'] },
   { name: 'bill-reading', area: 'Bill reading: model choice, provider contract and the scoring sheet', cmd: npm('test:bills'), script: 'test:bills' },
+  { name: 'bill-read-recovery', area: 'A bill read that dies midway: seen as stopped at the next look, read again by one reader only, plain words for staff', cmd: nodeTest('scripts/invoice-read-recovery.test.ts'), requires: ['scripts/invoice-read-recovery.test.ts'] },
+  { name: 'bill-read-dispatch', area: 'Reopening a purchase picks up only its own stopped bill read; a plain look never starts one', cmd: tsx('scripts/invoice-dispatch-tests.ts'), requires: ['scripts/invoice-dispatch-tests.ts'] },
   { name: 'agents-whatsapp-export-digest', area: 'Stand-alone WhatsApp exported-chat digest (off; INT-RESEARCH-07)', cmd: npm('test:agents:whatsapp-export-digest'), script: 'test:agents:whatsapp-export-digest' },
   { name: 'agents-books-export', area: 'Stand-alone books export explainer: ageing, changes, unusual entries', cmd: npm('test:agents:books-export'), script: 'test:agents:books-export' },
   { name: 'agents-approval-tracker', area: 'pieces out on approval and consignment, overdue and follow-up', cmd: npm('test:agents:approval-tracker'), script: 'test:agents:approval-tracker' },

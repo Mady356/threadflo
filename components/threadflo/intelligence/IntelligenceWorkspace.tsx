@@ -21,6 +21,7 @@ import { HistoryDrawer } from "./HistoryDrawer";
 import { AttentionCards, InsightCard, type Insight } from "./InsightCards";
 import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
 import { CUSTOMER_REPLY_TASK, type ProductEvidence, type prepareCustomerReply } from "@/lib/intelligence/product-evidence";
+import { ASK_OFF_MESSAGE } from "@/lib/intelligence/ask-switch";
 import "./intelligence.css";
 import "./creative.css";
 type IntelligenceTab = "Ask" | "Reports" | "Explore" | "Map" | "Product & Stock" | "Orders" | "Cash";
@@ -388,6 +389,8 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
+  // Ask is off unless the server says it is on. Reports and the checks from records do not depend on it.
+  const askEnabled = workspace.flags?.ask === true;
   const navigation=useSearchParams();
   const tab = tabFromView(navigation.get("view"));
   const [detail, setDetail] = useState<Detail | null>(null),
@@ -431,13 +434,13 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
   useEffect(()=>{
     const query=new URLSearchParams(window.location.search);
     const id=query.get('product')||query.get('record'),kind=query.has('product')?'product':query.get('kind');
-    if(!id||!kind)return;
+    if(!id||!kind||!askEnabled)return;
     let active=true;
     void api<{record:Candidate}>({view:'record',entity,kind,id}).then(({record})=>{
       if(active){setAttached({...record,profileId:query.get("profile") || undefined});setQuestion(old=>old||(kind === "product" ? CUSTOMER_REPLY_TASK : `Review this ${kind}`));}
     }).catch(e=>{if(active)setError(e.message);});
     return()=>{active=false;};
-  },[entity]);
+  },[entity,askEnabled]);
   const recoveryKey = `threadflo:intelligence:pending:${auth.user?.id}:${auth.user?.businessId}:${entity}`;
   useEffect(() => {
     try {
@@ -879,7 +882,7 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
           entity={entity}
           locations={s.locations.filter((l) => l.company_entity_id === entity)}
           initial={initialReport}
-          onAsk={askReport}
+          onAsk={askEnabled ? askReport : undefined}
         />
       ) : (
         <>
@@ -893,7 +896,7 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
                   <br />
                   Your business, at your fingertips.
                 </p>
-                {!detail && <AttentionCards entity={entity} onAsk={q => setQuestion(old => (old.trim() ? old + "\n" + q : q))} />}
+                {!detail && <AttentionCards entity={entity} onAsk={askEnabled ? q => setQuestion(old => (old.trim() ? old + "\n" + q : q)) : undefined} />}
               </div>
             ) : (
               <>
@@ -1012,7 +1015,7 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
                           key={i.id}
                           insight={i}
                           busy={busy}
-                          onAsk={q => setQuestion(q)}
+                          onAsk={askEnabled ? q => setQuestion(q) : undefined}
                           onState={(id, next) => void work(async () => {
                             await api({}, { action: "insight-state", entity, id, state: next, days: 7 });
                             setHiddenInsights(old => [...old, id]);
@@ -1056,7 +1059,7 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
                       {run.answer?.report && (
                         <ReportView
                           result={run.answer.report}
-                          onAsk={() => askReport(run.answer!.report!)}
+                          onAsk={askEnabled ? () => askReport(run.answer!.report!) : undefined}
                           onOpen={() => {
                             setInitialReport(run.answer!.report!);
                             changeTab("Reports");
@@ -1121,7 +1124,7 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
             <div ref={bottom} />
           </div>
           <div className="in-composer-wrap">
-            {!detail?.runs.length && (
+            {askEnabled && !detail?.runs.length && (
               <div className="in-suggestions">
                 <span className="in-muted">Try asking</span>
                 {[
@@ -1227,6 +1230,8 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
               <p>
                 Archived conversation. Unarchive using its title to continue.
               </p>
+            ) : !askEnabled ? (
+              <p className="in-muted" role="status">{ASK_OFF_MESSAGE}</p>
             ) : (
               <form
                 className="in-composer"
