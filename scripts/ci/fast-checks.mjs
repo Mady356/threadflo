@@ -83,6 +83,12 @@ export const SUITES = [
   { name: 'dead-stock-rescue', area: 'Dead-stock rescue options (costing-pricing, build-for-review)', cmd: npm('test:agents:dead-stock-rescue'), script: 'test:agents:dead-stock-rescue' },
   { name: 'quote-builder', area: 'Custom and bulk order quotes (costing-pricing, build-for-review)', cmd: npm('test:agents:quote-builder'), script: 'test:agents:quote-builder' },
   { name: 'agents-merchant-onboarding', area: 'Merchant onboarding agent: import proposal from existing-business files (read-only)', cmd: npm('test:agents:merchant-onboarding'), script: 'test:agents:merchant-onboarding' },
+  { name: 'rto-risk', area: 'Order Operations RTO risk before dispatch', cmd: npm('test:agents:rto-risk'), script: 'test:agents:rto-risk' },
+  { name: 'alterations', area: 'Order Operations alteration and stitching tracker', cmd: npm('test:agents:alterations'), script: 'test:agents:alterations' },
+  { name: 'cod-calendar', area: 'Cash agent COD cash calendar', cmd: npm('test:agents:cod-calendar'), script: 'test:agents:cod-calendar' },
+  { name: 'payment-claims', area: 'Cash agent payment-claim matching', cmd: npm('test:agents:payment-claims'), script: 'test:agents:payment-claims' },
+  { name: 'courier-bill-audit', area: 'Cash agent courier bill audit', cmd: npm('test:agents:courier-bill-audit'), script: 'test:agents:courier-bill-audit' },
+  { name: 'courier-chooser', area: 'Order Operations courier chooser', cmd: npm('test:agents:courier-chooser'), script: 'test:agents:courier-chooser' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

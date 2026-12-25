@@ -1,0 +1,116 @@
+{
+ "asOf": "2026-12-20",
+ "bankThrough": "2026-12-19",
+ "bank": [
+  {
+   "kind": "bank",
+   "line": 2,
+   "bank": "SYN-BANK-1",
+   "provider": "SYN-UPI",
+   "record": "SYN-STMT-01",
+   "reference": "412345678901",
+   "date": "2026-12-18",
+   "credit": "250000"
+  },
+  {
+   "kind": "bank",
+   "line": 3,
+   "bank": "SYN-BANK-1",
+   "provider": "SYN-UPI",
+   "record": "SYN-STMT-02",
+   "reference": "412345678902",
+   "date": "2026-12-18",
+   "credit": "180000"
+  },
+  {
+   "kind": "bank",
+   "line": 4,
+   "bank": "SYN-BANK-1",
+   "provider": "SYN-UPI",
+   "record": "SYN-STMT-03",
+   "reference": "412345678999",
+   "date": "2026-12-17",
+   "credit": "99900"
+  },
+  {
+   "kind": "bank",
+   "line": 5,
+   "bank": "SYN-BANK-1",
+   "provider": "SYN-NEFT",
+   "record": "SYN-STMT-04",
+   "reference": "SYNB26352000123",
+   "date": "2026-12-19",
+   "credit": "500000"
+  },
+  {
+   "kind": "bank",
+   "line": 5,
+   "bank": "SYN-BANK-1",
+   "provider": "SYN-NEFT",
+   "record": "SYN-STMT-04",
+   "reference": "SYNB26352000123",
+   "date": "2026-12-19",
+   "credit": "500000"
+  }
+ ],
+ "claims": [
+  {
+   "id": "SYN-CLM-01",
+   "orderReference": "SYN-SO-4001",
+   "reference": "4123 4567 8901",
+   "amountPaise": "250000",
+   "claimedOn": "2026-12-18",
+   "enteredAt": "2026-12-19T10:00:00Z",
+   "amountDuePaise": "250000"
+  },
+  {
+   "id": "SYN-CLM-02",
+   "orderReference": "SYN-SO-4002",
+   "reference": "412345678902",
+   "amountPaise": "200000",
+   "claimedOn": "2026-12-18",
+   "enteredAt": "2026-12-19T10:05:00Z",
+   "amountDuePaise": "200000"
+  },
+  {
+   "id": "SYN-CLM-03",
+   "orderReference": "SYN-SO-4003",
+   "reference": "412399990000",
+   "amountPaise": "99900",
+   "claimedOn": "2026-12-16",
+   "enteredAt": "2026-12-19T10:10:00Z"
+  },
+  {
+   "id": "SYN-CLM-04",
+   "orderReference": "SYN-SO-4004",
+   "reference": "412300001111",
+   "amountPaise": "75000",
+   "claimedOn": "2026-12-19",
+   "enteredAt": "2026-12-19T10:15:00Z"
+  },
+  {
+   "id": "SYN-CLM-05",
+   "orderReference": "SYN-SO-4005",
+   "reference": "SYNB26352000123",
+   "amountPaise": "500000",
+   "claimedOn": "2026-12-19",
+   "enteredAt": "2026-12-19T10:20:00Z"
+  },
+  {
+   "id": "SYN-CLM-06",
+   "orderReference": "SYN-SO-4006",
+   "reference": "SYNB26352000123",
+   "amountPaise": "500000",
+   "claimedOn": "2026-12-19",
+   "enteredAt": "2026-12-19T10:25:00Z"
+  },
+  {
+   "id": "SYN-CLM-07",
+   "orderReference": "SYN-SO-4007",
+   "reference": "412300002222",
+   "amountPaise": "64000",
+   "claimedOn": "2026-12-10",
+   "enteredAt": "2026-12-19T10:30:00Z"
+  }
+ ]
+}
