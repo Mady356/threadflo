@@ -568,14 +568,7 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Invoice 3 held pieces", exact: true })
       .click();
-    await expect(page.locator('[data-figma-node="2472:9040"]')).toBeVisible();
-    await expect(page.getByText("Reserved for SO-2072 · eligible")).toHaveCount(
-      2,
-    );
-    await shot("F40", "2472:9040");
-    await page
-      .getByRole("button", { name: "Done", exact: true })
-      .click();
+    // Held pieces go straight to checkout: no piece list in between.
     await expect(page.locator(".tf-order-checkout")).toBeVisible();
     assert.equal(
       writes.filter((w) => w.action === "confirm").length,

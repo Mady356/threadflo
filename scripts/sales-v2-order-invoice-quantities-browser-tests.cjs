@@ -279,11 +279,8 @@ function fixture() {
       });
     async function open() {
       await page.goto(
-        `${base}/sales/orders/fulfilment?id=${data.state.order.id}&entity=${f.entity}&view=source&line=${data.state.order.lines[3].id}`,
+        `${base}/sales/orders/fulfilment?id=${data.state.order.id}&entity=${f.entity}&view=source&line=${data.state.order.lines[3].id}&choose=1`,
       );
-      await page
-        .getByRole("button", { name: "Invoice ready pieces", exact: true })
-        .click();
       await expect(screen).toBeVisible();
     }
     const row = (name) =>

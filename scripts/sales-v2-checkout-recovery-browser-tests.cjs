@@ -515,7 +515,7 @@ function active(n = 39000, missingTax = false) {
         "On this device",
       );
       await shot("cloud-unavailable-draft-locally-recoverable");
-      await page.getByRole("button", { name: /^Resume / }).click();
+      await page.getByRole("button", { name: /^Open / }).click();
       await expect(page).toHaveURL(
         (url) => url.searchParams.get("visit") === before.id,
       );

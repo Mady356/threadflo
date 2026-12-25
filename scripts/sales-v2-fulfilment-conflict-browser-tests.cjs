@@ -322,6 +322,8 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
+    await expect(page.getByRole("button", { name: /^Hold \d+ (piece|pieces|items)$/ })).toBeEnabled();
+    readError = true;
     await page.getByRole("button", { name: /^Hold \d+ (piece|pieces|items)$/ }).click();
     await expect(screen.getByRole("alert")).toContainText(
       "Fictional scoped stock unavailable",

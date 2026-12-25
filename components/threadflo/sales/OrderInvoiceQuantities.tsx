@@ -285,7 +285,7 @@ export function OrderInvoiceQuantities({
           {money(quote)}
         </strong>
         <Button variant="primary" disabled={locked || !valid} onClick={confirm}>
-          Continue to checkout
+          Done
         </Button>
         <small>
           {remaining < 0

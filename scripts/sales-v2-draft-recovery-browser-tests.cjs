@@ -245,6 +245,7 @@ const document = {
     await expect(
       page.getByRole("button", { name: "Open Aditi Sharma", exact: true }),
     ).toBeEnabled();
+    await page.getByRole("button", { name: "Rename", exact: true }).click();
     await page
       .getByRole("button", { name: "Rename Aditi Sharma", exact: true })
       .click();
@@ -266,10 +267,11 @@ const document = {
     assert.equal(renameCommits, 0);
     await page.keyboard.press("Escape");
     await expect(
-      page.getByRole("button", { name: "Rename Aditi Sharma", exact: true }),
+      page.getByRole("button", { name: "Open Aditi Sharma", exact: true }),
     ).toBeEnabled();
     await shot("draft-known-first403-unlocked-390");
     mode = "commit-lost-response";
+    await page.getByRole("button", { name: "Rename", exact: true }).click();
     await page
       .getByRole("button", { name: "Rename Aditi Sharma", exact: true })
       .click();
@@ -283,7 +285,7 @@ const document = {
     ).toBeDisabled();
     await expect(
       page.getByRole("button", {
-        name: "Check / retry original request",
+        name: "Check again",
         exact: true,
       }),
     ).toBeEnabled();
@@ -293,7 +295,7 @@ const document = {
     assert.equal(renameCommits, 1);
     await expect(
       page.getByRole("button", {
-        name: "Check / retry original request",
+        name: "Check again",
         exact: true,
       }),
     ).toBeVisible();
@@ -301,7 +303,7 @@ const document = {
     mode = "later-denial";
     await page
       .getByRole("button", {
-        name: "Check / retry original request",
+        name: "Check again",
         exact: true,
       })
       .click();
@@ -316,13 +318,13 @@ const document = {
       original,
       "A later403 cannot prove the ambiguous original rename did not commit",
     );
-    await expect(page.getByRole("button", { name: /^Resume / })).toBeDisabled();
-    await expect(page.getByRole("button", { name: /^Rename / })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /^Open / })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Rename", exact: true })).toBeDisabled();
     await shot("draft-later403-keeps-original-390");
     await page.reload();
     await expect(
       page.getByRole("button", {
-        name: "Check / retry original request",
+        name: "Check again",
         exact: true,
       }),
     ).toBeVisible();
@@ -336,7 +338,7 @@ const document = {
     mode = "success";
     await page
       .getByRole("button", {
-        name: "Check / retry original request",
+        name: "Check again",
         exact: true,
       })
       .click();
@@ -367,8 +369,8 @@ const document = {
         .filter({ hasText: /retained|original|recover/i })
         .first(),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Resume / })).toBeDisabled();
-    await expect(page.getByRole("button", { name: /^Rename / })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /^Open / })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Rename", exact: true })).toBeDisabled();
     assert.equal(
       await page.evaluate((key) => localStorage.getItem(key), operationKey),
       corruptJSON,
