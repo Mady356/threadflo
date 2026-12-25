@@ -34,17 +34,26 @@ export const fileLimits = {
   message: 10,
   /** How long a link to open a file works, in seconds. */
   link: 60,
+  /** How long the storage accepts an upload at a signed address, in seconds. Supabase fixes it at two hours. */
+  upload: 2 * 60 * 60,
 } as const;
 
 export type FilesProblem = "files_unstored" | "files_unset" | "invalid_command" | "private_text" | "too_big" | "unknown_file" | "file_changed"
-  | "upload_missing" | "size_mismatch" | "storage_failed";
+  | "upload_missing" | "size_mismatch" | "storage_failed" | "chats_unstored" | "key_used";
 export class FilesError extends Error {
   constructor(public code: FilesProblem) { super(code); }
 }
 
+/** Where a file came from: uploaded on HQ's page, posted in Slack, or sent by a founder's connected chat (migration 019). */
+export type FileSource = "hq" | "slack" | "chat";
+/** "From Slack", "From a chat" or "Uploaded in HQ": what Documents says beside a file. */
+export const sourceLabel = (source: string) => source === "slack" ? "From Slack" : source === "chat" ? "From a chat" : "Uploaded in HQ";
+/** Documents on HQ's Logistics page. */
+export const documentsPath = "/internal/control-room/map?area=logistics#logistics-documents";
+
 export type FileView = {
   id: string; category: FileCategory; title: string; note: string | null; component: string | null; name: string; mime: string; bytes: number;
-  source: "hq" | "slack"; slackPermalink: string | null; createdBy: string; createdAt: string; updatedBy: string; updatedAt: string;
+  source: FileSource; slackPermalink: string | null; createdBy: string; createdAt: string; updatedBy: string; updatedAt: string;
 };
 export type FilesView = {
   /**
@@ -190,6 +199,8 @@ export const fileProblems: Record<string, string> = {
   storage_failed: "HQ couldn’t reach its file storage. Try again in a moment.",
   files_unstored: "File storage isn’t set up on this HQ yet: its database is missing the files table (migration 018).",
   files_unset: "File storage isn’t set up on this HQ yet: its storage settings are missing.",
+  chats_unstored: "Storing files from a chat isn’t set up on this HQ yet: its database is missing migration 019.",
+  key_used: "That key was already used for a different file. Use a new key.",
   not_found: "Files aren’t available on this HQ.",
   origin_denied: "This page is not on the HQ’s own address. Reload it from HQ.",
 };

@@ -205,7 +205,7 @@ test("every route answers 404 off the HQ host, and fails closed without a databa
 }));
 
 test("closed schemas; a chat sees queue, approve and control only when its founder allowed them", () => {
-  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_save_chat", "hq_find_chats", "hq_read_chat", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_build_part", "hq_approve", "hq_control"];
+  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_save_chat", "hq_find_chats", "hq_read_chat", "hq_files", "hq_store_file", "hq_file_stored", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_build_part", "hq_approve", "hq_control"];
   assert.deepEqual(chatToolList().map(tool => tool.name), plain);
   const tools = chatToolList(true);
   assert.deepEqual(tools.map(tool => tool.name).sort(), [...plain, ...running].sort());
@@ -219,11 +219,16 @@ test("closed schemas; a chat sees queue, approve and control only when its found
         assert.deepEqual([additionalProperties, rounds.minimum, rounds.maximum, hours.minimum, hours.maximum, until.maxItems, until.items.enum.length > 0], [false, 2, 5, 1, 4, 3, true]);
         continue;
       }
+      // A file's size is a whole number, bounded at 50 MB. The file itself is never an input.
+      if (tool.name === "hq_store_file" && name === "bytes") {
+        assert.deepEqual([property.type, (property as { minimum?: number }).minimum, (property as { maximum?: number }).maximum], ["integer", 1, 50 * 1024 * 1024]);
+        continue;
+      }
       assert.equal(property.type, "string", name);
       assert.ok(property.maxLength || property.enum || property.format || property.pattern, tool.name + "." + name + " is bounded");
     }
     assert.ok(input.required.every(name => name in input.properties));
-    assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint, tool.annotations.openWorldHint], [!["hq_add", "hq_save_chat", ...running].includes(tool.name), running.includes(tool.name), false], tool.name);
+    assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint, tool.annotations.openWorldHint], [!["hq_add", "hq_save_chat", "hq_store_file", "hq_file_stored", ...running].includes(tool.name), running.includes(tool.name), false], tool.name);
   }
   assert.match(tools[0].description, /DRAFT/);
   assert.match(tools[0].description, /Never say a draft is queued/);
@@ -240,6 +245,10 @@ test("the tools reach a privileged action only through what the server hands a c
   // Saves a recap and reads: deleting one is a founder's action in HQ.
   assert.deepEqual(from("./hq-chat-recaps"), ["recapOf", "recapsFor", "saveRecap"]);
   assert.deepEqual(from("./hq-research"), ["researchForChat", "researchForChats"]);
+  // Lists files, starts an upload from a chat and confirms it arrived. Opening, editing and deleting a file are a founder's actions in HQ.
+  assert.deepEqual(from("./hq-files"), ["filesView", "finishUpload", "startChatUpload", "storedFile"]);
+  assert.deepEqual(from("./hq-files-storage"), ["FilesStorage"]);
+  for (const action of ["openFile", "saveFile", "deleteFile", "insertSlackFile", "signDownload", "filesConfig"]) assert.ok(!source.includes(action), action);
   for (const file of ["./hq-slack-notes", "./hq-assess", "./hq-steward", "./hq-logistics", "./hq-worker-http", "./hosted-ledger", "./scoped-session-service", "./hq-notify"]) assert.deepEqual(from(file), [], file);
   assert.doesNotMatch(source, /\bimport\(|\brequire\(/);
   for (const action of ["founderControl", "queueJob", "queueNoteJob", "queueAssessment", "queueSteward", "editNote", "deleteNote", "editTodo", "deleteTodo", "saveEntry", "deleteEntry", "proposeFromVerdict",
@@ -266,7 +275,7 @@ test("the protocol: initialize, list, ping, notifications and refusals, before a
   assert.equal(((await ask({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } })).body!.result as { protocolVersion: string }).protocolVersion, "2025-11-25");
   assert.deepEqual(await ask({ jsonrpc: "2.0", id: "a", method: "ping" }), { status: 200, body: { jsonrpc: "2.0", id: "a", result: {} } });
   assert.deepEqual(await ask({ jsonrpc: "2.0", method: "notifications/initialized" }), { status: 202, body: null });
-  assert.equal(((await ask({ jsonrpc: "2.0", id: 2, method: "tools/list" })).body!.result as { tools: unknown[] }).tools.length, 10);
+  assert.equal(((await ask({ jsonrpc: "2.0", id: 2, method: "tools/list" })).body!.result as { tools: unknown[] }).tools.length, 13);
   assert.match(((await answerChat({ jsonrpc: "2.0", id: 1, method: "initialize" }, never as () => ChatDeps, true)).body!.result as { instructions: string }).instructions, /wait for their answer/);
   for (const bad of [null, [], "x", {}, { jsonrpc: "1.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: {}, method: "ping" }, { jsonrpc: "2.0", id: 1 }]) assert.equal((await ask(bad)).status, 400);
   for (const name of ["hq_queue", "hq_approve", "constructor", "__proto__", "toString", 3, undefined]) {
@@ -302,7 +311,9 @@ test("HQ's pages say what came from a chat", () => {
   const view = readChatConnections({ state: "ready", url: config.resource, connections: [{ id: note({}).id, label: "mady", mine: true, app: "Claude", connectedAt: "x", lastUsedAt: null }, { id: "no" }, null] })!;
   assert.equal(view.connections.length, 1);
   for (const bad of [null, {}, { state: "ready" }, { state: "x", url: config.resource }, { state: "ready", url: "javascript:x" }]) assert.equal(readChatConnections(bad), null);
-  assert.equal(chatCan.length, 3);
+  assert.equal(chatCan.length, 4);
+  assert.match(chatCan[3], /Store a file in HQ when you ask.*list the files HQ stores/);
+  assert.ok(chatCannot.join(" ").includes("Open, edit or delete a stored file"));
   for (const word of ["Queue", "approve", "Pause, resume or cancel"]) assert.ok(chatRuns.join(" ").includes(word), word);
   for (const word of ["Confirm a job on the Mac", "Merge", "rating", "edit or delete"]) assert.ok(chatCannot.join(" ").includes(word), word);
 });

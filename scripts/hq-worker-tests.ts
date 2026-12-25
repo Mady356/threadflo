@@ -43,7 +43,7 @@ import { answerSlackCommand, answerSlackInteraction, deleteNote, editNote, noteG
   type NotesOptions, type NotesSend, type Understand } from "../lib/living-map/hq-slack-notes";
 import { deleteEntry, forgetLogisticsStored, logisticsView, saveEntry } from "../lib/living-map/hq-logistics";
 import { settingsStatus } from "../lib/living-map/hq-logistics-settings";
-import { deleteFile, filesView, finishUpload, forgetFilesStored, insertSlackFile, openFile, saveFile, slackFileKept, startUpload } from "../lib/living-map/hq-files";
+import { deleteFile, filesFromChatsStored, filesView, finishUpload, forgetFilesStored, insertSlackFile, openFile, saveFile, slackFileKept, startChatUpload, startUpload, storedFile } from "../lib/living-map/hq-files";
 import type { FilesStorage } from "../lib/living-map/hq-files-storage";
 import { jobDelivery } from "../lib/living-map/hq-delivery";
 import { noticeMessage } from "../lib/living-map/hq-notify";
@@ -2058,6 +2058,84 @@ test("Files: nothing breaks before migration 018, then founders add, edit and de
   for (const bad of [{ category: "bills" }, { title: "" }, { title: "two\nlines" }, { bytes: 0 }, { bytes: 52_428_801 }, { path: "../x" }, { path: "other/2026/x.pdf" }, { name: "a/b.pdf" }, { mime: "text/html; charset=utf-8" },
     { source: "mail" }, { source: "slack" }, { slack_file: "F0SLIP00009" }]) await assert.rejects(row(bad), { code: "23514" }, JSON.stringify(bad));
   await assert.rejects(row({ path: made.path }), { code: "23505" });
+  assert.deepEqual(failures, []);
+
+  // ---------------------------------------------------------------- Files from chats (migration 019)
+  // Before 019, with 018 applied and files in the table: a chat is told it is not set up, and no query fails or names the column.
+  assert.equal(await filesFromChatsStored(watched), false);
+  await assert.rejects(startChatUpload(watched, storage, mady, "chat-key-0001", { fields: bill }), { code: "chats_unstored" });
+  assert.ok((await filesView(watched, [])).files.length > 0);
+  assert.deepEqual(failures, []);
+  await assert.rejects(row({ source: "chat" }), { code: "23514" });
+  const snapshot = async () => (await admin.query("SELECT id, source, slack_file, state, title, deleted_at IS NULL AS live FROM threadflo_hq.files ORDER BY id")).rows;
+  const held = await snapshot();
+  assert.ok(held.some(item => item.source === "slack") && held.some(item => item.source === "hq") && held.some(item => !item.live));
+
+  // 019 runs on that table, twice, and leaves every row as it was.
+  const fromChats = await readFile(new URL("../supabase/hq/019_files_from_chats.sql", import.meta.url), "utf8");
+  await admin.query(fromChats);
+  await admin.query(fromChats);
+  assert.deepEqual(await snapshot(), held);
+  const checks = async () => (await admin.query(`SELECT conname FROM pg_constraint WHERE conrelid='threadflo_hq.files'::regclass AND contype='c' ORDER BY conname`)).rows.map(item => item.conname as string);
+  const named = await checks();
+  for (const name of ["files_source_check", "files_chat_key_check", "files_chat_source_check", "files_check"]) assert.ok(named.includes(name), name);
+  await admin.query(fromChats);
+  assert.deepEqual(await checks(), named);
+  assert.equal(new Set(named).size, named.length);
+  // 018's rules still hold: a Slack file, and only a Slack file, has Slack's id; and only the three sources exist.
+  for (const bad of [{ source: "slack" }, { slack_file: "F0SLIP00009" }, { source: "mail" }, { source: "chat" }, { source: "chat", slack_file: "F0SLIP00009" }]) await assert.rejects(row(bad), { code: "23514" }, JSON.stringify(bad));
+  const keyed = (over: Record<string, unknown>) => { const id = randomUUID(); const value = { id, source: "chat", chat_key: "chat-key-" + id.slice(0, 8), by: mady, ...over };
+    return admin.query(`INSERT INTO threadflo_hq.files (id, category, title, name, mime, bytes, path, source, chat_key, created_by, updated_by) VALUES ($1, 'other', 'x', 'x.pdf', 'application/pdf', 1, $2, $3, $4, $5, $5)`,
+      [value.id, `other/2026/${id}-x.pdf`, value.source, value.chat_key, value.by]); };
+  for (const bad of [{ source: "hq" }, { chat_key: "short" }, { chat_key: "has a space in it" }, { chat_key: "k".repeat(101) }]) await assert.rejects(keyed(bad), { code: "23514" }, JSON.stringify(bad));
+  await keyed({ chat_key: "one-key-0001" });
+  await assert.rejects(keyed({ chat_key: "one-key-0001" }), { code: "23505" });
+  await keyed({ chat_key: "one-key-0001", by: advik });
+  // Grants are 018's: the app cannot change a row's key or source, cannot delete, and the public roles see nothing.
+  for (const column of ["chat_key=NULL", "chat_key='another-key-1'", "source='hq'", "source='chat'"]) await assert.rejects(app.query(`UPDATE threadflo_hq.files SET ${column}`), { code: "42501" }, column);
+  await assert.rejects(app.query("DELETE FROM threadflo_hq.files"), { code: "42501" });
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const client = await admin.connect();
+    try { await client.query(`SET ROLE ${role}`); await assert.rejects(client.query("SELECT chat_key FROM threadflo_hq.files"), { code: "42501" }); } finally { await client.query("RESET ROLE"); client.release(); }
+  }
+
+  // A chat starts an upload: one pending row from a chat, however often the same call arrives.
+  const slip = { category: "job-work", title: "Karigar slip, lot 14", note: null, component: null, name: "slip-lot-14.pdf", bytes: 20_480, type: "application/pdf" };
+  const [one, twin] = await Promise.all([startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip }), startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip })]);
+  assert.equal(one.id, twin.id);
+  assert.deepEqual([one.again, twin.again].sort(), [false, true]);
+  const retry = await startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip });
+  assert.deepEqual([retry.id, retry.again, retry.state], [one.id, true, "pending"]);
+  const { rows: chatRows } = await admin.query("SELECT id, source, chat_key, state, created_by, path FROM threadflo_hq.files WHERE chat_key='drive-file-0001'");
+  assert.deepEqual(chatRows.map(item => [item.id, item.source, item.state, item.created_by]), [[one.id, "chat", "pending", mady]]);
+  await assert.rejects(startChatUpload(watched, storage, mady, "drive-file-0001", { fields: { ...slip, title: "Another file" } }), { code: "key_used" });
+  // The other founder's chat may use the same key for its own file.
+  const theirs = await startChatUpload(watched, storage, advik, "drive-file-0001", { fields: slip });
+  assert.notEqual(theirs.id, one.id);
+  // Listed only after HQ saw the bytes; then the same call says it is stored.
+  assert.equal(await storedFile(watched, one.id), null);
+  await assert.rejects(finishUpload(app, storage, mady, { id: one.id }), { code: "upload_missing" });
+  objects.set(chatRows[0].path, 20_480);
+  assert.equal((await startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip })).state, "arrived");
+  assert.deepEqual(await finishUpload(watched, storage, mady, { id: one.id }), { ok: true, id: one.id });
+  assert.deepEqual(await storedFile(watched, one.id), { category: "job-work", title: "Karigar slip, lot 14" });
+  assert.equal((await startChatUpload(watched, storage, mady, "drive-file-0001", { fields: slip })).state, "stored");
+  const listed = (await filesView(watched, [])).files.find(file => file.id === one.id)!;
+  assert.deepEqual([listed.source, listed.createdBy, listed.bytes], ["chat", mady, 20_480]);
+  // A wrong size is removed and its key is spent.
+  const { rows: [{ path: theirPath }] } = await admin.query("SELECT path FROM threadflo_hq.files WHERE id=$1", [theirs.id]);
+  objects.set(theirPath, 9);
+  await assert.rejects(finishUpload(app, storage, advik, { id: theirs.id }), { code: "size_mismatch" });
+  await assert.rejects(startChatUpload(watched, storage, advik, "drive-file-0001", { fields: slip }), { code: "key_used" });
+  // After 019 the page and Slack still work, and their rows have no key.
+  const paged = await startUpload(watched, storage, advik, { fields: { ...bill, title: "After 019" } });
+  assert.equal(await insertSlackFile(watched, { ...slack(randomUUID()), slackFile: "F0SLIP00019" }), true);
+  assert.deepEqual((await admin.query("SELECT source, chat_key FROM threadflo_hq.files WHERE id=$1 OR slack_file='F0SLIP00019' ORDER BY source", [paged.id])).rows,
+    [{ source: "hq", chat_key: null }, { source: "slack", chat_key: null }]);
+  // A founder edits and deletes a file from a chat like any other.
+  await saveFile(watched, advik, { id: one.id, since: listed.updatedAt, fields: { category: "company", title: "Slip, refiled", note: null, component: null } });
+  const refiled = (await filesView(watched, [])).files.find(file => file.id === one.id)!;
+  assert.deepEqual(await deleteFile(watched, storage, advik, { id: one.id, since: refiled.updatedAt }), { ok: true });
   assert.deepEqual(failures, []);
 });
 
