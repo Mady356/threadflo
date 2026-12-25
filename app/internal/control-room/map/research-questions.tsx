@@ -59,14 +59,16 @@ export function useQuestions(founder: boolean) {
 const recent = (entry: ResearchEntry, now: number) => Boolean(entry.date) && now - Date.parse(entry.date + "T00:00:00Z") < 14 * 86_400_000;
 type ListRow = { key: string; group: string; at: string; open: () => void; title: string; meta: string; parts: string[]; more: number; tag: [string, string] };
 
-export function Questions({ view, open, keep, recaps, openRecap }: { view: QuestionsView | null; open: (id: string) => void; keep: (question: Question) => void;
-  recaps: ResearchEntry[]; openRecap: (id: string) => void }) {
+export function Questions({ view, open, keep, recaps, openRecap, chats: archive, chatCount }: { view: QuestionsView | null; open: (id: string) => void; keep: (question: Question) => void;
+  recaps: ResearchEntry[]; openRecap: (id: string) => void;
+  /** Every chat's recap, with its search and filters: the last tab. */
+  chats: React.ReactNode; chatCount: number }) {
   const [now] = useState(() => Date.now());
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [tab, setTab] = useState<"active" | "decided" | "parked">("active");
-  if (!view) return <p role="status" className={styles.quiet}>Loading questions…</p>;
+  const [tab, setTab] = useState<"active" | "decided" | "parked" | "chats">("active");
+  if (!view) return <><p role="status" className={styles.quiet}>Loading questions…</p>{archive}</>;
   const ask = (event: FormEvent) => {
     event.preventDefault();
     if (!words.trim() || busy) return;
@@ -97,10 +99,10 @@ export function Questions({ view, open, keep, recaps, openRecap }: { view: Quest
     </form>
     <p className={styles.hint} role={problem ? "alert" : undefined} data-bad={problem ? true : undefined}>
       {problem ?? off ?? (busy ? "HQ is reading the Map and each part’s readme. This takes up to half a minute." : "HQ draws which parts of the product it would touch, what might break, and how to fix it. Both founders see every question.")}</p>
-    {(all.length > 0 || chats.length > 0) && <>
-      <div className={styles.tabs} role="tablist" aria-label="Questions and chats">{(["active", "decided", "parked"] as const).map(id =>
-        <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{id === "active" ? "Active" : id === "decided" ? "Decided" : "Parked"} <span>{rows[id].length}</span></button>)}</div>
-      {!rows[tab].length && <p className={styles.quiet}>{tab === "active" ? "Nothing active. Ask a question above, or add a chat below." : "Nothing here."}</p>}
+    <div className={styles.tabs} role="tablist" aria-label="Research">{(["active", "decided", "parked", "chats"] as const).map(id =>
+      <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{id === "active" ? "Active" : id === "decided" ? "Decided" : id === "parked" ? "Parked" : "All chats"} <span>{id === "chats" ? chatCount : rows[id].length}</span></button>)}</div>
+    {tab === "chats" ? <div className={styles.archive}>{archive}</div> : <>
+      {!rows[tab].length && <p className={styles.quiet}>{tab === "active" ? "Nothing active. Ask a question above. A chat shows here for two weeks after it is added." : "Nothing here."}</p>}
       {grouped(rows[tab]).map(group => <div key={group.name} className={styles.group}>
         <h3><Glyph name={group.name === unsorted ? "circle-help" : "layers"} />{group.name}<small>{group.items.length === 1 ? "1 item" : group.items.length + " items"}</small></h3>
         <ul>{group.items.map(item => <li key={item.key}><button type="button" onClick={item.open}>
@@ -109,7 +111,7 @@ export function Questions({ view, open, keep, recaps, openRecap }: { view: Quest
           <Tag tone={item.tag[1]}>{item.tag[0]}</Tag><Glyph name="chevron-right" />
         </button></li>)}</ul>
       </div>)}
-      {tab === "active" && chats.length > 0 && <p className={styles.hint}>A chat is sorted by the map item its recap names, and stays here for two weeks. Open one to change what it is about.</p>}
+      {tab === "active" && chats.length > 0 && <p className={styles.hint}>A chat is sorted by the map item its recap names, and stays under Active for two weeks. Every chat is under All chats.</p>}
     </>}
   </section>;
 }
