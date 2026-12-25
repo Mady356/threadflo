@@ -115,6 +115,8 @@
     "test:couriers:browser": "node scripts/delhivery-flow-browser-tests.cjs && node scripts/shiprocket-flow-browser-tests.cjs",
     "bills:read": "node --import tsx scripts/bills/score.ts read",
     "bills:score": "node --import tsx scripts/bills/score.ts score",
+    "whatsapp:sample": "node scripts/whatsapp/sample-page.mjs",
+    "test:whatsapp-part": "node --import tsx --test scripts/whatsapp/whatsapp.test.ts",
     "test:bill-inbox": "node --import tsx --test scripts/bill-inbox.test.ts scripts/bill-draft.test.ts",
     "photos:judge": "node --import tsx scripts/photos/score.ts judge",
     "photos:read": "node --import tsx scripts/photos/score.ts read",

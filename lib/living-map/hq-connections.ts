@@ -65,7 +65,7 @@ export function connectionGroups(data: WorkerOverviewView, now = Date.now()): Co
   const ai = settings?.some(setting => (setting.name === "AI_GATEWAY_API_KEY" || setting.name === "VERCEL_OIDC_TOKEN") && setting.status === "set");
   const github = data.connections?.github;
   return [
-    { title: "Conversations", note: "HQ never sends to a shop.", rows: [
+    { title: "Conversations", note: "HQ sends to a shop only when a founder presses Send on an email reply in Sales.", rows: [
       whatsapp(data.connections, now), slack(data),
       gmail(data.connections?.gmail, now),
       // Wispr Flow connects to Claude, not to HQ, so HQ never knows whether it is there.

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { salesChat, salesView, suggestReply } from "@/lib/hq-sales/service";
+import { salesChat, salesView, sendMail, suggestReply, unsendMail } from "@/lib/hq-sales/service";
 import { removeKit, removePerson, saveDraft, saveKit, savePerson } from "@/lib/hq-sales/store";
 import { SalesError } from "@/lib/hq-sales/view";
 import { hostedDatabase } from "@/lib/living-map/hosted-ledger";
@@ -60,6 +60,8 @@ export async function POST(req: NextRequest) {
     if (body.action === "kit_save") return workerReply(await saveKit(db, founder.id, body));
     if (body.action === "kit_remove") return workerReply(await removeKit(db, founder.id, body));
     if (body.action === "draft_save") return workerReply(await saveDraft(db, founder.id, body));
+    if (body.action === "mail_send") return workerReply(await sendMail(db, me, body));
+    if (body.action === "mail_unsend") return workerReply(await unsendMail(db, me, body));
     if (body.action === "suggest") return workerReply(await suggestReply(db, me, body.person, body.channel, req.headers.get("x-vercel-oidc-token")));
     throw new SalesError("invalid_command");
   } catch (error) { return failed(error); }
