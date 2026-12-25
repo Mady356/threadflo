@@ -64,8 +64,8 @@ const listings = async (db: DB, entity: string): Promise<Listing[]> => (await re
 /** Where a customer could be: not a job worker's place, and not goods on the way. */
 const placesOf = async (db: DB, entity: string) => (await read(db.from("inventory_locations").select("id,name,location_type,is_active").eq("company_entity_id", entity).order("name").limit(200))).filter((l) => l.is_active !== false && !["external_party", "transit"].includes(l.location_type)).map((l) => ({ id: l.id as string, name: String(l.name) }));
 
-/** The places that count. Until they are chosen, a piece anywhere in the branch does, so the list is not empty. */
-const placesFor = (shop: Shop | undefined, places: { id: string }[]) => { const own = shop?.places.length ? shop.places.filter((id) => places.some((p) => p.id === id)) : places.length === 1 ? [places[0].id] : []; return { own, counted: new Set(own.length ? own : places.map((p) => p.id)) }; };
+/** What counts as the shop: the merchant's choice, or the only place there is. Until then, the merchant's own list counts every place, so it is not empty. */
+const placesFor = (shop: Shop | undefined, places: { id: string }[]) => { const chosen = (shop?.places ?? []).filter((id) => places.some((p) => p.id === id)), own = chosen.length ? chosen : places.length === 1 ? [places[0].id] : []; return { own, counted: new Set(own.length ? own : places.map((p) => p.id)) }; };
 
 /** What the merchant sees: what is on Google, what could be, and what is in the way of the rest. */
 export async function readGoogleShop(actor: OperationalActor, branch: { id: string; name: string }, db: DB = createSupabaseAdminClient()): Promise<GoogleView> {
@@ -73,7 +73,7 @@ export async function readGoogleShop(actor: OperationalActor, branch: { id: stri
   const [shop, listed, places, newest, parties] = await Promise.all([shopRow(db, "entity_id", b.id), listings(db, b.id), placesOf(db, b.id), branchProducts(db, b), read(db.from("external_parties").select("name").eq("business_group_id", b.group).in("party_type", ["supplier", "manufacturer"]).limit(1000))]);
   const { own, counted } = placesFor(shop, places), shown = new Map(listed.map((l) => [l.product_id, l]));
   const have = new Set(newest.map((p) => p.id)), rows = [...newest, ...(await theseProducts(db, b, [...shown.keys()].filter((id) => !have.has(id)))).filter((p) => !have.has(p.id))];
-  const all = await thingsIn(db, b, rows, counted), wanted = all.filter((t) => shown.has(t.id) || t.pieces > 0), open = wanted.filter((t) => shown.has(t.id) || !t.why), look = open.slice(0, Math.max(CHECKED, shown.size)), photos = await photosOf(db, b, look.map((t) => t.id));
+  const all = await thingsIn(db, b, rows, counted), wanted = all.filter((t) => shown.has(t.id) || t.pieces > 0), open = [...wanted.filter((t) => shown.has(t.id)), ...wanted.filter((t) => !shown.has(t.id) && !t.why)], look = open.slice(0, Math.max(CHECKED, shown.size)), photos = await photosOf(db, b, look.map((t) => t.id));
   const suppliers = parties.map((p) => String(p.name || "")), left = new Map<Why, number>(), items: GoogleItem[] = [];
   for (const t of wanted) if (t.why && !shown.has(t.id)) left.set(t.why, (left.get(t.why) ?? 0) + 1);
   for (const t of look) {
@@ -83,7 +83,7 @@ export async function readGoogleShop(actor: OperationalActor, branch: { id: stri
     items.push({ id: t.id, title: t.title, ...offered, shown: Boolean(on), price: t.price, stock: stockOf(t.pieces), why, photo: typeof photo === "string" ? null : `/api/products/${t.id}/passport/photo/${photo.asset}?profile=${photo.profile}&view=thumbnail` });
   }
   return {
-    branch: b.name, places, items: items.sort((x, y) => Number(y.shown) - Number(x.shown)), left: (["photo", "small", "price", "prices", "metres"] as const).flatMap((why) => (left.has(why) ? [{ why, count: left.get(why)! }] : [])), unchecked: open.length - look.length,
+    branch: b.name, places, items, left: (["photo", "small", "price", "prices", "metres"] as const).flatMap((why) => (left.has(why) ? [{ why, count: left.get(why)! }] : [])), unchecked: open.length - look.length,
     shop: { places: own, storeCode: shop?.store_code ?? "", paused: Boolean(shop?.paused_at), lookedAt: shop?.looked_at ?? null, links: shop ? { items: appUrl(`/shop-feed/${shop.token}/products.xml`), stock: appUrl(`/shop-feed/${shop.token}/stock.xml`) } : null },
   };
 }
@@ -97,9 +97,11 @@ export async function changeGoogleShop(actor: OperationalActor, branch: { id: st
     const names = new Map((Array.isArray(change.items) ? change.items : []).filter((i) => i && typeof i.id === "string" && typeof i.name === "string").map((i) => [i.id.toLowerCase(), tidy(i.name)]));
     if (!names.size || names.size > 300 || [...names.keys()].some((id) => !/^[0-9a-f-]{36}$/.test(id))) throw new AuthError("Choose up to 300 items at a time.", 400);
     for (const name of names.values()) if (nameProblem(name)) throw new AuthError(`${name || "One item"}: ${nameProblem(name)}`, 400);
-    const ids = [...names.keys()], { counted } = placesFor(await shopRow(db, "entity_id", b.id), await placesOf(db, b.id)), found = (await thingsIn(db, b, await theseProducts(db, b, ids), counted)).filter((t) => names.has(t.id) && !t.why), photos = await photosOf(db, b, found.map((t) => t.id));
-    if (found.length !== ids.length || found.some((t) => typeof photos.get(t.id) === "string")) throw new AuthError("Some of these items changed. Open the list again and choose them.", 409);
-    await start(); if ((await listings(db, b.id)).filter((l) => !names.has(l.product_id)).length + ids.length > LISTED) throw new AuthError(`Threadflo can show up to ${LISTED.toLocaleString("en-IN")} items on Google.`, 409);
+    const ids = [...names.keys()], listed = await listings(db, b.id), { counted } = placesFor(await shopRow(db, "entity_id", b.id), await placesOf(db, b.id)), found = (await thingsIn(db, b, await theseProducts(db, b, ids), counted)).filter((t) => names.has(t.id));
+    // One that is on already may be renamed while it waits for a price or photo. A new one has to be ready.
+    const fresh = found.filter((t) => !listed.some((l) => l.product_id === t.id)), photos = await photosOf(db, b, fresh.map((t) => t.id));
+    if (found.length !== ids.length || fresh.some((t) => t.why || typeof photos.get(t.id) === "string")) throw new AuthError("Some of these items changed. Open the list again and choose them.", 409);
+    await start(); if (listed.length + fresh.length > LISTED) throw new AuthError(`Threadflo can show up to ${LISTED.toLocaleString("en-IN")} items on Google.`, 409);
     wrote(await db.from("google_listings").upsert(ids.map((id) => ({ entity_id: b.id, product_id: id, name: names.get(id)!, added_by: actor.userId, stopped_at: null })), { onConflict: "entity_id,product_id" }));
   } else if (change.do === "stop") {
     const ids = unique(Array.isArray(change.items) ? change.items : []); if (!ids.length || ids.length > LISTED) throw new AuthError("Choose the items to stop showing.", 400);
@@ -123,7 +125,7 @@ async function behind(db: DB, shop: Shop): Promise<{ b: Branch; on: boolean }> {
 export async function googleFile(token: string, file: "products" | "stock", agent: string, db: DB = createSupabaseAdminClient()): Promise<string | null> {
   const shop = await shopRow(db, "token", token); if (!shop) return null;
   const { b, on } = await behind(db, shop), listed = on ? await listings(db, b.id) : [], keys = new Map(listed.map((l) => [l.product_id, l]));
-  const all = listed.length ? (await thingsIn(db, b, await theseProducts(db, b, [...keys.keys()]), new Set(shop.places))).filter((t) => keys.has(t.id) && !t.why) : [], photos = await photosOf(db, b, all.map((t) => t.id));
+  const all = listed.length ? (await thingsIn(db, b, await theseProducts(db, b, [...keys.keys()]), new Set(placesFor(shop, await placesOf(db, b.id)).own))).filter((t) => keys.has(t.id) && !t.why) : [], photos = await photosOf(db, b, all.map((t) => t.id));
   const entries = all.flatMap((t): Entry[] => {
     const photo = photos.get(t.id), l = keys.get(t.id)!; if (!photo || typeof photo === "string" || t.price === null) return [];
     // The same for every colour of a design, every day, without giving out an id of ours.
@@ -137,7 +139,7 @@ export async function googleFile(token: string, file: "products" | "stock", agen
 /** The photo of an item that is on Google now: turned upright, made smaller, and without the place and time a phone writes in it. */
 export async function googlePhoto(key: string, version: string, db: DB = createSupabaseAdminClient()): Promise<{ bytes: Buffer } | { now: string } | null> {
   const [l] = await read(db.from("google_listings").select("entity_id,product_id").eq("key", key).is("stopped_at", null).limit(1)), shop = l && (await shopRow(db, "entity_id", l.entity_id)); if (!shop) return null;
-  const { b, on } = await behind(db, shop); if (!on) return null;
+  const { b, on } = await behind(db, shop); if (!on || !(await read(products(db, b).eq("id", l.product_id).limit(1))).length) return null;
   const photo = (await photosOf(db, b, [l.product_id])).get(l.product_id); if (!photo || typeof photo === "string") return null;
   if ((photo as Photo).version !== version) return { now: `/shop-photo/${key}/${photo.version}.jpg` };
   const { data, error } = await db.storage.from(EVIDENCE_BUCKET).download(photo.path); if (error || !data) throw unavailable();

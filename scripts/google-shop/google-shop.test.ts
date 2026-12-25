@@ -65,8 +65,8 @@ async function shop() {
     create table businesses(id uuid primary key); create table company_entities(id uuid primary key, business_group_id uuid, name text, is_active boolean default true);
     create table inventory_locations(id uuid primary key, company_entity_id uuid, name text, location_type text, is_active boolean default true);
     create table external_parties(id uuid default gen_random_uuid(), business_group_id uuid, name text, party_type text);
-    create table products(id uuid primary key, business_group_id uuid, current_entity_id uuid, parent_product_id uuid, item_master_id uuid, title text, category text, fabric text, color text, occasion text, price numeric, status text default 'active', metadata jsonb default '{}', internal_code text default 'SECRET-CODE', supplier_id uuid, wholesale_rate numeric default 777, created_at timestamptz default now());
-    create table inventory_units(id uuid default gen_random_uuid(), product_id uuid, location_id uuid, status text default 'in_stock', quantity numeric, selling_price numeric, cost_price numeric default 666, metadata jsonb default '{}', created_at timestamptz default now());
+    create table products(id uuid primary key, business_group_id uuid, current_entity_id uuid, parent_product_id uuid, item_master_id uuid, title text, category text, fabric text, color text, occasion text, price numeric, status text default 'active', metadata jsonb default '{}', internal_code text default 'SECRET-CODE', supplier_id uuid, wholesale_rate numeric default 777.17, created_at timestamptz default now());
+    create table inventory_units(id uuid default gen_random_uuid(), product_id uuid, location_id uuid, status text default 'in_stock', quantity numeric, selling_price numeric, cost_price numeric default 666.13, metadata jsonb default '{}', created_at timestamptz default now());
     create table clothing_profiles(id uuid primary key, business_id uuid, entity_id uuid, target_type text, target_id text, line_id text, document jsonb);
     create table capture_assets(id uuid primary key, business_id uuid, entity_id uuid, line_id text, mode text default 'product', status text default 'stored', target_type text, target_id text, original_path text, removal_requested_at timestamptz, metadata jsonb);
     create table product_profile_bindings(profile_id uuid, business_id uuid, entity_id uuid, product_id uuid, draft_id text, line_id text);`);
@@ -94,7 +94,7 @@ test("the merchant sees what is ready, and why the rest is not", async () => {
   assert.deepEqual(names, { [MAROON]: "Maroon silk saree", [GREEN]: "Green silk saree", [IVORY]: "Ivory cotton kurti", [RAYON]: "", [AWAY]: "Grey party gown" }); assert.ok(v.items.every((i) => !i.shown)); assert.equal(v.items.find((i) => i.id === RAYON)!.rename, true);
   assert.deepEqual(v.left, [{ why: "photo", count: 1 }, { why: "small", count: 1 }, { why: "price", count: 1 }, { why: "prices", count: 1 }, { why: "metres", count: 1 }]);
   assert.deepEqual(v.places.map((p) => p.name), ["Shop floor", "Store room"]); assert.deepEqual(v.shop, { places: [], storeCode: "", paused: false, lookedAt: null, links: null });
-  assert.deepEqual([v.items.find((i) => i.id === MAROON)!.price, v.items.find((i) => i.id === GREEN)!.price], [4500, 4200]); assert.doesNotMatch(JSON.stringify(v), /SECRET|666|777/);
+  assert.deepEqual([v.items.find((i) => i.id === MAROON)!.price, v.items.find((i) => i.id === GREEN)!.price], [4500, 4200]); assert.doesNotMatch(JSON.stringify(v), /SECRET|666\.13|777\.17/);
 });
 
 test("Google reads only what was chosen: no counts, costs, codes, suppliers or ids of ours", async () => {
@@ -105,7 +105,7 @@ test("Google reads only what was chosen: no counts, costs, codes, suppliers or i
   assert.deepEqual(items.map((i) => [i.title, i.price, i.color, i.material]).sort(), [["Green silk saree", "4200.00 INR", "Green", "Silk"], ["Ivory cotton kurti", "1850.00 INR", undefined, undefined], ["Maroon silk saree", "4500.00 INR", "Maroon", "Silk"]]);
   const key = Object.fromEntries(items.map((i) => [i.title, i.id])), had = Object.fromEntries(stock.map((s) => [s.id, `${s.store_code} ${s.availability} ${s.price}`])); assert.deepEqual([had[key["Maroon silk saree"]], had[key["Green silk saree"]], had[key["Ivory cotton kurti"]]], ["SHOP1 limited_availability 4500.00 INR", "SHOP1 in_stock 4200.00 INR", "SHOP1 limited_availability 1850.00 INR"]);
   const group = (t: string) => items.find((i) => i.title === t)!.item_group_id; assert.ok(group("Maroon silk saree") && group("Maroon silk saree") === group("Green silk saree")); assert.equal(group("Ivory cotton kurti"), undefined);
-  assert.doesNotMatch(text, /SECRET|KL\/2231|Kalpana|666|777|quantity|00000000-0000|party gown|Rayon|karigar/i); assert.ok(items.every((i) => /^https:\/\/app\.threadflo\.in\/shop-photo\/[0-9a-f]{32}\/[0-9a-f]{8}\.jpg$/.test(i.image_link)));
+  assert.doesNotMatch(text, /SECRET|KL\/2231|Kalpana|666\.13|777\.17|quantity|00000000-0000|party gown|Rayon|karigar/i); assert.ok(items.every((i) => /^https:\/\/app\.threadflo\.in\/shop-photo\/[0-9a-f]{32}\/[0-9a-f]{8}\.jpg$/.test(i.image_link)));
   assert.ok(!state.log.some((q) => /cost_price|internal_code|wholesale_rate/.test(q)), "costs and codes are never even asked for");
 });
 
@@ -116,10 +116,17 @@ test("a sale, a new price, a rename and taking an item off reach Google the next
   let stock = read(await file(db, sql, "stock")); assert.deepEqual(stock.map((s) => [s.availability, s.price]).sort(), [["limited_availability", "1999.00 INR"], ["out_of_stock", "4500.00 INR"]]);
   await changeGoogleShop(owner, branch, { do: "show", items: [{ id: MAROON, name: "Deep maroon silk saree" }] }, db); const after = read(await file(db, sql, "products")).find((i) => i.id === before.id)!; assert.equal(after.title, "Deep maroon silk saree", "the same item to Google, with a new name");
   await pg.query("update products set metadata='{}' where id=$1", [IVORY]); assert.equal(read(await file(db, sql, "products")).length, 1, "an item without a price is not sent"); assert.equal((await readGoogleShop(owner, branch, db)).items.find((i) => i.id === IVORY)!.why, "price");
+  assert.equal((await changeGoogleShop(owner, branch, { do: "show", items: [{ id: IVORY, name: "Ivory cotton long kurti" }] }, db)).items.find((i) => i.id === IVORY)!.name, "Ivory cotton long kurti", "it can still be renamed while it waits"); await changeGoogleShop(owner, branch, { do: "stop", items: [IVORY] }, db); await assert.rejects(changeGoogleShop(owner, branch, { do: "show", items: [{ id: IVORY, name: "Ivory cotton kurti" }] }, db), /changed/, "but not put on");
   await changeGoogleShop(owner, branch, { do: "stop", items: [MAROON] }, db); stock = read(await file(db, sql, "stock")); assert.equal(stock.length, 0);
   await changeGoogleShop(owner, branch, { do: "show", items: [{ id: MAROON, name: "Maroon silk saree" }] }, db).catch((e) => assert.fail(e)); assert.equal(read(await file(db, sql, "products"))[0].id, before.id, "put back, it is still the same item to Google");
   // Colours added to a design later are sold as themselves, so the design itself drops out.
   await pg.query("insert into products(id,business_group_id,current_entity_id,parent_product_id,title) values($1,$2,$3,$4,'x')", [id(130), GROUP, MAIN, MAROON]); assert.equal(read(await file(db, sql, "products")).length, 0);
+});
+
+test("a shop with one place needs no choice, and a place that closes stops counting", async () => {
+  const { pg, db, sql } = await shop(); await pg.exec(`reset role; update inventory_locations set is_active=false where id='${STORE}'`); let v = await changeGoogleShop(owner, branch, { do: "show", items: [{ id: GREEN, name: "Green silk saree" }] }, db); v = await changeGoogleShop(owner, branch, { do: "shop", storeCode: "SHOP1" }, db); assert.deepEqual(v.shop.places, [FLOOR]); assert.equal(read(await file(db, sql, "stock"))[0].availability, "in_stock");
+  await pg.exec(`update inventory_locations set is_active=true where id='${STORE}'`); assert.deepEqual((await readGoogleShop(owner, branch, db)).shop.places, [], "with two places the merchant is asked"); assert.equal(read(await file(db, sql, "stock"))[0].availability, "out_of_stock", "and nothing is promised until they answer");
+  await changeGoogleShop(owner, branch, { do: "shop", places: [FLOOR, STORE] }, db); await pg.exec(`update inventory_locations set is_active=false where id='${FLOOR}'`); assert.equal(read(await file(db, sql, "stock"))[0].availability, "out_of_stock");
 });
 
 test("stopping empties both files, and a bad moment never sends half a shop", async () => {
@@ -152,6 +159,7 @@ test("photos go out upright and small, without the place and time a phone writes
   await pg.query("update capture_assets set metadata=$1 where id=$2", [{ original: { mime_type: "image/heic", width_px: 3000, height_px: 4000 }, derivatives: [] }, asset(1)]); assert.equal(await googlePhoto(key, version, db), null);
   const [green, now] = await parts("Green silk saree"); assert.ok(await googlePhoto(green, now, db)); await pg.query("update capture_assets set removal_requested_at=now() where id=$1", [asset(2)]); assert.equal(await googlePhoto(green, now, db), null, "a photo someone asked to remove is gone from both"); assert.equal(read(await file(db, sql, "products")).length, 0);
   await pg.query("update capture_assets set removal_requested_at=null, business_id=$1 where id=$2", [OTHER, asset(2)]); assert.equal(await googlePhoto(green, now, db), null, "never another business's photo"); await pg.query("update capture_assets set business_id=$1 where id=$2", [SHOP, asset(2)]); assert.ok(await googlePhoto(green, now, db));
+  await pg.exec(`reset role; update products set status='archived' where id='${GREEN}'`); assert.equal(await googlePhoto(green, now, db), null, "an item put away takes its photo with it"); await pg.exec(`update products set status='active' where id='${GREEN}'`); assert.ok(await googlePhoto(green, now, db));
   await changeGoogleShop(owner, branch, { do: "stop", items: [GREEN] }, db); assert.equal(await googlePhoto(green, now, db), null);
 });
 

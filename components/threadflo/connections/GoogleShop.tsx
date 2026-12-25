@@ -30,12 +30,12 @@ export function GoogleScreens({ call }: { call: GoogleCall }) {
   useEffect(() => { void run([undefined]); }, [run]);
   const go = (next: typeof page) => { setError(""); setPage(next); window.scrollTo(0, 0); }, home = () => go("home"), wrong = error && <Notice tone="error" title="That did not work">{error}</Notice>;
   if (!view) return <Page title="Google">{error ? <>{wrong}<Button onClick={() => void run([undefined])}>Try again</Button></> : <p className="cx-status" role="status">Checking your items…</p>}</Page>;
-  const shared = { view, busy, wrong, run, home };
-  if (page === "items") return <Items {...shared} next={view.shop.lookedAt ? home : () => go(view.shop.places.length ? "connect" : "places")} />;
-  if (page === "places") return <Places {...shared} next={view.shop.lookedAt ? home : () => go("connect")} />;
+  const shared = { view, busy, wrong, run, home }, set = Boolean(view.shop.places.length && view.shop.storeCode);
+  if (page === "items") return <Items {...shared} next={set ? home : () => go(view.shop.places.length ? "connect" : "places")} />;
+  if (page === "places") return <Places {...shared} next={view.shop.storeCode ? home : () => go("connect")} />;
   if (page === "connect") return <Connect {...shared} />;
 
-  const shown = view.items.filter((i) => i.shown), stuck = shown.filter((i) => i.why).length, { shop } = view, set = Boolean(shop.places.length && shop.storeCode), quiet = shop.lookedAt && Date.now() - Date.parse(shop.lookedAt) > 3 * DAY;
+  const shown = view.items.filter((i) => i.shown), stuck = shown.filter((i) => i.why).length, { shop } = view, quiet = shop.lookedAt && Date.now() - Date.parse(shop.lookedAt) > 3 * DAY;
   if (!shown.length) return <Page title="Google" footer={<Button variant="primary" onClick={() => go("items")}>Choose items</Button>}>
     {wrong}<Notice title="People nearby can find what you have">When someone searches Google for a piece you stock, it can show the photo, the price and that it is in your shop. It is free.</Notice>
     <section className="gs-says"><Heading>What Google gets</Heading><p>The photo, name, colour and price of the items you choose.</p><p>Whether each one is in the shop, nearly gone or sold out.</p></section>
@@ -119,7 +119,7 @@ function Connect({ view, busy, wrong, run, home }: Shared) {
         <form onSubmit={(e) => { e.preventDefault(); void run([{ do: "shop", storeCode: code }]); }}><ConnectField label="Store code"><input value={code} maxLength={64} placeholder="SHOP1" autoCapitalize="characters" autoComplete="off" onChange={(e) => setCode(e.target.value)} /></ConnectField><Button type="submit" loading={busy} disabled={!code.trim() || saved}>{saved ? "Saved" : "Save the code"}</Button></form></Step>
       <Step title="Google Merchant Center">Sign in with the same Google account and add your shop. Then: Settings, Add-ons, Free local listings, India. For the product page, choose “Product pages without in-store availability”.<Out href="https://merchants.google.com/">Open Merchant Center</Out></Step>
       <Step title="The link to your items">Products, Add products, Add products from a file, Enter a link to your file.<Copy value={shop.links?.items} /></Step>
-      <Step title="The link to your stock">A day after the store code, because Google needs that long to see it: Settings, Data sources, Supplemental sources, Add local inventory, from a file, Enter a link to your file. Choose the same country and language as the first link.{shop.storeCode ? <Copy value={shop.links?.stock} /> : <em>Save the store code first.</em>}</Step>
+      <Step title="The link to your stock">A day after the store code, because Google needs that long to see it: Settings, Data sources, Supplemental sources, Add local inventory, from a file, Enter a link to your file. Choose the same country and language as the first link.{!shop.storeCode ? <em>Save the store code first.</em> : !shop.places.length ? <em>First choose what counts as the shop.</em> : <Copy value={shop.links?.stock} />}</Step>
       <Step title="Google checks the shop">In Free local listings, press Request inventory verification. Google writes to you and may ask for photos of pieces with their price tags.</Step>
     </ol>
   </Page>;
