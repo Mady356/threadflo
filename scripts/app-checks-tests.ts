@@ -54,8 +54,10 @@ test("a wrong line is named with its amounts, first", () => {
   const view = billCheck(draft({ sg25: 5000, subtotal: 13800, tax: 690, total: 14490 }));
   assert.equal(view?.title, "SG-25 is ₹200 too high");
   assert.equal(view!.message, "10 pcs at ₹480 is ₹4,800. The bill says ₹5,000.");
-  assert.equal(view!.sections[0].heading, "SG-25");
-  assert.ok(view!.sections.some((section) => section.heading === "Whole bill"));
+  assert.deepEqual(view!.sections, [
+    { heading: "SG-25", rows: [{ label: "Pieces and rate", value: "10 × ₹480" }, { label: "Should be", value: "₹4,800" }, { label: "Printed on the bill", value: "₹5,000" }] },
+    { heading: "Whole bill", rows: [{ label: "Printed total with 5% GST", value: "₹14,490" }, { label: "Should be", value: "₹14,280" }] },
+  ]);
 });
 
 test("an amount that may include GST is not turned into a difference", () => {
@@ -76,6 +78,14 @@ test("a wrong total alone is said about the bill", () => {
   assert.equal(view?.title, "The bill total does not add up");
   assert.equal(view!.message, "It comes to ₹14,280. The bill says ₹15,280.");
   assert.doesNotMatch(JSON.stringify(view), /₹\d{4,}/);
+});
+
+test("a bill with a discount or charges is not reduced to one total", () => {
+  const doc = draft({ total: 15280 });
+  doc.extractedInvoice!.charges = [{ label: "Freight", amount: 200, gst_percent: 5, tax_amount: null }] as never;
+  const view = billCheck(doc);
+  assert.ok(view);
+  assert.doesNotMatch(JSON.stringify(view), /Printed total with/);
 });
 
 test("correcting a misread figure clears the note, and the draft is never changed", () => {

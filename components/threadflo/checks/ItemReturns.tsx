@@ -26,7 +26,7 @@ export function ItemReturns({ entity, product, name, code }: { entity: string; p
         </div>)}</dl>
       </CheckSection>
       {data.more ? <p>{data.more}</p> : null}
-      {data.suggestion ? <CheckNotice title={data.suggestion.title}>{data.suggestion.message}</CheckNotice> : null}
+      {data.suggestion ? <CheckNotice tone="info" title={data.suggestion.title}>{data.suggestion.message}</CheckNotice> : null}
       <p>Pieces sold in the last 6 months. Exchanges are counted as came back.</p>
     </CheckPage> : null}
   </>;

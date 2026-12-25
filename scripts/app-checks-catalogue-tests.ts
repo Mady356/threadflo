@@ -49,10 +49,13 @@ test("ready designs and the plain reason for each one left out", () => {
   assert.equal(view!.note, null);
 });
 
-test("nothing ready means nothing is said", () => {
+test("nothing ready still says why", () => {
   assert.equal(build([]).view, null);
-  assert.equal(build([row("1", { wholesale_rate: null })]).view, null);
-  assert.equal(build([row("1", { wholesale_rate: "abc" }), row("2", { wholesale_rate: -4 })]).view, null);
+  const view = build([row("1", { wholesale_rate: null })]).view!;
+  assert.deepEqual([view.ready, view.designs, view.leftOut], [0, [], [{ label: "No wholesale price", designs: 1 }]]);
+  assert.equal(build([row("1", { wholesale_rate: "abc" }), row("2", { wholesale_rate: -4 })]).view!.ready, 0);
+  const unchecked = build([row("1")], { 1: { ...good("1"), knowledge: knowledge(field("materials.fabric_name", ["silk"], false)) } }).view!;
+  assert.deepEqual(unchecked.leftOut, [{ label: "Details not checked yet", designs: 1 }]);
 });
 
 test("colours are one design, with one price or none", () => {

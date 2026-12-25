@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { CatalogueView } from "@/lib/app-checks/catalogue";
 import { CATALOGUE_LIMIT } from "@/lib/app-checks/catalogue-limit";
-import { useCheck } from "@/lib/app-checks/use-check";
+import { useCheck, useChecksOn } from "@/lib/app-checks/use-check";
 import { downloadFiles } from "@/lib/share/native";
 import { Button } from "../ui";
 import { CheckPage, CheckRow, CheckSection, CheckValue } from "./CheckViews";
@@ -10,15 +10,29 @@ import "./catalogue.css";
 
 const designs = (count: number) => `${count.toLocaleString("en-IN")} ${count === 1 ? "design" : "designs"}`;
 
-/** One row on Items, only when at least one design can go in a catalogue. */
+/** One row on Items. The designs are counted only when it is opened, so Items itself stays as quick as before. */
 export function ShareCatalogue({ entity }: { entity: string }) {
-  const { data } = useCheck<CatalogueView>("catalogue", entity, {});
+  const on = useChecksOn(entity);
   const [open, setOpen] = useState(false);
-  if (!data?.ready) return null;
+  if (!on) return null;
   return <>
-    <CheckRow title="Share a catalogue" detail={`Wholesale prices · ${designs(data.ready)} ready`} onOpen={() => setOpen(true)} />
-    {open ? <CataloguePage view={data} entity={entity} onClose={() => setOpen(false)} /> : null}
+    <CheckRow title="Share a catalogue" detail="A PDF with wholesale prices" onOpen={() => setOpen(true)} />
+    {open ? <OpenCatalogue entity={entity} onClose={() => setOpen(false)} /> : null}
   </>;
+}
+
+function OpenCatalogue({ entity, onClose }: { entity: string; onClose: () => void }) {
+  const { data, loading, failed, retry } = useCheck<CatalogueView>("catalogue", entity, {});
+  if (data?.ready) return <CataloguePage view={data} entity={entity} onClose={onClose} />;
+  return <CheckPage title="Share a catalogue" context="Wholesale prices" onClose={onClose}
+    footer={failed ? <Button variant="primary" onClick={retry}>Try again</Button> : undefined}>
+    {loading ? <p role="status">Checking your designs…</p>
+      : failed ? <p role="alert">Your designs could not be checked.</p>
+      : <p>{data ? "No design is ready yet." : "No catalogue can be made for this branch yet."}</p>}
+    {data?.leftOut.length ? <CheckSection heading="Left out">
+      <dl>{data.leftOut.map((row) => <CheckValue key={row.label} label={row.label} value={designs(row.designs)} />)}</dl>
+    </CheckSection> : null}
+  </CheckPage>;
 }
 
 function CataloguePage({ view, entity, onClose }: { view: CatalogueView; entity: string; onClose: () => void }) {

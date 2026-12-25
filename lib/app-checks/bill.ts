@@ -116,6 +116,60 @@ function withAmounts(finding: BillFinding, invoice: Invoice, name: string): [str
 /** The part of a purchase draft the check needs. */
 export type BillCheckDraft = Pick<VoucherDocument, "form" | "h" | "lines" | "extractedInvoice" | "capturedPurchaseLines" | "sourceTotal" | "confirmed">;
 
+const LABELS: Record<string, string> = {
+  "Quantity × rate": "Pieces and rate",
+  "Discount on the line": "Discount",
+  "Worked out before tax": "Should be, before GST",
+  "Worked out with tax": "Should be, with GST",
+  "Printed line amount": "Printed on the bill",
+  "Lines added (quantity × rate)": "Items come to",
+  "Lines added after line discounts": "Items after discount",
+  "Printed subtotal": "Printed on the bill",
+  "Tax worked out from the lines and charges": "GST should be",
+  "Printed tax total": "Printed on the bill",
+  "Lines after discounts": "Items after discount",
+  "Printed tax": "Printed GST",
+  "Printed round-off": "Round off",
+  "Worked out": "Should be",
+  "Printed grand total": "Printed on the bill",
+};
+const plainRows = (finding: BillFinding) =>
+  finding.evidence.map(({ label, value }) => ({ label: LABELS[label] || label, value: readable(value) }));
+
+function itemRows(finding: BillFinding, invoice: Invoice) {
+  const item = invoice.items[Number(finding.field.match(/^items\.(\d+)/)?.[1])];
+  // One clear figure when the bill's own lines show it is printed before GST. Otherwise both readings.
+  if (finding.code === "line_arithmetic" && item?.quantity && item.rate !== null && item.line_amount !== null && withAmounts(finding, invoice, ""))
+    return [
+      { label: "Pieces and rate", value: `${item.quantity} × ${rupees(Math.round(item.rate * 100))}` },
+      { label: "Should be", value: rupees(Math.round(item.quantity * item.rate * 100)) },
+      { label: "Printed on the bill", value: rupees(Math.round(item.line_amount * 100)) },
+    ];
+  return plainRows(finding);
+}
+
+/** The bill total worked out from its items, only when nothing else on the bill could change it. */
+function totalRows(invoice: Invoice) {
+  const { grand_total: printed, discount, rounding } = invoice.totals;
+  if (printed === null || discount || invoice.charges?.length || invoice.invoice.reverse_charge) return null;
+  let before = 0, gst = 0;
+  const rates = new Set<number>();
+  for (const item of invoice.items) {
+    if (item.quantity === null || item.rate === null || item.discount_amount || item.discount_percent) return null;
+    if ([item.gst_percent, item.cgst_percent, item.sgst_percent, item.igst_percent].every((rate) => rate === null)) return null;
+    before += item.quantity * item.rate;
+    gst += item.quantity * item.rate * gstOf(item) / 100;
+    rates.add(gstOf(item));
+  }
+  const should = before + gst + (rounding ?? 0);
+  if (Math.abs(should - printed) <= 1) return null;
+  const rate = rates.size === 1 ? ` ${[...rates][0]}%` : "";
+  return [
+    { label: `Printed total with${rate} GST`, value: rupees(Math.round(printed * 100)) },
+    { label: "Should be", value: rupees(Math.round(should * 100)) },
+  ];
+}
+
 export function billCheck(doc: BillCheckDraft): BillCheckView | null {
   if (doc.form !== "pe" || doc.confirmed || doc.h.purchase_stage === "received" || !doc.extractedInvoice) return null;
   let invoice: Invoice, findings: BillFinding[];
@@ -130,12 +184,15 @@ export function billCheck(doc: BillCheckDraft): BillCheckView | null {
   findings.sort((a, b) => SUMS.indexOf(a.code) - SUMS.indexOf(b.code));
   const names = findings.map((finding) => heading(finding, invoice));
   const [title, message] = withAmounts(findings[0], invoice, names[0]) || copy[findings[0].code](names[0]);
+  // Only what a person needs to compare with the paper: the wrong item, then the whole bill.
   const sections: BillCheckView["sections"] = [];
-  findings.forEach((finding, index) => {
-    const rows = finding.evidence.map(({ label, value }) => ({ label, value: readable(value) }));
-    const known = sections.find((section) => section.heading === names[index]);
-    if (known) known.rows.push(...rows.filter((row) => !known.rows.some((old) => old.label === row.label && old.value === row.value)));
-    else sections.push({ heading: names[index], rows });
-  });
+  for (const [index, finding] of findings.entries()) {
+    if (!finding.field.startsWith("items.") || sections.some((section) => section.heading === names[index])) continue;
+    sections.push({ heading: names[index], rows: itemRows(finding, invoice) });
+  }
+  const whole = findings.filter((finding) => !finding.field.startsWith("items."));
+  const total = totalRows(invoice);
+  if (total) sections.push({ heading: "Whole bill", rows: total });
+  else if (whole.length) sections.push({ heading: "Whole bill", rows: plainRows(whole[0]) });
   return { title, message, sections };
 }

@@ -151,7 +151,7 @@ const REASONS: [ExclusionReason, string][] = [
 export function catalogueView(snapshot: CatalogueSnapshot, request: CatalogueRequest, designs: CatalogueDesign[], details: Map<string, CatalogueDetails>, limit: { unchecked: number }): CatalogueView | null {
   const plan = planCatalogue(snapshot, request);
   const items = plan.pages.flatMap((page) => (page.kind === "products" ? page.items : []));
-  if (plan.status !== "planned" || !items.length) return null;
+  if (plan.status !== "planned" || !designs.length) return null;
   const known = new Map(designs.map((design) => [design.row.id, design]));
   const counts = new Map<string, number>();
   for (const row of plan.excluded) {

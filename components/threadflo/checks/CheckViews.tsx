@@ -6,11 +6,11 @@ import { DirectoryRecord, TaskHeader } from "../ui";
 import "./checks.css";
 
 /** One amber note on a screen people already use. Figma page 22, "Review purchase". */
-export function CheckNotice({ title, children, onOpen }: { title: string; children: ReactNode; onOpen?: () => void }) {
+export function CheckNotice({ title, children, onOpen, tone = "attention" }: { title: string; children: ReactNode; onOpen?: () => void; tone?: "attention" | "info" }) {
   const words = <><strong>{title}</strong><span>{children}</span></>;
   return onOpen
     ? <button type="button" className="tf-check-notice" onClick={onOpen}>{words}</button>
-    : <div className="tf-check-notice" role="status">{words}</div>;
+    : <div className="tf-check-notice" data-tone={tone} role="status">{words}</div>;
 }
 
 export function CheckRow({ title, detail, value, onOpen, href }: { title: string; detail: string; value?: string; onOpen?: () => void; href?: string }) {
