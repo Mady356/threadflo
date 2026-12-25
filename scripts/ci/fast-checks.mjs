@@ -90,6 +90,11 @@ export const SUITES = [
   { name: 'courier-bill-audit', area: 'Cash agent courier bill audit', cmd: npm('test:agents:courier-bill-audit'), script: 'test:agents:courier-bill-audit' },
   { name: 'courier-chooser', area: 'Order Operations courier chooser', cmd: npm('test:agents:courier-chooser'), script: 'test:agents:courier-chooser' },
   { name: 'agent-network', area: 'Agent handoffs, abstention explainer and morning summary (build-for-review)', cmd: npm('test:agents:agent-network'), script: 'test:agents:agent-network' },
+  { name: 'agents-supplier-bill-checker', area: 'Supplier bill checker: arithmetic, GST type, GSTIN, HSN, duplicates', cmd: npm('test:agents:supplier-bill-checker'), script: 'test:agents:supplier-bill-checker' },
+  { name: 'agents-supplier-price-list', area: 'Supplier price-list comparison and price changes', cmd: npm('test:agents:supplier-price-list'), script: 'test:agents:supplier-price-list' },
+  { name: 'agents-supplier-po-chaser', area: 'Purchase-order chaser: open, overdue, short and over-supplied lines', cmd: npm('test:agents:supplier-po-chaser'), script: 'test:agents:supplier-po-chaser' },
+  { name: 'agents-supplier-scorecard', area: 'Supplier scorecard: sample-gated delivery, QC, returns and price counts', cmd: npm('test:agents:supplier-scorecard'), script: 'test:agents:supplier-scorecard' },
+  { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   // CI selection policy itself.
   { name: 'ci-selection-policy', area: 'workflow selection', cmd: ['node', '--test', 'scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'], requires: ['scripts/ci/fast-checks.test.mjs', 'scripts/ci/bridge-installer-inputs.test.mjs'] },
 ];

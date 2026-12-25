@@ -76,7 +76,8 @@
       "claude/festive-karigar-planners": false,
       "claude/returns-costing-agents": false,
       "claude/merchant-onboarding-agent": false,
-      "claude/agent-handoffs-briefing": false
+      "claude/agent-handoffs-briefing": false,
+      "claude/supplier-agents": false
     }
   }
 }
