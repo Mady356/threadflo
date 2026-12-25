@@ -209,11 +209,6 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView | null; snapshot
     <label><small>What the job should do · {objective.length}/{objectiveLimit}</small>
       <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required autoFocus={!note}
         placeholder={note ? undefined : "For example: On Purchase home, show how many pieces are still to arrive for each supplier."} onChange={event => setObjective(event.target.value)} /></label>
-    {queue.data?.cloud && <select className={styles.select} aria-label="Where it runs" value={cloud ? "cloud" : "mac"} onChange={event => setCloud(event.target.value === "cloud")}>
-      <option value="mac">Build it on a Mac</option><option value="cloud">Build it in the cloud, with Claude</option></select>}
-    {!cloud && <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />}
-    <label className={styles.tick}><input type="checkbox" checked={told} onChange={event => setTold(event.target.checked)} />
-      <span>Tell the planner what HQ knows about this item <small>· decisions, open questions, shared chats and earlier jobs. You read all of it in the plan.</small></span></label>
     <div className={styles.file}>
       <select className={styles.select} aria-label="Map item" value={component} required onChange={event => setComponent(event.target.value)}>
         <option value="">Which map item…</option>
@@ -221,7 +216,17 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView | null; snapshot
       </select>
       <button type="submit" className={styles.btn} data-primary disabled={busy || !component || !objective.trim()}>Queue this job</button>
     </div>
-    <small>{cloud ? "Claude plans it in the cloud first. Nothing is built until a founder approves the plan. Then it starts there, with no Mac, and ends as a draft pull request."
+    {/* The usual choices are made already: a Mac, one run, with what HQ knows. They open only for someone who wants another. */}
+    <details className={styles.options} open={Boolean(suggested) || undefined}>
+      <summary>More options</summary>
+      {queue.data?.cloud && <select className={styles.select} aria-label="Where it runs" value={cloud ? "cloud" : "mac"} onChange={event => setCloud(event.target.value === "cloud")}>
+        <option value="mac">Build it on a Mac</option><option value="cloud">Build it in the cloud, with Claude</option></select>}
+      {!cloud && <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />}
+      <label className={styles.tick}><input type="checkbox" checked={told} onChange={event => setTold(event.target.checked)} />
+        <span>Tell the planner what HQ knows about this item <small>· decisions, open questions, shared chats and earlier jobs. You read all of it in the plan.</small></span></label>
+    </details>
+    <small>{!note ? (cloud ? "Claude plans it in the cloud first." : "A Mac plans it first.") + " Nothing is built until you approve the plan."
+      : cloud ? "Claude plans it in the cloud first. Nothing is built until a founder approves the plan. Then it starts there, with no Mac, and ends as a draft pull request."
       : "A Mac plans it first. Nothing runs until a founder approves the plan. Then a person confirms it on the Mac, unless it is a small job and that Mac runs those without asking."}</small>
     {problem && <p className={styles.notice} data-tone="warn" role="status">{problem}</p>}
   </form>;
