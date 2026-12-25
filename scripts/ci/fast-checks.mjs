@@ -27,6 +27,8 @@ export const SUITES = [
   { name: 'pwa-offline-notes', area: 'offline notes stay on the device, scoped to one business, never posted', cmd: tsx('scripts/pwa-offline-notes-tests.ts'), requires: ['scripts/pwa-offline-notes-tests.ts'] },
   { name: 'business-calendar', area: 'transaction dates on the business timezone on any device', cmd: tsx('scripts/business-calendar-device-tests.ts'), requires: ['scripts/business-calendar-device-tests.ts'] },
   { name: 'app-checks', area: 'in-app checks stay off until a branch is named; bill sums', cmd: nodeTest('scripts/app-checks-tests.ts'), requires: ['scripts/app-checks-tests.ts'] },
+  { name: 'app-checks-payment-reminder', area: 'overdue invoice reminder: same balance as the screen, silent otherwise', cmd: nodeTest('scripts/app-checks-payment-reminder-tests.ts'), requires: ['scripts/app-checks-payment-reminder-tests.ts'] },
+  { name: 'app-checks-catalogue', area: 'wholesale catalogue: who may see it, what is left out, prices with GST', cmd: nodeTest('scripts/app-checks-catalogue-tests.ts'), requires: ['scripts/app-checks-catalogue-tests.ts'] },
   { name: 'purchase-item-search', area: 'an item or piece code finds its original invoices, within one store', cmd: tsx('scripts/purchase-item-search-tests.ts'), requires: ['scripts/purchase-item-search-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },

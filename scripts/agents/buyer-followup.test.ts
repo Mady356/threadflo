@@ -8,6 +8,7 @@ import {
   type FollowupResult,
   type FollowupSnapshot,
 } from "../../lib/intelligence/buyer-followup";
+import { paymentReminder } from "../../lib/intelligence/buyer-followup/drafts";
 
 const FIXTURE = JSON.parse(
   readFileSync("fixtures/agents/buyer-followup/snapshot.json", "utf8"),
@@ -306,4 +307,11 @@ test("mutations: idempotent, stable fingerprints, new revisions, priorities", ()
   const r3 = buildFollowups(cross);
   assert.equal(pos(r3, "buyer-01").overduePaise, 13_000_000);
   assert.ok(cases(r3, "buyer-01").some((c) => c.kind === "review_flag"));
+});
+
+test("a shopper's reminder leaves out business talk; a trade buyer's is unchanged", () => {
+  const line = { number: "SI-1", date: "2026-11-01", dueDate: "2026-11-30", balancePaise: 2000000 };
+  const buyer = { id: "b", name: "", contactName: "Asha", credit: null };
+  assert.doesNotMatch(paymentReminder({ ...buyer, kind: "customer" }, "Shop", [line]).text, /business/i);
+  assert.match(paymentReminder({ ...buyer, kind: "retailer" }, "Shop", [line]).text, /Hope business is going well\. This is[^]*Thank you for your continued business\./);
 });
