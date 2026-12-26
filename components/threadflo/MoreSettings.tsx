@@ -1,9 +1,10 @@
 "use client";
 import { useOSAccess } from "@/components/os/useOSAccess";
+import { googleSignInOn } from "@/lib/auth/google";
 import { DirectoryRecord } from "./ui";
 import { MoreSurface } from "./MoreSurface";
 export function MoreSettings() {
-  const canImport = useOSAccess().functionAccess.includes("manage_permissions");
+  const access = useOSAccess(), canImport = access.functionAccess.includes("manage_permissions");
   return (
     <MoreSurface title="Settings" node="2965:38559">
       <div className="tf-directory-list">
@@ -12,6 +13,8 @@ export function MoreSettings() {
           detail="Business information and defaults"
           href="/more/settings/business"
         />
+        {googleSignInOn() && ["owner", "admin"].includes(access.role) ? <DirectoryRecord name="Set up" detail="What a new business needs, in one place"
+          href="/more/setup" /> : null}
         <DirectoryRecord
           name="Codes & names"
           detail="Item codes and retained aliases"

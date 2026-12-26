@@ -1,6 +1,10 @@
 import { redirect } from "next/navigation";
+import { Welcome } from "@/components/auth/Welcome";
+import { googleSignInOn } from "@/lib/auth/google";
+import { isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
 
 export default function WelcomePage() {
-  // Preserve the current email verification and organization recovery flow.
-  redirect("/login");
+  // Without Google the welcome screen adds nothing to Log in.
+  if (!googleSignInOn() || isHostedHqDeployment()) redirect("/login");
+  return <Welcome />;
 }
