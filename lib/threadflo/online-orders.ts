@@ -26,7 +26,8 @@ export const shopifyOrderUrl = (shop: string, number: string) => `https://${shop
 
 const payments: Record<string, string> = { PAID: "Paid", PENDING: "Payment pending", AUTHORIZED: "Payment not taken yet", PARTIALLY_PAID: "Partly paid", PARTIALLY_REFUNDED: "Partly refunded",
   REFUNDED: "Refunded", VOIDED: "Payment cancelled", EXPIRED: "Payment expired" };
-const codMethod = (method: string) => /cash[ _-]on[ _-]delivery|\bcod\b/i.test(method);
+/** Shopify only passes on the name each checkout app chose: "Cash on Delivery (COD)", "cash_on_delivery", "shiprocket_cod". */
+const codMethod = (method: string) => /(?:cash|pay(?:ment)?)[ _-]+on[ _-]+delivery|(?:^|[^a-z])cod(?![a-z])/i.test(method);
 
 /** Unsent, but not for staff to pack now. Everything else unsent is simply to send. */
 const waits: Record<string, string> = { ON_HOLD: "On hold", SCHEDULED: "Scheduled", IN_PROGRESS: "Being sent", PENDING_FULFILLMENT: "Being sent" };

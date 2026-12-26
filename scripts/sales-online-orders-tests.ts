@@ -49,7 +49,8 @@ test("an order never looks simpler than it is", () => {
   assert.equal(cancelled.cashOnDelivery, false, "nothing is collected on a cancelled order"); assert.equal(orderNote(cancelled), "Cancelled");
   assert.equal(show({ financial_status: "PAID", outstanding: "0" }).payment, "Paid", "cash on delivery that was collected");
   assert.equal(show({ financial_status: "NEW_STATE", payment_methods: [] }).payment, "Payment not known");
-  assert.equal(show({ payment_methods: ["cash_on_delivery"] }).payment, "Cash on delivery");
+  for (const name of ["cash_on_delivery", "Cash On Delivery", "COD", "shiprocket_cod", "GoKwik-COD", "Pay on delivery"]) assert.equal(show({ payment_methods: [name] }).payment, "Cash on delivery", name);
+  for (const name of ["razorpay", "shopify_payments", "Barcode Pay", "Codex"]) assert.equal(show({ payment_methods: [name] }).payment, "Payment pending", name);
   assert.match(rowDetail(show({ is_test: true }), now), /Test order$/);
   assert.equal(orderMoney(12.5, "USD"), "$12.50");
 });
