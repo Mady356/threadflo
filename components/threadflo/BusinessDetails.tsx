@@ -1,17 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
+  asksTurnover,
   businessProfileIssue,
   type BusinessProfile,
   type RegistrationKind,
 } from "@/lib/threadflo/business-details";
 import type { ContactGstStatus } from "@/lib/threadflo/contact-gst";
+import { lastClosedYear } from "@/lib/tax/compliance";
 import { gstinState } from "@/lib/tax/gst";
+import { gstSetupOn } from "@/lib/tax/item-gst-switch";
 import { gstStates } from "@/lib/tax/states";
 import { MoreDisclosure, MoreSelect, MoreSurface } from "./MoreSurface";
 import { Button } from "./ui";
+const indiaToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 type Save = {
   entity: string;
   operationId: string;
@@ -37,7 +42,8 @@ function ScopedBusinessDetails({
     [draft, setDraft] = useState<BusinessProfile | null>(null),
     [editable, setEditable] = useState(false),
     [editing, setEditing] = useState(false),
-    [legal, setLegal] = useState(false),
+    // Opened from GST on your items: the part it needs is already open.
+    [legal, setLegal] = useState(useSearchParams()?.get("from") === "gst"),
     [pending, setPending] = useState<Save | null>(null),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
@@ -321,7 +327,7 @@ function ScopedBusinessDetails({
                       (value) => ({ value, label: value }),
                     )}
                     onChange={(value) =>
-                      patch({ gstStatus: value as ContactGstStatus, gstin: "", reviewRegistration: "" })
+                      patch({ gstStatus: value as ContactGstStatus, gstin: "", reviewRegistration: "", turnoverAnswer: "" })
                     }
                   />
                 </div>
@@ -334,7 +340,7 @@ function ScopedBusinessDetails({
                       onChange={(event) => {
                         const gstin = event.target.value.toUpperCase(), state = gstinState(gstin);
                         // The first two digits of a complete GSTIN are its state.
-                        patch({ gstin, reviewRegistration: "", ...(state ? { state } : {}) });
+                        patch({ gstin, reviewRegistration: "", turnoverAnswer: "", ...(state ? { state } : {}) });
                       }}
                     />
 
@@ -344,13 +350,14 @@ function ScopedBusinessDetails({
                   <label>
                     <span>Branch registration review</span>
                     <select value={current.reviewRegistration || ""} onChange={event =>
-                      patch({ reviewRegistration: event.target.value as RegistrationKind | "" })}>
+                      patch({ reviewRegistration: event.target.value as RegistrationKind | "", ...(event.target.value === "composition" ? { turnoverAnswer: "" } : {}) })}>
                       <option value="">Choose after reviewing the registration</option>
                       <option value="regular">I reviewed this regular registration</option>
                       <option value="composition">I reviewed this composition registration</option>
                     </select>
                   </label>
                 ) : null}
+                {gstSetupOn() && asksTurnover(current, profile?.gstin || "") ? <TurnoverQuestion profile={current} onAnswer={(turnoverAnswer, turnoverThrough) => patch({ turnoverAnswer, turnoverThrough })} /> : null}
                 <label>
                   <span>State</span>
                   <select
@@ -385,6 +392,8 @@ function ScopedBusinessDetails({
                     {fact("Branch registration review", current.registrationKind
                       ? (current.registrationKind === "regular" ? "Regular" : "Composition") + " · " + current.registrationReviewedOn
                       : "Review required")}
+                    {gstSetupOn() && current.registrationKind === "regular" ? fact("Turnover ever above ₹5 crore", !current.turnover ? ""
+                      : current.turnover.above ? "Yes" : `No, up to March ${current.turnover.through + 1}${current.turnover.through < lastClosedYear(indiaToday()) ? ". Answer again for the year after" : ""}`, "Not answered yet") : null}
                   </>
                 ) : null}
                 {fact("State", gstStates[current.state] || "", "Not added")}
@@ -402,4 +411,16 @@ function ScopedBusinessDetails({
       ) : null}
     </MoreSurface>
   );
+}
+
+/** One plain question instead of a figure for every year. It names the years it covers, and comes back when one more is over. */
+export function TurnoverQuestion({ profile, onAnswer }: { profile: BusinessProfile; onAnswer: (answer: "yes" | "no", through: number) => void }) {
+  const through = lastClosedYear(indiaToday()), saved = profile.turnover, still = saved && (saved.above || saved.through >= through) ? (saved.above ? "yes" : "no") : "";
+  const answer = profile.turnoverAnswer || still;
+  return <fieldset className="more-turnover">
+    <legend>Has yearly turnover ever been above ₹5 crore?</legend>
+    <p>In any year from April 2017 to March {through + 1}. Count every shop on the same PAN, without GST.</p>
+    <div>{([["no", "No, never"], ["yes", "Yes"]] as const).map(([value, label]) => <label key={value}><input type="radio" name="turnover" checked={answer === value} onChange={() => onAnswer(value, through)} /><span>{label}</span></label>)}</div>
+    {answer === "yes" ? <p>Then bills to buyers with a GST number need an e-invoice, which threadflo cannot make yet. Those bills stay drafts for your accountant. Other bills work as usual.</p> : null}
+  </fieldset>;
 }

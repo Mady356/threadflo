@@ -1,13 +1,13 @@
 /**
  * Per-invoice checks. Every rate, threshold and band comes from the reviewed
- * code in lib/tax (apparelRules, classificationIssue, saleSupplyState,
+ * code in lib/tax (perPieceRule, classificationIssue, saleSupplyState,
  * eInvoiceEligibility, eWayEligibility) or from the dated profile revisions and
  * explicit config in the snapshot. Nothing here is a remembered legal fact.
  */
 import type { TaxProfile } from "@/lib/tax/classification";
 import { classificationIssue } from "@/lib/tax/classification";
 import { eInvoiceEligibility, eWayEligibility } from "@/lib/tax/compliance";
-import { apparelRules, gstinState, type GstLine } from "@/lib/tax/gst";
+import { gstinState, perPieceRule, type GstLine } from "@/lib/tax/gst";
 import { saleSupplyState } from "@/lib/tax/sales";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { divideHalfUp, gstinIssue } from "./gstin";
@@ -24,9 +24,6 @@ export type Draft = Omit<Finding, "fingerprint">;
 const big = (n: number) => BigInt(Math.round(n));
 export const lineTax = (l: Pick<GstLine, "cgst" | "sgst" | "utgst" | "igst">) =>
   l.cgst + l.sgst + l.utgst + l.igst;
-
-/** Unit spellings accepted as whole pieces by calculateGst in lib/tax/gst.ts. */
-const PIECE_UNITS = ["pc", "pcs", "piece", "pieces", "nos", "no", "nos."];
 
 /** Latest revision effective on the tax date and recorded by the time of issue (DB order: effective_from, created_at). */
 export function governingProfile(
@@ -58,20 +55,20 @@ export function expectedRateBp(
   quantity: number,
   unit: string,
 ):
-  | { rateBp: number; apparel: (typeof apparelRules)[number] | null }
+  | { rateBp: number; apparel: ReturnType<typeof perPieceRule> }
   | { issue: string } {
   const issue = classificationIssue(profile);
   if (issue) return { issue };
   if (profile.rule !== "apparel")
     return { rateBp: Math.round((profile.rate ?? 0) * 100), apparel: null };
+  const rule = perPieceRule(profile.hsn, taxDate);
+  if (!rule) return { issue: "No reviewed apparel schedule for this date." };
   if (
-    !PIECE_UNITS.includes(unit.toLowerCase()) ||
+    !rule.units.includes(unit.toLowerCase()) ||
     !Number.isInteger(quantity) ||
     quantity <= 0
   )
     return { issue: "apparel_quantity_unclear" };
-  const rule = [...apparelRules].reverse().find((r) => r.from <= taxDate);
-  if (!rule) return { issue: "No reviewed apparel schedule for this date." };
   const low = big(taxablePaise) <= BigInt(rule.threshold) * BigInt(quantity);
   return { rateBp: low ? rule.low : rule.high, apparel: rule };
 }
@@ -83,7 +80,13 @@ export function requiredHsnDigits(s: GstComplianceSnapshot): {
   const fy =
     Number(s.period.from.slice(0, 4)) -
     (s.period.from.slice(5, 7) < "04" ? 1 : 0);
-  const aato = s.seller.registration?.turnoverByYear?.[String(fy - 1)];
+  // A recorded figure first, else the owner's answer that turnover never went above the limit.
+  const answer = s.seller.registration?.turnover;
+  const aato =
+    s.seller.registration?.turnoverByYear?.[String(fy - 1)] ??
+    (answer && !answer.above && answer.through >= fy - 1
+      ? answer.crore
+      : undefined);
   // docs/REVIEWED_GST.md (Rule 46 / Notification 78/2020): unknown AATO requires at least six digits.
   if (
     aato === undefined ||
