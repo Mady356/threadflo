@@ -26,6 +26,7 @@ export function FulfilmentStockConflict({
   orderReference,
   back,
   resume,
+  hold: holdNow,
 }: {
   entity: string;
   orderId: string;
@@ -38,6 +39,11 @@ export function FulfilmentStockConflict({
     state: SalesOrderFulfilmentState,
     selection: FulfilmentSelection,
     view?: ConflictRecoveryView,
+  ) => void;
+  /** Hold the pieces that are still available, without reopening the list. */
+  hold?: (
+    state: SalesOrderFulfilmentState,
+    selection: FulfilmentSelection,
   ) => void;
 }) {
   const [state, setState] = useState<SalesOrderFulfilmentState | null>(null),
@@ -213,9 +219,17 @@ export function FulfilmentStockConflict({
           <Button
             variant="primary"
             disabled={loading || !verified || valid <= 0}
-            onClick={() => openSelection({ review: true })}
+            onClick={() =>
+              holdNow && state && verified && !loading
+                ? holdNow(state, selection)
+                : openSelection({ review: true })
+            }
           >
-            Choose pieces
+            {holdNow
+              ? pcs && valid > 0 && verified && !loading
+                ? `Hold ${valid} ${valid === 1 ? "piece" : "pieces"}`
+                : "Hold pieces"
+              : "Choose pieces"}
           </Button>
           <Button variant="secondary" onClick={back}>
             Back

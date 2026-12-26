@@ -459,12 +459,15 @@ function result(intent) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      const frame = frames.find((f) => f.state === name);
+      // Review states no longer have their own screen: each one is now the form it used to follow.
+      const reviewToForm = { ADV05: "ADV03", ADV09: "ADV16", ADV12: "ADV23", ADV15: "ADV14", ADV19: "ADV17", ADV20: "ADV18", ADV28: "ADV26", ADV29: "ADV27" };
+      const frame = frames.find((f) => f.state === (reviewToForm[name] || name));
       const approved = {
-        ADV01:"2959:31931", ADV02:"2959:31984", ADV03:"2959:32015", ADV05:"2959:32050", ADV06:"2959:32088",
-        ADV07:"2959:32248", ADV09:"2959:32287", ADV10:"2959:32330", ADV11:"2959:32386", ADV14:"2959:32127",
-        ADV15:"2959:32165", ADV16:"2959:32248", ADV25:"2959:32127", ADV26:"2959:32127", ADV27:"2959:32127",
-        ADV28:"2959:32165", ADV29:"2959:32165", "payout-receipt":"2959:32202"
+        // The review frames (05.17, 05.20, 05.23) were removed: those states are now the forms themselves.
+        ADV01:"2959:31931", ADV02:"2959:31984", ADV03:"2959:32015", ADV05:"2959:32015", ADV06:"2959:32088",
+        ADV07:"2959:32248", ADV09:"2959:32248", ADV10:"2959:32330", ADV11:"2959:32386", ADV14:"2959:32127",
+        ADV15:"2959:32127", ADV16:"2959:32248", ADV25:"2959:32127", ADV26:"2959:32127", ADV27:"2959:32127",
+        ADV28:"2959:32127", ADV29:"2959:32127", "payout-receipt":"2959:32202"
       };
       const currentFrame = approved[name];
       if (currentFrame) {
@@ -481,9 +484,9 @@ function result(intent) {
           assert.equal((await header.boundingBox()).height,81);
         }
         if(name === "ADV01") await expect(screen.locator(".advance-ledger-summary dd")).toHaveText(["₹1,000","₹3,000","₹2,000"]);
-        if(name === "ADV05") await expect(surface).toContainText("Not yet sent");
-        if(name === "ADV09") await expect(surface).toContainText("Target advance increase");
-        if(name === "ADV28") await expect(surface).toContainText("UPI-EXAMPLE-214");
+        if(name === "ADV05") await expect(surface).toContainText("Nothing is paid yet");
+        if(name === "ADV09") await expect(surface).toContainText("No money changes hands");
+        if(name === "ADV28") assert((await surface.locator("input").evaluateAll((els) => els.map((e) => e.value))).includes("UPI-EXAMPLE-214"));
       } else if (native) {
         assert(frame);
         await expect(screen).toHaveAttribute("data-figma-node", frame.node);
@@ -593,10 +596,10 @@ function result(intent) {
       await screen
         .getByLabel(
           method === "UPI"
-            ? "UPI transaction ID"
+            ? "UPI reference"
             : method === "Bank"
-              ? "Bank UTR/reference"
-              : "Payout reference",
+              ? "Bank reference"
+              : "Reference",
         )
         .fill(
           method === "UPI"
@@ -606,22 +609,19 @@ function result(intent) {
               : "POS-EXAMPLE-214",
         );
     }
+    // Refunds, payouts and transfers are confirmed on the form itself: there is no review page.
+    const confirmButton = () =>
+      screen.locator(".advance-footer").getByRole("button", {
+        name: /Confirm refund|Confirm payout|Confirm transfer/,
+      });
     async function reviewForm() {
-      await screen
-        .locator(".advance-footer")
-        .getByRole("button", {
-          name: /Confirm refund|Confirm payout|Confirm transfer/,
-        })
-        .click();
-      await expect(dialog()).toBeVisible();
+      await expect(confirmButton()).toBeEnabled();
     }
     async function confirm() {
       const before = posts.length;
-      await dialog()
-        .getByRole("button", { name: /^Confirm |^Record ₹/ })
-        .click();
-      await expect(dialog()).toHaveCount(0);
-      assert.equal(posts.length, before + 1);
+      await confirmButton().click();
+      await expect.poll(() => posts.length).toBe(before + 1);
+      await expect(confirmButton()).toHaveCount(0);
     }
 
     await open();
@@ -690,13 +690,11 @@ function result(intent) {
       "ADV28",
       "UPI due review shows actual reference and due reduction only.",
     );
-    await dialog().locator("footer").getByRole("button", { name: "Back", exact: true }).click();
     await choose("Bank");
     await reference("Bank");
     await shot("ADV27", "Bank due payout actual UTR field.");
     await reviewForm();
     await shot("ADV29", "Bank due review source and payment evidence.");
-    await page.keyboard.press("Escape");
     await choose("Cash");
     await reference("Cash");
     await reviewForm();
@@ -771,9 +769,9 @@ function result(intent) {
       "Eligible actual same-customer order and search entry.",
     );
     await dialog()
-      .getByRole("button", { name: /^Search eligible orders/ })
+      .getByRole("button", { name: /^Search orders/ })
       .click();
-    await dialog().getByLabel("Search eligible Sales Orders").fill("SO-2081");
+    await dialog().getByLabel("Search Sales Orders").fill("SO-2081");
     await expect(
       dialog().getByRole("button", { name: /SO-2081/ }),
     ).toBeEnabled();
@@ -808,7 +806,7 @@ function result(intent) {
       "Known rollback refreshes actual changed balance; no replacement write.",
     );
     assert.equal(state.remaining, 0);
-    await screen.getByRole("button", { name: "Refresh advance" }).click();
+    await screen.getByRole("button", { name: "Check again" }).click();
     await expect(
       screen.getByRole("button", { name: "Done", exact: true }),
     ).toBeVisible();
@@ -839,14 +837,12 @@ function result(intent) {
     await reference("Cash");
     await reviewForm();
     postMode = "lost";
-    await dialog()
-      .getByRole("button", { name: /^Confirm / })
-      .click();
+    await confirmButton().click();
     await expect(screen.locator(".advance-recovery")).toBeVisible();
     const original = clone(posts.at(-1));
     operationMode = "forbidden";
     await screen
-      .getByRole("button", { name: "Check original advance request" })
+      .getByRole("button", { name: "Check again" })
       .click();
     await expect(screen.getByRole("alert")).toContainText("keep original");
     assert.equal(
@@ -863,7 +859,7 @@ function result(intent) {
     operationMode = "normal";
     postMode = "normal";
     await screen
-      .getByRole("button", { name: "Check original advance request" })
+      .getByRole("button", { name: "Check again" })
       .click();
     await expect(screen.locator(".advance-recovery")).toHaveCount(0);
     assert.deepEqual(posts.at(-1), original);
@@ -873,10 +869,10 @@ function result(intent) {
       false,
     );
     await open(); await refund(); await reviewForm(); postMode="lost";
-    await dialog().getByRole("button",{name:"Confirm refund due"}).click();
+    await confirmButton().click();
     await expect(screen.locator(".advance-recovery")).toBeVisible();
     const rejectedOriginal=clone(posts.at(-1)); postMode="stale";
-    await screen.getByRole("button",{name:"Check original advance request"}).click();
+    await screen.getByRole("button",{name:"Check again"}).click();
     await expect(screen.locator(".advance-recovery")).toHaveCount(0);
     await expect(screen).toHaveAttribute("data-figma-node","2959:32386");
     assert.deepEqual(posts.at(-1),rejectedOriginal);
@@ -891,16 +887,15 @@ function result(intent) {
       release = resolve;
     });
     const beforeBusy = posts.length;
-    await dialog().getByRole("button", { name: "Confirm refund due" }).click();
+    await confirmButton().click();
     await expect(
-      dialog().locator("footer").getByRole("button", { name: "Back", exact: true }),
+      screen.locator(".advance-footer").getByRole("button", { name: "Cancel", exact: true }),
     ).toBeDisabled();
     await page.keyboard.press("Escape");
-    await expect(dialog()).toBeVisible();
-    assert.equal(posts.length, beforeBusy + 1);
+    await expect.poll(() => posts.length).toBe(beforeBusy + 1);
     held = null;
     release();
-    await expect(dialog()).toHaveCount(0);
+    await expect(confirmButton()).toHaveCount(0);
     checks.push("In-flight Escape and Close locked, one command only");
 
     await open();
@@ -1029,11 +1024,11 @@ function result(intent) {
     );
     targetMode = "normal";
     await dialog()
-      .getByRole("button", { name: /Search eligible orders/ })
+      .getByRole("button", { name: /Search orders/ })
       .click();
-    await dialog().getByLabel("Search eligible Sales Orders").fill("no-match");
+    await dialog().getByLabel("Search Sales Orders").fill("no-match");
     await expect(
-      dialog().getByText("No eligible open orders for this customer."),
+      dialog().getByText("No other open orders for this customer."),
     ).toBeVisible();
     await shot(
       "empty-target-search",
@@ -1059,7 +1054,6 @@ function result(intent) {
       "Cancelled demand does not prevent separately authorised advance refund; review is not a new invoice.",
       false,
     );
-    await page.keyboard.press("Escape");
     fixture.state.order.status = "open";
     await open();
     state.order.customer.name =
@@ -1067,9 +1061,7 @@ function result(intent) {
     await page.reload();
     await refund();
     await reviewForm();
-    const confirmBounds = await dialog()
-      .getByRole("button", { name: "Confirm refund due" })
-      .boundingBox();
+    const confirmBounds = await confirmButton().boundingBox();
     assert(
       confirmBounds.y >= 0 && confirmBounds.y + confirmBounds.height <= 844,
     );
@@ -1079,7 +1071,6 @@ function result(intent) {
       "Full saved source text remains visible/scrollable;48px confirmation remains in viewport.",
       false,
     );
-    await page.keyboard.press("Escape");
     await open();
     await page.setViewportSize({ width: 320, height: 720 });
     await refund();
@@ -1126,7 +1117,7 @@ function result(intent) {
     );
     await page.reload();
     await screen
-      .getByRole("button", { name: "Check original advance request" })
+      .getByRole("button", { name: "Check again" })
       .click();
     await expect(screen.getByRole("alert")).toContainText("authorised manager");
     assert.equal(posts.length, readOnlyPosts);

@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { RecoveryStock } from "@/lib/threadflo/sales-checkout-stock-recovery";
 import { checkoutRecoveryTarget } from "@/lib/threadflo/sales-checkout-stock-recovery";
@@ -57,7 +58,7 @@ export function SalesCheckoutException({
       (row) => row.place.id !== visit.document.h.godown && row.quantity > 0,
     ),
     variant =
-      target?.line.variant ||
+      variantLabel(target?.line.variant) ||
       [
         target?.line.pieceColour || target?.line.requestedColour,
         target?.line.pieceSize || target?.line.requestedSize,

@@ -18,7 +18,7 @@ import {ContactPermission} from '../retail/ContactPermission';
 import {SavedItems} from '../retail/SavedItems';
 import {SavedVisits} from '../retail/SavedVisits';
 import {stagePiece,type RetailPiece} from '@/lib/threadflo/retail-workflow';
-import {sameSaleVariant} from '@/lib/threadflo/sales-variant';
+import {sameSaleVariant, variantLabel} from '@/lib/threadflo/sales-variant';
 import {bindReceiptPrice} from '@/lib/threadflo/sales-pricing';
 import {loadSalePieces,loadSelectedSalePiece} from '@/lib/threadflo/sales-piece-source';
 import {savedAutomaticPriceReview,savedExactPieceChanged} from '@/lib/threadflo/sales-resume-review';
@@ -1256,7 +1256,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     >
                       <option value={editLine.pid}>
                         {editLine.name} ·{" "}
-                        {String(editLine.variant || "Current variant")}
+                        {variantLabel(editLine.variant) || "Current variant"}
                       </option>
                       {variantItems
                         .filter((item) => item.product.id !== editLine.pid)

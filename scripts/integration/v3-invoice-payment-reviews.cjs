@@ -415,8 +415,6 @@ async function main() {
           "Amount exceeds outstanding balance",
         );
         await capture("2959:31846");
-        await button(page, "Edit payment amount").click();
-        await expect(input).toBeFocused();
         await page.getByRole("button", { name: /Cash counter/ }).click();
         await expect(
           page.getByRole("dialog", { name: "Cash counter" }),

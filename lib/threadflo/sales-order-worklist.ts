@@ -106,9 +106,12 @@ export function orderWorkSummary(
     typeof state.planned === "number" &&
     typeof state.unplanned === "number"
   )
-    return state.planned > 0
-      ? `${state.planned + state.unplanned} needed · ${state.planned} planned · ${state.unplanned} unplanned`
-      : `${quantity} · unplanned`;
+    return [
+      `${state.unplanned} custom ${state.unplanned === 1 ? "piece" : "pieces"} to plan`,
+      state.planned > 0 ? `${state.planned} planned` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   if (
     typeof state.planned === "number" &&
     state.planned > 0 &&

@@ -249,7 +249,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByRole("button", { name: "Confirm refund due", exact: true })
       .click();
     await expect(
-      page.getByText("Original advance request retained", { exact: true }),
+      page.getByText("Not sure if it was saved", { exact: true }),
     ).toBeVisible();
     await expect
       .poll(async () => (await read()).refundDue, { timeout: 30000 })
@@ -258,12 +258,12 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await page.reload();
     await page
       .getByRole("button", {
-        name: "Check original advance request",
+        name: "Check again",
         exact: true,
       })
       .click();
     await expect(
-      page.getByText("Original advance request retained", { exact: true }),
+      page.getByText("Not sure if it was saved", { exact: true }),
     ).toBeHidden();
     assert.equal(
       commands.length,
@@ -278,7 +278,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       page.getByRole("heading", { name: "Record payout", exact: true }),
     ).toBeVisible();
     await page
-      .getByLabel("Payout reference", { exact: true })
+      .getByLabel("Reference", { exact: true })
       .fill("LIVE-ACTUAL-CASH-50");
     await page
       .getByRole("button", { name: "Confirm payout", exact: true })
@@ -308,9 +308,9 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       .getByRole("button", { name: /Transfer advance/ })
       .click();
     await page.getByRole("button", { name: /To Sales Order/ }).click();
-    await page.getByRole("button", { name: /Search eligible orders/ }).click();
+    await page.getByRole("button", { name: /Search orders/ }).click();
     await page
-      .getByRole("textbox", { name: "Search eligible Sales Orders" })
+      .getByRole("textbox", { name: "Search Sales Orders" })
       .fill(target.reference);
     await page
       .getByRole("button", {

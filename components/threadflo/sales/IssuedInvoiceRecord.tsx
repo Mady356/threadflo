@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 
 import { shortRefs } from "@/lib/threadflo/short-reference";
 import Link from "next/link";
@@ -476,7 +477,7 @@ export function IssuedInvoiceRecord({
                     .filter(Boolean)
                     .join(" / ")
                 : String(
-                    line.variant ||
+                    variantLabel(line.variant) ||
                       (accountView ? line.priceOrigin : line.code) ||
                       (accountView ? `${qty} × ${rate}` : ""),
                   )}

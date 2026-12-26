@@ -115,6 +115,30 @@ fs.mkdirSync(out, { recursive: true });
         url = new URL(req.url());
       if (url.origin !== base) return route.abort();
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/scanner/resolve") {
+        const code = String(url.searchParams.get("code") || "").toUpperCase(),
+          piece = [...fixture.state.pieces, ...(extraSourcePieces || [])].find(
+            (row) => row.barcode === code,
+          );
+        return route.fulfill({
+          json: piece
+            ? {
+                kind: "match",
+                record: {
+                  kind: "piece",
+                  id: piece.id,
+                  productId: piece.product_id,
+                  code: piece.barcode,
+                  name: piece.name,
+                  itemCode: piece.code || "",
+                  status: "in_stock",
+                  location: "",
+                  reason: "",
+                },
+              }
+            : { kind: "unknown" },
+        });
+      }
       if (url.pathname === "/api/workspace/bootstrap")
         return route.fulfill({
           json: {
@@ -294,7 +318,8 @@ fs.mkdirSync(out, { recursive: true });
             screen.getByText(fixture.state.order.reference, { exact: true }),
           ).toBeVisible();
           const review = await screen
-            .getByRole("button", { name: "Choose pieces" })
+            .locator(">footer")
+            .getByRole("button", { name: /^Hold/ })
             .boundingBox();
           const back = await screen
             .locator(">footer")
@@ -332,7 +357,7 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByRole("heading", { name: "Current availability unverified" }),
     ).toBeVisible();
     await expect(
-      screen.getByRole("button", { name: "Choose pieces" }),
+      screen.getByRole("button", { name: "Hold pieces", exact: true }),
     ).toBeDisabled();
     await shot("F28-unavailable-is-not-zero-stock-390");
     readError = false;
@@ -354,8 +379,9 @@ fs.mkdirSync(out, { recursive: true });
     await expect(
       screen.getByText("No longer available · choose another", { exact: true }),
     ).toBeVisible();
+    // The pieces that are still available can be held straight from this page.
     await expect(
-      screen.getByRole("button", { name: "Choose pieces" }),
+      screen.getByRole("button", { name: "Hold 2 pieces", exact: true }),
     ).toBeEnabled();
     await screen
       .getByRole("textbox", { name: "Search available pieces" })
@@ -653,12 +679,14 @@ fs.mkdirSync(out, { recursive: true });
     });
     await expect(scanner).toBeVisible();
     await scanner
-      .getByPlaceholder("Type product, barcode, or supplier item code")
+      .getByLabel("Label or item code")
       .fill("TF-INVOICE-REPLACEMENT");
     await shot("F29-source-barcode-beyond100-390", false);
-    await scanner
-      .getByRole("button", { name: "Add item", exact: true })
-      .click();
+    await scanner.getByRole("button", { name: "Find", exact: true }).click();
+    await scanner.getByRole("button", { name: "Add to sale", exact: true }).click();
+    // The scanner stays open for the next label, so staff close it when they are done.
+    await expect(scanner.getByRole("button", { name: "Scan next item", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(scanner).toHaveCount(0);
     await expect(picker).toHaveCount(0);
     await expect(

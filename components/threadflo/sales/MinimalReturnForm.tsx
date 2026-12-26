@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { FullScreenTask } from "../FullScreenTask";
 import { Button, EditableField, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
@@ -146,7 +147,7 @@ export function MinimalReturnForm(p: {
           : "2515:10759";
   const variant = (line: NonNullable<VisitRecord["lines"]>[number]) =>
     String(
-      line.snapshot.variant ||
+      variantLabel(line.snapshot.variant) ||
         [line.snapshot.pieceColour, line.snapshot.pieceSize]
           .filter(Boolean)
           .join(" / "),

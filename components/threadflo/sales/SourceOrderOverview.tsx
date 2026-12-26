@@ -1,7 +1,6 @@
 "use client";
 import { shortRefs } from "@/lib/threadflo/short-reference";
 import {
-  isMixedCustomOrder,
   readyOrderGroupLabel,
   type SalesOrder,
   type SalesOrderLine,
@@ -9,22 +8,15 @@ import {
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import type { SalesSourceMatch } from "@/lib/threadflo/sales-source-match";
 import { FullScreenTask } from "../FullScreenTask";
-import {
-  ActionLink,
-  Button,
-  DirectoryRecord,
-  RecordIdentity,
-  TaskHeader,
-  money,
-} from "../ui";
+import { Button, DirectoryRecord, RecordIdentity, money } from "../ui";
 import "./source-order.css";
+/** The Sales Order page while a bought-in item is awaited, and once it has been matched. */
 export function SourceOrderOverview({
   order,
   line,
   matches,
   advances,
   pieces,
-  locations,
   locked,
   choose,
   invoice,
@@ -35,7 +27,6 @@ export function SourceOrderOverview({
   matches: SalesSourceMatch[];
   advances: SalesOrderFulfilmentState["advances"];
   pieces: SalesOrderFulfilmentState["pieces"];
-  locations: { id: string; name: string }[];
   locked: boolean;
   choose: () => void;
   invoice: () => void;
@@ -48,221 +39,124 @@ export function SourceOrderOverview({
         piece.allocated_line === line.id,
     ),
     actual = available[0],
+    open = Math.max(0, line.quantity - line.invoiced - line.cancelled),
     quantity = Math.min(
-      Math.max(0, line.quantity - line.invoiced - line.cancelled),
+      open,
       available.reduce((sum, piece) => sum + piece.quantity, 0),
     ),
     source = linked[0]?.source,
-    ready = quantity > 0,
-    place =
-      actual &&
-      locations.find((location) => location.id === actual.location_id)?.name;
-  if (
-    isMixedCustomOrder(order, line) &&
-    (!linked.length || (available.length === 1 && quantity === 1))
-  ) {
-    const readyLines = order.lines.filter((row) => row.kind === "ready");
-
-    const readyPieces = readyLines.reduce((sum, row) => sum + row.quantity, 0);
-    const readyTotal = readyLines.reduce(
+    ready = quantity > 0;
+  const readyLines = order.lines.filter((row) => row.kind === "ready"),
+    readyPieces = readyLines.reduce((sum, row) => sum + row.quantity, 0),
+    readyTotal = readyLines.reduce(
       (sum, row) => sum + row.quantity * row.estimatedRate,
       0,
-    );
-    const request = [line.code, line.colour, line.instructions]
+    ),
+    orderTotal = order.lines.reduce(
+      (sum, row) => sum + row.quantity * row.estimatedRate,
+      0,
+    ),
+    // The colour is often already part of the instructions; do not say it twice.
+    request = [
+      line.code,
+      line.instructions?.toLowerCase().includes((line.colour || "").toLowerCase())
+        ? ""
+        : line.colour,
+      line.instructions,
+    ]
       .filter(Boolean)
-      .join(" · ");
-    const original = `/sales/orders?id=${order.id}&entity=${order.entity}`;
-    const received = advances.reduce((sum, advance) => sum + advance.amount, 0);
-    return (
-      <FullScreenTask
-        title="Sales Order"
-        context={order.reference + " · " + order.customer.name}
-        onBack={back}
-        locked={locked}
-        node={ready ? "2957:28633" : "2957:28492"}
-        className="checkout-native-task source-mixed-task"
-        footer={
-          <>
-            <Button
-              variant="primary"
-              disabled={locked}
-              onClick={ready ? invoice : choose}
-            >
-              {ready ? "Invoice ready pieces" : "Choose received item"}
-            </Button>
-            <Button disabled={locked} onClick={back}>
-              Done
-            </Button>
-          </>
-        }
-      >
-        <p className="source-mixed-status">
-          {ready ? "Item received and matched" : "Waiting for the supplier"}
-        </p>
-        {ready ? (
-          <>
-            <h2>Items</h2>
-            <DirectoryRecord
-              name={line.name}
-              detail={
-                source?.code + " · received as " + actual.code
-              }
-              value={money(line.estimatedRate * line.quantity)}
-              href={`/more/products/${actual.product_id}`}
-            />
-          </>
-        ) : (
-          <a className="tf-directory-row" href={original}>
-            <RecordIdentity name={line.name} detail={request} />
-            <span className="tf-directory-value">1 pc</span>
-          </a>
-        )}
+      .join(" · "),
+    // The full order page: hold ready pieces, change or cancel, advance.
+    orderPage = `/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=order`,
+    received = advances.reduce((sum, advance) => sum + advance.amount, 0),
+    pieceUnit = ["pc", "pcs"].includes(line.unit),
+    amount = (n: number) =>
+      pieceUnit ? `${n} ${n === 1 ? "pc" : "pcs"}` : `${n} ${line.unit}`;
+  return (
+    <FullScreenTask
+      title="Sales Order"
+      context={shortRefs(order.reference) + " · " + order.customer.name}
+      onBack={back}
+      locked={locked}
+      node={ready ? "2957:28633" : "2957:28492"}
+      className="checkout-native-task source-mixed-task"
+      footer={
+        <>
+          <Button
+            variant="primary"
+            disabled={locked}
+            onClick={ready ? invoice : choose}
+          >
+            {ready ? "Invoice ready pieces" : "Choose received item"}
+          </Button>
+          <Button disabled={locked} onClick={back}>
+            Done
+          </Button>
+        </>
+      }
+    >
+      <p className="source-mixed-status">
+        {ready
+          ? quantity < open
+            ? `${quantity} of ${open} received and matched`
+            : "Item received and matched"
+          : linked.length
+            ? "The matched item is no longer available"
+            : "Waiting for the supplier"}
+      </p>
+      {ready ? (
+        <>
+          <h2>Items</h2>
+          <DirectoryRecord
+            name={line.name}
+            detail={[source?.code, "received as " + actual.code]
+              .filter(Boolean)
+              .join(" · ")}
+            value={money(line.estimatedRate * line.quantity)}
+            href={`/more/products/${actual.product_id}`}
+          />
+        </>
+      ) : (
+        <a className="tf-directory-row" href={orderPage}>
+          <RecordIdentity
+            name={line.name}
+            detail={request || "No instructions recorded"}
+          />
+          <span className="tf-directory-value">{amount(line.quantity)}</span>
+        </a>
+      )}
+      {readyLines.length > 0 && (
         <DirectoryRecord
           name={ready ? "Ready-made items" : "Ready-made"}
           detail={
-            ready
-              ? readyPieces + " pieces"
-              : readyOrderGroupLabel(readyLines)
+            ready ? readyPieces + " pieces" : readyOrderGroupLabel(readyLines)
           }
           value={money(readyTotal)}
-          href={original}
+          href={orderPage}
         />
-        {!ready && (
-          <>
-            <DirectoryRecord
-              name="Purchase"
-              detail="See the purchase"
-              href="/purchase"
-            />
-            <h2>Item received</h2>
-            <p className="source-mixed-note">
-              When it arrives, choose it here.
-            </p>
-          </>
-        )}
-        <div className="tf-review-value source-mixed-value">
-          <span>Order total</span>
-          <span>{money(readyTotal + line.quantity * line.estimatedRate)}</span>
-        </div>
-        {ready && (
+      )}
+      {!ready && (
+        <>
           <DirectoryRecord
-            name="Advance"
-            detail={money(received) + " collected"}
-            href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}
+            name="Purchase"
+            detail="See the purchase"
+            href="/purchase"
           />
-        )}
-      </FullScreenTask>
-    );
-  }
-  return (
-    <section
-      className="sales-v2-source-match source-order-native"
-      data-figma-node={ready ? "2464:14456" : "2464:14356"}
-    >
-      <TaskHeader
-        title="Sales Order"
-        backIcon="invoice"
-        onBack={back}
-        disabled={locked}
-      />
-      <div className="source-order-scroll">
-        <div className="source-order-context">
-          <strong>
-            {shortRefs(order.reference)} · {ready ? "Customer request" : line.name}
-          </strong>
-          <small>
-            {ready
-              ? "Ready to invoice"
-              : linked.length
-                ? "Matched item unavailable"
-                : "Awaiting item"}
-          </small>
-        </div>
-        <div className="source-order-summary">
-          <h2>
-            {ready
-              ? `${quantity} of ${Math.max(0, line.quantity - line.invoiced - line.cancelled)} ${line.unit === "pcs" ? (quantity === 1 ? "piece" : "pieces") : line.unit} ready`
-              : "Custom request"}
-          </h2>
-          <small>
-            {ready
-              ? `Actual article ${actual.code}${place ? ` · ${place}` : ""}`
-              : `${line.quantity} ${line.unit === "pcs" ? (line.quantity === 1 ? "piece" : "pieces") : line.unit}${line.code ? ` · reference ${line.code}` : ""}`}
-          </small>
-        </div>
-        {ready ? (
-          <>
-            <div className="source-order-detail">
-              <strong>Customer reference</strong>
-              <small>
-                {[source?.code, source?.name].filter(Boolean).join(" · ")}
-              </small>
-              <span>On this order</span>
-            </div>
-            <div className="source-order-detail">
-              <strong>Source receipt</strong>
-              <small>Independent Purchase receipt</small>
-              <span>No Purchase-to-SO link</span>
-            </div>
-            <aside>
-              <strong>Matching doesn&apos;t reserve stock</strong>
-              <p>
-                Invoice confirmation rechecks and deducts the actual variant
-                only once.
-              </p>
-            </aside>
-          </>
-        ) : (
-          <>
-            <div className="source-order-detail">
-              <strong>Customer requested</strong>
-              <small>
-                {line.instructions || "No additional instructions recorded"}
-              </small>
-              <span>
-                {line.referenceAssets?.length
-                  ? "Reference photo saved"
-                  : "No reference photo attached"}
-              </span>
-            </div>
-            <div className="source-order-detail">
-              <strong>Sourcing progress</strong>
-              <small>
-                {linked.length
-                  ? "Previously matched stock is not currently available"
-                  : "No received item matched yet"}
-              </small>
-              <span>No stock created from SO</span>
-            </div>
-            <aside>
-              <strong>Purchase happens separately</strong>
-              <p>
-                Once the finished piece is received into Item Master, select its
-                actual code here.
-              </p>
-            </aside>
-          </>
-        )}
+          <h2>Item received</h2>
+          <p className="source-mixed-note">When it arrives, choose it here.</p>
+        </>
+      )}
+      <div className="tf-review-value source-mixed-value">
+        <span>Order total</span>
+        <span>{money(orderTotal)}</span>
       </div>
-      <footer className="source-order-footer">
-        <Button
-          variant="primary"
-          disabled={locked}
-          onClick={ready ? invoice : choose}
-        >
-          {ready ? "Select invoice quantities" : "Choose received item"}
-        </Button>
-        <ActionLink
-          variant="secondary"
-          href={
-            ready
-              ? `/more/products/${actual.product_id}`
-              : `/sales/orders?id=${order.id}`
-          }
-        >
-          {ready ? "View article details" : "View original request"}
-        </ActionLink>
-      </footer>
-    </section>
+      {ready && received > 0 && (
+        <DirectoryRecord
+          name="Advance"
+          detail={money(received) + " collected"}
+          href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}
+        />
+      )}
+    </FullScreenTask>
   );
 }

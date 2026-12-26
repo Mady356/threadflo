@@ -56,7 +56,7 @@ type Review = {
   refundAmount: number;
 };
 const variantLabel = (line: VoucherLine) => {
-  const variant = String(line.pieceColour || line.variant || "");
+  const variant = String(line.pieceColour || line.variant || "").replace(" · ", " / ");
   return [
     variant,
     line.pieceSize && !variant.includes(String(line.pieceSize))
@@ -794,7 +794,7 @@ function SalesAmountCorrectionWorkspace() {
       goodsAdjustmentDocument(record.document.document, readOnly)) {
     return <SalesReturnDocumentView visit={visit} event={readOnly.id} adjustment
       goodsDetails={<details className="tf-adjustment-history">
-        <summary>Adjustment details and payment history</summary>
+        <summary>Payment history</summary>
         <RecordedCorrection record={record} entry={readOnly} refunds={refundState} />
         {refundIssue && <p role="status">{refundIssue}</p>}
         {refundState?.next != null && <Button variant="navigation"

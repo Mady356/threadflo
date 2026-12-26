@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { Fragment, useState } from "react";
 import { FullScreenTask } from "../FullScreenTask";
 import { Button, EditableField, RecordIdentity, money } from "../ui";
@@ -191,7 +192,7 @@ export function SoldPieceReturnTask(p: Props) {
           {p.pieces.map((piece) => {
             const detail = [
               piece.name,
-              piece.variant,
+              variantLabel(piece.variant),
               "sold " + money(piece.soldAmount),
             ]
               .filter(Boolean)

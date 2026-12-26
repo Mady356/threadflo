@@ -686,7 +686,7 @@ function active(n = 39000, missingTax = false) {
       page.getByRole("heading", { name: "Tax details missing", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Tax details", exact: true }),
+      page.getByRole("button", { name: "Review tax details", exact: true }),
     ).toBeEnabled();
     await open(active(39100, true));
     await page
@@ -707,7 +707,7 @@ function active(n = 39000, missingTax = false) {
     ).toBeVisible();
     await shot("T24");
     await page
-      .getByRole("button", { name: "Tax details", exact: true })
+      .getByRole("button", { name: "Review tax details", exact: true })
       .click();
     await expect(
       page.getByRole("button", {

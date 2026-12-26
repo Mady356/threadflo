@@ -292,7 +292,7 @@ fs.mkdirSync(out, { recursive: true });
     await shot("I32-unavailable-not-zero-390", false);
     mode = "normal";
     await screen
-      .getByRole("button", { name: "Reload original balance" })
+      .getByRole("button", { name: "Check again" })
       .click();
     await expect(screen.locator(".advance-ledger-entry")).toHaveCount(3);
     mode = "malformed";

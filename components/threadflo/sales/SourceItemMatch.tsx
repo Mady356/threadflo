@@ -2,21 +2,10 @@
 import { shortRefs } from "@/lib/threadflo/short-reference";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  isMixedCustomOrder,
-  type SalesOrder,
-  type SalesOrderLine,
-} from "@/lib/threadflo/sales-order";
-import {
-  Button,
-  DirectoryRecord,
-  RecordIdentity,
-  SearchInput,
-  TaskHeader,
-} from "../ui";
+import type { SalesOrder, SalesOrderLine } from "@/lib/threadflo/sales-order";
+import { Button, RecordIdentity, SearchInput, TaskHeader } from "../ui";
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import type { SalesSourceMatch } from "@/lib/threadflo/sales-source-match";
-import { orderReferenceUrl } from "./OrderReferencePhotos";
 import { SourceOrderOverview } from "./SourceOrderOverview";
 import {
   readReceivedSourcePage,
@@ -54,11 +43,9 @@ export function SourceItemMatch({
   pieces: SalesOrderFulfilmentState["pieces"];
   onInvoice: () => void;
 }) {
-  const mixed = isMixedCustomOrder(order, line);
   const [scanning, setScanning] = useState(false);
   const [items, setItems] = useState<Actual[]>([]),
     [selected, setSelected] = useState(""),
-    [review, setReview] = useState(false),
     [choosing, setChoosing] = useState(false),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -222,7 +209,6 @@ export function SourceItemMatch({
         matches={matches}
         advances={advances}
         pieces={pieces}
-        locations={locations}
         locked={locked}
         choose={() => setChoosing(true)}
         invoice={onInvoice}
@@ -231,277 +217,119 @@ export function SourceItemMatch({
     );
   return (
     <section
-      className={
-        "sales-v2-source-match source-order-native" +
-        (mixed ? " source-mixed-picker" : "")
-      }
-      data-figma-node={
-        mixed
-          ? review
-            ? "2957:28587"
-            : "2957:28539"
-          : review
-            ? "2464:14422"
-            : "2464:14390"
-      }
+      className="sales-v2-source-match source-order-native source-mixed-picker"
+      data-figma-node="2957:28539"
     >
       <TaskHeader
-        backIcon={mixed ? undefined : "invoice"}
-        context={mixed ? order.reference + " · Custom line" : undefined}
-        title={
-          review
-            ? "Confirm actual item"
-            : mixed
-              ? "Choose received item"
-              : "Choose an item"
-        }
-        onBack={review ? () => setReview(false) : () => setChoosing(false)}
+        context={shortRefs(order.reference) + " · " + line.name}
+        title="Choose received item"
+        onBack={() => setChoosing(false)}
         disabled={busy}
       />
       <div className="source-order-scroll">
-        {!mixed && (
-          <div className="source-order-context">
-            <strong>
-              {shortRefs(order.reference)} · {review ? "Custom line" : line.name}
-            </strong>
-            <small>
-              {review ? "Different article code" : "Available stock only"}
-            </small>
+        <SearchInput
+          value={search}
+          maxLength={120}
+          onChange={(value) => {
+            if (!locked) {
+              setSearch(value);
+              setSelected("");
+            }
+          }}
+          placeholder="Search or scan received item"
+          onScan={locked ? undefined : () => setScanning(true)}
+          scanLabel="Scan received item"
+        />
+        {loading ? (
+          <p role="status">Opening received items…</p>
+        ) : error ? (
+          <div role="alert">
+            {error}
+            <Button
+              onClick={() =>
+                items.length && next ? void more() : setAttempt((n) => n + 1)
+              }
+            >
+              Retry
+            </Button>
           </div>
-        )}
-        {review && actual && mixed ? (
-          <>
-            <h2>Customer reference</h2>
-            <DirectoryRecord
-              name={line.code || line.name}
-              detail={
-                line.referenceAssets?.length
-                  ? "Reference photo and requested article"
-                  : "Requested article"
-              }
-              href={
-                line.referenceAssets?.length === 1
-                  ? orderReferenceUrl(
-                      order.entity,
-                      order.id,
-                      line.id,
-                      line.referenceAssets[0],
-                    )
-                  : `/sales/orders?id=${order.id}&entity=${order.entity}`
-              }
+        ) : null}
+        {items.map((item) => (
+          <button
+            type="button"
+            key={item.id}
+            className="tf-directory-row source-mixed-option"
+            aria-pressed={selected === item.id}
+            disabled={locked || loading || query !== search.trim()}
+            onClick={() => setSelected(item.id)}
+          >
+            <span className="source-mixed-radio" aria-hidden="true" />
+            <RecordIdentity
+              name={item.code}
+              detail={"Received · " + place(item)}
             />
-            <h2>Item received</h2>
-            <DirectoryRecord
-              name={actual.code}
-              detail={
-                actual.quantity +
-                (actual.quantity === 1 ? " piece" : " pieces") +
-                " · " +
-                place(actual)
+            <span className="tf-directory-value">
+              {item.quantity} {item.quantity === 1 ? "pc" : "pcs"}
+            </span>
+          </button>
+        ))}
+        {!loading && !error && !items.length ? (
+          <p className="source-mixed-note">
+            {query
+              ? "No matching received items."
+              : "Nothing has arrived from the supplier yet."}
+          </p>
+        ) : null}
+        {next ? (
+          <Button
+            disabled={locked || loading || moreBusy || query !== search.trim()}
+            onClick={() => void more()}
+          >
+            {moreBusy
+              ? "Opening more received items…"
+              : "Show more received items"}
+          </Button>
+        ) : null}
+        {unavailableItems.map((item) => (
+          <div
+            key={item.id}
+            className="tf-directory-row source-mixed-option"
+            aria-disabled="true"
+          >
+            <RecordIdentity name={item.code} detail="Out of stock" />
+            <span className="tf-directory-value">0 pcs</span>
+          </div>
+        ))}
+        {unavailableNext ? (
+          <Button
+            disabled={
+              locked || loading || unavailableBusy || query !== search.trim()
+            }
+            onClick={() => void moreUnavailable()}
+          >
+            {unavailableBusy
+              ? "Opening more out-of-stock items…"
+              : "Show more out-of-stock items"}
+          </Button>
+        ) : null}
+        {unavailableIssue ? (
+          <div role="alert">
+            {unavailableIssue}
+            <Button
+              disabled={locked || loading || unavailableBusy}
+              onClick={() =>
+                unavailableNext
+                  ? void moreUnavailable()
+                  : setAttempt((value) => value + 1)
               }
-              href={`/more/products/${actual.product_id}`}
-            />
-            <h2>Customer instructions</h2>
-            <p className="source-mixed-note">
-              {[line.colour, line.instructions].filter(Boolean).join(" · ") ||
-                "None recorded"}
-            </p>
-            <p className="source-mixed-note">
-              Keep the reference and request history linked. The invoice uses
-              the verified actual item.
-            </p>
-          </>
-        ) : review && actual ? (
-          <>
-            <div className="source-order-detail">
-              <strong>Customer reference</strong>
-              <small>
-                {line.code || "Reference not recorded"}
-                {line.referenceAssets?.length ? " · reference photo" : ""}
-              </small>
-              <span>Requested article</span>
-            </div>
-            <div className="source-order-detail">
-              <strong>Item received</strong>
-              <small>
-                {actual.code} · {actual.quantity}{" "}
-                {Number(actual.quantity) === 1 ? "piece" : "pieces"}
-              </small>
-              <span>{place(actual)}</span>
-            </div>
-            <div className="source-order-instructions">
-              <small>Customer instructions</small>
-              <p>{line.instructions || "None recorded"}</p>
-            </div>
-            <aside>
-              <strong>These codes may differ</strong>
-              <p>
-                Match the eligible actual variant to the SO line, keeping the
-                reference and request history intact.
-              </p>
-            </aside>
-          </>
-        ) : (
-          <>
-            {mixed ? (
-              <SearchInput
-                value={search}
-                maxLength={120}
-                onChange={(value) => {
-                  if (!locked) {
-                    setSearch(value);
-                    setSelected("");
-                  }
-                }}
-                placeholder="Search or scan received item"
-                onScan={locked ? undefined : () => setScanning(true)}
-                scanLabel="Scan received item"
-              />
-            ) : (
-              <label className="source-order-search">
-                <small>Search Item Master</small>
-                <input
-                  value={search}
-                  maxLength={120}
-                  disabled={locked}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setSelected("");
-                  }}
-                  placeholder="Code, design or barcode ⌕"
-                />
-              </label>
-            )}
-            {loading ? (
-              <p role="status">Opening received items…</p>
-            ) : error ? (
-              <div role="alert">
-                {error}
-                <Button
-                  onClick={() =>
-                    items.length && next
-                      ? void more()
-                      : setAttempt((n) => n + 1)
-                  }
-                >
-                  Retry
-                </Button>
-              </div>
-            ) : null}
-            {items.map((item) =>
-              mixed ? (
-                <button
-                  type="button"
-                  key={item.id}
-                  className="tf-directory-row source-mixed-option"
-                  aria-pressed={selected === item.id}
-                  disabled={locked || loading || query !== search.trim()}
-                  onClick={() => setSelected(item.id)}
-                >
-                  <span className="source-mixed-radio" aria-hidden="true" />
-                  <RecordIdentity
-                    name={item.code}
-                    detail={"Received · " + place(item)}
-                  />
-                  <span className="tf-directory-value">
-                    {item.quantity} {item.quantity === 1 ? "pc" : "pcs"}
-                  </span>
-                </button>
-              ) : (
-                <Button
-                  key={item.id}
-                  variant="contextual"
-                  className="sales-v2-source-option source-order-option"
-                  aria-pressed={item.id === selected}
-                  disabled={locked || loading || query !== search.trim()}
-                  onClick={() => setSelected(item.id)}
-                >
-                  <strong>
-                    {item.code} · {item.name}
-                  </strong>
-                  <small>
-                    {item.quantity} available · {place(item)} · received
-                  </small>
-                </Button>
-              ),
-            )}
-            {!loading && !error && !items.length ? (
-              <p>
-                {query
-                  ? "No matching received items."
-                  : "Nothing has arrived from the supplier yet."}
-              </p>
-            ) : null}
-            {next ? (
-              <Button
-                disabled={
-                  locked || loading || moreBusy || query !== search.trim()
-                }
-                onClick={() => void more()}
-              >
-                {moreBusy
-                  ? "Opening more received items…"
-                  : "Show more received items"}
-              </Button>
-            ) : null}
-            {unavailableItems.map((item) => (
-              <div
-                key={item.id}
-                className="source-order-detail"
-                aria-disabled="true"
-              >
-                <strong>
-                  {item.code} · {item.name}
-                </strong>
-                <small>0 available · not selectable</small>
-                <span>Out of stock</span>
-              </div>
-            ))}
-            {unavailableNext ? (
-              <Button
-                disabled={
-                  locked ||
-                  loading ||
-                  unavailableBusy ||
-                  query !== search.trim()
-                }
-                onClick={() => void moreUnavailable()}
-              >
-                {unavailableBusy
-                  ? "Reading more unavailable items…"
-                  : "Show more unavailable items"}
-              </Button>
-            ) : null}
-            {unavailableIssue ? (
-              <div role="alert">
-                {unavailableIssue}
-                <Button
-                  disabled={locked || loading || unavailableBusy}
-                  onClick={() =>
-                    unavailableNext
-                      ? void moreUnavailable()
-                      : setAttempt((value) => value + 1)
-                  }
-                >
-                  Retry unavailable items
-                </Button>
-              </div>
-            ) : null}
-            {mixed ? (
-              <p className="source-mixed-note">
-                It may differ from the customer’s reference photo.
-              </p>
-            ) : (
-              <aside>
-                <strong>Only items that have arrived can be chosen</strong>
-                <p>
-                  A supplier invoice draft or unreceived line cannot fulfil an
-                  order.
-                </p>
-              </aside>
-            )}
-          </>
-        )}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : null}
+        <p className="source-mixed-note">
+          It may differ from the customer’s reference photo.
+        </p>
       </div>
       <footer className="source-order-footer">
         <Button
@@ -509,19 +337,17 @@ export function SourceItemMatch({
           disabled={locked || loading || query !== search.trim() || !actual}
           onClick={() => actual && commit(actual)}
         >
-          {busy
-            ? "Saving…"
-            : "Use this item"}
+          {busy ? "Saving…" : "Use this item"}
         </Button>
         <Button
           variant="secondary"
           disabled={busy}
-          onClick={review ? () => setReview(false) : () => setChoosing(false)}
+          onClick={() => setChoosing(false)}
         >
-          {review ? "Choose another" : mixed ? "Cancel" : "Back to order"}
+          Cancel
         </Button>
       </footer>
-      {mixed && scanning && (
+      {scanning && (
         <Scanner
           open
           title="Scan received item"

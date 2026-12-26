@@ -1,6 +1,10 @@
 import type { VoucherLine } from './voucher-config';
 
 const value = (v: unknown) => String(v ?? '').trim();
+/** Colour and size are stored joined by " · ". Screens show "Navy / M". Display only: never compare or store this. */
+export function variantLabel(variant: unknown) {
+  return value(variant).replace(' · ', ' / ');
+}
 /** A browsing choice is a constraint, not a physical-stock fact. */
 export function requestedVariant(line: VoucherLine) {
   return { colour: value(line.requestedColour), size: value(line.requestedSize) };

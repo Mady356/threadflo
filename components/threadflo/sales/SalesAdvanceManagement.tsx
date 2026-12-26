@@ -41,9 +41,8 @@ import {
 import "./advance-management.css";
 
 const choiceClose = "/approved/icons/advance-choice-close.svg";
-const reviewClose = "/approved/icons/advance-review-close.svg";
 type Mode = "ledger" | "refund" | "transfer" | "payout";
-type Panel = "manage" | "method" | "targets" | "search" | "review" | null;
+type Panel = "manage" | "method" | "targets" | "search" | null;
 const labelMethod = (method: AdvanceManagementMethod) =>
   method === "Bank transfer" ? "Bank" : method;
 const dateLabel = (date: string) =>
@@ -726,23 +725,7 @@ function AdvanceManagementWorkspace({
             ? mode === "payout"
               ? "2762:15104"
               : "2761:13860"
-            : panel === "review"
-              ? mode === "transfer"
-                ? "2761:13980"
-                : mode === "payout"
-                  ? handling === "UPI"
-                    ? "2762:15179"
-                    : handling === "Bank transfer"
-                      ? "2762:15223"
-                      : "2762:14443"
-                  : handling === "later"
-                    ? "2761:13884"
-                    : handling === "UPI"
-                      ? "2762:14660"
-                      : handling === "Bank transfer"
-                        ? "2762:14703"
-                        : "2761:14052"
-              : mode === "transfer"
+            : mode === "transfer"
                 ? target
                   ? "2762:14550"
                   : "2761:13932"
@@ -773,40 +756,7 @@ function AdvanceManagementWorkspace({
                               : data?.refundDue
                                 ? "2761:13908"
                                 : "2761:13788";
-  const reviewRequest = review?.request;
-  const reviewTransfer = reviewRequest?.action === "transfer",
-    reviewDue = reviewRequest?.action === "refund_due",
-    reviewPayout = reviewRequest?.action === "refund_payment";
-  const reviewMethod =
-    reviewRequest && "method" in reviewRequest
-      ? labelMethod(reviewRequest.method)
-      : "Cash";
-  const reviewValue = reviewRequest?.amount || 0;
-  const reviewTitle = reviewTransfer
-    ? "Review advance transfer"
-    : reviewDue
-      ? "Review advance refund"
-      : reviewPayout
-        ? reviewMethod === "Cash"
-          ? "Review refund payout"
-          : `Review ${reviewMethod} payout`
-        : `Review ${reviewMethod.toLowerCase() === "cash" ? "cash" : reviewMethod} refund`;
-  const confirmLabel = reviewTransfer
-    ? "Confirm transfer"
-    : reviewDue
-      ? "Confirm refund due"
-      : reviewPayout
-        ? `Record ${money(reviewValue)}${reviewMethod === "Cash" ? "" : " " + reviewMethod} payout`
-        : `Confirm ${money(reviewValue)}${reviewMethod === "Cash" ? " refunded" : " " + reviewMethod + " refund"}`;
-
   const editing = mode !== "ledger";
-  const approvalNode = reviewDue
-    ? "2959:32050"
-    : reviewTransfer
-      ? "2959:32287"
-      : reviewPayout
-        ? "2959:32165"
-        : null;
   const formNode =
     mode === "payout"
       ? "2959:32127"
@@ -843,8 +793,7 @@ function AdvanceManagementWorkspace({
         : last?.action === "refund_payment"
           ? "2959:32202"
           : "2959:32088";
-  const activeNode =
-    panel === "review" ? approvalNode : !panel ? formNode || outcomeNode : null;
+  const activeNode = !panel ? formNode || outcomeNode : null;
   const viewTitle =
     mode === "payout"
       ? "Record payout"
@@ -1003,7 +952,7 @@ function AdvanceManagementWorkspace({
                 disabled={paused || loading}
                 onClick={() => setRefresh((n) => n + 1)}
               >
-                Reload original balance
+                Check again
               </Button>
             ) : null}
           </div>
@@ -1012,8 +961,8 @@ function AdvanceManagementWorkspace({
           <section className="advance-recovery">
             <strong>Not sure if it was saved</strong>
             <p>
-              No new payment or transfer is assumed. Check this unchanged
-              request before continuing.
+              We could not confirm this was saved. Check before doing it
+              again.
             </p>
             <p>
               {pending.request.action.replaceAll("_", " ")} ·{" "}
@@ -1024,7 +973,7 @@ function AdvanceManagementWorkspace({
               loading={busy}
               onClick={() => void reconcile()}
             >
-              Check original advance request
+              Check again
             </Button>
           </section>
         ) : null}
@@ -1131,8 +1080,8 @@ function AdvanceManagementWorkspace({
                     {valueRow("Refundable amount", money(data.refundDue))}
                     {valueRow("Available advance", money(data.remaining))}
                     <DirectoryRecord
-                      name="Advance"
-                      detail={order.reference + " · linked"}
+                      name="Original advance"
+                      detail={shortRefs(order.reference)}
                       onClick={() => router.push(back)}
                     />
                   </>
@@ -1286,10 +1235,10 @@ function AdvanceManagementWorkspace({
                     <Field
                       label={
                         handling === "UPI"
-                          ? "UPI transaction ID"
+                          ? "UPI reference"
                           : handling === "Bank transfer"
-                            ? "Bank UTR/reference"
-                            : "Payout reference"
+                            ? "Bank reference"
+                            : "Reference"
                       }
                       value={reference}
                       onChange={(v) => setReference(String(v))}
@@ -1426,14 +1375,12 @@ function AdvanceManagementWorkspace({
                   : `Refund ${money(validAmount ? value : 0)}`
                 : panel === "targets"
                   ? "Choose Sales Order"
-                  : panel === "search"
-                    ? "Search orders"
-                    : reviewTitle
+                  : "Search orders"
             }
             onClose={close}
             paused={paused}
             initialFocus="container"
-            closeIconSrc={panel === "review" ? reviewClose : choiceClose}
+            closeIconSrc={choiceClose}
           >
             {panel === "method" ? (
               <>

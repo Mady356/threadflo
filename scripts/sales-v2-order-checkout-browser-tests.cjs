@@ -476,7 +476,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review item tax details", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Tax details", exact: true })
+      .getByRole("button", { name: "Review tax details", exact: true })
       .click();
     await page.getByRole("button", { name: /Seller and supply state/ }).click();
     const gstEditor = page.getByRole("dialog", {

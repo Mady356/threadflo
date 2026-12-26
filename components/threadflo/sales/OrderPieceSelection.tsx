@@ -14,7 +14,6 @@ import {
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import { Button, SearchInput, TaskHeader, money } from "../ui";
 import { ExactPieceSelectionRow } from "./ExactPieceSelectionRow";
-import { OrderInvoiceQuantities } from "./OrderInvoiceQuantities";
 import dynamic from "next/dynamic";
 
 const ProductCodeScannerDialog = dynamic(() =>
@@ -51,7 +50,6 @@ export function OrderPieceSelection({
   more = false,
   loadMore,
   retryPieces,
-  invoiceFromOrder = false,
   initialSearch,
 }: {
   state: SalesOrderFulfilmentState;
@@ -68,7 +66,6 @@ export function OrderPieceSelection({
   more?: boolean;
   loadMore?: () => void;
   retryPieces?: () => void;
-  invoiceFromOrder?: boolean;
   initialSearch?: { query?: string; scan?: boolean };
 }) {
   const [query, setQuery] = useState(initialSearch?.query || "");
@@ -148,25 +145,6 @@ export function OrderPieceSelection({
     }
     setSelected(next);
   }
-  if (invoiceFromOrder && !hold)
-    return (
-      <OrderInvoiceQuantities
-        state={state}
-        selected={selected}
-        setSelected={setSelected}
-        back={back}
-        confirm={confirm}
-        busy={busy}
-        locked={locked}
-        error={error}
-        locations={locations}
-        loading={loading}
-        more={more}
-        loadMore={loadMore}
-        retryPieces={retryPieces}
-        errorRef={errorRef}
-      />
-    );
   return (
     <div
       className={`sales-v2-fulfilment sales-v2-piece-task sales-v3-exact${hold ? " sales-v3-reserve" : ""}`}

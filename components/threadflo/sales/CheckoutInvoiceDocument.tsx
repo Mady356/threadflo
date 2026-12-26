@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 
 import { groupCartLines } from "@/lib/threadflo/sales-cart";
 import {
@@ -76,13 +77,14 @@ export function CheckoutInvoiceDocument({
     .filter((p) => p.amount > 0)
     .map((p) => receiptMethodLabel(p.mode) + " " + money(p.amount))
     .join(" + ");
+  const wholesaleInfo = [
+    due && h.due_date ? "Due " + invoiceDate(h.due_date) : "",
+    methodText || (received === 0 ? "no receipt yet" : ""),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const info = wholesale
-    ? [
-        due && h.due_date ? "Due " + invoiceDate(h.due_date) : "",
-        methodText || (received === 0 ? "No receipt at issue" : ""),
-      ]
-        .filter(Boolean)
-        .join(" · ")
+    ? wholesaleInfo && wholesaleInfo + "."
     : h.tax_inclusive
       ? "GST is included in the item price."
       : received
@@ -119,7 +121,7 @@ export function CheckoutInvoiceDocument({
         const detail =
           [line.pieceColour, line.pieceSize || line.size]
             .filter(Boolean)
-            .join(" / ") || line.variant;
+            .join(" / ") || variantLabel(line.variant);
         const rate =
           line.rate !== "" &&
           line.rate != null &&

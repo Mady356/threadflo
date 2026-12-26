@@ -296,7 +296,7 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible({timeout: 90000});
     await page.getByLabel("Amount received", { exact: true }).fill("300");
     await page
-      .getByRole("button", { name: "Split payment", exact: true })
+      .getByRole("button", { name: "+ Add payment method", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Bank", exact: true })

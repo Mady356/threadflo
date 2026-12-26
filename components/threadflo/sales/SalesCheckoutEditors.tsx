@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useEffect, useRef, useState } from "react";
 import { Button, money } from "../ui";
 import {
@@ -135,7 +136,7 @@ export function CheckoutRateEditor({
   return (
     <FullScreenTask
       title="Edit item price"
-      context={[line.name, line.variant].filter(Boolean).join(" · ")}
+      context={[line.name, variantLabel(line.variant)].filter(Boolean).join(" · ")}
       node="2956:28434"
       className="sales-v2-checkout-editor"
       onBack={close}
@@ -160,8 +161,8 @@ export function CheckoutRateEditor({
         <small>
           {qty} {line.unit} ·{" "}
           {typeof line.presetRate === "number"
-            ? `preset rate ${money(line.presetRate)}`
-            : "Original preset price is not recorded."}
+            ? `retail rate ${money(line.presetRate)}`
+            : "Retail rate not recorded."}
         </small>
       </div>
       <AmountField
@@ -397,7 +398,9 @@ export function CheckoutPaymentBreakdown({
               }
             >
               {["UPI", "Bank transfer", "Cash", "Card"].map((m) => (
-                <option key={m}>{m}</option>
+                <option key={m} value={m}>
+                  {m === "Bank transfer" ? "Bank" : m}
+                </option>
               ))}
               <option value="remove">Remove method</option>
             </select>

@@ -699,7 +699,7 @@ mkdirSync(out, { recursive: true });
     await shot("entry-390");
     await shot("T35");
     await page
-      .getByRole("button", { name: "Split payment", exact: true })
+      .getByRole("button", { name: "+ Add payment method", exact: true })
       .click();
     await page.getByLabel("Cash amount received", { exact: true }).fill("6000");
     await page.getByLabel("UPI amount received", { exact: true }).fill("2000");
@@ -709,15 +709,8 @@ mkdirSync(out, { recursive: true });
       "FICTIONAL-UPI-123",
     );
     assert.equal(writes.length, 0);
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(
-      page.getByText("FICTIONAL-UPI-123", { exact: true }),
-    ).toBeVisible();
-    await page.keyboard.press("Escape");
-    assert.equal(writes.length, 0);
+    // The payment page shows what is left after this payment and confirms directly: no review page.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(
       page.getByLabel("Cash amount received", { exact: true }),
     ).toHaveValue("6,000");
@@ -725,19 +718,10 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Remove UPI split", exact: true })
       .click();
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
-    const review = page.getByRole("dialog", {name: "Confirm payment"});
-    geometry.review = await review.boundingBox();
-    assert.equal(geometry.review.y, 0);
-    assert.equal(geometry.review.height, 844);
-    for (const [label, value] of [["Received", "₹8,000"], ["Method", "Cash"], ["Before", "₹19,900"], ["After", "₹11,900"]]) {
-      await expect(review.locator("dl > div").filter({has: page.getByText(label, {exact:true})}).locator("dd")).toHaveText(value);
-    }
-    await expect(review.getByRole("button", {name:"Confirm payment", exact:true})).toBeEnabled();
-    await shot("review-390");
-    await shot("T36");
+    await expect(
+      page.locator(".invoice-payment-projection").getByText("₹11,900", {exact:true}),
+    ).toBeVisible();
+    await expect(page.getByRole("button", {name:"Confirm payment", exact:true})).toBeEnabled();
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .dblclick();
@@ -756,7 +740,7 @@ mkdirSync(out, { recursive: true });
     await shot("I25");
     const unknown = page.getByRole("dialog",{name:"Check payment status",exact:true});
     const explanation = unknown.locator(".tf-review-value");
-    await expect(explanation).toContainText("Original payment");
+    await expect(explanation).toContainText("Payment");
     await expect(explanation).toContainText("₹8,000");
     geometry.uncertain = await unknown.boundingBox();
     assert.equal(geometry.uncertain.y,0);
@@ -888,9 +872,6 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
     await expect(
       page.getByRole("heading", {
         name: "Payment access required",
@@ -926,9 +907,6 @@ mkdirSync(out, { recursive: true });
       `${base}/sales/record-sale?visit=${visitId}&action=payment`,
     );
     await page.getByLabel("Amount received", { exact: true }).fill("8000");
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
@@ -1037,12 +1015,9 @@ mkdirSync(out, { recursive: true });
       page.getByRole("alert").filter({hasText:"Amount exceeds outstanding balance"}),
     ).toBeVisible();
     await shot("I24");
-    await page
-      .getByRole("button", { name: "Edit payment amount", exact: true })
-      .click();
     await expect(
-      page.getByLabel("Amount received", { exact: true }),
-    ).toBeFocused();
+      page.getByRole("button", { name: "Confirm payment", exact: true }),
+    ).toBeDisabled();
     assert.equal(writes.length, 5);
     await page.goto("about:blank");
     record = structuredClone(sourceRecord);
@@ -1070,10 +1045,6 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
-    await shot("I33");
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
     await expect(
       page.getByRole("heading", {
         name: "Payment receipt",
@@ -1082,7 +1053,7 @@ mkdirSync(out, { recursive: true });
       }),
     ).toBeVisible();
     await expect(
-      page.getByText("Issued sales invoice remains unchanged.", {
+      page.getByText("Open or print PDF ›", {
         exact: true,
       }),
     ).toBeVisible();
@@ -1199,10 +1170,6 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
-    await shot("I08");
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
     await expect(
       page.getByRole("heading", {
         name: "Payment receipt",
@@ -1230,10 +1197,6 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Customer payment date").fill("2026-11-22");
     await page.getByLabel("Customer payment date").blur();
     await shot("I11");
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
-    await shot("I12");
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
@@ -1279,11 +1242,6 @@ mkdirSync(out, { recursive: true });
       page.locator(".invoice-payment-projection").getByText("₹0", {exact:true}),
     ).toBeVisible();
     await shot("T41");
-    await page
-      .getByRole("button", { name: "Confirm payment", exact: true })
-      .click();
-    await shot("T42");
-    await expect(page.getByRole("dialog", {name:"Confirm payment"}).getByText("₹0", {exact:true})).toBeVisible();
     await page
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();

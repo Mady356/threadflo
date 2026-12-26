@@ -265,101 +265,57 @@ const match = {
         viewport: page.viewportSize(),
       });
     }
+    // A saved sourced order opens straight on its waiting page.
     await page.goto(`${base}/sales/orders?id=${order.id}&saved=1`);
-    await page
-      .getByRole("link", { name: "View sourcing details", exact: true })
-      .click();
-    await expect(
-      page.getByRole("button", { name: "Choose received item", exact: true }),
-    ).toBeVisible();
+    const root = page.locator(".sales-v2-fulfilment");
+    const status = page.locator(".source-mixed-status");
+    const chooseButton = page.getByRole("button", {
+      name: "Choose received item",
+      exact: true,
+    });
+    await expect(chooseButton).toBeVisible();
+    await expect(page).toHaveURL(
+      `${base}/sales/orders/fulfilment?id=${order.id}&entity=${f.entity}`,
+    );
+    await expect(status).toHaveText("Waiting for the supplier");
     await shot("O24-saved-source-entry");
     await open();
-    const root = page.locator(".source-order-native");
-    await expect(
-      root.getByRole("button", { name: "Choose received item", exact: true }),
-    ).toBeVisible();
+    await expect(chooseButton).toBeVisible();
     await shot("O13");
+    // The item row opens the full order page (hold, change or cancel, advance).
     await expect(
-      root.getByRole("link", { name: "View original request", exact: true }),
-    ).toHaveAttribute("href", `/sales/orders?id=${order.id}`);
-    await root
-      .getByRole("button", { name: "Choose received item", exact: true })
-      .click();
+      page.locator(".source-mixed-task a.tf-directory-row").first(),
+    ).toHaveAttribute(
+      "href",
+      `/sales/orders/fulfilment?id=${order.id}&entity=${f.entity}&view=order`,
+    );
+    await chooseButton.click();
     await expect(
-      root.getByRole("heading", { name: "Choose an item", exact: true }),
+      page.getByRole("heading", { name: "Choose received item", exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: /EX-LH48 · Maroon lehenga/ })
-      .click();
-    await expect(
-      root.getByText("0 available · not selectable", { exact: true }),
-    ).toBeVisible();
-    await expect(root.getByRole("button", { name: /EX-LH47/ })).toHaveCount(0);
-    const selectedItem = root.getByRole("button", {
-      name: /EX-LH48 · Maroon lehenga/,
-    });
-    await expect(selectedItem).toHaveAttribute("aria-pressed", "true");
-    assert.equal(
-      await selectedItem.evaluate(
-        (element) => getComputedStyle(element).borderColor,
-      ),
-      "rgb(229, 222, 231)",
-      "Exact native selected candidate retains neutral border, not an invented blue variant",
-    );
-    const selectedBox = await selectedItem.boundingBox();
-    assert(
-      selectedBox && Math.abs(selectedBox.height - 74) <= 1,
-      "Exact native74px candidate height must not inherit obsolete margin14",
-    );
-    assert.equal(
-      await root
-        .getByPlaceholder("Code, design or barcode")
-        .evaluate(
-          (element) => getComputedStyle(element, "::placeholder").color,
-        ),
-      "rgb(26, 26, 46)",
-    );
+    const received = page.getByRole("button", { name: /^EX-LH48/ });
+    await received.click();
+    await expect(received).toHaveAttribute("aria-pressed", "true");
+    // Out-of-stock items are listed but cannot be chosen.
+    const outOfStock = page.locator('.source-mixed-option[aria-disabled="true"]');
+    await expect(outOfStock).toContainText("EX-LH47");
+    await expect(outOfStock).toContainText("Out of stock");
+    await expect(page.getByRole("button", { name: /EX-LH47/ })).toHaveCount(0);
     await shot("O14");
-    await root
-      .getByRole("button", { name: "Use this item", exact: true })
-      .click();
+    assert.equal(writes.length, 0, "Choosing an item alone saves nothing");
+    // "Use this item" saves the match directly; there is no separate confirm page.
+    await page.getByRole("button", { name: "Use this item", exact: true }).click();
+    await expect(status).toHaveText("Item received and matched");
     await expect(
-      root.getByRole("heading", { name: "Confirm actual item", exact: true }),
-    ).toBeVisible();
-    await shot("O15");
-    assert.equal(
-      writes.length,
-      0,
-      "Reference and actual item review are read-only",
-    );
-    await root
-      .getByRole("button", { name: "Choose another", exact: true })
-      .click();
-    await expect(
-      root.getByRole("heading", { name: "Choose an item", exact: true }),
-    ).toBeVisible();
-    await root
-      .getByRole("button", { name: "Use this item", exact: true })
-      .click();
-    await root
-      .getByRole("button", { name: "Use this item", exact: true })
-      .click();
-    await expect(
-      root.getByText("Independent Purchase receipt", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      root.getByRole("button", {
-        name: "Select invoice quantities",
-        exact: true,
-      }),
+      page.getByRole("button", { name: "Invoice ready pieces", exact: true }),
     ).toBeEnabled();
     await shot("O16");
     assert.equal(writes.length, 1);
     await expect(
-      root.getByRole("link", { name: "View article details", exact: true }),
+      page.getByRole("link", { name: /received as EX-LH48/ }),
     ).toHaveAttribute("href", `/more/products/${piece.product_id}`);
     await page.reload();
-    await expect(root).toContainText("Ready to invoice");
+    await expect(status).toHaveText("Item received and matched");
     await shot("O16-reload-actual-source");
     assert.equal(
       writes.length,
@@ -368,42 +324,35 @@ const match = {
     );
     unavailable = true;
     await open();
-    await expect(root).toContainText("Matched item unavailable");
-    await expect(root).not.toContainText("Ready to invoice");
+    await expect(status).toHaveText("The matched item is no longer available");
+    await expect(chooseButton).toBeVisible();
     await shot("O16-now-unavailable");
     unavailable = false;
     matched = false;
     for (const candidate of ["loading", "error", "empty", "malformed"]) {
       candidateMode = candidate;
       await open();
-      await root
-        .getByRole("button", { name: "Choose received item", exact: true })
-        .click();
+      await chooseButton.click();
       if (candidate === "loading") {
         await expect(root.getByRole("status")).toContainText(
           "Opening received items",
         );
         await shot("O14-loading");
-        await expect(
-          root.getByRole("button", { name: /EX-LH48 · Maroon lehenga/ }),
-        ).toBeVisible();
+        await expect(page.getByRole("button", { name: /^EX-LH48/ })).toBeVisible();
       } else if (candidate === "empty") {
-        await expect(root).toContainText("No eligible Purchase receipts yet.");
+        await expect(root).toContainText(
+          "Nothing has arrived from the supplier yet.",
+        );
         await shot("O14-empty");
       } else {
         await expect(root.getByRole("alert")).toBeVisible();
         await expect(
-          root.getByRole("button", {
-            name: "Choose a received item",
-            exact: true,
-          }),
+          page.getByRole("button", { name: "Use this item", exact: true }),
         ).toBeDisabled();
         await shot("O14-" + candidate);
         candidateMode = "ready";
         await root.getByRole("button", { name: "Retry", exact: true }).click();
-        await expect(
-          root.getByRole("button", { name: /EX-LH48 · Maroon lehenga/ }),
-        ).toBeVisible();
+        await expect(page.getByRole("button", { name: /^EX-LH48/ })).toBeVisible();
       }
     }
     candidateMode = "ready";
@@ -413,22 +362,16 @@ const match = {
       await open();
       if (source === "loading") {
         await expect(root.getByRole("status")).toContainText(
-          "Reading original",
+          "Opening the Sales Order",
         );
         await shot("O13-source-loading");
         await expect(
-          root.getByRole("button", {
-            name: "Choose received item",
-            exact: true,
-          }),
+          chooseButton,
         ).toBeVisible();
       } else {
         await expect(root.getByRole("alert")).toBeVisible();
         await expect(
-          root.getByRole("button", {
-            name: "Choose received item",
-            exact: true,
-          }),
+          chooseButton,
         ).toHaveCount(0);
         await shot("O13-source-" + source);
       }
@@ -436,9 +379,7 @@ const match = {
     readDelay = false;
     mode = "ready";
     await open();
-    await expect(
-      root.getByRole("button", { name: "Choose received item", exact: true }),
-    ).toBeVisible();
+    await expect(chooseButton).toBeVisible();
     await page.setViewportSize({ width: 320, height: 600 });
     await shot("O13-320-short");
     assert.deepEqual(errors, []);

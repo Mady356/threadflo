@@ -79,7 +79,7 @@ exports.verify = async function verify({
     if (!retail) await expect(row("Bill discount")).toContainText("−₹600");
     if (!paid)
       await expect(paper.locator("article")).toContainText(
-        "No receipt at issue",
+        "no receipt yet.",
       );
     await expect(
       paper.getByRole("button", { name: "Done", exact: true }),

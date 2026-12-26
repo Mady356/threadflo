@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 
 import Link from "next/link";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
@@ -51,7 +52,7 @@ export function InvoiceDetails({
           return (
             <div key={line.id}>
               <span>
-                {[line.name, line.variant].filter(Boolean).join(" · ")} ×
+                {[line.name, variantLabel(line.variant)].filter(Boolean).join(" · ")} ×
                 {line.qty}
               </span>
               <strong>

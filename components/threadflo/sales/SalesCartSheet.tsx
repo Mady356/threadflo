@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useMemo } from "react";
 import { Sheet, Button, IconButton, TertiaryAction, Photo, money } from "../ui";
 import { visitTotals, type SalesVisit } from "@/lib/threadflo/sales-visit";
@@ -98,7 +99,7 @@ export function SalesCartSheet({
                           ? [line.pieceColour, line.pieceSize]
                               .filter(Boolean)
                               .join(" / ")
-                          : line.variant,
+                          : variantLabel(line.variant),
                         line.code,
                       ]
                         .filter(Boolean)

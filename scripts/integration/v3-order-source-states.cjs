@@ -223,15 +223,15 @@ async function main() {
       button("Save Sales Order"),
     );
     if (fulfilment === "Make") {
-      await page.getByRole("button",{name:/Custom lehenga.*Make/}).click();
+      await page.getByRole("button",{name:/Custom lehenga.*to make/}).click();
       const custom=page.getByRole("dialog",{name:"Custom item",exact:true});
       await expect(custom.getByRole("button",{name:/Reference design/})).toContainText("1 photo attached");
       await capture("2957:28305",custom.getByRole("button",{name:"Save custom item",exact:true}));
-      await custom.getByRole("button",{name:"Source",exact:true}).click();
-      await expect(custom.getByRole("button",{name:"Source",exact:true})).toHaveAttribute("aria-pressed","true");
+      await custom.getByRole("button",{name:"Buy it",exact:true}).click();
+      await expect(custom.getByRole("button",{name:"Buy it",exact:true})).toHaveAttribute("aria-pressed","true");
       await capture("2957:28362",custom.getByRole("button",{name:"Cancel"}));
       await custom.getByRole("button",{name:"Cancel"}).click();
-      await expect(page.getByRole("button",{name:/Custom lehenga.*Make/})).toBeVisible();
+      await expect(page.getByRole("button",{name:/Custom lehenga.*to make/})).toBeVisible();
     }
     const confirmed = page.waitForResponse(
       (r) =>

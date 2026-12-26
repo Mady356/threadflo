@@ -77,7 +77,7 @@ let state = structuredClone(base),
   value = fulfilmentOverview(state);
 assert.equal(value.ordered, 5);
 assert.equal(value.ready, 3);
-assert.equal(value.status, "Open");
+assert.equal(value.status, "Open · 2 pieces to make");
 assert.equal(value.action.kind, "reserve");
 assert.equal(value.groups.length, 2);
 assert.equal(value.groups[0].amount, 2730);
@@ -105,7 +105,7 @@ holds.pieces.pop();
 assert.equal(fulfilmentHeldBarcodes(holds, [holds.order.lines[0].id]), null);
 assert.equal(
   fulfilmentOverview(holds).groups[0].detail,
-  "3 held · held",
+  "3 held",
 );
 delete holds.sourceProjectionVersion;
 assert.equal(fulfilmentHeldBarcodes(holds, [holds.order.lines[0].id]), null);
@@ -127,7 +127,7 @@ state.overview = {
 value = fulfilmentOverview(state);
 assert.equal(value.action.label, "View Production Order");
 assert.equal(value.ready, 3, "Planning cannot become finished stock");
-assert.equal(value.status, "Partially ready");
+assert.equal(value.status, "3 held · 2 not ready");
 state.pieces.push({
   ...state.pieces[0],
   id: id(2121),
@@ -137,7 +137,7 @@ state.pieces.push({
 });
 value = fulfilmentOverview(state);
 assert.equal(value.action.label, "Invoice all five pieces");
-assert.equal(value.status, "All ready");
+assert.equal(value.status, "All 5 pieces ready");
 state = structuredClone(base);
 state.preference = "partial";
 value = fulfilmentOverview(state);
@@ -161,7 +161,7 @@ assert.equal(value.ready, 0);
 assert.equal(value.cumulativeReady, 3);
 assert.equal(value.handoverPending, 3);
 assert.equal(value.status, "Partially invoiced");
-assert.equal(value.action.label, "Hand over 3");
+assert.equal(value.action.label, "Hand over 3 pieces");
 assert.match(value.action.href!, /view=handover/);
 state.invoices[0].handed = 1;
 state.invoices[0].returned = 1;
@@ -185,7 +185,7 @@ state.pieces = [
   },
 ];
 value = fulfilmentOverview(state);
-assert.equal(value.status, "Last 2 ready");
+assert.equal(value.status, "3 handed over · 2 ready");
 assert.equal(value.action.label, "Invoice remaining two");
 assert.equal(value.cumulativeReady, 5);
 assert.equal(
@@ -205,7 +205,7 @@ state.invoices.push({
 });
 value = fulfilmentOverview(state);
 assert.equal(value.status, "Invoiced · waiting for collection");
-assert.equal(value.action.label, "Record final handover");
+assert.equal(value.action.label, "Hand over 2 pieces");
 assert.equal(value.handoverPending, 2);
 state.invoices[1].handed = 2;
 value = fulfilmentOverview(state);

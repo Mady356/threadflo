@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { TaskHeader, Button, Sheet, money } from "../ui";
@@ -532,7 +533,7 @@ export function SalesCheckout({
                     {[
                       [line.pieceColour, line.pieceSize]
                         .filter(Boolean)
-                        .join(" / ") || line.variant,
+                        .join(" / ") || variantLabel(line.variant),
                       line.priceKnown === false
                         ? "Price pending"
                         : `${qty} × ${money(number(line.rate))}`,

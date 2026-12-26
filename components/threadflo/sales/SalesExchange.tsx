@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -555,7 +556,7 @@ function ExchangeTask({
             if (!line) return <p role="alert" key={selection.id}>This item could not be loaded. Reload the invoice.</p>;
             return <article className="tf-exchange-selected" key={line.id}>
               <DirectoryRecord name={originalIdentity(line.snapshot)}
-                detail={[line.snapshot.name, exchangeVariant(line.snapshot), "sold at " + money(line.total / line.quantity)].filter(Boolean).join(" · ")}
+                detail={[line.snapshot.name, exchangeVariant(line.snapshot), "sold " + money(line.total / line.quantity)].filter(Boolean).join(" · ")}
                 value={selection.quantity + (selection.quantity === 1 ? " pc" : " pcs")}
                 label={"Edit returned quantity for " + line.snapshot.name}
                 disabled={locked} onClick={() => setEditingPieces(true)} />
@@ -896,14 +897,14 @@ function ExchangeReplacementPicker({
         {items.map(item => {
           const selected = pending && pending.item.product.id === item.product.id ? pending.line : null;
           const variant = item.variants?.length === 1
-            ? [item.variants[0].colour, item.variants[0].size].filter(Boolean).join(" / ") : item.line.variant;
+            ? [item.variants[0].colour, item.variants[0].size].filter(Boolean).join(" / ") : variantLabel(item.line.variant);
           const unavailable = item.stock.here <= 0 || blocked.includes(item.product.id);
           const price = selected || item.line;
           return <button type="button" className="tf-directory-row tf-exchange-piece-row" key={item.product.id}
             aria-pressed={Boolean(selected)} disabled={locked || busy || unavailable} onClick={() => void select(item)}>
             <span className="tf-selection-circle" aria-hidden="true" data-selected={Boolean(selected)} />
             <RecordIdentity name={[item.line.name, variant].filter(Boolean).join(" · ")}
-              detail={[unavailable ? "Unavailable here" : selected?.stockBarcode || "Available here", locationName].filter(Boolean).join(" · ")} />
+              detail={[unavailable ? "Out of stock" : selected?.stockBarcode || "In stock", locationName].filter(Boolean).join(" · ")} />
             <span>{price.priceKnown === false ? "Price pending" : money(Number(price.rate))}</span>
           </button>;
         })}

@@ -421,7 +421,7 @@ const canonical = {
       invoices: [],
     };
     await page.reload();
-    await expect(page.getByText("No linked issued invoices.")).toBeVisible();
+    await expect(page.getByText("No invoices yet.")).toBeVisible();
     await shot("I31-empty-390");
     data = { ...canonical, invoices: [null] };
     await page.reload();

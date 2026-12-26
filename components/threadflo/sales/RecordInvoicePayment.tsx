@@ -643,18 +643,7 @@ export function RecordInvoicePayment({
                 </dl>
                 {overpayment && (
                   <p role="alert" className="invoice-payment-warning">
-                    Amount exceeds outstanding balance.{" "}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const field =
-                          amountInputs.current?.querySelector("input");
-                        field?.focus();
-                        field?.select();
-                      }}
-                    >
-                      Edit payment amount
-                    </button>
+                    Amount exceeds outstanding balance.
                   </p>
                 )}
               </>
@@ -670,12 +659,12 @@ export function RecordInvoicePayment({
                 </strong>
                 <p>
                   {overpayment
-                    ? "Amount is larger than outstanding balance. No new tax invoice or stock movement."
+                    ? "The amount is more than what is outstanding."
                     : firstCreditPayment
-                      ? "Full-credit invoice: first payment later. No new tax invoice or stock movement."
+                      ? "This is the first payment on this invoice."
                       : payments.every((p) => p.mode === "Cash")
-                        ? "Cash counted at counter; collector confirms possession. No new tax invoice or stock movement."
-                        : "Confirm funds actually received. Bank/UPI/Card is staff-recorded, not provider-verified. No stock movement."}
+                        ? "Count the cash before you confirm."
+                        : "Confirm only after the money has reached you."}
                 </p>
               </aside>
             )}
@@ -695,7 +684,7 @@ export function RecordInvoicePayment({
                     ]);
                 }}
               >
-                Split payment
+                + Add payment method
               </button>
             ) : null}
             {payments.some((p) => p.amount > 0) &&

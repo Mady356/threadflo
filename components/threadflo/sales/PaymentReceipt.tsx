@@ -327,7 +327,7 @@ export function PaymentReceipt({
             {preview
               ? "Share / print receipt"
               : navigation.linkedInvoice
-                ? "View linked invoice"
+                ? "View invoice"
                 : "Share payment receipt"}
           </Button>
           <small>

@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -203,7 +204,7 @@ export function InvoiceRegisterRecord({
               ? ""
               : [line.pieceColour, line.pieceSize || line.size]
                   .filter(Boolean)
-                  .join(" / ") || String(line.variant || ""),
+                  .join(" / ") || variantLabel(line.variant),
             line.serviceOnly && accountReturn
               ? quantity + (quantity === 1 ? " service" : " services")
               : retailPaid || accountReturn

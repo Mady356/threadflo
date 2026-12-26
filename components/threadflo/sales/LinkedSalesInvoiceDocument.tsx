@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import Link from "next/link";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import type { SalesExchangeLink } from "@/lib/threadflo/sales-exchange-links";
@@ -53,7 +54,7 @@ export function LinkedSalesInvoiceDocument({
           variant:
             [l.pieceColour, l.pieceSize || l.size]
               .filter(Boolean)
-              .join(" / ") || l.variant,
+              .join(" / ") || variantLabel(l.variant),
           amount: amounts.every((a) => typeof a === "number")
             ? amounts.reduce<number>(
                 (n, a) => n + Math.round(Number(a) * 100),
@@ -106,12 +107,12 @@ export function LinkedSalesInvoiceDocument({
                 </Link>
               </dd>
             </div>
-            {valueRow("Linked return", original.reference)}
+            {valueRow("Return", original.reference)}
           </>
         )}
         {lines.map((l) =>
           valueRow(
-            [l.name, l.variant].filter(Boolean).join(" · "),
+            [l.name, variantLabel(l.variant)].filter(Boolean).join(" · "),
             l.amount == null ? "Unavailable" : money(l.amount),
             l.key,
           ),
@@ -149,9 +150,7 @@ export function LinkedSalesInvoiceDocument({
       </dl>
       <small>
         {exchange
-          ? exchange.payments.length
-            ? "The first invoice and the return are kept as separate records."
-            : "The first invoice is not changed."
+          ? `The first invoice${original?.snapshot.invoice ? " " + original.snapshot.invoice : ""} is not changed.`
           : "This store credit came from a return."}
       </small>
     </SalesInvoicePaper>

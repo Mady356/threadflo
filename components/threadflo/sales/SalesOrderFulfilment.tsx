@@ -14,6 +14,7 @@ import { DeliveryPreferenceSheet } from "./DeliveryPreferenceSheet";
 import { OrderInvoiceProgress } from "./OrderInvoiceProgress";
 import { OrderPhysicalHandover } from "./OrderPhysicalHandover";
 import { OrderFulfilmentSummary } from "./OrderFulfilmentSummary";
+import { fulfilmentOverview } from "@/lib/threadflo/sales-fulfilment-overview";
 import { bindReceiptPrice } from "@/lib/threadflo/sales-pricing";
 import { sameQuantityUnit } from "@/lib/threadflo/quantity-unit";
 import {
@@ -111,6 +112,7 @@ function SalesOrderFulfilmentWorkspace() {
     [pieceError, setPieceError] = useState("");
   const pieceRequest = useRef(0),
     choosePieces = useRef(params.get("choose") === "1"),
+    openedSource = useRef<string | undefined>(undefined),
     openedChoice = useRef(false);
   const [recoveryView, setRecoveryView] = useState<ConflictRecoveryView>();
   const [conflict, setConflict] = useState<{
@@ -604,9 +606,18 @@ function SalesOrderFulfilmentWorkspace() {
         />
       </section>
     );
+  // A sourced order opens on its waiting page when choosing the received item is the next step,
+  // and stays there after the item is matched so it can be invoiced from the same page.
+  const nextStep = state && !params.get("view") ? fulfilmentOverview(state).action.href : undefined,
+    nextSource = nextStep?.includes("&view=source&line=")
+      ? nextStep.split("&line=")[1]?.split("&")[0]
+      : undefined;
+  if (nextSource && !openedSource.current) openedSource.current = nextSource;
+  const sourceView = params.get("view") === "source" || (!params.get("view") && Boolean(openedSource.current)),
+    sourceLineId = params.get("view") === "source" ? params.get("line") : openedSource.current;
   const sourceLine = order?.lines.find(
     (l) =>
-      l.id === params.get("line") &&
+      l.id === sourceLineId &&
       l.kind === "custom" &&
       l.fulfilment === "Source",
   );
@@ -626,15 +637,15 @@ function SalesOrderFulfilmentWorkspace() {
                 disabled={busy}
                 onClick={() => setAttempt((value) => value + 1)}
               >
-                Retry original received-item matches
+                Retry
               </Button>
             </div>
           ) : (
-            <p role="status">Checking received items…</p>
+            <p role="status">Opening the Sales Order…</p>
           )}
           {pending ? (
             <div role="status">
-              Check the original received-item match before another attempt.
+              We could not confirm this was saved. Check before doing it again.
               <Button disabled={busy} onClick={() => void recover()}>
                 Check saved result
               </Button>
@@ -665,13 +676,25 @@ function SalesOrderFulfilmentWorkspace() {
           setError("");
           void choose("reserve", { fresh, selected: selection, view });
         }}
+        hold={(fresh, chosen) => {
+          // Hold the pieces that are still available; the missing one is simply left out.
+          setState(fresh);
+          setConflict(null);
+          setError("");
+          void commit({
+            action: "reserve",
+            pieces: selection(chosen, fresh),
+            orderRevision: fresh.order.revision,
+            revision: fresh.revision,
+          });
+        }}
       />
     );
   if (
     state &&
     order &&
     sourceLine &&
-    params.get("view") === "source" &&
+    sourceView &&
     sheet !== "pieces" &&
     sheet !== "review"
   )
@@ -704,7 +727,11 @@ function SalesOrderFulfilmentWorkspace() {
           pieces={state.pieces}
           onInvoice={() => void choose("invoice")}
           onBack={() =>
-            router.replace(`/sales/orders/fulfilment?id=${id}&entity=${entity}`)
+            router.replace(
+              params.get("view") === "source"
+                ? `/sales/orders/fulfilment?id=${id}&entity=${entity}&view=order`
+                : "/sales/orders",
+            )
           }
           commit={(actual) =>
             void commit({
@@ -792,7 +819,6 @@ function SalesOrderFulfilmentWorkspace() {
       {state && pieceState && (sheet === "pieces" || sheet === "review") ? (
         <OrderPieceSelection
           initialSearch={recoveryView}
-          invoiceFromOrder={params.get("view") === "source"}
           state={pieceState}
           purpose={purpose}
           selected={selected}

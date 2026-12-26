@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -95,9 +96,9 @@ function SalesOrderEditor({
     [attempt, setAttempt] = useState(0);
   const [readyExpanded, setReadyExpanded] = useState(false);
   const [revisionSource, setRevisionSource] = useState<SalesOrder | null>(null);
-  const [revisionStage, setRevisionStage] = useState<
-    "edit" | "review" | "saved"
-  >("edit");
+  const [revisionStage, setRevisionStage] = useState<"edit" | "review">(
+    "edit",
+  );
   const lock = useRef(false),
     alive = useRef(true);
   const [productionImpacts, setProductionImpacts] = useState<
@@ -325,9 +326,10 @@ function SalesOrderEditor({
       if (!alive.current) return;
       setPending(null);
       setOrder(body.order);
-      if (revisionSource && productionImpacts.length) setRevisionStage("saved");
-      else if (revisionSource) {
+      if (revisionSource) {
+        // A saved change goes straight back to the Sales Order.
         setRevisionSource(null);
+        setRevisionStage("edit");
         router.replace(`/sales/orders?id=${body.order.id}`);
       }
       setEditing(false);
@@ -367,6 +369,7 @@ function SalesOrderEditor({
   );
   async function reviewRevision() {
     if (!order || lock.current || pending) return;
+    let direct: SalesOrder["productionImpactReview"] | undefined;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -385,16 +388,30 @@ function SalesOrderEditor({
       const body = await response.json();
       if (!response.ok || !Array.isArray(body.impacts))
         throw Error(
-          body.error || "Could not verify linked work. Nothing saved.",
+          body.error || "Could not check the work for this order. Nothing saved.",
         );
-      setProductionImpacts(body.impacts);
-      setRevisionStage("review");
+      const impacts = body.impacts as OrderProductionImpact[];
+      setProductionImpacts(impacts);
+      // Only work that is already with a karigar needs a second look before saving.
+      if (
+        impacts.some((impact) =>
+          (impact.issues || []).some((issue) => issue.status === "active"),
+        )
+      ) {
+        setRevisionStage("review");
+        return;
+      }
+      direct = {
+        revision: order.revision,
+        allocationIds: impacts.map((impact) => impact.allocationId),
+      };
     } catch (e) {
       if (alive.current) setError((e as Error).message);
     } finally {
       lock.current = false;
       if (alive.current) setBusy(false);
     }
+    if (direct) await submit("save", direct);
   }
   if (order && (params.get("cancel") === "1" || pending?.action === "cancel"))
     return (
@@ -440,10 +457,7 @@ function SalesOrderEditor({
           recover={() => void submit(pending?.action || "save")}
           back={() => {
             if (revisionStage === "review") setRevisionStage("edit");
-            else if (revisionStage === "saved") {
-              setRevisionSource(null);
-              router.replace(`/sales/orders?id=${order.id}`);
-            } else {
+            else {
               setOrder(structuredClone(revisionSource));
               localStorage.removeItem(key);
               setEditing(false);
@@ -724,7 +738,9 @@ function SalesOrderEditor({
                       detail={[
                         item.colour,
                         item.quantity + (item.quantity === 1 ? " pc" : " pcs"),
-                        item.fulfilment,
+                        { Make: "to make", Source: "to buy", Later: "decide later" }[
+                          item.fulfilment as string
+                        ] || item.fulfilment,
                         item.code,
                       ]
                         .filter(Boolean)
@@ -1199,7 +1215,7 @@ function OrderCatalogue({
         >
           <strong>{item.line.name}</strong>
           <small>
-            {item.line.code} · {item.line.variant}
+            {item.line.code} · {variantLabel(item.line.variant)}
           </small>
           <span>{money(item.line.rate)}</span>
         </button>

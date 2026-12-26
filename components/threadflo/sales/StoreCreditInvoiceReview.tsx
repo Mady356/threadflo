@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -183,7 +184,7 @@ export function StoreCreditInvoiceReview({
             line.requestedSize || line.pieceSize,
           ]
             .filter(Boolean)
-            .join(" / ") || line.variant;
+            .join(" / ") || variantLabel(line.variant);
         const amount = lines.reduce(
           (sum, line) =>
             sum +
