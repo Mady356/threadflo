@@ -2,6 +2,8 @@
 
 Status: design for founder review. No code in this change.
 
+Jobs that Claude builds in the cloud use this queue without a Mac: [hq-cloud.md](hq-cloud.md).
+
 ## Problem
 
 #133 gives both founders one hosted HQ ledger for notes, sessions, decisions, approvals and paused engineering handoffs. Execution still lives only on one Mac. `scripts/engineering-control-plane/phase4/worker.mjs` reads and writes a private SQLite `WorkspaceStore`. It claims goals there, records progress there, takes plan approval and delivery authorization from the local UI, and delivers to a local review branch. A handoff created by one founder in the hosted HQ is never picked up, and the other founder never sees progress.

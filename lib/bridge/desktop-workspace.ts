@@ -517,6 +517,7 @@ export async function desktopWorkspace(
             const automation = await getBridgeStore().select<{
               enabled: boolean;
               connection_scope: string;
+              mode?: string | null;
             }>("bridge_automation", {
               business_id: ctx.businessId,
               connection_id: c.id,
@@ -524,10 +525,12 @@ export async function desktopWorkspace(
             const expectedScope = JSON.stringify([c.provider, c.mode, c.deviceId,
               c.config.host ?? "127.0.0.1", c.config.port ?? 9000,
               c.config.company ?? null, c.config.companyGuid ?? c.config.expectedCompanyGuid ?? null]);
+            const current = automation.find((row) => row.connection_scope === expectedScope);
             return {
               ...c,
               setupComplete: Boolean(identity.baseline),
-              syncEnabled: automation.find((row) => row.connection_scope === expectedScope)?.enabled ?? null,
+              syncEnabled: current?.enabled ?? null,
+              checkFirst: current?.mode === "review",
               pendingReview: identity.pending,
             };
           }),

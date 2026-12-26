@@ -1,8 +1,10 @@
 # HQ Logistics
 
-Founders' decision, 21 December 2026. Logistics is the founder HQ's fourth place, beside Today, Map and Work. It holds the housekeeping that keeps Threadflo running: which accounts exist, who owns each one, who else can sign in, where its login lives, what it costs and when it renews; other running costs; the names of the HQ's own settings; the Macs; people to call; links to company documents; house rules.
+Founders' decision, 21 December 2026. Logistics is the founder HQ's fourth place, beside Today, Map and Work. It holds the housekeeping that keeps Threadflo running: which accounts exist, who owns each one, who else can sign in, where its login lives, what it costs and when it renews; other running costs; the names of the HQ's own settings; the Macs; people to call; documents (links, and since 25 December 2026 the files HQ stores, [hq-files.md](hq-files.md)); house rules.
 
-Design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `80 · Logistics` (node 158:102), `81 · Logistics · Add or edit an account` (159:102) and `82 · Logistics · Empty state` (159:382).
+**The page (v2, 25 December 2026; frame `113 · Logistics · v2`):** one column and one thing at a time, in four tabs. **Logins**: every account, who can sign in and where its login lives, with a tag only when something needs a look (a short list on a phone). Owner, 2FA and the rest are in the account's own panel. **Expenses**: one table of every subscription (`subscriptions`): what it costs, who pays and when it renews, the next to renew first, with the monthly total under it. **Setup**: the names of HQ's settings, the Macs and a link to Connections. **Company papers**: the people who keep the company running (accountant, bank, lawyer), documents and the house rules. These are not sales contacts: people the founders reach out to belong in HQ Sales when it is built. Above the tabs, one line says how many things need a look and opens to the list. A link that names a section (`#logistics-money`) opens its tab (`tabOf`). The filters over the accounts appear from thirteen accounts on.
+
+Earlier design: Figma page **13 · Threadflo HQ · One HQ (source of truth)**, frames `80 · Logistics` (node 158:102), `81 · Logistics · Add or edit an account` (159:102) and `82 · Logistics · Empty state` (159:382).
 
 ## Rules
 
@@ -56,9 +58,10 @@ Computed by HQ from its own runtime, `settingsStatus` in `lib/living-map/hq-logi
 | Notifications | `THREADFLO_HQ_PUSH_PUBLIC_KEY`, `THREADFLO_HQ_PUSH_PRIVATE_KEY`; optional `THREADFLO_HQ_PUSH_SUBJECT` |
 | Slack | `THREADFLO_HQ_SLACK_BOT_TOKEN`, `THREADFLO_HQ_SLACK_SIGNING_SECRET`, `THREADFLO_HQ_SLACK_CHANNEL_ID`, `THREADFLO_HQ_SLACK_TEAM_ID` |
 | Slack notes and AI | `THREADFLO_HQ_SLACK_FOUNDERS`; optional `THREADFLO_HQ_SLACK_MODEL`, `AI_GATEWAY_API_KEY`, `VERCEL_OIDC_TOKEN` (also counted when Vercel passes it as the `x-vercel-oidc-token` header) |
+| Files | `THREADFLO_HQ_FILES_URL`, `THREADFLO_HQ_FILES_KEY`; optional `THREADFLO_HQ_FILES_BUCKET` ([hq-files.md](hq-files.md)) |
 | ChatGPT | `THREADFLO_HQ_CHATGPT_CLIENT_ID`, `THREADFLO_HQ_CHATGPT_OWNER_ID`, `THREADFLO_HQ_CHATGPT_CALLBACK`; optional `THREADFLO_HQ_CHATGPT_READER`, `THREADFLO_HQ_CHATGPT_HOME` (reader deployment only) |
 
-Status: **Set** (present and well formed), **Missing** (required and absent, or present but malformed: "Not in the right shape"), **Optional, not set**. Sign-in, Database and Mac queue settings are required. A feature group's settings (Notifications, Slack, Slack notes, ChatGPT) become required once any of that group is set; Slack notes also once Slack is. A missing one says: "Add it in Vercel → threadflo-hq → Environment Variables with Preview ticked (not Production)." Optional settings nobody set are folded under "N optional settings not set".
+Status: **Set** (present and well formed), **Missing** (required and absent, or present but malformed: "Not in the right shape"), **Optional, not set**. Sign-in, Database and Mac queue settings are required. A feature group's settings (Notifications, Slack, Slack notes, Files, ChatGPT) become required once any of that group is set; Slack notes also once Slack is. A missing one says: "Add it in Vercel → threadflo-hq → Environment Variables with Preview ticked (not Production)." Optional settings nobody set are folded under "N optional settings not set".
 
 The other `THREADFLO_ENGINEERING_*` settings (state directory, Docker, images, delivery) belong to the local Mac tools, not to the hosted HQ, and are not listed.
 
@@ -72,7 +75,7 @@ Moved to [Connections](hq-connections.md). Logistics links there.
 
 ## Storage
 
-`supabase/hq/007_logistics.sql`, additive and safe to run again; 001–006 are unchanged. Tables in `threadflo_hq`: `logistics_accounts`, `logistics_costs`, `logistics_contacts`, `logistics_documents` (links only, `https`), `logistics_rules`. Each has `created_by`, `updated_by`, `updated_at`, `deleted_by`, `deleted_at`. Grants follow 004–006: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select, insert and update the editable columns only (never `id`, `created_by`, `created_at`) and cannot delete. Take a manual backup before applying (Supabase Free has no scheduled backups).
+`supabase/hq/007_logistics.sql`, additive and safe to run again; 001–006 are unchanged. Tables in `threadflo_hq`: `logistics_accounts`, `logistics_costs`, `logistics_contacts`, `logistics_documents` (links, `https`), `logistics_rules`. Documents are no longer links only: files HQ stores are in `threadflo_hq.files` (migration 018) and a private bucket, and appear in the same Documents list ([hq-files.md](hq-files.md)). 007 itself is unchanged. Each has `created_by`, `updated_by`, `updated_at`, `deleted_by`, `deleted_at`. Grants follow 004–006: RLS on, everything revoked from `public`, `anon`, `authenticated` and `service_role`; `threadflo_hq_writer` can select, insert and update the editable columns only (never `id`, `created_by`, `created_at`) and cannot delete. Take a manual backup before applying (Supabase Free has no scheduled backups).
 
 **Before 007 is applied** the page shows the empty state with "Logistics isn't set up on this HQ yet: its database is missing the Logistics tables (migration 007)", its buttons are disabled, and Keys & settings and Devices work. HQ checks `to_regclass` first, so no query fails and nothing reaches the database log. When the database cannot be reached at all, the same page says so and Keys & settings still show.
 
@@ -87,7 +90,7 @@ Field limits: service 80, what it's for 160, where the login lives 300, 2FA 60, 
 
 ## Page
 
-`?area=logistics` (`logisticsUrl` in `journey-model.ts`), briefcase icon, the fourth link in the top bar on every page. The page reads the API once when it opens and again on the workspace's 60-second refresh, like Work. Code: `app/internal/control-room/map/logistics.tsx` and `logistics.module.css`, on top of `overview.module.css` and `hq-work.module.css`.
+`?area=logistics` (`logisticsUrl` in `journey-model.ts`), briefcase icon, the fourth link in the top bar on every page. The page reads the API once when it opens and again on the workspace's 60-second refresh, like Work. Code: `app/internal/control-room/map/logistics.tsx`, `logistics-files.tsx` (Documents: links and stored files) and `logistics.module.css`, on top of `overview.module.css` and `hq-work.module.css`.
 
 Differences from the frames: no "Example data" tag (the page shows only real data); no AI Gateway credit line (HQ cannot read the balance without a Vercel token); no converted "about ₹22,400" total (no exchange rate); no "Set in Production by mistake" (HQ cannot see Production); the cost field is split into amount, currency, every and paid by; optional settings are folded away.
 

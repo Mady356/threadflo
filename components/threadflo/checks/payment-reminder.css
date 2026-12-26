@@ -1,0 +1,4 @@
+.tf-app .tf-check-reminder-due { margin: 0; }
+.tf-app .tf-check-message { width: 100%; box-sizing: border-box; margin: 4px 0 0; padding: 12px 14px; border: 1px solid var(--tf-border); border-radius: 14px; background: var(--tf-card); color: var(--tf-ink); font: 400 14px/20px var(--tf-font); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.tf-app textarea.tf-check-message { font-size: 16px; line-height: 22px; resize: vertical; }
+.tf-app .tf-check-content > p:empty { display: none; }

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { atlas } from "./atlas";
+import { asksCloud, cloudDevice, isCloudPlan } from "./hq-cloud-view";
 import { jobDelivery } from "./hq-delivery";
 import { forChat, shownWhole } from "./hq-chat-tools";
 import { readLoop } from "./hq-loop";
@@ -13,6 +14,7 @@ import { pictureNotice, pictureOf, pictureProblems, pictureWords, type PictureRe
 import { mentionsIn, slackPermalink, type MatchItem, type SlackConfig, type SlackInbound } from "./hq-slack";
 import { fallbackSummary, finishNote, helpText, insertNote, looksPrivate, notePacket, notesStored, parseHqCommand, readUnderstood, screenNoteText,
   type NoteItem, type NotesSend, type SlackFounders, type Understand } from "./hq-slack-notes";
+import { storeRequest } from "./hq-files-view";
 import { indiaToday } from "./hq-logistics";
 import { aboutTodos, readTodos, saveTodos, todosSaved } from "./hq-slack-todos";
 import { todosStored } from "./hq-todos";
@@ -50,8 +52,12 @@ export type PlansDeps = { config: SlackConfig; founders: SlackFounders; send: No
   /** The label of an HQ account. */
   label: (account: string | null) => string | null;
   tell: (notice: WorkerNotice | null) => void;
+  /** Whether this HQ can start cloud jobs (hq-cloud.ts). */
+  cloud?: boolean;
   /** Whether HQ may open a picture in Slack. Without it no picture starts a job. */
-  picture?: PictureReader["check"] };
+  picture?: PictureReader["check"];
+  /** Stores the files of a "store this" message and returns HQ's one reply (hq-files-slack.ts). Without it nothing is stored. */
+  files?: (input: { files: string[]; rest: string; founder: string; ts: string }) => Promise<{ text: string }> };
 /** What HQ's own notices need: no founder and no model. */
 export type ThreadDeps = Pick<PlansDeps, "config" | "send" | "label">;
 
@@ -161,7 +167,7 @@ const plain = (text: string) => ({ type: "plain_text", text });
  */
 export function planBlocks(plan: unknown, names: NoteItem[] = []): { whole: boolean; blocks: Json[]; text: string } {
   const known = readPlan(plan);
-  if (known?.kind !== "plan") return { whole: false, blocks: [section("The Mac made a plan in a form only HQ shows.")], text: "Plan ready" };
+  if (known?.kind !== "plan") return { whole: false, blocks: [section("This plan is in a form only HQ shows.")], text: "Plan ready" };
   let whole = true, length = 0;
   const all = (value: string) => {
     const shown = shownWhole(value);
@@ -201,7 +207,7 @@ function planMessage(deps: ThreadDeps, thread: Row, job: Job, names: NoteItem[] 
   const asking = job.waiting && !job.control && !job.approved;
   const status = job.control === "cancel" || job.state === "cancelled" ? "Cancelled." : job.control === "pause" || job.state === "paused" ? "Paused. Resume it in HQ."
     : asking ? whole ? "Press *Approve*, or reply in this thread with what to change." : "Part of this plan could not be shown here, so it can only be approved in HQ. You can still reply with what to change."
-      : job.state === "awaiting_plan_approval" ? "Approved by " + who + "." : job.state === "running" ? "Approved by " + who + ". Running." : job.state === "failed" ? "Stopped." : job.state === "stalled" ? "The Mac has gone quiet." : "Finished.";
+      : job.state === "awaiting_plan_approval" ? "Approved by " + who + "." : job.state === "running" ? "Approved by " + who + ". Running." : job.state === "failed" ? "Stopped." : job.state === "stalled" ? (isCloudPlan(job.plan) ? "The cloud session ran out of time." : "The Mac has gone quiet.") : "Finished.";
   const open = asking || (["awaiting_plan_approval", "running"].includes(job.state) && !job.control);
   const buttons = [...(asking && whole ? [button(actions.approve, "Approve", value, { style: "primary" })] : []), ...(open ? [stop] : [])];
   return { text: asking ? text : "Plan: " + status, blocks: [...(thread.revision ? [section("*Version " + (thread.revision + 1) + "*")] : []), ...blocks,
@@ -248,7 +254,7 @@ export async function threadNotice(db: Pool, notice: WorkerNotice, deps: ThreadD
     return "posted";
   }
   let text: string;
-  if (notice.kind === "confirm") text = "Approved by " + capital(deps.label(job.approved_by)) + ". " + escape(sizeLine(jobSize(job.plan)));
+  if (notice.kind === "confirm") text = "Approved by " + capital(deps.label(job.approved_by)) + ". " + (isCloudPlan(job.plan) ? "Claude starts building it in the cloud now." : escape(sizeLine(jobSize(job.plan))));
   else if (notice.kind === "failed") text = "This stopped: " + escape(reasonText(notice.reason)) + ". Nothing was changed in the app. " + (thread.revision < threadLimit.revisions ? "Reply with different words to try again, or open it: " : "") + link(deps, job.goal);
   else if (jobDelivery(job)?.state === "opened") {
     const posted = await deps.send("chat.postMessage", { channel: thread.channel, thread_ts: thread.root_ts, unfurl_links: false, unfurl_media: false, ...resultMessage(deps, thread, job, names) });
@@ -281,7 +287,8 @@ function resultMessage(deps: ThreadDeps, thread: Row, job: Job, names: NoteItem[
   const known = readPlan(job.plan), delivery = jobDelivery(job)!, ship = jobShip(job), current = thread.goal === job.goal;
   const tests = forChat(object(object(object(job.candidate)?.receipt)?.tests)?.summary, 240), checks = ship?.checks ? checkLines(ship.checks) : null;
   const pull = `<${escape(delivery.url ?? "")}|Pull request ${delivery.number}>`;
-  const status = ship ? shipText(ship, ship.by ? capital(deps.label(ship.by)) : null) : { label: "Ready to review", text: "Nothing is merged. Press *Check for merging* and the Mac checks it against main first. If nothing happens, the app on the Mac is too old: run install.sh there." };
+  const cloud = isCloudPlan(job.plan);
+  const status = cloud ? { label: "Ready for a founder to review", text: "Nothing is merged, and no second agent reviewed it. Read it on GitHub, press *Ready for review* there and then *Merge*. To change it, ask in its Claude session, which is linked in HQ." } : ship ? shipText(ship, ship.by ? capital(deps.label(ship.by)) : null) : { label: "Ready to review", text: "Nothing is merged. Press *Check for merging* and the Mac checks it against main first. If nothing happens, the app on the Mac is too old: run install.sh there." };
   const changed = known?.kind === "plan" ? known.tasks.slice(0, 8).map(task => `• *${escape(nameOf(task.component, names))}*: ${escape(forChat(task.instructions, 220))}\n   ${escape(clip(task.files.join(", "), 200))}`) : [];
   const list = (rows: string[]) => rows.map(row => "• " + escape(row) + ".").join("\n");
   const value = JSON.stringify({ g: job.goal, n: delivery.number, h: ship?.head ?? null, m: ship?.checks?.main ?? null });
@@ -320,7 +327,7 @@ export async function threadShip(db: Pool, goal: string, deps: ThreadDeps, names
 }
 
 const startedText = (deps: ThreadDeps, ts: string, job: Job) => change(deps, ts, "Approved by " + capital(deps.label(job.approved_by)) + ". " +
-  (job.automatic ? "The Mac judged it a small job and started it without a click." : "Someone confirmed it on the Mac, and it is running.") + " The result will be posted here.");
+  (isCloudPlan(job.plan) ? "Claude is building it in the cloud. No Mac is needed." : job.automatic ? "The Mac judged it a small job and started it without a click." : "Someone confirmed it on the Mac, and it is running.") + " The result will be posted here.");
 /** The job started on a Mac: the "approved" message says so, once for each job. No new message. */
 export async function threadStarted(db: Pool, goal: string, deps: ThreadDeps, names: NoteItem[] = []) {
   if (!(await threadsStored(db))) return false;
@@ -341,10 +348,12 @@ export async function threadStarted(db: Pool, goal: string, deps: ThreadDeps, na
 async function macs(db: Pool) {
   const { rows: [row] } = await db.query<{ online: boolean; busy: boolean }>(`SELECT
     EXISTS (SELECT 1 FROM threadflo_hq.worker_devices WHERE revoked_at IS NULL AND last_seen_at > clock_timestamp() - interval '3 minutes') AS online,
-    EXISTS (SELECT 1 FROM threadflo_hq.worker_jobs WHERE state='running') AS busy`);
+    EXISTS (SELECT 1 FROM threadflo_hq.worker_jobs WHERE state='running' AND worker<>$1) AS busy`, [cloudDevice]);
   return !row.online ? "No Mac with the HQ app is on right now. The plan comes as soon as one is." : row.busy ? "A Mac writes the plan when its current job is done. It will appear here."
     : "A Mac is writing the plan. It will appear here in a few minutes.";
 }
+
+const cloudPlans = "Claude reads the code in the cloud and writes the plan, with no Mac. It will appear here in a few minutes.";
 
 /** What HQ tells the planner of this task. `context` null: the founder left it out. Undefined: HQ found nothing. */
 async function contextFor(db: Pool, row: Row | null, component: string, account: string, more = "") {
@@ -361,8 +370,16 @@ const tellPrivate = (deps: PlansDeps, label: string, root: string, count: number
   return count && user ? whisper(deps, user, root, privateLine(count)) : null;
 };
 
+/** Whether these words, or the version before them, ask for the cloud. Refused in words when this HQ cannot do it. */
+function cloudFor(texts: string[], before: boolean, picture: string | null, deps: Pick<PlansDeps, "cloud">) {
+  const cloud = asksCloud(texts) ?? before;
+  if (cloud && !deps.cloud) throw new WorkerError("cloud_unset");
+  if (cloud && picture) throw new WorkerError("cloud_no_picture");
+  return cloud;
+}
+
 /** Queues the thread's task for one map item, once. Another press, or "Queue this job" in HQ, finds it already queued. */
-async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, deps: PlansDeps): Promise<{ goal: string; told: string; privateLeftOut: number; picture: boolean } | "already"> {
+async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, deps: PlansDeps): Promise<{ goal: string; cloud: boolean; told: string; privateLeftOut: number; picture: boolean } | "already"> {
   // Read before the lock. The words may gain a change in between; the context is only background.
   const draft = await byRoot(db, thread.channel, thread.root_ts);
   const { context, details, privateLeftOut } = await contextFor(db, draft, component, account);
@@ -372,12 +389,12 @@ async function queueTask(db: Pool, thread: Pick<Row, "channel" | "root_ts">, acc
     if (row.goal) return "already";
     const objective = composeObjective(row);
     if (!objective) throw new WorkerError("task_too_long", 400);
-    const goal = randomUUID();
+    const goal = randomUUID(), cloud = cloudFor([row.task, ...row.changes.map(item => item.text)], false, pictureOf(row.changes), deps);
     await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, null,
-      { ...(context !== undefined && { context }), details, picture: pictureOf(row.changes) }));
+      { ...(context !== undefined && { context }), details, picture: pictureOf(row.changes), cloud }));
     await client.query(`UPDATE threadflo_hq.slack_notes SET queued_goal=$2, component=$3, confidence='high', queued_by=$4, queued_at=clock_timestamp(), updated_at=clock_timestamp(),
       understood=CASE WHEN understood='pending' THEN 'fallback' ELSE understood END WHERE id=$1`, [row.note, goal, component, account]);
-    return { goal, told: context ? contextCount(context) : "", privateLeftOut, picture: pictureOf(row.changes) !== null };
+    return { goal, cloud, told: context ? contextCount(context) : "", privateLeftOut, picture: pictureOf(row.changes) !== null };
   });
 }
 
@@ -422,9 +439,9 @@ async function begin(db: Pool, { note, root, text, label, account, picture }: { 
 async function started(db: Pool, thread: Pick<Row, "channel" | "root_ts">, account: string, component: string, label: string, deps: PlansDeps) {
   const goal = await queueTask(db, thread, account, component, deps);
   if (goal === "already") return goal;
-  const { told, privateLeftOut, picture } = goal;
+  const { told, privateLeftOut, picture, cloud } = goal;
   const name = deps.items.find(item => item.id === component)?.name ?? component;
-  await say(deps, thread.root_ts, `On it, ${capital(label)}. Filed under *${escape(name)}*. ${await macs(db)}${picture ? " " + pictureNotice : ""}${toldLine(told)} ${link(deps, goal.goal)}`);
+  await say(deps, thread.root_ts, `On it, ${capital(label)}. Filed under *${escape(name)}*. ${cloud ? cloudPlans : await macs(db)}${picture ? " " + pictureNotice : ""}${toldLine(told)} ${link(deps, goal.goal)}`);
   await tellPrivate(deps, label, thread.root_ts, privateLeftOut);
   return goal.goal;
 }
@@ -473,10 +490,23 @@ export async function heardMessage(db: Pool, event: Message, deps: PlansDeps) {
     return "private";
   }
   try {
+    // "@HQ store …" with files keeps them and starts nothing. Any other words are a task, as before.
+    const keep = named && event.fileIds?.length ? storeRequest(text) : null;
+    if (keep) return await keepFiles(event, root, keep.rest, label, deps);
     if (event.picture && "problem" in event.picture) { await say(deps, root, pictureProblems.picture_unsupported); return "picture_refused"; }
     if (thread) return await reply(db, thread, event, text, label, deps);
     return await newTask(db, event, root, text, label, deps);
   } catch (error) { await tellError(deps, root, error); return "refused"; }
+}
+
+/** A founder's files, stored in HQ's file storage (docs/architecture/hq-files.md). One reply, whatever happened. */
+async function keepFiles(event: Message, root: string, rest: string, label: string, deps: PlansDeps) {
+  const account = deps.account(label);
+  if (!account) { await say(deps, root, "HQ doesn’t know which HQ account is yours, so it can’t store files for you from Slack. Ask for THREADFLO_HQ_FOUNDER_LABELS to be set. Nothing was stored."); return "refused"; }
+  if (!deps.files) { await say(deps, root, "File storage isn’t set up on this HQ yet. Nothing was stored."); return "files_unset"; }
+  const { text } = await deps.files({ files: event.fileIds ?? [], rest, founder: account, ts: event.ts });
+  await say(deps, root, text);
+  return "files";
 }
 
 const pictureIn = (event: Message) => event.picture && "file" in event.picture ? event.picture.file : undefined;
@@ -505,6 +535,7 @@ async function newTask(db: Pool, event: Message, root: string, text: string, lab
   if (!words || /^help\W*$/i.test(words) || shortReply(words)) { await say(deps, root, helpText); return "help"; }
   if (!(await notesStored(db))) { await say(deps, root, "HQ isn’t set up for notes yet: its database is missing the notes table (migration 006)."); return "unstored"; }
   if (kind === "job" && words.length > threadLimit.task) { await say(deps, root, long(threadLimit.task, words.length)); return "long"; }
+  if (kind === "job") cloudFor([words], false, picture ?? null, deps);
   if (picture && kind === "job" && await pictureRefused(deps, root, picture)) return "picture_refused";
   const screened = screenNoteText(words);
   const saved = await insertNote(db, { key: "cmd:" + event.eventId, kind, source: "command", channel: event.channel, ts: event.ts, threadTs: event.threadTs, author: event.user, authorLabel: label,
@@ -637,23 +668,23 @@ async function revise(db: Pool, before: Row, account: string, asked: Change, dep
     changes = [...changes, asked];
     const objective = composeObjective({ task, changes, applied, outline });
     if (!objective) throw new WorkerError("task_too_long", 400);
-    const goal = randomUUID(), loop = readLoop(old.packet.loop);
+    const goal = randomUUID(), cloud = cloudFor([asked.text], old.packet.runner === "cloud", pictureOf(changes), deps), loop = cloud ? null : readLoop(old.packet.loop);
     const pinned = object(object(old.packet.knowledge)?.pinned)?.components;
     const component = row.component ?? (Array.isArray(pinned) ? String(pinned[0]) : "");
     await queueJob(client, account, goal, notePacket(goal, row.note, objective, component, { repository: deps.pin.repository, baseline: deps.pin.baseline ?? "" }, loop,
       // Left out once, by a word here or by the tick box in HQ, it stays left out for this task.
-      { ...(old.packet.context === null ? { context: null } : known.context !== undefined && { context: known.context, details: known.details }), picture: pictureOf(changes) }));
+      { ...(old.packet.context === null ? { context: null } : known.context !== undefined && { context: known.context, details: known.details }), picture: pictureOf(changes), cloud }));
     await client.query("UPDATE threadflo_hq.slack_notes SET queued_goal=$2, queued_by=$3, queued_at=clock_timestamp(), updated_at=clock_timestamp() WHERE id=$1", [row.note, goal, account]);
     await client.query(`UPDATE threadflo_hq.slack_threads SET task=$2, changes=$3, applied=$4, outline=$5, revision=revision+1, plan_ts=NULL, plan_goal=NULL, plan_sha256=NULL, status_ts=NULL,
       updated_at=clock_timestamp() WHERE note=$1`, [row.note, task, JSON.stringify(changes), applied, outline]);
-    return { kind: "revised" as const, goal, version: row.revision + 2, left: threadLimit.revisions - row.revision - 1, old: [row.plan_ts, row.status_ts], was: row.goal, built: old.built, leftOut: old.packet.context === null };
+    return { kind: "revised" as const, goal, cloud, version: row.revision + 2, left: threadLimit.revisions - row.revision - 1, old: [row.plan_ts, row.status_ts], was: row.goal, built: old.built, leftOut: old.packet.context === null };
   });
   if (done.kind === "noted") await say(deps, root_ts, "Added. Pick the part of the app above and HQ starts.");
   else if (done.kind === "limit") await say(deps, root_ts, `This plan was already changed ${threadLimit.revisions} times. Approve or cancel it, or start a new task that says everything at once.`);
   else {
     if (done.built) await refreshResult(db, done.was, deps, deps.items);
     else for (const ts of done.old) if (ts) await change(deps, ts, replaced);
-    await say(deps, root_ts, `Got it, ${capital(asked.by)}. ${done.built ? `Pull request ${done.built} can no longer be merged from here. It is closed when the new version has its own.` : "The earlier plan is cancelled."} Version ${done.version}: ${await macs(db)}` + (done.left ? "" : " This was the last change HQ takes for this task.") + (asked.picture ? " " + pictureNotice : "") + " " + link(deps, done.goal));
+    await say(deps, root_ts, `Got it, ${capital(asked.by)}. ${done.built ? `Pull request ${done.built} can no longer be merged from here. It is closed when the new version has its own.` : "The earlier plan is cancelled."} Version ${done.version}: ${done.cloud ? cloudPlans : await macs(db)}` + (done.left ? "" : " This was the last change HQ takes for this task.") + (asked.picture ? " " + pictureNotice : "") + " " + link(deps, done.goal));
     if (!done.leftOut) await tellPrivate(deps, asked.by, root_ts, known.privateLeftOut);
   }
   return done.kind;

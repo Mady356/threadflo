@@ -10,13 +10,15 @@ type Status = { configured: boolean; connection?: Connection | null };
 const PROVIDERS = {
   shopify: {
     name: "Shopify", connectNode: "3051:145", connectedNode: "3051:188", action: "Continue to Shopify", account: "Store",
-    reads: [["Products", "Designs, colourways, prices"], ["Orders", "Orders and returns"], ["Stock", "Quantity by location"]],
-    notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
+    // Exactly what lib/integrations/providers/shopify.ts reads today (SHOP_QUERY). Change this list only when that query changes.
+    reads: [["Store", "Name and currency"], ["Products", "How many there are"], ["Locations", "How many there are"]],
+    notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. Shopify\u2019s page will list products, orders, stock and locations; today Threadflo reads only what is listed above. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
     stops: "Threadflo removes its access in Shopify and stops reading your store. What was already read stays in Threadflo. Your Shopify store is not changed.",
   },
   razorpay: {
     name: "Razorpay", connectNode: "3051:243", connectedNode: undefined, action: "Continue to Razorpay", account: "Account",
-    reads: [["Payments", "Amount, method, status"], ["Settlements", "Bank payouts and fees"], ["Refunds", "Refunds and disputes"]],
+    // Exactly what lib/integrations/providers/razorpay.ts reads today (check()).
+    reads: [["Payments", "Date of the latest one"], ["Settlements", "Date of the latest one"]],
     notice: ["No money can be moved", "Threadflo asks Razorpay for read access only. It cannot take payments, refund or change settings."],
     stops: "Threadflo removes its access in Razorpay and stops reading your payments. What was already read stays in Threadflo. Your Razorpay account is not changed.",
   },
@@ -39,7 +41,7 @@ const ERRORS: Record<string, string> = {
  * Razorpay: connect (Figma 3051:243) and the same connected pattern.
  * Both are read-only. The owner signs in on the provider's own page.
  */
-export function ProviderConnect({ provider, variantReview = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean }) {
+export function ProviderConnect({ provider, variantReview = false, onlineAgent = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean; onlineAgent?: boolean }) {
   const p = PROVIDERS[provider];
   const params = useSearchParams();
   const [status, setStatus] = useState<Status | null>(null);
@@ -99,9 +101,10 @@ export function ProviderConnect({ provider, variantReview = false }: { provider:
       <Value label={p.account} value={connection.accountName && connection.accountName !== connection.accountId ? `${connection.accountName} · ${connection.accountId}` : connection.accountId} />
       <Value label="Access" value="Read only" />
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
-      {provider === "shopify" && variantReview ? <>
+      {provider === "shopify" && (variantReview || onlineAgent) ? <>
         <Heading>Next</Heading>
-        <NavRow title="Match products to items" href="/more/integrations/shopify-variants" />
+        {variantReview ? <NavRow title="Match products to items" href="/more/integrations/shopify-variants" /> : null}
+        {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
       <Heading>Manage</Heading>
       <Button loading={busy} onClick={() => void read()}>Read again now</Button>
@@ -128,6 +131,7 @@ export function ProviderConnect({ provider, variantReview = false }: { provider:
     ) : null}
     <Heading>Threadflo will read</Heading>
     {p.reads.map(([label, value]) => <Value key={label} label={label} value={value} />)}
+    {provider === "shopify" && onlineAgent ? <Value label="Orders, once you turn on the online agent" value="Only pieces sold from its chat. No customer details" /> : null}
     <Notice title={p.notice[0]}>{p.notice[1]}</Notice>
   </>);
 }

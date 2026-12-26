@@ -3,16 +3,17 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-acces
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queuedLoop, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
-import { announce, changeDeps, redrawPlan, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { announce, changeDeps, kickCloud, redrawPlan, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { changeResult } from "@/lib/living-map/hq-slack-plans";
 import { partGoals, queuePart } from "@/lib/living-map/hq-parts";
 import { queueSteward, stewardGoals } from "@/lib/living-map/hq-steward";
+import { cloudConfig } from "@/lib/living-map/hq-cloud-config";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
 import { chatJobActions } from "@/lib/living-map/hq-chat-oauth";
-import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
+import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNewJob, queueNoteJob, retryJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
 import { gmailConnection } from "@/lib/hq-mail/store";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
@@ -65,17 +66,22 @@ export async function GET(req: NextRequest) {
     const shared = (job: { kind: string }) => job.kind === "assess" || job.kind === "steward" || job.kind === "note" || job.kind === "part";
     const allowed = new Set([...overview.jobs.filter(shared).map(job => job.goal),
       ...await readable(founder.id, overview.jobs.filter(job => !shared(job)).map(job => job.goal))]);
+    // A cloud job that is due was missed when its request ended early. Looking at HQ starts it.
+    if (overview.jobs.some(job => job.cloud && !job.control && (job.state === "queued" || (job.parked && job.planSha256 && job.planSha256 === job.approvedPlanSha256)))) kickCloud(db);
     // Never fails the page.
     const chatActions = goal && allowed.has(goal) && /^[0-9a-f-]{36}$/.test(goal) ? await chatJobActions(db, goal).catch(() => []) : [];
     // Progress and token events only for jobs this founder can read, like the jobs themselves.
     const mine = activity && { progress: activity.progress.filter(row => allowed.has(row.goal)), builders: activity.builders.filter(row => allowed.has(row.goal)),
       exhausted: activity.exhausted.filter(row => allowed.has(row.goal)) };
     return workerReply({ devices: overview.devices, jobs: overview.jobs.filter(job => allowed.has(job.goal)),
-      events: goal && allowed.has(goal) ? overview.events : [], verdicts: overview.verdicts, notifications,
+      events: goal && allowed.has(goal) ? overview.events : [], cloud: Boolean(cloudConfig()), verdicts: overview.verdicts, notifications,
       slack: goal && !allowed.has(goal) ? { ...slack, messages: [] } : slack, notes,
       ...(chatActions.length && { chatActions }), ...(mine && { activity: mine }), ...(todos && { todos }), ...(logistics && { logistics }), ...(whatsapp && { whatsapp }), ...(connections && { connections }) });
   } catch (error) { return workerFailure(error); }
 }
+
+const noteFailure = (error: unknown) => error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
+  : error.code === "unknown_note" ? 404 : 409) : error;
 
 export async function POST(req: NextRequest) {
   const founder = await requireEngineeringFounder();
@@ -114,6 +120,14 @@ export async function POST(req: NextRequest) {
         throw error instanceof SlackError ? new WorkerError(error.code, error.code === "invalid_command" ? 400 : error.code === "unknown_message" ? 404 : 409) : error;
       }
     }
+    // A founder writes a job in HQ itself. It goes through the normal queue: planned first, and nothing is built before its plan is approved.
+    if (body.action === "job_new") {
+      try {
+        const queued = await queueNewJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components: new Set(componentRegistry().components.map(item => item.id)) });
+        kickCloud(db);
+        return workerReply(queued);
+      } catch (error) { throw noteFailure(error); }
+    }
     // A founder edits, files, closes, deletes or queues a note sent from Slack or a chat. Nothing is sent to either. Queueing goes
     // through the normal queue as a prose goal for one item: the Mac plans it, and its approval and the Mac's go-ahead still apply.
     if (["note_edit", "note_delete", "note_queue"].includes(String(body.action))) {
@@ -123,11 +137,10 @@ export async function POST(req: NextRequest) {
       try {
         if (body.action === "note_edit") return workerReply(await editNote(db, founder.id, body, { components, founders: founderLabels() }));
         if (body.action === "note_delete") return workerReply(await deleteNote(db, founder.id, body.id));
-        return workerReply(await queueNoteJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components }));
-      } catch (error) {
-        throw error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
-          : error.code === "unknown_note" ? 404 : 409) : error;
-      }
+        const queued = await queueNoteJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components });
+        kickCloud(db);
+        return workerReply(queued);
+      } catch (error) { throw noteFailure(error); }
     }
     // Today's to-do lists: any founder adds, changes or deletes any to-do on either list. Every text is screened for
     // secrets. A change made on an older copy is refused, so one founder never silently overwrites the other.
@@ -180,6 +193,14 @@ export async function POST(req: NextRequest) {
     if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length && !(await partGoals(db, [goal])).length &&
         !(await noteGoals(db, [goal])).length) {
       throw new WorkerError("unknown_goal", 404);
+    }
+    // A stopped job is started again as a new one, by any founder who can read it.
+    if (body.action === "job_retry") {
+      try {
+        const queued = await retryJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components: new Set(componentRegistry().components.map(item => item.id)) });
+        kickCloud(db);
+        return workerReply(queued);
+      } catch (error) { throw noteFailure(error); }
     }
     if (body.action === "change_pull_request") {
       const label = founderLabelFor(founderLabels(), { id: founder.id, email: founder.email });

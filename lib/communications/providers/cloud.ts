@@ -117,7 +117,7 @@ export function parseCloudWebhook(body: any): InboundEvent[] {
           : type === "interactive" && (m.interactive?.button_reply || m.interactive?.list_reply)
             ? { type: "interactive", replyId: str((m.interactive.button_reply || m.interactive.list_reply).id, 200) || "", title: str((m.interactive.button_reply || m.interactive.list_reply).title, 200) || "" }
           : type === "button" ? { type: "button", payload: str(m.button?.payload, 200) || "", text: str(m.button?.text, 200) || "" }
-          : ["image", "audio", "video", "document", "sticker"].includes(type) ? { type: "media", mediaType: type, caption: str(m[type]?.caption, 1000) }
+          : ["image", "audio", "video", "document", "sticker"].includes(type) ? { type: "media", mediaType: type, caption: str(m[type]?.caption, 1000), mediaId: str(m[type]?.id, 64), fileName: str(m[type]?.filename, 200) }
           : { type: "unsupported", providerType: type.slice(0, 40) || "unknown" };
         events.push({
           kind: "message",

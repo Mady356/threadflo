@@ -81,3 +81,27 @@
 @media (pointer: coarse) {
   .links a, .surface .section button, .more, .next .action { min-height: 44px; }
 }
+
+/* Work v2 (Figma page 13, frame 112). The page itself uses Today's styles; these are its own few. */
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; margin-top: 6px; white-space: nowrap; }
+.compose { margin-top: 24px; padding: 18px 20px 20px; border: 1px solid var(--hq-rule); border-radius: 14px; max-width: 720px; }
+.compose h2 { font-size: 15px; line-height: 22px; font-weight: 700; }
+.compose > p { margin: 2px 0 12px; }
+.stoppedRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border-bottom: 1px solid var(--hq-rule); }
+.stoppedRow.stoppedRow > a { border-bottom: 0; }
+.rowActions { display: flex; gap: 8px; }
+.rowActions button { min-height: 32px; padding: 0 10px; font-size: 12px; }
+details.more { display: block; margin-top: 28px; padding: 18px 0 0; border: 0; border-top: 1px solid var(--hq-rule); border-radius: 0; background: none; }
+details.more > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  list-style: none; cursor: pointer; color: var(--hq-ink); font-size: 15px; line-height: 22px; font-weight: 700;
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary svg { width: 16px; height: 16px; color: var(--hq-muted); }
+.more[open] > summary svg { transform: rotate(180deg); }
+details.more > summary small { margin: 0 auto 0 4px; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 500; }
+details.more h2 { color: var(--hq-ink); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-top: 16px; align-items: start; }
+@media (max-width: 735px) {
+  .stoppedRow { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 12px; }
+}

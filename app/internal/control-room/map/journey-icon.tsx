@@ -12,6 +12,7 @@ import {
   ArrowRight, Briefcase, Calendar, Check, ExternalLink, GitPullRequest, Hash, IndianRupee, KeyRound, Laptop, Link, Lock, Pencil, Plus,
   SlidersHorizontal, Trash2, TriangleAlert, User, X,
   CircleCheck, Eye, Flag, GripVertical, Play, Settings,
+  Mail, Sparkles,
 } from "lucide-react";
 
 const icons: Record<string, LucideIcon> = {
@@ -44,6 +45,8 @@ const icons: Record<string, LucideIcon> = {
   "sliders-horizontal": SlidersHorizontal, "trash-2": Trash2, "triangle-alert": TriangleAlert, "user": User, "x": X,
   // Today v2 (Figma page 13, frames 92–96).
   "circle-check": CircleCheck, "eye": Eye, "flag": Flag, "grip-vertical": GripVertical, "play": Play, "settings": Settings,
+  // Sales (Figma page 13, frames 116–118).
+  "mail": Mail, "sparkles": Sparkles,
 };
 
 export function Glyph({ name }: { name: string }) {

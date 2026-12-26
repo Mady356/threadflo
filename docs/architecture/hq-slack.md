@@ -39,7 +39,7 @@ Slack sends every message in the channel to `POST https://hq.threadflo.in/api/in
 1. Exists only on the hosted HQ host (`THREADFLO_ENGINEERING_ORIGIN`) and only when all four settings below are present; elsewhere it answers 404. The middleware lets this one path through without a founder session, by POST, on the HQ host only.
 2. Verifies Slack's signature before reading the body: HMAC-SHA256 of `v0:{X-Slack-Request-Timestamp}:{raw body}` with the signing secret, compared in constant time with `X-Slack-Signature`. A request whose timestamp is more than five minutes away is refused (401), so a recorded request cannot be replayed later. Bodies over 64 KiB are refused.
 3. Answers Slack's `url_verification` challenge.
-4. Keeps only `event_callback` → `message` events for the configured workspace (`team_id`) and the configured channel, `channel_type` `channel`, written by a person: no `bot_id`, `bot_profile`, `app_id` or `bot_message`, so HQ's own posts are never read back. A message with files is kept as text with "Had files"; HQ never fetches the files. A `message_changed` event that carries Slack's `edited` mark (a person's edit, not a reply count or link preview) replaces the words of a message HQ already has ("edited"); where it is filed does not change. Joins, topic changes, deletions, thread broadcasts, reactions, direct messages, other channels and other workspaces are ignored.
+4. Keeps only `event_callback` → `message` events for the configured workspace (`team_id`) and the configured channel, `channel_type` `channel`, written by a person: no `bot_id`, `bot_profile`, `app_id` or `bot_message`, so HQ's own posts are never read back. A message with files is kept as text with "Had files"; HQ fetches a file only when a founder gives it one on purpose: a picture for a job ("Pictures"), or files it is told to store ("Storing files"). A `message_changed` event that carries Slack's `edited` mark (a person's edit, not a reply count or link preview) replaces the words of a message HQ already has ("edited"); where it is filed does not change. Joins, topic changes, deletions, thread broadcasts, reactions, direct messages, other channels and other workspaces are ignored.
 5. Is idempotent: the event id is recorded in `slack_events` in the same transaction as the message, so a retry from Slack (it retries when it thinks it missed an answer) changes nothing. The message's `(channel, ts)` is unique as well.
 6. Answers within Slack's three seconds: one short transaction (2 s statement timeout). The author's display name is fetched afterwards with `users.info`, once per person, and kept on their messages.
 
@@ -142,6 +142,10 @@ Two changes at the same moment are taken one after the other and both count. An 
 
 **Setup.** Run `supabase/hq/012_slack_threads.sql` (after 006; additive, can be run again). **No new Slack scope, event or setting**: mentions already arrive as `message.channels` events, Slack names HQ's own user in each signed event, and `chat.update` and `chat.postEphemeral` are covered by `chat:write`. The two Vercel settings above must both be present, in **Preview**. Until 012 is applied, or for a founder without an account in `THREADFLO_HQ_FOUNDER_LABELS`, a mention or `/hq job` saves a draft as before.
 
+### In the cloud
+
+`@Threadflo HQ cloud: <what to do>` has Claude plan and build the job in a cloud session, with no Mac. Before approval, "build it in the cloud" and "run it on a Mac" switch it. No pictures. See [hq-cloud.md](hq-cloud.md).
+
 ### Pictures
 
 Post a screenshot in the channel and mention HQ, with or without words ("this button is cut off"), or reply with one in a task's thread. HQ starts a job as it does for words; if no map item is clear it shows the item menu. A reply with a picture is a change: the newest picture is the one used. One picture for each message.
@@ -156,6 +160,10 @@ Post a screenshot in the channel and mention HQ, with or without words ("this bu
 **Known limits.** HQ handles a message after answering Slack. If the server stops in those seconds the task is lost and the founder sees no reply: write it again. A plan message Slack did not accept is not posted again; the plan is in HQ. Editing a message in Slack changes nothing in HQ. A loop ("keep going until it works") can be chosen only in HQ or a chat; a change keeps the one a task has.
 
 Code: `lib/living-map/hq-slack-plans.ts`. Tests: `scripts/hq-slack-plans-tests.ts` (offline) and `scripts/hq-slack-plans-db-tests.ts` (real Postgres): who may start, change and approve; the menu; retries; wrong fingerprints, stale and forged presses; held-back plans; changes during approval, during planning and by two founders at once; the five-change limit; start, result, pull request and failure.
+
+### Storing files
+
+Since 25 December 2026 HQ stores files ([hq-files.md](hq-files.md)). Post one or more files in the channel, mention HQ and start with **store** or **save** ("@Threadflo HQ store Meera Textiles bill for November"). HQ puts them in its private file storage under a category, starts no task, and replies once in the thread with what it stored and a link to Documents in HQ, or with why a file was not stored. At most 10 files a message and 50 MB a file. A message that mentions HQ with a file and any other first word is a task, exactly as before, and a picture given for a job is still never kept. It uses the same `files:read` scope and the same two Slack addresses as "Pictures".
 
 ### Answers to Slack
 
@@ -173,7 +181,7 @@ Code: `lib/living-map/hq-slack-plans.ts`. Tests: `scripts/hq-slack-plans-tests.t
 
 - Stored per message: Slack user id and display name, text (at most 4,000 characters, control characters removed), timestamps (message, thread), permalink, whether it had files, where it is filed and by whom.
 - Text that looks like a file path, a key or a token (`containsPrivateMaterial`) is **withheld**: no text is stored, and HQ shows "Withheld: it looked like it held a file path or a key. Read it in Slack."
-- Files are not kept. The one HQ opens is a picture a founder gave it for a job ("Pictures"). No attachments, reactions, channel history or member lists are fetched. HQ hears only messages written after the app joined the channel.
+- Files are not kept, with one exception a founder asks for: files posted with "@HQ store …" go to HQ's private file storage ([hq-files.md](hq-files.md)). The other file HQ opens is a picture a founder gave it for a job ("Pictures"), which is passed on and never kept. No attachments, reactions, channel history or member lists are fetched. HQ hears only messages written after the app joined the channel.
 - The channel must be **public** in the workspace (HQ subscribes to `message.channels` only). Anyone in the Slack workspace can read a public channel, and every post there is seen by everyone in it. Keep merchant data out of the channel.
 - **Retention.** Messages stay in the HQ database until a founder deletes them; the app's database login cannot delete them. A message deleted in Slack stays in HQ (deletions are ignored). Suggested practice: delete messages older than 90 days by hand in the Supabase SQL editor of the HQ project:
 
@@ -204,9 +212,9 @@ Keep the token and the secret out of chat, logs and git. HQ never logs them.
 - `users:read` — `users.info`, to show the author's display name instead of a user id.
 
 - `commands` — the `/hq` slash command.
-- `files:read` — `files.info` and the download of a picture a founder gives HQ. Needed only for "Pictures".
+- `files:read` — `files.info` and the download of a picture a founder gives HQ, or of a file a founder tells HQ to store. Needed only for "Pictures" and "Storing files".
 
-HQ calls `files.info` for a picture, and these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", for tasks also `chat.update` (HQ's own messages) and `chat.postEphemeral` (covered by `chat:write`), and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
+HQ calls `files.info` for a picture or a file to store, and these Web API methods: `chat.postMessage` (to the configured channel only) and `users.info` for notices and "From Slack", for tasks also `chat.update` (HQ's own messages) and `chat.postEphemeral` (covered by `chat:write`), and for notes `views.open` (the form; needs no scope), `conversations.replies` (the chosen message's thread, covered by `channels:history`) and `chat.postMessage`. No `conversations.info`, so no `channels:read`.
 
 **Notes need two more settings**, same project, **Preview** environment:
 
@@ -293,4 +301,4 @@ The app above is live. To add **Send to HQ** and `/hq`:
 
 ## Not built
 
-Reading a private channel or direct messages; files other than a picture for a job; reactions; honouring deletions from Slack; re-filing a message when it is edited; understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.
+Reading a private channel or direct messages; files other than a picture for a job or files a founder tells HQ to store; reactions; honouring deletions from Slack; re-filing a message when it is edited; understanding ordinary messages; agents reading these messages as context; threads longer than one page (200 messages) of `conversations.replies`: only the first page is read.

@@ -1,12 +1,15 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { atlas } from "./atlas";
+import { cloudConfig } from "./hq-cloud-config";
 import { componentRegistry } from "./component-workspace-server";
 import { slackConfig, type MatchItem, type SlackConfig } from "./hq-slack";
 import { gatewayModel, gatewayToken, gatewayUnderstand, notesApi, notesBodyLimit, slackFounders, type NoteItem, type NotesOptions, type SlackFounders,
   type SlackAnswer } from "./hq-slack-notes";
 import { pictureReader } from "./hq-picture";
+import { filesConfig, filesMissing, filesStorage } from "./hq-files-storage";
+import { slackFileReader, storeSlackFiles } from "./hq-files-slack";
 import { commandTask, pressed, type PlansDeps } from "./hq-slack-plans";
-import { announce, founderAccount, founderOf, workerDatabase, workerReply } from "./hq-worker-http";
+import { announce, founderAccount, founderOf, kickCloud, workerDatabase, workerReply } from "./hq-worker-http";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 import type { Pool } from "pg";
 
@@ -18,10 +21,11 @@ export const matchItems = (): MatchItem[] => componentRegistry().components.map(
 
 /** What tasks in Slack threads need from this request: the founders and their HQ accounts, the model, the deployed commit. */
 export function plansDeps(db: Pool, config: SlackConfig, founders: SlackFounders, oidc: string | null): PlansDeps {
-  const items = noteItems(), token = gatewayToken(process.env, oidc);
-  return { config, founders, items, match: matchItems(), send: notesApi(config), pin: { repository, baseline: componentRegistry().revision },
+  const items = noteItems(), token = gatewayToken(process.env, oidc), bucket = filesConfig();
+  return { config, founders, items, match: matchItems(), send: notesApi(config),
+    files: input => storeSlackFiles(db, input, { config, storage: bucket && filesStorage(bucket), missing: filesMissing(), read: slackFileReader(config), match: matchItems() }), pin: { repository, baseline: componentRegistry().revision },
     understand: token ? gatewayUnderstand({ token, model: gatewayModel(), items, founders: [...founders.values()], today: new Date().toISOString().slice(0, 10) }) : null,
-    account: founderAccount, label: founderOf, tell: notice => announce(db, notice), picture: pictureReader(config).check };
+    account: founderAccount, label: founderOf, tell: notice => announce(db, notice), cloud: Boolean(cloudConfig()), picture: pictureReader(config).check };
 }
 
 type Answer = (db: Pool, config: SlackConfig, raw: string, headers: { timestamp: string | null; signature: string | null }, options: NotesOptions) => Promise<SlackAnswer>;
@@ -48,7 +52,7 @@ export function slackNotesRoute(answer: Answer) {
         today: new Date().toISOString().slice(0, 10) }) : null;
       const result = await answer(db, config, raw, { timestamp: req.headers.get("x-slack-request-timestamp"), signature: req.headers.get("x-slack-signature") },
         { ...(founders && { plans: { command: task => commandTask(db, task, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))),
-          action: payload => pressed(db, payload, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))) } }), founders, send: notesApi(config), understand, items: () => items, later: task => { try { after(task); } catch { void task(); } } });
+          action: payload => pressed(db, payload, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))) } }), founders, send: notesApi(config), understand, items: () => items, later: task => { const all = async () => { try { return await task(); } finally { kickCloud(db); } }; try { after(all); } catch { void all(); } } });
       // Slack closes a form on an empty 200.
       return result.body === null ? new NextResponse(null, { status: result.status }) : workerReply(result.body, result.status);
     } catch (error) {

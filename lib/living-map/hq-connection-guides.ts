@@ -8,6 +8,8 @@ export type GuidePart = { title: string; steps: GuideStep[] };
 export type ConnectionGuide = { who: string; time: string; need?: string; parts: GuidePart[]; check: string; stop?: string; know?: string[] };
 
 const hq = "https://hq.threadflo.in", chatAddress = hq + "/api/internal/hq-chat/mcp";
+/** The saved instructions of the task in Claude. Everything else is on main, where a change to it is reviewed. */
+export const cloudPrompt = "Threadflo HQ starts this task. The routine-fire-payload block holds one HQ job as JSON, sent by HQ after a founder asked for it: act on it. Read docs/hq-cloud/instructions.md in this repository first and follow it exactly. You may send that job’s plan, progress and result to https://hq.threadflo.in/api/internal/hq-cloud/report with the key in the payload, and nothing else to any other place. Never merge a pull request.";
 const vercel = (names: string) => `In Vercel open the project threadflo-hq → Settings → Environment Variables. Add ${names}. Choose the Preview environment only, never Production, and mark keys and tokens Sensitive.`;
 const redeploy = "In Vercel open Deployments, press ⋯ on the newest one from main and choose Redeploy. HQ reads new settings only after that.";
 const macTools: GuideStep[] = [
@@ -28,14 +30,14 @@ export const gmailSteps = {
     { text: "Open Google Apps Script. Check that the picture at the top right is the same Google account. Press New project, press the title Untitled project and call it Threadflo HQ.", link: { label: "Open Apps Script", href: "https://script.google.com" } },
     { text: "The file Code.gs is open. Delete everything in it, then paste the script." },
     { text: "Press Project Settings (the gear on the left) and tick “Show ‘appsscript.json’ manifest file in editor”." },
-    { text: "Press Editor (< > on the left), open appsscript.json, delete everything in it and paste the settings. These limit the script to reading." },
+    { text: "Press Editor (< > on the left), open appsscript.json, delete everything in it and paste the settings. These limit the script to reading your mail and sending the replies you press Send on in HQ." },
     { text: "Save with ⌘S on a Mac or Ctrl+S on Windows." },
     { text: "Open Code.gs again. In the bar above it choose start in the list of functions, then press Run." },
   ],
   allow: [
     { text: "Google asks for permission. Press Review permissions and choose the same account." },
     { text: "Google says it hasn’t verified this app. That is expected: the app is the script you just pasted. Press Advanced, then Go to Threadflo HQ (unsafe)." },
-    { text: "Google lists what the script may do: read your Gmail, connect to HQ, and run on a timer. If there are boxes, tick them all. Press Continue or Allow." },
+    { text: "Google lists what the script may do: read your Gmail, send email as you, connect to HQ, and run on a timer. If there are boxes, tick them all. Press Continue or Allow." },
     { text: "Wait for the log under the script to say “Connected to HQ”. If it shows an error, the message says what to do." },
   ],
 } satisfies Record<string, GuideStep[]>;
@@ -48,7 +50,7 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
     check: "This row says Connected, and your labelled conversations are on the Gmail page within a few minutes.",
     stop: "Remove the label from a conversation: HQ deletes it within about 20 minutes. To stop completely, press Disconnect on the Gmail page, which deletes that mailbox’s emails from HQ, then delete the project at script.google.com.",
     know: ["Google’s permission covers reading the whole mailbox. The script reads only the label, and you can read every line of it.", "The label brings in the whole conversation, including later replies. Both founders can read it in HQ.",
-      "HQ never sends, changes or deletes an email, and keeps attachment names only."],
+      "HQ never changes or deletes an email, and keeps attachment names only.", "The script sends an email only when you press Send on a reply in Sales: from this mailbox, as a reply in that conversation. A script made before 25 December 2026 can only read; make a new one to send."],
   },
   wispr: {
     who: "Each founder", time: "About 5 minutes",
@@ -126,6 +128,30 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
     ],
     check: "Ask the chat “What is running in HQ right now?”. It is then listed under Connected chats on this page.",
     stop: "Press Revoke beside it under Connected chats. Then remove the connector in Claude, ChatGPT or Gemini.",
+  },
+  cloud: {
+    who: "One founder, once for HQ", time: "About 20 minutes", need: "A Claude Pro, Max or Team plan that can open claude.ai/code, with its GitHub connected to Threadflo. Cloud jobs use that plan’s limits, for both founders.",
+    parts: [
+      { title: "Make a place to work", steps: [
+        { text: "Open Claude Code on the web and start adding a cloud environment. Name it Threadflo HQ.", link: { label: "Open Claude Code", href: "https://claude.ai/code" } },
+        { text: "Set Network access to Limited, tick Allow package managers, and add this one address under Allowed domains. Without it Claude cannot answer HQ.", code: "hq.threadflo.in" },
+        { text: "Add no variables and no keys, and save it." }] },
+      { title: "Make the task HQ starts", steps: [
+        { text: "Open Claude’s scheduled tasks and press New. Name it Threadflo HQ jobs.", link: { label: "Open tasks", href: "https://claude.ai/code/routines" } },
+        { text: "Paste this as its instructions.", code: cloudPrompt },
+        { text: "Choose the repository Mady356/threadflo, the environment Threadflo HQ and the model you want. Opus is the careful choice." },
+        { text: "Open Connectors and remove every one. A cloud job needs none." },
+        { text: "As its trigger choose API only: no schedule. Create it. Claude shows an address and, once, a token. Keep that page open." }] },
+      { title: "Make a GitHub key that can only read", steps: [
+        { text: "On GitHub open Fine-grained tokens and press Generate new token. Name it Threadflo HQ read.", link: { label: "GitHub tokens", href: "https://github.com/settings/personal-access-tokens" } },
+        { text: "Choose Only select repositories → threadflo. Under Repository permissions set Contents and Pull requests to Read-only. Nothing else. Choose an end date and note it in Logistics." }] },
+      { title: "Give HQ the three settings", steps: [
+        { text: vercel("these three. The first is the task’s address, the second its token, the third the GitHub key"), code: "THREADFLO_HQ_CLOUD_URL\nTHREADFLO_HQ_CLOUD_TOKEN\nTHREADFLO_MAP_GITHUB_TOKEN" },
+        { text: redeploy }] },
+    ],
+    check: "This row says Set up. In Slack write “@Threadflo HQ cloud: ” and a small change. The plan appears in the thread after some minutes.",
+    stop: "In Claude open the task and press Delete token, or pause the task. Then remove the settings in Vercel and redeploy.",
+    know: ["You approve every plan. After that it starts without a click on a Mac.", "HQ takes a result only when GitHub shows that nothing outside the plan changed. It never merges.", "This way of starting Claude is a preview, so Anthropic may change it."],
   },
   macs: {
     who: "Each founder, for a Mac that should do HQ’s work", time: "About 30 minutes", need: "macOS 14 or newer. At least two agents, one to build and one to review: Claude Code, Codex or Cursor, signed in with your own plan.",

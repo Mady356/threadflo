@@ -6,6 +6,7 @@ import { garmentForCapture, garmentRPC } from "@/lib/server/garment-queue";
 import { readCaptureRun, retryCapture } from "@/lib/server/capture-runs";
 import { CLASSIFICATION_LANE } from '@/lib/server/classification-lane';
 import {capScopeId} from '@/lib/server/cap-match-scope';
+import {hostedPhotoRun} from '@/lib/server/photo-reading';
 export const runtime = "nodejs";
 export const maxDuration = 240;
 type Context = { params: Promise<{ id: string }> };
@@ -20,7 +21,7 @@ export async function GET(request: Request, { params }: Context) {
         ? workers.contains('capabilities',{classificationScope:capScopeId(a.businessId,row.entity_id)})
         : workers.is('capabilities->>classificationScope',null);
       const worker=await workers.limit(1);
-      Object.assign(result,{workerAvailable:!worker.error&&Boolean(worker.data?.length)});
+      Object.assign(result,{workerAvailable:hostedPhotoRun(row)||!worker.error&&Boolean(worker.data?.length)});
     }
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {

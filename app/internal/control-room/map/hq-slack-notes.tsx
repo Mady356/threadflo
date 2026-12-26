@@ -179,22 +179,26 @@ function LoopChoice({ loop, suggested, change }: { loop: Loop | null; suggested:
  * "Queue this job" for a job draft: the objective as the founder will see it run, editable first, and the item it is
  * for. Queueing uses the normal queue: a Mac plans it, a founder approves the plan here, and the Mac gives its go-ahead.
  */
-function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSnapshot; queue: Queue }) {
-  const [objective, setObjective] = useState(draftObjective(note));
-  const [component, setComponent] = useState(note.component ?? "");
+function QueueDraft({ note, snapshot, queue, start }: { note: NoteView | null; snapshot: MapSnapshot; queue: Queue; start?: { objective: string; component: string } }) {
+  const [objective, setObjective] = useState(note ? draftObjective(note) : start?.objective.slice(0, objectiveLimit) ?? "");
+  const [component, setComponent] = useState(note?.component ?? start?.component ?? "");
   // A chat may suggest a loop. It only fills in the form: the founder still decides here.
-  const suggested = draftLoop(note.detail).loop;
+  const suggested = note ? draftLoop(note.detail).loop : null;
+  // A job written here has no saved draft. This is the form's own id for it, so pressing twice queues it once.
+  const [key] = useState(() => crypto.randomUUID());
   const [loop, setLoop] = useState<Loop | null>(suggested);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [queued, setQueued] = useState<{ goal: string; told: string; left: number } | null>(null);
   const [told, setTold] = useState(true);
+  // Only where this HQ can start cloud jobs. A loop is a Mac's own way of working.
+  const [cloud, setCloud] = useState(false);
   if (queued) return <p className={styles.notice} data-tone="ok" role="status">Queued.{queued.told && " HQ tells the planner " + queued.told + "."}{queued.left > 0 && " " + privateLine(queued.left)}{" "}
     <Link href={jobUrl(queued.goal)} prefetch={false}>Open the job ›</Link></p>;
   return <form onSubmit={async event => {
     event.preventDefault();
     setBusy(true);
-    const result = await command({ action: "note_queue", id: note.id, objective, component, ...(loop && { loop }), ...(!told && { context: false }) });
+    const result = await command({ ...(note ? { action: "note_queue", id: note.id } : { action: "job_new", key }), objective, component, ...(cloud ? { runner: "cloud" } : loop && { loop }), ...(!told && { context: false }) });
     setBusy(false);
     if (!result.ok) return setProblem(errorText(result.error));
     setProblem(null);
@@ -203,10 +207,8 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
     queue.reload();
   }}>
     <label><small>What the job should do · {objective.length}/{objectiveLimit}</small>
-      <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required onChange={event => setObjective(event.target.value)} /></label>
-    <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />
-    <label className={styles.tick}><input type="checkbox" checked={told} onChange={event => setTold(event.target.checked)} />
-      <span>Tell the planner what HQ knows about this item <small>· decisions, open questions, shared chats and earlier jobs. You read all of it in the plan.</small></span></label>
+      <textarea className={styles.field} value={objective} maxLength={objectiveLimit} rows={4} required autoFocus={!note}
+        placeholder={note ? undefined : "For example: On Purchase home, show how many pieces are still to arrive for each supplier."} onChange={event => setObjective(event.target.value)} /></label>
     <div className={styles.file}>
       <select className={styles.select} aria-label="Map item" value={component} required onChange={event => setComponent(event.target.value)}>
         <option value="">Which map item…</option>
@@ -214,9 +216,30 @@ function QueueDraft({ note, snapshot, queue }: { note: NoteView; snapshot: MapSn
       </select>
       <button type="submit" className={styles.btn} data-primary disabled={busy || !component || !objective.trim()}>Queue this job</button>
     </div>
-    <small>A Mac plans it first. Nothing runs until a founder approves the plan. Then a person confirms it on the Mac, unless it is a small job and that Mac runs those without asking.</small>
+    {/* The usual choices are made already: a Mac, one run, with what HQ knows. They open only for someone who wants another. */}
+    <details className={styles.options} open={Boolean(suggested) || undefined}>
+      <summary>More options</summary>
+      {queue.data?.cloud && <select className={styles.select} aria-label="Where it runs" value={cloud ? "cloud" : "mac"} onChange={event => setCloud(event.target.value === "cloud")}>
+        <option value="mac">Build it on a Mac</option><option value="cloud">Build it in the cloud, with Claude</option></select>}
+      {!cloud && <LoopChoice loop={loop} suggested={Boolean(suggested)} change={setLoop} />}
+      <label className={styles.tick}><input type="checkbox" checked={told} onChange={event => setTold(event.target.checked)} />
+        <span>Tell the planner what HQ knows about this item <small>· decisions, open questions, shared chats and earlier jobs. You read all of it in the plan.</small></span></label>
+    </details>
+    <small>{!note ? (cloud ? "Claude plans it in the cloud first." : "A Mac plans it first.") + " Nothing is built until you approve the plan."
+      : cloud ? "Claude plans it in the cloud first. Nothing is built until a founder approves the plan. Then it starts there, with no Mac, and ends as a draft pull request."
+      : "A Mac plans it first. Nothing runs until a founder approves the plan. Then a person confirms it on the Mac, unless it is a small job and that Mac runs those without asking."}</small>
     {problem && <p className={styles.notice} data-tone="warn" role="status">{problem}</p>}
   </form>;
+}
+
+/** Work → New work: a founder writes a job in HQ itself. The same form as queueing a draft, with nothing filled in. */
+export function NewJob({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
+  return <div className={styles.hq} data-new-job><QueueDraft note={null} snapshot={snapshot} queue={queue} /></div>;
+}
+
+/** The same form with the words and the item filled in, for the founder to change first: starting work from a Research question. */
+export function StartJob({ snapshot, queue, start }: { snapshot: MapSnapshot; queue: Queue; start: { objective: string; component: string } }) {
+  return <div className={styles.hq} data-new-job><QueueDraft key={start.component} note={null} snapshot={snapshot} queue={queue} start={start} /></div>;
 }
 
 /** Job drafts from Slack and chats on Work, together. Hidden when there are none. */

@@ -8,6 +8,7 @@ import { ThreadfloShell } from "@/components/threadflo/Shell";
 import { AuthProvider } from "@/lib/auth";
 import { OSStoreProvider } from "@/lib/os-store-provider";
 import { PhaseProvider } from "@/lib/phase-context";
+import { ShortPieceCodes } from "@/components/scanner/ShortPieceCodes";
 import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
 import { isControlRoomPath } from "@/lib/threadflo/routes";
 
@@ -25,6 +26,7 @@ export function AppShell({ children, environment, releaseId }: {
     <AuthProvider>
       <PWAClient releaseId={releaseId}>
         <WorkspaceBootstrapProvider>
+          <ShortPieceCodes />
           <PhaseProvider>
             <OSStoreProvider>
               <PerformanceBoundary>

@@ -4,7 +4,9 @@ Founders' decision, 22 December 2026. A founder says "add this to HQ" in any Cla
 
 Second decision, the same day: a chat may also **queue** that draft, show the whole **plan**, **approve** it, and **pause, resume or cancel** a job, so a founder does not have to change screens. Each founder chooses this when connecting: **Allow, with queue and approve**, or **Allow drafts and reading only**. To change it, revoke the connection and connect again.
 
-**No chat can confirm a job on the Mac.** A big job always waits for a person's click there, because a chat also reads text other people wrote and can be misled by it. A small job skips the click only on a Mac where a person switched that on (hq-shared-worker.md, "Big and small jobs"); the most it can lead to is a draft pull request nobody has to merge. Merging takes a founder's own press on Merge in HQ or Slack: no chat tool can do it, ask for its check or ask for a change to it. A chat also never opens a pull request the plan did not include, changes a rating, or edits or deletes anything in HQ.
+Third decision, 25 December 2026 (Maadhavan): a chat may also read the **Sales** sheet, add a person to it and change a person's line, so that outreach and replies reach HQ without retyping.
+
+**No chat can confirm a job on the Mac.** A big job always waits for a person's click there, because a chat also reads text other people wrote and can be misled by it. A small job skips the click only on a Mac where a person switched that on (hq-shared-worker.md, "Big and small jobs"); the most it can lead to is a draft pull request nobody has to merge. Merging takes a founder's own press on Merge in HQ or Slack: no chat tool can do it, ask for its check or ask for a change to it. A chat also never opens a pull request the plan did not include, changes a rating, or edits or deletes anything in HQ, except that it may change a person's line in Sales.
 
 ## Setting it up
 
@@ -59,7 +61,9 @@ Needs `supabase/hq/017_gemini_client.sql` in the HQ database, run like 011. Goog
 
 - "Add this to HQ as a job and start it: round refunds the same way the invoice does. Keep going until the refund tests pass." Then: "Show me the plan." Then: "Approve it." Then, for a big job, confirm it on the Mac.
 
+- "Store this bill in HQ under supplier bills." Then: "What files does HQ have about Meera Textiles?"
 - "Add this to HQ as a job: show received counts on the purchase receiving screen."
+- "Add the people we emailed today to Sales." Then: "Titan replied. Update their next step."
 - "What is running in HQ right now, and what is waiting for me?"
 - "Add a to-do to HQ for Advik: call the dyer about the indigo lot, due Friday."
 
@@ -75,13 +79,19 @@ HQ → Connections → Connected chats → **Revoke**. It works on the next call
 | `hq_status` | Jobs that are queued, running, waiting, paused or stalled, in plain words | No |
 | `hq_job` | One job: state, a short plan and result, its pull request if it recorded one | No |
 | `hq_plan` | The whole plan of one job, and the value that approves exactly it | No |
-| `hq_queue` | Queues one of the founder's own job drafts from a chat, as saved, with its loop | Queues (only if allowed) |
+| `hq_queue` | Queues one of the founder's own job drafts from a chat, as saved, with its loop; `where: "cloud"` only when the founder asks ([hq-cloud.md](hq-cloud.md)) | Queues (only if allowed) |
 | `hq_build_part` | Queues the next part of a plan in the repository (`hq-shared-worker.md`, "Part jobs") | Queues (only if allowed) |
 | `hq_approve` | Approves the exact plan `hq_plan` showed | Approves (only if allowed) |
 | `hq_control` | Pauses, resumes or cancels one job | Yes (only if allowed) |
 | `hq_save_chat` | Saves a recap of the chat (title and up to 4,000 characters), for `me` or for both `founders`. The same key replaces it | Adds or replaces the chat's own recap |
 | `hq_find_chats` | Finds saved recaps by words, or lists the newest | No |
 | `hq_read_chat` | One recap, whole | No |
+| `hq_files` | The files HQ stores, newest first, by `category` and by words; 30 at a time | No |
+| `hq_store_file` | Starts storing one file: checks its category, title, name and exact size, and answers with a signed upload address. The chat sends the bytes there itself ([hq-files.md](hq-files.md), "From a chat"). `key` as for `hq_add` | Adds a pending file, not yet listed |
+| `hq_file_stored` | After the bytes were sent: HQ checks they arrived at the size it was told and lists the file | Lists the file |
+| `hq_sales` | People in the Sales sheet, by words or by one whole address; 20 at a time. Says whether someone has an address or a number, never which | No |
+| `hq_sales_add` | Adds one person: `name`, optional `shop`, `wants`, `closeness` (1 to 5), `nextStep`, `owner`, `email`, `phone`. `key` as for `hq_add` | Adds a line, unless they are already in the sheet |
+| `hq_sales_update` | Changes the fields sent of one person, from the `version` that `hq_sales` showed | Changes one line |
 | `hq_today` | What needs attention, open to-dos, decisions of the last 14 days | No |
 | `hq_find_item` | Finds a map item's id by name | No |
 | `hq_item` | One item: state, approved rating, agents' verdict, what "done" means in its manifesto, its notes | No |
@@ -89,7 +99,9 @@ HQ → Connections → Connected chats → **Revoke**. It works on the next call
 - **Where things go.** A job is under **Job drafts** on Work, beside the drafts from Slack, marked "From a chat · Mady". Decisions are under Recent decisions and on the item. Questions, and anything with no item, are in Needs attention. To-dos go on the owner's list (the signed-in founder's when nobody is named). They have the same Edit, Move to, Delete and Queue controls as notes from Slack.
 - **No model reads what a chat adds.** The chat writes the line itself, so HQ files it exactly as sent.
 - **Secrets.** Anything that looks like a password, key or private path is refused with "This looks like a password. Put it in the vault and link it here." and nothing is saved.
-- **What is left out of answers.** Mac names, plan fingerprints, e-mail addresses, Logistics and WhatsApp. A session's handoff is shown only to founders who can read that session, as everywhere in HQ. Answers are bounded (20 jobs, 40 to-dos, 20 notes, 12 found items) and say how many more there are.
+- **What is left out of answers.** Mac names, plan fingerprints, e-mail addresses, WhatsApp, and Logistics apart from the list of stored files. A session's handoff is shown only to founders who can read that session, as everywhere in HQ. Answers are bounded (20 jobs, 40 to-dos, 20 notes, 12 found items, 30 files, 20 people) and say how many more there are.
+- **Files.** Founder's decision, 25 December 2026: a chat may put a file into HQ's file storage, for example one that is in Google Drive today. The file never passes through a tool call: `hq_store_file` returns an address that takes one upload of that one file for two hours, and the chat sends the bytes with a plain `PUT`. The chat sees that address; it never sees HQ's storage key, and no tool gives a link that opens a stored file. These three tools are open to every connection, also one that may only draft and read: storing a file queues, approves and runs nothing. A chat cannot open, edit or delete a file. Needs `supabase/hq/019_files_from_chats.sql`; before it is applied `hq_store_file` says so and `hq_files` still lists.
+- **Sales.** The same rules and the same storage as the page ([hq-sales.md](hq-sales.md), "From a chat"). Open to every connection, also one that may only draft and read: it queues, approves and sends nothing. Needs `supabase/hq/020_sales.sql`; before it is applied the three tools say so.
 - **Limits.** Per founder, across all their chats: 30 additions, 120 reads and 20 queue, approve or control calls in ten minutes.
 
 ## How it works
@@ -147,6 +159,8 @@ Chats a founder imported on [Research](hq-research.md) are found and read the sa
 
 ## Storage
 
+`supabase/hq/019_files_from_chats.sql` lets a file's source be `chat` and adds the chat's key to the files table of 018 ([hq-files.md](hq-files.md)). Before it is applied `hq_store_file` says that storing files from a chat is not set up; everything else works.
+
 `supabase/hq/017_gemini_client.sql` lets Gemini be a client and lets HQ move a refresh token's end date. Before it is applied the consent page says so, and other chats work as before.
 
 `supabase/hq/013_chat_recaps.sql` adds `chat_recaps` and lets ChatGPT be a client. Before it is applied Claude chats work as before.
@@ -160,4 +174,6 @@ Chats a founder imported on [Research](hq-research.md) are found and read the sa
 
 - `scripts/hq-chat-tests.ts` (`test:atlas`, offline): clients and return addresses, registration, discovery, the consent request, middleware, other hosts, the tools' schemas and annotations, that the tools reach a founder's action only through what the server hands an allowed connection, redaction, the page's words and this guide.
 - `scripts/hq-chat-db-tests.ts` (`test:hq-worker`, real Postgres): before 011; 011 twice and its grants; the whole sign-in; wrong PKCE, return address, address and client; a code used twice; rotation and reuse; revoked connections and removed founders; every tool; secrets; retries; the rate limit; a chat's draft through Queue and both approvals; and queue, plan, approve and cancel from an allowed chat, with the Mac still refusing to run without its own confirmation.
+- `scripts/hq-files-tests.ts` (`test:atlas`, offline) holds the three file tools: see [hq-files.md](hq-files.md), "Tests".
+- **Not tested for real:** a chat sending bytes to a real signed address of Supabase's storage. The tests use a made-up bucket.
 - **Not tested for real:** a Claude app connecting to the deployed HQ. The setup steps above are the acceptance check.

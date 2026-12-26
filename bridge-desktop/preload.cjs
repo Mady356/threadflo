@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld(
   "threadfloBridge",
   Object.freeze({
     status: () => invoke("status"),
+    startup: (enabled) => ipcRenderer.invoke("bridge:startup", enabled),
     workspace: () => invoke("workspace"),
     printQueue: (view, cursor) => invoke("printQueue", { view, cursor }),
     printLabelPage: (id,token,offset)=>invoke("printLabelPage",{id,token,offset}),

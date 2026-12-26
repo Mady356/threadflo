@@ -8,7 +8,7 @@ test("desktop, installer and native engine use one Bridge version", () => {
   const desktop = JSON.parse(fs.readFileSync(path.join(root, "bridge-desktop/package.json"), "utf8")).version;
   const tauri = JSON.parse(fs.readFileSync(path.join(root, "bridge-agent/src-tauri/tauri.conf.json"), "utf8")).version;
   const cargo = /^version\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(root, "bridge-agent/src-tauri/Cargo.toml"), "utf8"))?.[1];
-  assert.equal(desktop, "0.5.1");
+  assert.equal(desktop, "0.5.2");
   assert.equal(tauri, desktop);
   assert.equal(cargo, desktop);
 });

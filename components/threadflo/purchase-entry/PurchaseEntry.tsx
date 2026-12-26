@@ -14,6 +14,7 @@ import { AccountingStatus } from "../AccountingStatus";
 import {ColourCount} from './ColourCount';
 import {splitLineByColours} from '@/lib/threadflo/purchase-colours';
 import {useConfirmationFocus} from './useConfirmationFocus';
+import { invoiceReadMessage } from '@/lib/threadflo/invoice-read-message';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { canShareAny } from "@/lib/share/policy";
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
@@ -545,12 +546,8 @@ export function PurchaseEntry(p: Props) {
         }
         if (["failed", "stale", "cancelled"].includes(String(row.status))) {
           setFailed(true);
-          setNotice(
-            String(
-              row.error ||
-                "Invoice reading needs another try. Saved pages are retained.",
-            ),
-          );
+          // The job records a short code for why it stopped; staff get plain words.
+          setNotice(invoiceReadMessage(row.error));
           return;
         }
         if (Date.now() - started > 210_000) {

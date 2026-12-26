@@ -170,3 +170,8 @@ details.block > .block > h2 { display: none; }
   background: var(--hq-paper); color: var(--hq-ink); font: inherit; font-size: 13px; line-height: 20px; resize: vertical;
 }
 .noteGroup { margin: 14px 0 0; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; text-transform: none; }
+
+/* "More options" of the queue form: where it runs, a loop, and what the planner is told. Folded, because the usual choice is made. */
+.hq details.options { display: block; margin: 4px 0 2px; padding: 0; border: 0; background: none; }
+.hq details.options > summary { display: inline-block; min-height: 0; padding: 2px 0; border: 0; background: none; color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer; }
+.hq details.options > :not(summary) { margin-top: 10px; }

@@ -1,0 +1,203 @@
+{
+  "note": "Synthetic. Suppliers, dates and counts are invented.",
+  "asOf": "2026-12-24",
+  "receipts": [
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-1",
+      "receivedDate": "2026-08-10",
+      "expectedDate": "2026-08-12",
+      "orderedQty": 20,
+      "receivedQty": 20
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-2",
+      "receivedDate": "2026-09-01",
+      "expectedDate": "2026-09-01",
+      "orderedQty": 30,
+      "receivedQty": 30
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-3",
+      "receivedDate": "2026-09-20",
+      "expectedDate": "2026-09-25",
+      "orderedQty": 10,
+      "receivedQty": 8
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-4",
+      "receivedDate": "2026-10-05",
+      "expectedDate": "2026-10-03",
+      "orderedQty": 40,
+      "receivedQty": 40
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-5",
+      "receivedDate": "2026-10-22",
+      "expectedDate": "2026-10-25",
+      "orderedQty": 25,
+      "receivedQty": 25
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-6",
+      "receivedDate": "2026-11-08",
+      "expectedDate": "2026-11-10",
+      "orderedQty": 12,
+      "receivedQty": 12
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-7",
+      "receivedDate": "2026-11-28",
+      "expectedDate": "2026-11-20",
+      "orderedQty": 50,
+      "receivedQty": 45
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-8",
+      "receivedDate": "2026-12-12",
+      "expectedDate": "2026-12-15",
+      "orderedQty": 16,
+      "receivedQty": 16
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-9",
+      "receivedDate": "2026-12-18",
+      "expectedDate": null,
+      "orderedQty": 10,
+      "receivedQty": 10
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "receiptId": "A-old",
+      "receivedDate": "2026-01-15",
+      "expectedDate": "2026-01-01",
+      "orderedQty": 10,
+      "receivedQty": 2
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "receiptId": "B-1",
+      "receivedDate": "2026-11-02",
+      "expectedDate": "2026-11-05",
+      "orderedQty": 10,
+      "receivedQty": 10
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "receiptId": "B-2",
+      "receivedDate": "2026-12-03",
+      "expectedDate": "2026-12-01",
+      "orderedQty": 10,
+      "receivedQty": 10
+    }
+  ],
+  "qc": [
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-08-11",
+      "inspectedQty": 20,
+      "defectQty": 1
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-09-02",
+      "inspectedQty": 30,
+      "defectQty": 0
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-09-21",
+      "inspectedQty": 8,
+      "defectQty": 2
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-10-06",
+      "inspectedQty": 40,
+      "defectQty": 1
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-11-09",
+      "inspectedQty": 12,
+      "defectQty": 0
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-12-13",
+      "inspectedQty": 16,
+      "defectQty": 0
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "date": "2026-11-03",
+      "inspectedQty": 10,
+      "defectQty": 4
+    }
+  ],
+  "returns": [
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-09-25",
+      "qty": 2,
+      "accepted": true
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-10-10",
+      "qty": 1,
+      "accepted": false
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "date": "2026-12-14",
+      "qty": 1,
+      "accepted": null
+    }
+  ],
+  "prices": [
+    {
+      "supplier": "Example Weaves (fictional)",
+      "item": "Banarasi silk saree BS-101",
+      "unit": "pcs",
+      "date": "2026-08-10",
+      "ratePaise": 210000
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "item": "Banarasi silk saree BS-101",
+      "unit": "pc",
+      "date": "2026-12-12",
+      "ratePaise": 245000
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "item": "Cotton dupatta CD-22",
+      "unit": "pcs",
+      "date": "2026-09-01",
+      "ratePaise": 31050
+    },
+    {
+      "supplier": "Example Weaves (fictional)",
+      "item": "Cotton dupatta CD-22",
+      "unit": "pcs",
+      "date": "2026-11-28",
+      "ratePaise": 31050
+    },
+    {
+      "supplier": "Sample Fabrics Co (fictional)",
+      "item": "Kota doria fabric",
+      "unit": "mtr",
+      "date": "2026-11-02",
+      "ratePaise": 13900
+    }
+  ]
+}

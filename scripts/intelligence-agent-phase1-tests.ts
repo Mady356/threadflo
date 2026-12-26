@@ -16,6 +16,8 @@ import { fixtureMediaProvider, mediaEstimate, provisionalOpenAIImages, reconcile
 import { AGENT_ROLES } from "../lib/intelligence/agent-roles";
 import { CAPABILITIES, capabilityFor } from "../lib/intelligence/capabilities";
 
+// Ask is off by default; this suite asks questions on purpose.
+process.env.INTELLIGENCE_ASK_ENABLED = "1";
 async function main() {
   const pool = creativePool();
   const output = process.env.THREADFLO_CREATIVE_OUTPUT;

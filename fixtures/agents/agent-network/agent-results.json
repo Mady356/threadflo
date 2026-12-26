@@ -1,0 +1,229 @@
+{
+  "note": "Synthetic result excerpts in each agent's shape. Fictional ids only.",
+  "results": {
+    "returns-insight": {
+      "cases": [
+        {
+          "id": "ri-case-01",
+          "reasonCodes": ["colour_differs_from_photo", "sample_small"]
+        },
+        {
+          "id": "ri-case-02",
+          "reasonCodes": [
+            "size_runs_small",
+            "sample_adequate",
+            "partial_coverage"
+          ]
+        }
+      ]
+    },
+    "costing-pricing": {
+      "designs": [
+        {
+          "design": "KUR-101",
+          "cases": [
+            {
+              "id": "cp-case-01",
+              "reasonCodes": ["cost_unknown"]
+            }
+          ]
+        },
+        {
+          "design": "SAR-220",
+          "cases": [
+            {
+              "id": "cp-case-02",
+              "reasonCodes": ["gst_unreviewed"]
+            },
+            {
+              "id": "cp-case-03",
+              "reasonCodes": ["price_proposal"]
+            }
+          ]
+        }
+      ]
+    },
+    "festive-planner": {
+      "caveats": [
+        {
+          "code": "calendar_not_reviewed",
+          "detail": "Diwali 2027 dates not reviewed",
+          "evidence": ["cal-2027"]
+        }
+      ],
+      "plans": [
+        {
+          "fingerprint": "fp-plan-01",
+          "quantity": {
+            "reason": "no_merchant_intent"
+          }
+        },
+        {
+          "fingerprint": "fp-plan-02",
+          "quantity": {
+            "reason": null
+          }
+        },
+        {
+          "fingerprint": "fp-plan-03",
+          "quantity": {
+            "reason": "no_merchant_intent"
+          }
+        }
+      ]
+    },
+    "karigar-planner": {
+      "caveats": [
+        {
+          "code": "capacity_unknown",
+          "detail": "Karigar K-07 capacity not recorded",
+          "evidence": ["kar-07"]
+        }
+      ],
+      "allocations": [
+        {
+          "fingerprint": "fp-alloc-01",
+          "reasons": ["piece_rate_unknown", "material_unverified"]
+        },
+        {
+          "fingerprint": "fp-alloc-02",
+          "reasons": []
+        }
+      ]
+    },
+    "listing-studio": {
+      "gapReport": {
+        "products": [
+          {
+            "designId": "LEH-310",
+            "reasons": ["no_hero_photo", "unreviewed_facts"]
+          },
+          {
+            "designId": "KUR-101",
+            "reasons": ["variant_mapping_missing", "unreviewed_facts"]
+          },
+          {
+            "designId": "DUP-015",
+            "reasons": []
+          }
+        ]
+      }
+    },
+    "wholesale-catalogue": {
+      "excluded": [
+        {
+          "productId": "SAR-220",
+          "reasons": ["price_missing_for_tier"]
+        },
+        {
+          "productId": "LEH-310",
+          "reasons": ["no_hero_photo", "out_of_stock"]
+        }
+      ]
+    },
+    "wholesale-catalogue/share": {
+      "drafts": [
+        {
+          "buyerId": "BUY-014",
+          "status": "held",
+          "holdReasons": ["tier_not_recorded"]
+        },
+        {
+          "buyerId": "BUY-022",
+          "status": "ready_for_staff",
+          "holdReasons": []
+        }
+      ]
+    },
+    "buyer-followup": {
+      "positions": [
+        {
+          "buyerId": "BUY-031",
+          "invoices": [
+            {
+              "invoiceId": "INV-9001",
+              "holdReasons": ["accounting_says_paid"]
+            },
+            {
+              "invoiceId": "INV-9002",
+              "holdReasons": []
+            }
+          ]
+        }
+      ]
+    },
+    "gst-compliance": {
+      "findings": [
+        {
+          "code": "b2cl_threshold_unconfigured",
+          "fingerprint": "gst-f-01"
+        },
+        {
+          "code": "hsn_rule_unconfigured",
+          "fingerprint": "gst-f-02"
+        },
+        {
+          "code": "rate_mismatch",
+          "fingerprint": "gst-f-03"
+        },
+        {
+          "code": "profile_unreviewed",
+          "fingerprint": "gst-f-04"
+        }
+      ]
+    },
+    "merchant-onboarding": {
+      "reviewCases": [
+        {
+          "id": "mo-rc-01",
+          "kind": "same_name_needs_review"
+        },
+        {
+          "id": "mo-rc-02",
+          "kind": "duplicate_party_gstin"
+        }
+      ]
+    },
+    "connection-health": {
+      "cases": [
+        {
+          "fingerprint": "ch-c-01",
+          "reasonCode": "tally_not_running",
+          "connectionIds": ["conn-tally-1"]
+        },
+        {
+          "fingerprint": "ch-c-02",
+          "reasonCode": "meta_token_expired",
+          "connectionIds": ["conn-meta-1"]
+        },
+        {
+          "fingerprint": "ch-c-03",
+          "reasonCode": "fresh",
+          "connectionIds": ["conn-shopify-1"]
+        }
+      ]
+    },
+    "books-posting": {
+      "entries": [
+        {
+          "entryId": "bp-e-01",
+          "connectionId": "conn-tally-1",
+          "classification": "target_not_running"
+        },
+        {
+          "entryId": "bp-e-02",
+          "connectionId": "conn-tally-1",
+          "classification": "uncertain_outcome_needs_readback"
+        }
+      ]
+    },
+    "customer-assistance": {
+      "messageRevision": "msg-rev-01",
+      "caveats": [
+        "orders_unchecked",
+        "permission:sales_access_required",
+        "untrusted_instruction"
+      ]
+    }
+  }
+}

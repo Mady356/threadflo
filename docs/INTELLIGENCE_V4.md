@@ -80,6 +80,13 @@ from intelligence_runs where created_at > now() - interval '7 days' group by 1;
 
 - `supabase/migrations/060_intelligence_insights_actions.sql` (additive, replay-safe; applied twice locally and as part of the full chain on an empty database). It generalises proposals and audit to `production.due_date`, adds `intelligence_record_outcome`, recreates `intelligence_proposal_command` with a capability guard, adds the three insight tables (RLS on, service role only) and `intelligence_runs.metrics`. Apply it after 035 and 059.
 - Optional: `INTELLIGENCE_INSIGHT_TTL_SECONDS` (default 900, clamped 60–86400). The existing `OPENAI_*` and `INTELLIGENCE_*` settings are unchanged.
+- **Ask switch (added 25 December 2026): `INTELLIGENCE_ASK_ENABLED`.** Server-only, **off by default**. Only the exact value `1` turns Ask on; blank, missing or anything else is off. Before this switch, live Ask was held back only by leaving `OPENAI_API_KEY` empty, and production needs that key for bill reading.
+  - **Off:** `/api/intelligence/workspace` refuses every chat action (`create`, `message`, `attach`, `analyse-document`, `prepare`, `prepare-due-date`, `proposal`, `refresh`, `rename`, `pin`, `archive`, `delete`) with 403 and "Ask is not switched on for this shop yet.", before any model call and before anything is saved. `send()` has the same lock a second time. On screen, the question box is replaced by that one line, and "Ask Threadflo" / "Ask about this report" buttons are not shown.
+  - **Still on while off:** Reports (`report`, `save-report`, `update-report`, `delete-report`, `rename-report`), the checks from recorded data (`insight-state`, `insight-engagement`) and every read.
+  - **On:** exactly the behaviour described in the rest of this document.
+  - The browser never reads the variable. It is told by `/api/workspace/bootstrap` as `flags.ask`. Code: `lib/intelligence/ask-switch.ts`. Tests: `scripts/intelligence-ask-switch.test.ts`, `scripts/intelligence-ask-switch-route.test.ts` (fast checks suite `intelligence-ask-switch`).
+  - The local fixture server (`scripts/dev-intelligence-test.mjs`) and the database suites that ask questions set it to `1` themselves. A hand-started server for `e2e/intelligence-connected.spec.ts` or `scripts/ai-pilot-acceptance/intelligence.ts` needs `INTELLIGENCE_ASK_ENABLED=1` too.
+  - To turn Ask on for the live app: set `INTELLIGENCE_ASK_ENABLED=1` in the server environment and redeploy. To turn it off: remove it and redeploy. It is one switch for the whole deployment, not per shop.
 
 ## 5. Tests run (12 October 2026, isolated loopback PostgreSQL 17 on port 55441, fictional data)
 
@@ -104,7 +111,7 @@ Environment for the DB and browser runs:
 ```sh
 export THREADFLO_INTELLIGENCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55441/threadflo_intelligence_20261001
 export THREADFLO_PRODUCTION_TEST_DATABASE_URL=$THREADFLO_INTELLIGENCE_TEST_DATABASE_URL
-export INTELLIGENCE_TEST_PROVIDER=deterministic INTELLIGENCE_RUNS_PER_MINUTE=30
+export INTELLIGENCE_TEST_PROVIDER=deterministic INTELLIGENCE_RUNS_PER_MINUTE=30 INTELLIGENCE_ASK_ENABLED=1
 node --import tsx scripts/intelligence-connected-tests.ts   # base fixture (re-applies 035)
 psql "$THREADFLO_INTELLIGENCE_TEST_DATABASE_URL" -f supabase/migrations/060_intelligence_insights_actions.sql
 npm run test:intelligence:v4:db

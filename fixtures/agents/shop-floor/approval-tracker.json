@@ -1,0 +1,153 @@
+{
+  "schema": "approval-tracker-snapshot-v1",
+  "businessId": "biz-synthetic-shop",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-24",
+  "policy": {
+    "defaultReturnDays": {
+      "approval": 3,
+      "consignment": 30
+    }
+  },
+  "outward": [
+    {
+      "id": "OUT-001",
+      "itemCode": "SR-KANJI-014",
+      "pieceCode": "PC-0141",
+      "quantity": 1,
+      "partyId": "CUST-A",
+      "partyLabel": "Customer A (fictional)",
+      "kind": "approval",
+      "sentOn": "2026-12-10",
+      "returnBy": "2026-12-14",
+      "unitValuePaise": 1850000
+    },
+    {
+      "id": "OUT-002",
+      "itemCode": "LH-BRIDAL-003",
+      "quantity": 3,
+      "partyId": "CUST-B",
+      "partyLabel": "Customer B (fictional)",
+      "kind": "approval",
+      "sentOn": "2026-12-20",
+      "unitValuePaise": 4200000
+    },
+    {
+      "id": "OUT-003",
+      "itemCode": "KU-COTTON-021",
+      "quantity": 12,
+      "partyId": "BTQ-C",
+      "partyLabel": "Boutique C (fictional)",
+      "kind": "consignment",
+      "sentOn": "2026-11-20",
+      "returnBy": "2026-12-31",
+      "unitValuePaise": 129900
+    },
+    {
+      "id": "OUT-004",
+      "itemCode": "DU-BANDHANI-007",
+      "quantity": 6,
+      "partyId": "BTQ-C",
+      "partyLabel": "Boutique C (fictional)",
+      "kind": "consignment",
+      "sentOn": "2026-12-01",
+      "unitValuePaise": null
+    },
+    {
+      "id": "OUT-005",
+      "itemCode": "SR-BANARASI-002",
+      "quantity": 2,
+      "partyId": "CUST-D",
+      "partyLabel": "Customer D (fictional)",
+      "kind": "approval",
+      "sentOn": "2026-12-15",
+      "unitValuePaise": 2400000
+    },
+    {
+      "id": "OUT-006",
+      "itemCode": "SR-KANJI-014",
+      "pieceCode": "PC-0142",
+      "quantity": 1,
+      "partyId": "CUST-E",
+      "kind": "approval",
+      "sentOn": "2026-12-18",
+      "unitValuePaise": 1850000
+    },
+    {
+      "id": "OUT-007",
+      "itemCode": "SR-SOFT-031",
+      "quantity": 2,
+      "partyId": "CUST-B",
+      "partyLabel": "Customer B (fictional)",
+      "kind": "approval",
+      "sentOn": "2026-12-21",
+      "unitValuePaise": 650000
+    }
+  ],
+  "settlements": [
+    {
+      "id": "IN-001",
+      "outwardId": "OUT-002",
+      "kind": "returned",
+      "quantity": 1,
+      "on": "2026-12-22"
+    },
+    {
+      "id": "IN-002",
+      "outwardId": "OUT-003",
+      "kind": "sold",
+      "quantity": 5,
+      "on": "2026-12-05"
+    },
+    {
+      "id": "IN-003",
+      "outwardId": "OUT-003",
+      "kind": "returned",
+      "quantity": 2,
+      "on": "2026-12-12"
+    },
+    {
+      "id": "IN-004",
+      "outwardId": "OUT-003",
+      "kind": "lost_damaged",
+      "quantity": 1,
+      "on": "2026-12-12"
+    },
+    {
+      "id": "IN-005",
+      "outwardId": "OUT-005",
+      "kind": "returned",
+      "quantity": 3,
+      "on": "2026-12-17"
+    },
+    {
+      "id": "IN-006",
+      "outwardId": "OUT-006",
+      "kind": "returned",
+      "quantity": 1,
+      "on": "2026-12-19"
+    },
+    {
+      "id": "IN-007",
+      "partyId": "CUST-B",
+      "itemCode": "SR-SOFT-031",
+      "kind": "sold",
+      "quantity": 1,
+      "on": "2026-12-23"
+    }
+  ],
+  "waitingOrders": [
+    {
+      "orderId": "ORD-501",
+      "itemCode": "LH-BRIDAL-003",
+      "quantity": 1,
+      "neededBy": "2026-12-28"
+    },
+    {
+      "orderId": "ORD-502",
+      "itemCode": "KU-SILK-099",
+      "quantity": 2,
+      "neededBy": "2026-12-30"
+    }
+  ]
+}

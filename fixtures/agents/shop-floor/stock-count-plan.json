@@ -1,0 +1,95 @@
+{
+  "schema": "stock-count-plan-snapshot-v1",
+  "businessId": "biz-synthetic-shop",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-24",
+  "policy": {
+    "piecesPerHour": 120,
+    "minutesAvailable": 90,
+    "horizonDays": 30
+  },
+  "groups": [
+    {
+      "id": "BIN-A1",
+      "label": "Bridal lehengas",
+      "kind": "bin",
+      "bookPieces": 40,
+      "valuePaise": 16800000,
+      "lastCountedOn": "2026-12-04",
+      "movedSinceLastCount": 12,
+      "lastVariancePieces": 1,
+      "lastCountedPieces": 40
+    },
+    {
+      "id": "BIN-A2",
+      "label": "Silk sarees",
+      "kind": "bin",
+      "bookPieces": 90,
+      "valuePaise": 9000000,
+      "lastCountedOn": "2026-11-20",
+      "movedSinceLastCount": 30,
+      "lastVariancePieces": 0,
+      "lastCountedPieces": 88
+    },
+    {
+      "id": "BIN-B1",
+      "label": "Cotton kurtas",
+      "kind": "shelf",
+      "bookPieces": 150,
+      "valuePaise": 1950000,
+      "lastCountedOn": "2026-12-20",
+      "movedSinceLastCount": 60,
+      "lastVariancePieces": 3,
+      "lastCountedPieces": 150
+    },
+    {
+      "id": "BIN-B2",
+      "label": "Dupattas",
+      "kind": "shelf",
+      "bookPieces": -3,
+      "estimatedPieces": 60,
+      "valuePaise": null,
+      "lastCountedOn": "2026-12-10",
+      "movedSinceLastCount": 25
+    },
+    {
+      "id": "BIN-C1",
+      "label": "New arrivals",
+      "kind": "bin",
+      "bookPieces": 70,
+      "valuePaise": 700000,
+      "lastCountedOn": null,
+      "movedSinceLastCount": null
+    },
+    {
+      "id": "GRP-BLOUSE",
+      "label": "Blouse pieces",
+      "kind": "item_group",
+      "bookPieces": null,
+      "valuePaise": null,
+      "lastCountedOn": null,
+      "movedSinceLastCount": null
+    },
+    {
+      "id": "BIN-D1",
+      "label": "Fabric rolls",
+      "kind": "bin",
+      "bookPieces": 400,
+      "valuePaise": 3200000,
+      "lastCountedOn": "2026-12-01",
+      "movedSinceLastCount": 20,
+      "lastVariancePieces": 2,
+      "lastCountedPieces": 400
+    },
+    {
+      "id": "BIN-E1",
+      "label": "Trial room rail",
+      "kind": "shelf",
+      "bookPieces": 30,
+      "valuePaise": 2100000,
+      "lastCountedOn": "2026-12-15",
+      "movedSinceLastCount": 18,
+      "conflictingStock": true
+    }
+  ]
+}

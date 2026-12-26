@@ -1,0 +1,264 @@
+{
+ "schemaVersion": 1,
+ "synthetic": true,
+ "note": "Invented to mirror the totals reported on 24 Dec 2026. Ids, labels and the split between organisations are made up. Signals that review did not report are left missing.",
+ "generatedAt": "2026-12-24T12:00:00Z",
+ "window": {
+  "from": "2026-09-30T18:30:00Z",
+  "to": "2026-12-24T18:30:00Z",
+  "timezone": "Asia/Kolkata"
+ },
+ "organisations": [
+  {
+   "id": "aaaaaaaa-0000-4000-8000-000000000001",
+   "label": "Demo business",
+   "kind": "demo"
+  },
+  {
+   "id": "bbbbbbbb-0000-4000-8000-000000000002",
+   "label": "Test organisation one",
+   "kind": "test"
+  },
+  {
+   "id": "cccccccc-0000-4000-8000-000000000003",
+   "label": "Test organisation two",
+   "kind": "test"
+  },
+  {
+   "id": "dddddddd-0000-4000-8000-000000000004",
+   "label": "Organisation dddddd",
+   "kind": "unknown"
+  }
+ ],
+ "signals": {
+  "organisations": {
+   "status": "ok",
+   "rows": [
+    {"org":"aaaaaaaa-0000-4000-8000-000000000001","day":"2026-10-03","dims":{},"n":{"created_in_window":1,"is_demo":1,"members":1}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-04","dims":{},"n":{"created_in_window":1,"is_demo":0,"members":2}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-20","dims":{},"n":{"created_in_window":1,"is_demo":0,"members":1}},
+    {"org":"dddddddd-0000-4000-8000-000000000004","day":"2026-11-30","dims":{},"n":{"created_in_window":1,"is_demo":0,"members":1}}
+   ]
+  },
+  "sign_ins": {
+   "status": "missing",
+   "rows": []
+  },
+  "people_active": {
+   "status": "ok",
+   "rows": [
+    {"org":"aaaaaaaa-0000-4000-8000-000000000001","day":"2026-10-06","dims":{"span":"window"},"n":{"people":1,"active_days":2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-27","dims":{"span":"window"},"n":{"people":2,"active_days":14}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-11-02","dims":{"span":"window"},"n":{"people":1,"active_days":4}}
+   ]
+  },
+  "ops_events": {
+   "status": "missing",
+   "rows": []
+  },
+  "search_results": {
+   "status": "missing",
+   "rows": []
+  },
+  "ops_errors": {
+   "status": "missing",
+   "rows": []
+  },
+  "support_reports": {
+   "status": "missing",
+   "rows": []
+  },
+  "saved_drafts": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-05","dims":{"form":"pe"},"n":{"drafts":8}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{"form":"pe"},"n":{"drafts":8}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-14","dims":{"form":"pe"},"n":{"drafts":8}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"form":"pe"},"n":{"drafts":8}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-02","dims":{"form":"pe"},"n":{"drafts":8}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-21","dims":{"form":"pe"},"n":{"drafts":4}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-28","dims":{"form":"pe"},"n":{"drafts":4}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-11-02","dims":{"form":"pe"},"n":{"drafts":4}},
+    {"org":"aaaaaaaa-0000-4000-8000-000000000001","day":"2026-10-05","dims":{"form":"pe"},"n":{"drafts":2}},
+    {"org":"aaaaaaaa-0000-4000-8000-000000000001","day":"2026-10-06","dims":{"form":"pe"},"n":{"drafts":2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-12","dims":{"form":"ji"},"n":{"drafts":2}}
+   ]
+  },
+  "open_drafts": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-05","dims":{"form":"pe"},"n":{"open":7,"idle_over_7d":7,"idle_over_30d":7,"touched_in_window":7}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-12","dims":{"form":"ji"},"n":{"open":2,"idle_over_7d":2,"idle_over_30d":2,"touched_in_window":2}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-21","dims":{"form":"pe"},"n":{"open":5,"idle_over_7d":5,"idle_over_30d":5,"touched_in_window":5}},
+    {"org":"aaaaaaaa-0000-4000-8000-000000000001","day":"2026-10-05","dims":{"form":"pe"},"n":{"open":2,"idle_over_7d":2,"idle_over_30d":2,"touched_in_window":2}}
+   ]
+  },
+  "invoice_review_drafts": {
+   "status": "missing",
+   "rows": []
+  },
+  "purchase_discards": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-05","dims":{},"n":{"discards":6}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{},"n":{"discards":6}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-14","dims":{},"n":{"discards":6}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{},"n":{"discards":6}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-02","dims":{},"n":{"discards":6}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-21","dims":{},"n":{"discards":2}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-28","dims":{},"n":{"discards":2}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-11-02","dims":{},"n":{"discards":2}},
+    {"org":"aaaaaaaa-0000-4000-8000-000000000001","day":"2026-10-06","dims":{},"n":{"discards":2}}
+   ]
+  },
+  "purchase_receipts": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{"step":"received"},"n":{"purchases":2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{"step":"posted"},"n":{"purchases":2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"step":"received"},"n":{"purchases":1}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"step":"posted"},"n":{"purchases":1}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-28","dims":{"step":"received"},"n":{"purchases":1}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-28","dims":{"step":"posted"},"n":{"purchases":1}}
+   ]
+  },
+  "invoice_uploads": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-05","dims":{"status":"ready"},"n":{"uploads":3,"pages":3,"timed":3,"ready_seconds_avg":3.2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{"status":"ready"},"n":{"uploads":3,"pages":3,"timed":3,"ready_seconds_avg":3.2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-14","dims":{"status":"ready"},"n":{"uploads":3,"pages":3,"timed":3,"ready_seconds_avg":3.2}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"status":"ready"},"n":{"uploads":3,"pages":3,"timed":3,"ready_seconds_avg":3.2}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-21","dims":{"status":"ready"},"n":{"uploads":2,"pages":3,"timed":2,"ready_seconds_avg":4}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-11-02","dims":{"status":"ready"},"n":{"uploads":3,"pages":4,"timed":3,"ready_seconds_avg":4}}
+   ]
+  },
+  "invoice_extractions": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-05","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":18.4,"seconds_p50":17.2,"seconds_p90":24.9}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":18.4,"seconds_p50":17.2,"seconds_p90":24.9}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-14","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":18.4,"seconds_p50":17.2,"seconds_p90":24.9}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"status":"ready"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":18.4,"seconds_p50":17.2,"seconds_p90":24.9}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-21","dims":{"status":"needs_review"},"n":{"extractions":2,"attempts":2,"timed":2,"seconds_avg":17.1,"seconds_p50":16.5,"seconds_p90":22}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-11-02","dims":{"status":"needs_review"},"n":{"extractions":3,"attempts":3,"timed":3,"seconds_avg":17.1,"seconds_p50":16.5,"seconds_p90":22}}
+   ]
+  },
+  "capture_runs": {
+   "status": "missing",
+   "rows": []
+  },
+  "sales_visits": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"status":"confirmed"},"n":{"visits":1,"with_invoice":1,"paid_in_full":1,"part_paid":0,"unpaid":0,"fulfilled":1}}
+   ]
+  },
+  "sales_receipts": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"mode":"cash"},"n":{"receipts":1}}
+   ]
+  },
+  "sales_orders": {
+   "status": "missing",
+   "rows": []
+  },
+  "sales_returns": {
+   "status": "missing",
+   "rows": []
+  },
+  "job_work": {
+   "status": "ok",
+   "rows": []
+  },
+  "stock_movements": {
+   "status": "missing",
+   "rows": []
+  },
+  "sync_jobs": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-14","dims":{"provider":"tally","category":"erp","direction":"pull","status":"completed","reason":"none"},"n":{"jobs":120,"attempts":120}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"provider":"tally","category":"erp","direction":"pull","status":"completed","reason":"none"},"n":{"jobs":140,"attempts":140}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-10","dims":{"provider":"tally","category":"erp","direction":"pull","status":"completed","reason":"none"},"n":{"jobs":150,"attempts":150}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-26","dims":{"provider":"tally","category":"erp","direction":"pull","status":"completed","reason":"none"},"n":{"jobs":70,"attempts":70}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-27","dims":{"provider":"tally","category":"erp","direction":"pull","status":"completed","reason":"none"},"n":{"jobs":60,"attempts":60}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-26","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"tally_not_running"},"n":{"jobs":25,"attempts":25}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-27","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"tally_not_running"},"n":{"jobs":17,"attempts":17}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"tally_unexpected"},"n":{"jobs":14,"attempts":14}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-10","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"tally_company_mismatch"},"n":{"jobs":6,"attempts":6}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-10","dims":{"provider":"tally","category":"erp","direction":"check","status":"failed","reason":"interrupted"},"n":{"jobs":6,"attempts":6}}
+   ]
+  },
+  "sync_outboxes": {
+   "status": "missing",
+   "rows": []
+  },
+  "accounting_events": {
+   "status": "missing",
+   "rows": []
+  },
+  "print_jobs": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-12","dims":{"kind":"labels","status":"completed","reason":"none","outcome":"none"},"n":{"jobs":1,"labels_asked":12,"labels_printed":12}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-12","dims":{"kind":"labels","status":"failed","reason":"printer_offline","outcome":"none"},"n":{"jobs":1,"labels_asked":12,"labels_printed":0}}
+   ]
+  },
+  "connections": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-27","dims":{"source":"books_bridge","provider":"tally","status":"connected","reason":"tally_not_running"},"n":{"connections":1,"created_in_window":1,"quiet_over_7d":1}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-27","dims":{"source":"bridge_device","provider":"windows","status":"paired","reason":"none"},"n":{"connections":1,"created_in_window":1,"quiet_over_7d":1}}
+   ]
+  },
+  "master_imports": {
+   "status": "missing",
+   "rows": []
+  },
+  "master_import_rows": {
+   "status": "missing",
+   "rows": []
+  },
+  "staff_invitations": {
+   "status": "missing",
+   "rows": []
+  },
+  "milestones": {
+   "status": "ok",
+   "rows": [
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-05","dims":{"milestone":"first_invoice_read"},"n":{"reached_in_window":1}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-09","dims":{"milestone":"first_purchase_posted"},"n":{"reached_in_window":1}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-10-22","dims":{"milestone":"first_sale"},"n":{"reached_in_window":1}},
+    {"org":"bbbbbbbb-0000-4000-8000-000000000002","day":"2026-11-12","dims":{"milestone":"first_label_printed"},"n":{"reached_in_window":1}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-21","dims":{"milestone":"first_invoice_read"},"n":{"reached_in_window":1}},
+    {"org":"cccccccc-0000-4000-8000-000000000003","day":"2026-10-28","dims":{"milestone":"first_purchase_posted"},"n":{"reached_in_window":1}}
+   ]
+  },
+  "health_purchase_stock": {
+   "status": "missing",
+   "rows": []
+  },
+  "health_sales_money": {
+   "status": "missing",
+   "rows": []
+  },
+  "health_negative_stock": {
+   "status": "missing",
+   "rows": []
+  },
+  "health_duplicate_purchases": {
+   "status": "missing",
+   "rows": []
+  },
+  "health_unattributed": {
+   "status": "missing",
+   "rows": []
+  },
+  "stuck_work": {
+   "status": "missing",
+   "rows": []
+  }
+ }
+}

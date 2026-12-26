@@ -1,6 +1,6 @@
 /** Gmail in HQ (docs/architecture/hq-mail.md): what the page shows. Pure: safe for the browser. */
 export type Person = { name: string; address: string };
-export type MailboxView = { id: string; label: string | null; mine: boolean; address: string | null; seenAt: string | null; problem: "no_label" | "too_many" | null; conversations: number };
+export type MailboxView = { id: string; label: string | null; mine: boolean; address: string | null; seenAt: string | null; problem: "no_label" | "too_many" | null; conversations: number; /** Its script may send the replies a founder presses Send on in Sales. */ canSend?: boolean };
 export type MailHead = { threads: string[]; mailboxes: string[]; subject: string; people: Person[]; lastAt: string; lastOurs: boolean; lastFrom: string; emails: number };
 export type MailMessage = { id: string; at: string; ours: boolean; from: Person; to: Person[]; subject: string; text: string; files: string[] };
 export type MailView = { state: "ready" | "unstored" | "unavailable"; mailboxes: MailboxView[]; conversations: MailHead[] };

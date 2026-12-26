@@ -1,0 +1,126 @@
+{
+  "_note": "SYNTHETIC FIXTURE. The rules below are invented placeholders so the calendar can be tested. They are NOT real GST due dates and must never be copied into reviewed-config.ts.",
+  "asOf": "2026-12-24",
+  "window": {
+    "from": "2026-12-01",
+    "to": "2027-02-28"
+  },
+  "seller": {
+    "registrationKind": "regular",
+    "filingFrequency": "monthly",
+    "state": "27"
+  },
+  "rules": [
+    {
+      "id": "synthetic-monthly-a",
+      "obligation": "Synthetic monthly return A (placeholder)",
+      "registrationKinds": ["regular"],
+      "filingFrequencies": ["monthly"],
+      "periodKind": "month",
+      "due": {
+        "monthsAfterPeriodEnd": 1,
+        "dayOfMonth": 7
+      },
+      "source": "SYNTHETIC FIXTURE - not a real due date",
+      "reviewedOn": "2026-12-01"
+    },
+    {
+      "id": "synthetic-monthly-b",
+      "obligation": "Synthetic monthly return B (placeholder)",
+      "registrationKinds": ["regular"],
+      "filingFrequencies": ["monthly", "quarterly"],
+      "periodKind": "month",
+      "due": {
+        "monthsAfterPeriodEnd": 1,
+        "dayOfMonth": 27
+      },
+      "source": "SYNTHETIC FIXTURE - not a real due date",
+      "reviewedOn": "2026-12-01"
+    },
+    {
+      "id": "synthetic-quarterly-c",
+      "obligation": "Synthetic quarterly statement C (placeholder)",
+      "registrationKinds": ["regular", "composition"],
+      "filingFrequencies": ["quarterly"],
+      "periodKind": "quarter",
+      "due": {
+        "monthsAfterPeriodEnd": 1,
+        "dayOfMonth": 16
+      },
+      "source": "SYNTHETIC FIXTURE - not a real due date",
+      "reviewedOn": "2026-12-01"
+    },
+    {
+      "id": "synthetic-annual-d",
+      "obligation": "Synthetic annual return D (placeholder)",
+      "registrationKinds": ["regular"],
+      "filingFrequencies": ["monthly", "quarterly"],
+      "periodKind": "financial_year",
+      "due": {
+        "monthsAfterPeriodEnd": 9,
+        "dayOfMonth": 30
+      },
+      "source": "SYNTHETIC FIXTURE - not a real due date",
+      "reviewedOn": "2026-12-01"
+    },
+    {
+      "id": "synthetic-state-e",
+      "obligation": "Synthetic state-limited return E (placeholder)",
+      "registrationKinds": ["regular"],
+      "filingFrequencies": ["monthly"],
+      "periodKind": "month",
+      "due": {
+        "monthsAfterPeriodEnd": 1,
+        "dayOfMonth": 12
+      },
+      "states": ["29", "33"],
+      "source": "SYNTHETIC FIXTURE - not a real due date",
+      "reviewedOn": "2026-12-01"
+    }
+  ],
+  "filings": [
+    {
+      "ruleId": "synthetic-monthly-a",
+      "taxPeriod": "2026-11",
+      "filedOn": "2026-12-05"
+    }
+  ],
+  "ewayBills": [
+    {
+      "id": "eway-1",
+      "number": "900000000001",
+      "validUntil": "2026-12-22",
+      "status": "active"
+    },
+    {
+      "id": "eway-2",
+      "number": "900000000002",
+      "validUntil": "2026-12-24T23:59:00+05:30",
+      "status": "active"
+    },
+    {
+      "id": "eway-3",
+      "number": "900000000003",
+      "validUntil": "2026-12-25",
+      "status": "active"
+    },
+    {
+      "id": "eway-4",
+      "number": "900000000004",
+      "validUntil": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "id": "eway-5",
+      "number": "900000000005",
+      "validUntil": null,
+      "status": "active"
+    },
+    {
+      "id": "eway-6",
+      "number": "900000000006",
+      "validUntil": "2026-12-20",
+      "status": "cancelled"
+    }
+  ]
+}

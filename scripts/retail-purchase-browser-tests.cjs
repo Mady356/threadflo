@@ -469,7 +469,7 @@ let browser;
     page.getByRole("heading", { name: "Label preview", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("img", { name: /Piece barcode UF-UI-FIXTURE/ }),
+    page.getByRole("img", { name: /Piece code UF-UI-FIXTURE/ }),
   ).toHaveCount(2);
   assert.equal(printRequests, 0, "preview does not print");
   await page.screenshot({ path: out + "/purchase-label-preview-390.png" });

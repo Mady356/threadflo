@@ -42,7 +42,7 @@ export function pictureAddress(value: unknown) {
 }
 
 /** The body, given up as soon as it is larger than HQ passes on. */
-async function limited(response: Response, limit: number) {
+export async function limited(response: Response, limit: number) {
   if (Number(response.headers.get("content-length") ?? 0) > limit) { await response.body?.cancel().catch(() => undefined); return null; }
   const reader = response.body?.getReader(), parts: Uint8Array[] = [];
   if (!reader) return Buffer.alloc(0);

@@ -9,6 +9,7 @@ Provisioning and processing require explicit authorization. Use a separate stagi
 | `THREADFLO_STAGING_INVOICE_PROVIDER` | `1` only for the approved invoice batch. |
 | `THREADFLO_STAGING_INVOICE_OPENAI_API_KEY` | Inject the separately issued secret on the process that claims invoice jobs. Omit the variable from checked-in files and browser configuration. |
 | `OPENAI_API_KEY` | Empty in this deployment so the shared OCR and live Ask paths stay off. |
+| `INTELLIGENCE_ASK_ENABLED` | Leave unset. Ask is off unless this is exactly `1` (added 25 December 2026; see `docs/INTELLIGENCE_V4.md`, section 4). A paid Ask run sets it to `1` on purpose for that run only. |
 | `OPENAI_VISION_MODEL` | Pin the pre-existing approved model during the entire run. The repository defaults to GPT-4.1 mini. Confirm the exact authorized snapshot and its remaining service window before spending. |
 | `OPENAI_OCR_SERVICE_TIER` | Leave unset. The invoice-only credential path uses the standard tier regardless of a shared premium setting. |
 | Local test adapters and JEV | Unset fixture database URLs, test auth tokens, `INTELLIGENCE_TEST_PROVIDER` and the JEV experiment flag in staging. |

@@ -9,7 +9,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const SHOPIFY_VERSION = "2026-10";
 export const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
-/** Products, orders and stock by location: what the Connect Shopify screen promises (Figma 3051:145). */
+/** The read permissions asked for at sign-in. Today only the shop, a product count and a location count are read (SHOP_QUERY); the Connect Shopify screen says exactly that. */
 export const SHOPIFY_SCOPES = ["read_products", "read_orders", "read_locations", "read_inventory"];
 const CALLBACK_TTL_MS = 90_000;
 type Fetch = typeof fetch;
@@ -196,5 +196,16 @@ export async function disconnect(businessId: string, http: Fetch = fetch) {
     }
   }
   await deleteRow(businessId, "shopify");
+  await (await import("@/lib/online-agent/owner")).forgetAgent(businessId);
   return { revokedAtProvider };
+}
+/** Questions to the connected store for the rest of the app. Reading only: anything but a query is refused, and the token stays in this file. */
+export async function storeReader(businessId: string, http: Fetch = fetch) {
+  requireConfig();
+  const row = await loadRow(businessId, "shopify");
+  if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
+  return { shop: row.account_id, name: row.account_name, scopes: row.granted_scope, query: async <T>(text: string, variables: Record<string, unknown> = {}): Promise<T> => {
+    if (!/^query\s/.test(text) || /\bmutation\b/i.test(text)) throw new ProviderError("Threadflo only reads from Shopify", "read_only", 500);
+    return admin<T>(row.account_id, await freshToken((await loadRow(businessId, "shopify")) ?? row, http), text, http, variables);
+  } };
 }

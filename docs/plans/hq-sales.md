@@ -1,5 +1,7 @@
 # HQ Sales: the plan
 
+> **Changed on 25 December 2026 (Maadhavan).** Sales was built as a sheet with WhatsApp and Gmail tabs, not as the board below: see [docs/architecture/hq-sales.md](../architecture/hq-sales.md). Two rules below were reversed that day: rule 2 (a founder may now draft and send a reply from HQ, one press per reply) and rule 3 (a founder may ask for a suggested reply to one open WhatsApp chat). Parts 2 to 5 below remain as ideas; part 1's board, stages and `017_sales.sql` were not built, and the Sales tables are in `020_sales.sql`. Do not build from this plan without reading that page first.
+
 Sales CRM in Threadflo HQ, with Gmail and call notes. HQ builds it one part at a time: **Work → Build the next part**, then approve. Cursor writes each step, the Mac checks it and ticks it, and the part arrives as one draft pull request (`docs/architecture/hq-shared-worker.md`, "Part jobs"). `scripts/plans/loop.mjs` does the same by hand. Nobody else ticks a build step.
 
 ## Final goal

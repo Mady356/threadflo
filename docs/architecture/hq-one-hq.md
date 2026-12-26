@@ -8,7 +8,7 @@ Two HQs existed and did not sync: the repository HQ (Vercel project `threadflo-h
 
 ## Shape
 
-Five places, one top navigation:
+Six places, one top navigation:
 
 - **Today** (v2, 21 December 2026): Needs attention, Running now, one to-do list per founder, Recent decisions, Since you were last here ([hq-today.md](hq-today.md)). The number of things that need attention is shown beside Today on every page and in the tab title.
 - **Map**: five parts, shown as tabs. Every item has one home. Other parts link to it.
@@ -17,8 +17,12 @@ Five places, one top navigation:
   - **Agents**: what proposes or acts for a staff member.
   - **Technologies**: what Threadflo built and runs underneath.
   - **Integrations**: someone else's system that can break without a Threadflo change.
-- **Work**: one object for prompt, plan, approval, run and report. Sessions, loops and team tasks appear in one list.
-- **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, document links and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)).
+  - **An item's page** (v2, 25 December 2026; Figma page 13, frame 111): clicking an item opens it as a full page. On top, its approved design as a prototype to click through, beside its readme (the manifesto). Then the rating as five levels with what each means, then notes. Work, pull requests and connections are folded underneath. The prototype is Figma's own embed of the Threadflo design file, started at the item's frame (`prototypeEmbed` in `lib/living-map/journey-links.ts`): it shows only to someone signed in to Figma in that browser who can open the file, so "See it as a picture" keeps the saved picture one click away. An approved level is filled; a suggested one is outlined. **Following the prototype:** with `NEXT_PUBLIC_THREADFLO_HQ_FIGMA_CLIENT_ID` set (the client id of an app a founder makes at figma.com/developers/apps, with `https://hq.threadflo.in` added under Embed API; not a secret), Figma tells the page which screen is showing. A screen that belongs to another item gets one line under the prototype, "You’re on Purchase Returns · Open its page"; the page never changes by itself. `lib/living-map/design-screens.ts` finds the item: the one that names the screen as its frame, else the most specific one that lists it, else the module whose approved section holds it (`design-screens.json`, read from the design file on 25 December 2026). The button beside the title brings the map back beside a narrow pane.
+- **Sales** (25 December 2026; Figma page 13, frames 116 to 118): what the founders send, the sheet of who they have reached out to, and each person's WhatsApp chat and emails with a reply to draft ([hq-sales.md](hq-sales.md)).
+- **Work** (v2, 25 December 2026; Figma page 13, frame 112): the active work and one button, **New work**. Plans that wait on a founder come first, then one list of what runs and what is ready to review. Jobs that stopped in the last three days are one line that opens. Every job, the plans built part by part, read-only checks, sessions, reviews, Macs and usage are under one fold, "Everything else". The form shows the words, the item and one button; where it runs, a loop and what the planner is told are under "More options". One object for prompt, plan, approval, run and report.
+  - **New work** is the form a job draft is queued with, with nothing filled in: what the job should do, the map item, a Mac or the cloud. It queues an ordinary job about that item (`queueNewJob`); no draft is saved. It is planned first, and nothing is built before a founder approves the plan.
+  - **A stopped job** has **Start again** (only a job that began as a founder's words about an item) and **Dismiss**, on Work and on its own page. Start again queues the same words, item, loop and place as a new job against the code as it is now, and puts the stopped one away (`retryJob`). Dismiss moves a failed job to cancelled and keeps why it stopped (`founderControl`, `dismiss`). A press sent twice does it once.
+- **Logistics** (21 December 2026): accounts and who can sign in, money and renewals, the names of HQ's settings, Macs, contacts, documents and house rules. HQ never stores a secret and works out every status itself ([hq-logistics.md](hq-logistics.md)). Since 25 December 2026 HQ also stores files, sorted into categories, in a private bucket ([hq-files.md](hq-files.md)).
 - **Research** (23 December 2026): what the founders' Claude and ChatGPT chats settled, by topic. See [hq-research.md](hq-research.md).
 
 Vocabulary shown to founders: goal, note, work, decision.
