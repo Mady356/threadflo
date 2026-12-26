@@ -12,7 +12,8 @@ import {
   type WorkerEventView, type WorkerJobView, type WorkerOverviewView,
 } from "@/lib/living-map/hq-work";
 import { canRequestPullRequest, deliveryReason, jobDelivery, type JobDelivery } from "@/lib/living-map/hq-delivery";
-import { contextIgnored, contextRule, kindName, notesRule } from "@/lib/living-map/hq-job-context-view";
+import { contextIgnored, contextRule, entryName, notesRule } from "@/lib/living-map/hq-job-context-view";
+import { hqItself, onOwnList, ownPlan } from "@/lib/living-map/hq-improve-view";
 import { canChange, canCheck, checkLines, commitUrl, jobShip, shipText, shortCommit, sizeOf, type JobShip } from "@/lib/living-map/hq-ship";
 import { jobSize, sizeLine } from "@/lib/living-map/hq-job-size";
 import { loopChecks, loopLimits, loopRoundsOf, readLoop } from "@/lib/living-map/hq-loop";
@@ -94,8 +95,9 @@ const clock = (value: string | null, seconds = false) => value ? new Date(value)
 const deviceName = (devices: WorkerDeviceView[], id: string | null, fallback?: string | null) => id === cloudDevice ? cloudName :
   devices.find(device => device.id === id)?.name ?? fallback ?? "a Mac";
 
-/** "You", the co-founder's name when HQ knows it, or "A founder". */
+/** "You", the co-founder's name when HQ knows it, or "A founder". "HQ" when it approved one of its own small jobs. */
 function founderLabel(snapshot: MapSnapshot, id: string | null) {
+  if (id === hqItself) return "HQ";
   if (id && id === snapshot.author) return "You";
   const others = snapshot.today?.founders.filter(founder => !founder.self) ?? [];
   return others.length === 1 ? others[0].name : "A founder";
@@ -276,7 +278,7 @@ export function HowWorkMoves() {
       <li>4 · Agents build and review separately</li>
       <li>5 · Review the draft pull request or the report, and decide</li>
     </ol>
-    <small>Nothing starts without a founder’s approval.</small>
+    <small>Nothing starts without a founder’s approval, except small improvements of HQ’s own while a founder allows them.</small>
   </section>;
 }
 
@@ -364,7 +366,7 @@ function Told({ plan, job }: { plan: KnownPlan; job: WorkerJobView }) {
     {picture && <div className={styles.prompt} data-picture><small>What it understood from the picture in Slack</small><p>{picture.saw}</p>
       <small>If that is wrong, do not approve. Say in Slack what the picture shows.</small></div>}
     {context ? <>
-      {context.items.map((item, index) => <div key={index} className={styles.prompt} data-kind={item.kind}><small>{kindName[item.kind]}{item.date && " · " + item.date} · {item.by}</small><p>{item.text}</p>{notes?.details?.[index] && <p>{notes.details[index]}</p>}</div>)}
+      {context.items.map((item, index) => <div key={index} className={styles.prompt} data-kind={item.kind}><small>{entryName(item)}{item.date && " · " + item.date} · {item.by}</small><p>{item.text}</p>{notes?.details?.[index] && <p>{notes.details[index]}</p>}</div>)}
       <p className={styles.note}>{notes ? notesRule : contextRule}</p>
     </> : job.context && plan.planned ? <p className={styles.note}>{job.context === "left_out" ? "A founder left out what HQ knows about this item." : contextIgnored}</p> : null}
     {notes && <details className={styles.more}><summary>{notes.pulls ? notes.pulls.length + (notes.pulls.length === 1 ? " open pull request" : " open pull requests") : "Open pull requests could not be read"}</summary>
@@ -415,8 +417,8 @@ function LoopBlock({ job, plan, events }: { job: WorkerJobView; plan: KnownPlan 
 }
 
 /** What happens to a finished result, as the approved plan says it. */
-function PlanEnd({ plan }: { plan: KnownPlan }) {
-  const end = endsWith(plan);
+function PlanEnd({ plan, own }: { plan: KnownPlan; own: "merge" | "build" | null }) {
+  const end = endsWith(plan, own);
   if (!end) return null;
   return <section className={styles.block} aria-label="When it finishes" data-plan-end={plan.delivery?.opens ? "pull-request" : "keep"}>
     <h2>When it finishes</h2>
@@ -454,11 +456,11 @@ function ShipBlock({ ship, checks, change, busy, act, mac, who }: { ship: JobShi
 }
 
 /** The pull request of a finished build job: the link, where it stands, or why there is none. */
-function PullRequest({ delivery, ship, mac, online, can, busy, open, children }: { delivery: JobDelivery | null; ship: JobShip | null; mac: string; online: boolean; can: boolean; busy: boolean; open: () => void; children: ReactNode }) {
+function PullRequest({ delivery, ship, own, mac, online, can, busy, open, children }: { delivery: JobDelivery | null; ship: JobShip | null; /** HQ may still merge it by itself. */ own: boolean; mac: string; online: boolean; can: boolean; busy: boolean; open: () => void; children: ReactNode }) {
   if (!delivery && !can) return null;
   const cloud = mac === cloudName;
   const state = delivery?.state;
-  const [title, detail] = state === "opened" ? [null, ship?.state === "merged" || ship?.state === "closed" ? "From " + (delivery?.branch ?? "this job’s branch") + "." : "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". " + (cloud ? "Nothing is merged, and no second agent reviewed it. Read it on GitHub, press Ready for review there and then Merge." : "Nothing is merged unless a founder presses Merge or merges it on GitHub.")]
+  const [title, detail] = state === "opened" ? [null, ship?.state === "merged" || ship?.state === "closed" ? "From " + (delivery?.branch ?? "this job’s branch") + "." : "Opened as a draft" + (delivery?.branch ? " from " + delivery.branch : "") + ". " + (cloud ? "Nothing is merged, and no second agent reviewed it. Read it on GitHub, press Ready for review there and then Merge." : own ? "HQ merges it by itself if every check passes and it stays small." : "Nothing is merged unless a founder presses Merge or merges it on GitHub.")]
     : state === "opening" ? ["Opening the draft pull request", mac + " checks the patches again and pushes them. This takes about a minute."]
     : state === "planned" || state === "requested" ? ["Waiting for " + mac, online ? "It opens the draft pull request next. If nothing happens, check that it accepts HQ jobs and has the latest app."
       : "It has the patches and is asleep or offline. It opens the draft pull request when it is back and accepts HQ jobs."]
@@ -628,9 +630,11 @@ function Result({ candidate }: { candidate: unknown }) {
     </section>;
   }
   const patches = Array.isArray(receipt.patches) ? receipt.patches as Record<string, unknown>[] : [];
+  // HQ merged it by itself: what the Mac checked before that stands above. Nobody is asked to look any more.
+  const auto = (value.ship as Record<string, unknown> | undefined)?.auto === true;
   return <section className={styles.block} aria-label="Result">
-    <h2>Result<Tag tone={value.verdict === "ready" ? "ok" : "warn"}>
-      {value.verdict === "ready" ? "Checks ran on every patch" : "Needs a person to look"}</Tag></h2>
+    <h2>Result<Tag tone={value.verdict === "ready" ? "ok" : auto ? "neutral" : "warn"}>
+      {value.verdict === "ready" ? "Checks ran on every patch" : auto ? "No test of its own" : "Needs a person to look"}</Tag></h2>
     <dl className={styles.kv}>
       {typeof tests === "string" && <div><dt>Tests</dt><dd>{tests}</dd></div>}
       <div><dt>Patches</dt><dd>{patches.length}</dd></div>
@@ -711,6 +715,8 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
 
   const delivery = jobDelivery(job);
   const ship = jobShip(job);
+  // A small change of HQ's own, until HQ leaves it to a founder or a newer version replaces it.
+  const hqMerges = Boolean(job.own) && job.approvedBy === hqItself && onOwnList(job.plan) && ship?.own?.state !== "leave" && !["replaced", "close", "closing"].includes(ship?.state ?? "");
   const opening = Boolean(delivery) && job.state === "candidate_ready";
   const usable = Boolean(devices.find(device => device.id === job.worker && !device.revokedAt));
   const canDeliver = canRequestPullRequest(job) && usable;
@@ -767,12 +773,12 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
     : steward && (job.state === "candidate_ready" || job.state === "awaiting_delivery") ? (report ? "The check finished. Its report is below. It is a suggestion: nothing was changed and nothing is approved by it."
       : "The check finished, but what the Mac sent is not a report HQ accepts for this job, so nothing is shown.")
     : asking ? `${proposer} proposed this plan from the prompt. Approving it here lets ${job.anyDevice ? "an enrolled Mac" : "that Mac"} start it: ${size?.size === "small" ? "by itself where that Mac runs small jobs without asking, otherwise after a person confirms the same plan there" : "after a person confirms the same plan there"}.`
-    : job.state === "awaiting_plan_approval" ? `${approver} approved this plan in HQ${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. It waits for ${target}: ${size?.size === "small" ? "a small job starts by itself where that is switched on, otherwise someone confirms the same plan there" : "nothing runs until someone confirms the same plan there"}.`
+    : job.state === "awaiting_plan_approval" ? `${approver} approved this plan ${job.approvedBy === hqItself ? "by itself" : "in HQ"}${job.approvedAt ? " at " + clock(job.approvedAt) + " on " + day(job.approvedAt) : ""}. It waits for ${target}: ${size?.size === "small" ? "a small job starts by itself where that is switched on, otherwise someone confirms the same plan there" : "nothing runs until someone confirms the same plan there"}.`
     : job.state === "queued" && job.picture ? "No Mac has claimed this job yet. It has a picture, so it waits for a Mac with the newest HQ app that accepts HQ jobs."
     : job.state === "queued" ? "No Mac has claimed this job yet. An enrolled Mac that accepts HQ jobs claims it and proposes a plan."
     : job.state === "claimed" || job.state === "discovery" ? `${holder ?? "A Mac"} claimed this job and is making a plan. Nothing runs until the plan is approved.`
     : job.state === "running" ? `${holder ?? "A Mac"} is running the approved plan and reports to HQ every 20 seconds.`
-    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? (delivery?.state === "opened" ? "The run finished and has a pull request. Where it stands is below. Nothing is merged without a founder’s press."
+    : job.state === "candidate_ready" || job.state === "awaiting_delivery" ? (delivery?.state === "opened" ? "The run finished and has a pull request. Where it stands is below. " + (hqMerges ? ship?.state === "merged" ? "" : "HQ merges it by itself when everything passed." : "Nothing is merged without a founder’s press.")
       : "The run finished and its result is recorded. HQ keeps the fingerprints and the receipt; the patches are on the Mac.")
     : job.state === "paused" ? (job.planSha256 ? "No Mac is working on this job. Resuming returns the plan to the approval wait, and the Mac that proposed it must give its go-ahead again."
       : "No Mac is working on this job. Resuming returns it to the queue.")
@@ -796,6 +802,7 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {session && <p className={styles.notice} data-session><a href={session} target="_blank" rel="noreferrer">Open the session in Claude ↗</a> Only the founder whose Claude account runs it can open it.{job.state === "cancelled" && " HQ cannot stop it from here: stop it there if it is still working."}</p>}
       {judge && <p className={styles.notice} data-read-only>This job only reads and judges. Nothing is built, changed, pushed or deployed.</p>}
       {steward && <p className={styles.notice} data-read-only>This job only reads and reports. No agent starts, and nothing is built, changed, pushed or deployed.</p>}
+      {job.own && <p className={styles.notice} data-own>HQ started this job by itself. {founderLabel(snapshot, job.own.by)} allowed that on <Link href={workUrl} prefetch={false}>Work</Link>.{asking && ownPlan(job.plan) && " It may not approve this plan itself, because " + ownPlan(job.plan) + "."}</p>}
       {job.control && <p className={styles.notice} role="status">{job.control === "pause" ? "Pause requested." : "Cancel requested."} {holder ?? "The Mac"} stops at its next checkpoint and confirms.</p>}
       {job.state === "failed" && <p className={styles.notice} data-tone="warn">Reason code: <code>{job.reason ?? "none"}</code></p>}
       {/* Where code goes, said outside the plan too: an approved plan is folded away below. */}
@@ -805,15 +812,15 @@ export function JobPage({ snapshot, goal, tick, onChange }: { snapshot: MapSnaps
       {!judge && !steward && <LoopBlock job={job} plan={known} events={queue.data?.events ?? []} />}
       {size && !job.candidate && !job.macApproved && !judge && !steward && <p className={styles.notice} role="note" data-size={size.size}>{sizeLine(size)}</p>}
       {partConfirms(job.plan) && !job.candidate && <p className={styles.notice} role="note" data-confirms>Approving also says this is done: {partConfirms(job.plan)}</p>}
-      {known && !job.candidate && <PlanEnd plan={known} />}
-      {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
+      {known && !job.candidate && <PlanEnd plan={known} own={!job.own || job.approvedBy !== hqItself ? null : onOwnList(job.plan) ? "merge" : "build"} />}
+      {!judge && !steward && Boolean(job.candidate) && <PullRequest delivery={delivery} own={hqMerges} mac={holder ?? proposer} online={Boolean(mac && isOnline(mac))} can={canDeliver} busy={busy}
         ship={ship} open={() => act("open_pull_request")}>
         <ShipBlock ship={ship} checks={canCheck(job) && usable && !isPartJob(job)} change={canChange(job) && job.kind === "note" && usable} busy={busy} act={act} mac={holder ?? proposer} who={ship?.by ? founderLabel(snapshot, ship.by) : null} />
       </PullRequest>}
       {approved && (job.state === "awaiting_plan_approval" || job.state === "running" || job.macApproved) && <section className={styles.block} aria-label="Approvals">
         <h2>Approvals</h2>
         <div className={styles.approval}><CircleCheck size={16} aria-hidden="true" data-done />
-          <span><strong>Approved in HQ</strong><small>{approver}{byChat && " · from a chat"} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
+          <span><strong>Approved in HQ</strong><small>{approver}{job.approvedBy === hqItself && ", by itself"}{byChat && " · from a chat"} · {day(job.approvedAt)} {clock(job.approvedAt)} · fingerprint {job.approvedPlanSha256?.slice(0, 12)}</small></span>
           <Tag tone="ok">Done</Tag></div>
         {!job.cloud && <div className={styles.approval}>{job.macApproved ? <CircleCheck size={16} aria-hidden="true" data-done /> : <Clock3 size={16} aria-hidden="true" />}
           <span><strong>{job.macAutomatic ? "Small job, started without a click" : "Confirm on " + target}</strong><small>{job.macApproved ? (job.macAutomatic ? target + " started it by itself " : "Confirmed ") + day(job.macApprovedAt) + " " + clock(job.macApprovedAt)

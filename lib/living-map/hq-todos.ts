@@ -101,6 +101,7 @@ const jobKinds = new Set(["assess", "steward", "note", "part"]);
  * (they opened HQ once since 008). A job only some founders can read (a session's handoff) is not named.
  * A job that opened a draft pull request says "Review the draft pull request for …" instead: a job whose pull request is
  * still due waits up to an hour for it, and one opened later rewrites its to-do while no founder has changed it.
+ * A job HQ started by itself (hq-improve.md) makes no to-do, unless its pull request was left to a founder.
  */
 export async function syncJobTodos(db: Db, title: (objective: unknown) => string | null) {
   if (!(await has(db, "threadflo_hq.worker_jobs"))) return 0;
@@ -110,6 +111,7 @@ export async function syncJobTodos(db: Db, title: (objective: unknown) => string
     FROM threadflo_hq.worker_jobs j JOIN threadflo_hq.todo_founders f ON f.founder=j.queued_by
     WHERE j.state IN ('candidate_ready', 'awaiting_delivery') AND j.updated_at > clock_timestamp() - interval '14 days'
       AND NOT (coalesce(j.candidate->'delivery'->>'state', '') IN ('planned', 'opening') AND j.updated_at > clock_timestamp() - interval '1 hour')
+      AND (j.packet->'improve' IS NULL OR (j.candidate->'ship'->>'state'='ready' AND j.candidate->'ship'->'own'->>'state'='leave'))
       AND NOT EXISTS (SELECT 1 FROM threadflo_hq.todos t WHERE t.source='job' AND t.source_ref=j.goal::text
         AND NOT (coalesce(j.candidate->'delivery'->>'state', '')='opened' AND ${untouchedReview}))
     ORDER BY j.updated_at LIMIT 20`);

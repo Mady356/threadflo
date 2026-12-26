@@ -4,7 +4,8 @@
 //   check   fetch main as it is now, put the pull request's commit on top in a throwaway clone and, only inside the
 //           macOS sandbox (suites.mjs), run a full type check, ESLint on the changed files and the listed repository
 //           tests that use them. No sandbox, no check, and then no Merge.
-//   merge   only after a founder pressed Merge in HQ or Slack for exactly this commit. Everything is verified again; if
+//   merge   only when HQ asks: a founder pressed Merge there or in Slack for exactly this commit, or it is a small
+//           improvement of HQ's own that a founder allows (hq-improve.md). Everything is verified again; if
 //           main moved, or this Mac has no record of its own check, the checks run again first.
 //   close   the draft a newer version of the same task replaced, and only while it is still exactly this job's commit.
 //   watch   GitHub's record of the HQ deployment that a merge started. Read only.

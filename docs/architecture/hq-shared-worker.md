@@ -91,7 +91,7 @@ All routes require a worker access token (see Security) and reject a fence or at
 
 ## Decisions (founders, 19 December 2026)
 
-5. **Two approvals before anything runs.** A founder approves the exact plan in HQ, by digest, and a person confirms the same plan on the Mac that will run it. Neither replaces the other. (Changed on 22 December 2026: a Mac can be set to skip the click for small jobs. See "Big and small jobs".)
+5. **Two approvals before anything runs.** A founder approves the exact plan in HQ, by digest, and a person confirms the same plan on the Mac that will run it. Neither replaces the other. (Changed on 22 December 2026: a Mac can be set to skip the click for small jobs. See "Big and small jobs". Changed on 26 December 2026: HQ may approve small jobs it started itself, while a founder allows that. See [hq-improve.md](hq-improve.md).)
 6. **The Mac client is the existing menu-bar app.** It plans locally, then waits for approval. The wait can last hours and the Mac can be asleep.
 
 ## Built so far: the phase 1 queue
@@ -379,7 +379,7 @@ Rows are short text only: no file contents and no pull request bodies. `ref` is 
 
 ### Notifications
 
-Founders are told when something needs them, so a job does not sit waiting. Four moments, three channels (four with Slack), no paid service.
+Founders are told when something needs them, so a job does not sit waiting. Five moments, three channels (four with Slack), no paid service.
 
 | Moment | Who is told |
 | --- | --- |
@@ -387,6 +387,7 @@ Founders are told when something needs them, so a job does not sit waiting. Four
 | An approved plan waits for confirmation on a Mac | That Mac (always), and the founder who enrolled it unless they approved it themselves. After "Release to any Mac": every other reader |
 | A job finished: result recorded, verdict ready, or failed | Every founder who can read the job, and the Mac that ran it |
 | A job stopped because an agent ran out of tokens or reached its free-tier limit | The same, worded "Out of tokens · job stopped" |
+| HQ merged a small improvement of its own, left one to a founder, or stopped improving itself ([hq-improve.md](hq-improve.md)) | Both founders. Its other steps are on Work only |
 
 A founder is never told about their own action: approving a plan tells the other founder, and declining or stopping a job at a Mac is not announced on that Mac or to the founder who enrolled it. "Can read the job" is the rule the Work list already uses: session membership for a handoff, every founder for a judge job.
 
@@ -459,7 +460,7 @@ A finished build job opens one **draft** pull request against `main`. Opening is
 
 Founders' decision, 22 December 2026: see a result and ship it without leaving Slack. HQ still holds **no GitHub credentials**. The Mac that built the job does every step with its own `git` and `gh`, and HQ keeps the answer in `candidate.ship`. There is no migration. Code: `lib/living-map/hq-ship.ts` (what may be asked and answered, and every word), `claimShip` and `recordShip` in `hq-worker.ts`, `hq-mac/ship.mjs` (the Mac).
 
-**Nothing merges by itself**, also with "Run small jobs without asking" on. The only way is a founder's press: **Merge** in the job's Slack thread (Slack's signature, and a founder with an HQ account) or on the job's page (their own HQ session). A connected chat cannot merge. A press names the job, the pull request, its exact commit and the exact commit of `main` it was checked with; if any of them is not what HQ has now, nothing happens.
+**Nothing a founder asked for merges by itself**, also with "Run small jobs without asking" on. (Since 26 December 2026 HQ may merge small improvements of its own, while a founder allows that: [hq-improve.md](hq-improve.md). It asks the Mac for the same step a press asks for.) The only way is a founder's press: **Merge** in the job's Slack thread (Slack's signature, and a founder with an HQ account) or on the job's page (their own HQ session). A connected chat cannot merge. A press names the job, the pull request, its exact commit and the exact commit of `main` it was checked with; if any of them is not what HQ has now, nothing happens.
 
 **1. Check.** When the draft opens, the Mac is handed the job again and puts its commit on top of `main` as it is at that moment, in a throwaway clone. Inside the macOS sandbox (`suites.mjs`: no network, no other program, nothing of the person's files or environment) it runs:
 
@@ -518,8 +519,8 @@ A founder ticks **Keep going until it works** when queueing a job draft and choo
 
 When a job from a note is queued, in HQ, in Slack or by a chat, HQ gathers what it knows about the job's map item and pins it as `packet.context` (`lib/living-map/hq-job-context.ts`). It never changes after that. A changed task in Slack is a new job and gets what HQ knows then.
 
-- **What.** Up to 4 lines of what done means (the manifesto), 5 decisions, 3 open questions, 3 earlier finished or failed jobs, 2 shared Research entries and 1 shared saved chat; at most 260 characters each and 2,800 in all. An entry about the same item counts. One about another item needs two of the task's words. The closest are kept. Within a kind they are shown newest first with their date, and the planner is told that the later one counts when two disagree.
-- **Who wrote it.** Every entry says so: a founder, an AI chat a founder saved, an AI's recap, an AI's summary of Slack, or the manifesto (and that a draft one is not approved).
+- **What.** Up to 4 lines of what done means (the manifesto), 5 decisions, 3 open questions, 3 earlier finished or failed jobs, 3 lessons HQ learnt from earlier jobs ([hq-improve.md](hq-improve.md)), 2 shared Research entries and 1 shared saved chat; at most 260 characters each, 2,800 and 18 entries in all. An entry about the same item counts. One about another item needs two of the task's words. The closest are kept. Within a kind they are shown newest first with their date, and the planner is told that the later one counts when two disagree.
+- **Who wrote it.** Every entry says so: a founder, an AI chat a founder saved, an AI's recap, an AI's summary of Slack, HQ's own lesson (an AI wrote it), or the manifesto (and that a draft one is not approved).
 - **Never private recaps.** Both founders see every job, so only shared Research entries and shared chats are used. The founder who queued it is told how many of **their own** private ones looked related: in the answer to that request, or in Slack in a message only they see. The number is not stored, and the other founder's private ones are not counted for anybody. An entry shared when the job was queued stays in that job if it is made private later.
 - **Screened.** An entry that looks like a password, key or private path is left out whole. E-mail addresses are replaced.
 - **With a current Mac app every agent reads it** (next section). An older app gives it to the planner alone, as JSON marked as data. The Mac copies it word for word into the plan as `context`, so the digest both approvals cover includes it, and HQ refuses a plan whose copy differs.

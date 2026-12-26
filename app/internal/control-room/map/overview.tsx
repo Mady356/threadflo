@@ -14,6 +14,7 @@ import { AuditIndex } from "./audit-index";
 import { command, HowWorkMoves, HqJobs, JobPage, jobUrl, MacsCard, MacsPage, macsUrl, OpenModelCard, RepoPlans, StewardChecks, titleOf, WeekCard, type Queue } from "./hq-work";
 import { NotifyCard } from "./hq-notify";
 import { JobDrafts, NewJob } from "./hq-slack-notes";
+import { Improve } from "./improve";
 import styles from "./today.module.css";
 import own from "./overview.module.css";
 import work from "./hq-work.module.css";
@@ -69,6 +70,7 @@ export function Work({ snapshot, reviews, queue, job, macs }: { reviews: Reviews
           <Rows id="work-active" title="Active" note={running.length ? runningCount(running) + " running" : ""} rows={[...running, ...review]} empty="Nothing is running. Start something with New work, or from Slack with @Threadflo HQ." />
           <Stopped items={parts.stopped} tokens={parts.tokens} queue={queue} />
           <p className={styles.sub} style={{ marginTop: 14 }}>{[macLine(macRow), data?.cloud ? "Cloud is on" : ""].filter(Boolean).join(" · ")}{" · "}<Link href={macsUrl} prefetch={false}>Macs</Link></p>
+          <Improve tick={snapshot} onChange={queue.reload} />
           <JobDrafts snapshot={snapshot} queue={queue} />
           <details className={own.more}>
             <summary>Everything else<small>all jobs, plans, checks, sessions, Macs and usage</small><Glyph name="chevron-down" /></summary>

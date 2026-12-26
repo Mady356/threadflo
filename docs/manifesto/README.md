@@ -61,7 +61,7 @@ The product must hold these. Each is copied from the file named after it.
 5. The books stay trustworthy. No silent changes to accounting; amendments wait for review. (`PRODUCT.md`, Product Principles 5.)
 6. A rating is labelled Suggested until a founder approves it. A suggestion is never converted into an approval. (`docs/architecture/hq-one-hq.md`, Rules 1.)
 7. An integration shows its connection status before its rating. (`docs/architecture/hq-one-hq.md`, Rules 2.)
-8. Nothing runs without a founder's approval. (`docs/architecture/hq-one-hq.md`, Rules 4.)
+8. Nothing runs without a founder's approval, except a small improvement HQ starts itself while a founder allows that. (`docs/architecture/hq-one-hq.md`, Rules 4.)
 
 ## What achieved means
 
