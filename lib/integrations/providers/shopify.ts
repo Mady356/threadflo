@@ -175,7 +175,8 @@ const READ_BUDGET_MS = 200_000;
 
 /**
  * One live, read-only pass over the store. Records when it worked, or why it did not. `what`: orders alone take a few questions, and
- * products and stock can take minutes. A shop whose products were never asked for gets both, or its orders could not be matched.
+ * products and stock can take minutes. They are read all the same when they never were, or when an order holds a product nobody has
+ * seen yet: without them that order could not be matched.
  */
 export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc = rpc, what: "all" | "orders" = "all") {
   requireConfig();
@@ -189,7 +190,7 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
   };
   const patch = (change: Partial<Row>) => patchRow(businessId, "shopify", change, row);
   const previous = (row.last_read_summary ?? {}) as LastRead;
-  const all = what === "all" || !previous.catalogueAskedAt;
+  const productsAt = previous.catalogueAskedAt;
   let ordersArrived = false, problem: string | null = null;
   try {
     const read = await admin<ShopRead>(row.account_id, await freshToken(row, http), SHOP_QUERY, http);
@@ -201,8 +202,11 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
       // An owner can allow products and not orders. Read what was allowed; never report the rest as read.
       const allowed = row.granted_scope.includes("read_orders");
       const orders = allowed
-        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, left: previous.ordersLeft, deadline: started + READ_BUDGET_MS / 2 })
-        : { upTo: null, complete: false, left: null };
+        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, left: previous.ordersLeft, productsAt, deadline: started + READ_BUDGET_MS / 2 })
+        : { upTo: null, complete: false, left: null, sold: [] };
+      // One row comes back for each item a product read has brought.
+      const known = what === "orders" && orders.sold.length ? await save("channel_matches", { p_business: businessId, p_account: row.account_id, p_variants: orders.sold }) : null;
+      const all = what === "all" || !productsAt || (Array.isArray(known) && known.length < orders.sold.length);
       summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersLeft: orders.left, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
       ordersArrived = true;
       if (all) summary.catalogueAskedAt = new Date(started).toISOString();

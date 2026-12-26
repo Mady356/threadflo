@@ -28,7 +28,7 @@ A buyer's name, phone, e-mail, address and order note are never asked for. Disco
 
 Reading brings the last 60 days first, then only what changed. A read that runs out of time carries on from the same page.
 
-**Orders arrive by themselves.** A timer (`/api/integrations/shopify/timer`, in `vercel.json`) reads each connected shop's changed orders every 15 minutes, and its products and stock once a day. It skips a shop someone read in the last 10 minutes and one whose sign-in ended. An owner or admin can still press **Update now** or **Read again now**. If the timer is off or failing, the screens say how old the orders are after an hour.
+**Orders arrive by themselves.** A timer (`/api/integrations/shopify/timer`, in `vercel.json`) reads each connected shop's changed orders every 15 minutes, and its products and stock once a day, or at once when an order holds a product Threadflo has not seen. It skips a shop someone read in the last 10 minutes and one whose sign-in ended. An owner or admin can still press **Update now** or **Read again now**. If the timer is off or failing, the screens say how old the orders are after an hour.
 
 | An order that is | Shown |
 | --- | --- |

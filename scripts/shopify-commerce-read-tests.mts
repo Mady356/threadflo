@@ -72,7 +72,7 @@ try {
   // Every page is stored, once, however often it is read.
   const first = shop({ orders: [order(1), order(2), order(3)] });
   const read = await readOrders(first.query, rpc, { ...at(A), since: null });
-  assert.deepEqual(read, { read: 3, upTo: order(3).updatedAt, complete: true, left: null });
+  assert.deepEqual(read, { read: 3, upTo: order(3).updatedAt, complete: true, left: null, sold: [] });
   await readOrders(shop({ orders: [order(1), order(2), order(3)] }).query, rpc, { ...at(A), since: null });
   assert.deepEqual((await orders()).map(o => o.n), ["#1", "#2", "#3"], "no order is counted twice");
   assert.equal((await orders())[0].total, "1498.10");
@@ -88,7 +88,9 @@ try {
 
   // Interrupted reads keep what arrived and say where to carry on.
   const late = await readOrders(shop({ orders: [order(8)] }).query, rpc, { ...at(A), since: read.upTo, deadline: 0 });
-  assert.deepEqual(late, { read: 0, upTo: read.upTo, complete: false, left: null });
+  assert.deepEqual(late, { read: 0, upTo: read.upTo, complete: false, left: null, sold: [] });
+  // The items on orders that changed since products were last asked for: one of them may be a product nobody has seen.
+  const since = { ...at(A), since: read.upTo, productsAt: order(2).updatedAt }; assert.deepEqual((await readOrders(shop({ orders: [order(1, { lineItems: { ...order(1).lineItems, nodes: [{ ...order(1).lineItems.nodes[0], variant: { id: "old" } }] } }), order(3), order(3, { lineItems: { ...order(3).lineItems, nodes: [{ ...order(3).lineItems.nodes[0], variant: null }] } })] }).query, rpc, since)).sold, ["v1"]);
   // Six orders changed in the same minute and time for one page: each read takes the next page, and the last one finishes.
   const busy = [40, 41, 42, 43, 44, 45].map(n => order(n, { updatedAt: iso(T + 60_000), cancelledAt: iso(T) })), taken: number[] = []; let state: any = { upTo: read.upTo, left: null };
   for (let i = 0; i < 4 && (!i || state.left); i++) { const clock = Date.now; try { state = await readOrders(shop({ orders: busy, after: () => { Date.now = () => far + 1; } }).query, rpc, { ...at(A, T + 100 + i), since: state.upTo, left: state.left }); } finally { Date.now = clock; } taken.push(state.read); }

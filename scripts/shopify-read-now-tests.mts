@@ -47,7 +47,8 @@ const http = (async (url: any, init: any) => {
     : { shop: { name: "Example caps", myshopifyDomain: shop, currencyCode: "INR" }, productsCount: { count: 0 }, locations: { nodes: [] } } });
 }) as typeof fetch;
 let saved: string[] = [], cursors: (string | null)[] = [];
-const save = async (name: string) => { saved.push(name); return name === "channel_orders_to_check" ? [] : 1; };
+let seen: string[] = [];
+const save = async (name: string, args: any) => { saved.push(name); return name === "channel_orders_to_check" ? [] : name === "channel_matches" ? args.p_variants.filter((id: string) => seen.includes(id)).map((variant: string) => ({ variant })) : 1; };
 const reset = () => { asked = []; filters = []; saved = []; cursors = []; };
 const all = ["read_products", "read_orders", "read_locations", "read_inventory"];
 
@@ -65,6 +66,10 @@ assert.deepEqual([row.last_read_summary.ordersUpTo, row.last_read_summary.orders
 // Someone who waits for orders gets them without waiting for every product, once the products have been asked for at all.
 reset(); await readNow(business, http, save, "orders"); assert.deepEqual([asked, row.last_read_summary.catalogueComplete, row.last_read_summary.ordersComplete], [["ThreadfloConnectionCheck", "ThreadfloOrders"], true, true]);
 reset(); connect(all); await readNow(business, http, save, "orders"); assert.deepEqual(asked, ["ThreadfloConnectionCheck", "ThreadfloOrders", "ThreadfloVariants"], "a new shop's orders could not be matched without its products");
+// A product nobody has seen is on a new order: the products come along, once. Until then it could not be matched.
+const sells = (id: string) => ({ ...none, nodes: [{ id: "l1", title: "Trail Cap", variantTitle: null, sku: null, quantity: 1, currentQuantity: 1, unfulfilledQuantity: 1, variant: { id }, discountedTotalSet: money }] }), asks = async () => { asked = []; await readNow(business, http, save, "orders"); return asked.includes("ThreadfloVariants"); };
+const early = new Date(Date.now() - 3_600_000).toISOString(); (order as any).lineItems = sells("v-new"); row.last_read_summary.catalogueAskedAt = early; assert.deepEqual([await asks(), row.last_read_summary.catalogueAskedAt > early, await asks()], [true, true, false], "the same order read again does not ask again");
+row.last_read_summary.catalogueAskedAt = early; seen = ["v-new"]; assert.equal(await asks(), false, "a product that is known"); (order as any).lineItems = none; seen = [];
 
 // Products fail after orders arrived: the error shows, the last good time stays, and orders carry on from where they got to.
 reset(); connect(all); failVariants = true;

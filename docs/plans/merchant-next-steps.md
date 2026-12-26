@@ -28,15 +28,15 @@ This is a plan, not code. A ticked step is built and tested here; whether it is 
 
 **What exists today (observed)**
 - `lib/integrations/providers/shopify.ts` connects read-only. It asks for `read_products`, `read_orders`, `read_locations` and `read_inventory`, and it refuses any scope that is not a read scope.
-- After connecting, `readNow` runs one query (`SHOP_QUERY`). That query returns the shop name, the product count, the number of locations and the currency. It reads no orders and no stock levels.
+- With the setting off, as on the live app today, connecting reads the shop name, the product count, the number of locations and the currency (`SHOP_QUERY`), and no orders or stock.
 - The routes are in `app/api/integrations/shopify/` (connect, callback, status, read, disconnect). The table is `supabase/migrations/20261220100000_provider_connections.sql`.
-- Sales orders come from Threadflo's own data: `app/sales/orders/page.tsx` renders `components/threadflo/sales/SalesOrders`, and `lib/server/order-operations.ts` reads native sales orders. Neither file reads Shopify orders.
+- Threadflo's own sales orders are kept apart from online ones: `lib/server/order-operations.ts` reads only its own. With the setting on, Sales Orders shows both, one above the other.
 - Separately, `lib/research/adapters/shopify.ts` and `lib/provider-normalizers/shopify.ts` can read orders, returns and fulfilments for research and replay. They are not wired to the merchant Sales screens.
 
-**In draft, not on `main` (26 December)**
+**On `main` since 26 December, switched off and not released**
 - PR 189 reads the last 60 days of orders, all products and available stock into two new tables, and has all six approved screens. It is read-only, off by default (`THREADFLO_SHOPIFY_COMMERCE`), stores no customer details, and is tested only against a made-up shop. Its database update is not applied anywhere.
-- A second draft, on top of PR 189 (branch `claude/shopify-orders-timer`), reads orders every 15 minutes by itself, products and stock once a day, and adds **Check a day**, the daily match report of step 1.6.
-- What each part does, its limits and the steps to switch it on: `docs/integrations/shopify-orders-and-stock.md` on those branches.
+- PR 244 reads orders every 15 minutes by itself, products and stock once a day, and adds **Check a day**, the daily match report of step 1.6.
+- What each part does, its limits and the steps to switch it on: `docs/integrations/shopify-orders-and-stock.md`.
 - The six approved screens are in the Threadflo Figma file, page 18, section 05 (`3074:1103`): Sales orders with online orders `3074:1104`, online orders to send `3074:1214`, online order details `3074:1339`, could not update `3074:1456`, stock differences `3074:1577`, Shopify connected `3074:1686`.
 
 **Missing**
@@ -45,12 +45,12 @@ This is a plan, not code. A ticked step is built and tested here; whether it is 
 - Two Shopify choices for one item. 52degree sells each cap plain and custom, with separate counts, and only one of the two can be matched to the cap today.
 
 **Steps**
-- [ ] 1.1 [Founder] Ask Vedansh two things: does 52degree keep stock in more than one place, and are plain and custom caps one pile or two? Its public shop showed 48 caps on 26 December, so its size is no problem. Check: both answers are written here. More than one place means stock by location is added to 1.2. One pile means one item has to be matched to two Shopify choices, which is a decision to take first: today it is one to one.
-- [ ] 1.2 [Claude chat] Finish PR 189: add stock by location if 1.1 needs it, and send its queries to a Shopify test store once. Check: a test store's orders, products and stock are stored, and reading twice stores nothing twice.
-- [x] 1.3 [Claude chat] Built in PR 189, a draft. Build the six approved screens on the stored data, on top of PR 189. Check: each matches its Figma frame, and the loading, empty, "not connected" and error states say what to do.
-- [ ] 1.4 [Founder] Review and merge PR 189 and the screens, approve the database update, then the merchant release with the settings on, `CRON_SECRET` among them. Check: the settings are on in production and a shop without Shopify sees no change.
+- [ ] 1.1 [Founder] Ask Vedansh two things: does 52degree keep stock in more than one place, and are plain and custom caps one pile or two? Its public shop showed 48 caps on 26 December, which one read takes easily. Check: both answers are written here. More than one place means stock by location is added to 1.2. One pile means one item has to be matched to two Shopify choices, which is a decision to take first: today it is one to one.
+- [ ] 1.2 [Claude chat] Add stock by location if 1.1 needs it, and send PR 189's queries to a Shopify test store once. Check: a test store's orders, products and stock are stored, and reading twice stores nothing twice.
+- [x] 1.3 [Claude chat] Built in PR 189, on `main` and switched off. Build the six approved screens on the stored data, on top of PR 189. Check: each matches its Figma frame, and the loading, empty, "not connected" and error states say what to do.
+- [ ] 1.4 [Founder] PR 189 was merged on 26 December. Still to do: approve the database update, then the merchant release with the settings on, `CRON_SECRET` among them. Check: the settings are on in production and a shop without Shopify sees no change.
 - [ ] 1.5 [Founder] In Shopify's Dev Dashboard, list our internet addresses and allow the app to read orders: without the first Shopify will not let his shop install it, and without the second no order can be read. Then set up 52degree's organisation on app.threadflo.in and send Vedansh the install link. Check: his shop shows as connected under More, Connections.
-- [x] 1.6 [Claude chat] Built as **Check a day** (More, Connections, Shopify), in the second draft. Daily match report as a pure function. It compares Threadflo with Shopify on order number, lines, total, payment status, payment method and fulfilment state, with payment status and payment method as separate fields. Check: tests cover a missing order, an extra order, a total off by one rupee, a refunded line, two COD orders with different payment status (unpaid against paid) reported as a difference, and a partially paid order and a refunded order each keeping its own status.
+- [x] 1.6 [Claude chat] Built as **Check a day** (More, Connections, Shopify), in PR 244. Daily match report as a pure function. It compares Threadflo with Shopify on order number, lines, total, payment status, payment method and fulfilment state, with payment status and payment method as separate fields. Check: tests cover a missing order, an extra order, a total off by one rupee, a refunded line, two COD orders with different payment status (unpaid against paid) reported as a difference, and a partially paid order and a refunded order each keeping its own status.
 - [ ] 1.7 [Founder] Open Check a day beside Shopify's own order list for one day. Check: every order on the Shopify admin list for that day appears on the report.
 - [ ] 1.8 [Founder] Each day of the week, open Check a day. For each difference, press Update now, which checks again. Check: the repeat comparison shows the corrected order matching. The screen keeps no history, so write each difference, its explanation and the date it was resolved in HQ.
 
