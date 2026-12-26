@@ -1,0 +1,40 @@
+/* On connections.css: same page, gutters, rows, notices and fields. */
+.tf-app .cx-screen.ig > .more-body { gap: 18px; padding-top: 14px; }
+.tf-app .ig-say { margin: 0; font: 400 13px/19px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.tf-app .ig-say.ig-amber { color: var(--tf-warning); }
+/* Moving through the form by keyboard keeps the control clear of the header and the button at the bottom. */
+.tf-app .ig .more-body :is(input, button) { scroll-margin: 100px 0 120px; }
+.ig-sum { display: flex; flex-direction: column; gap: 2px; }
+.ig-sum strong { font: 600 20px/28px var(--tf-font); }
+.tf-app .ig-sum p { font: 400 13px/19px var(--tf-font); color: var(--tf-muted); }
+.ig-first { display: flex; flex-direction: column; gap: 10px; }
+.tf-app .ig-first .tf-button { width: 100%; }
+.tf-app .ig .tf-search { margin: 0; }
+.ig-form, .ig-form > fieldset { display: flex; flex-direction: column; gap: 22px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ig-part { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tf-app .ig-part > :is(legend, h2) { float: left; width: 100%; margin: 0 0 8px; padding: 0; font: 600 15px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app .ig-part > h2 { margin: 0; }
+.ig-pills { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
+.ig-pill { position: relative; cursor: pointer; }
+.tf-app .ig-pill input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ig-pill span { display: flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--tf-border); border-radius: 12px; font: 400 13px/18px var(--tf-font); color: var(--tf-ink); }
+.ig-pill input:checked + span { border-color: var(--tf-primary-dark); background: var(--tf-primary-soft); box-shadow: inset 0 0 0 1px var(--tf-primary-dark); font-weight: 500; }
+.ig-pill input:focus-visible + span { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
+.ig-other { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tf-border); border-radius: 12px; font: 400 13px/18px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ig-other input { width: 46px; min-height: 0; padding: 0; border: 0; background: none; font: 400 16px/20px var(--tf-font); color: var(--tf-ink); }
+.ig-other:focus-within { border-color: var(--tf-primary-dark); }.tf-app .ig-other input:focus { outline: none; }
+.ig-rule { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--tf-paper); }
+.ig-rule > div { display: flex; align-items: baseline; gap: 12px; }
+.ig-rule dt { width: 44px; font: 600 17px/24px var(--tf-font); }.ig-rule dd { margin: 0; font: 400 14px/20px var(--tf-font); }
+.tf-app .ig-link { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: 500 13px/18px var(--tf-font); color: var(--tf-primary-dark); cursor: pointer; }
+.tf-app .ig-wrong { font: 400 13px/18px var(--tf-font); color: var(--tf-danger); }
+.tf-app .ig .ig-save { margin: 0; font: 400 13px/18px var(--tf-font); color: var(--tf-muted); }.ig-save:empty { display: none; }
+.ig-facts { margin: 0; }
+.ig-facts > div { display: flex; flex-direction: column; gap: 2px; padding: 11px 0; border-bottom: 1px solid var(--tf-border); }
+.ig-facts dt { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }.ig-facts dd { display: flex; flex-direction: column; gap: 2px; margin: 0; font: 500 14px/20px var(--tf-font); overflow-wrap: anywhere; }
+.tf-app .ig-facts small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.ig-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.ig-item { display: flex; align-items: center; gap: 14px; min-height: 57px; padding: 8px 0; border-bottom: 1px solid var(--tf-border); cursor: pointer; }
+.tf-app .ig-item input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--tf-primary-dark); }
+.ig-item > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ig-item strong { font: 500 14px/20px var(--tf-font); }.tf-app .ig-item small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }

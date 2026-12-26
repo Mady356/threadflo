@@ -328,10 +328,10 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
       "Add selects one original unit, never the full original line",
     );
     await page
-      .getByRole("button", { name: "Not saleable", exact: true })
+      .getByRole("button", { name: "Not fit to sell", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Not saleable", exact: true }),
+      page.getByRole("button", { name: "Not fit to sell", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: /Settlement Refund/ }).click();
     await page

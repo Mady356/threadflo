@@ -14,9 +14,11 @@ import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.jso
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
 import { ItemReturns } from "@/components/threadflo/checks/ItemReturns";
+import { ItemAsked } from "@/components/threadflo/online-agent/ItemAsked";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
+import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 import {
   MoreCataloguePricing,
@@ -56,6 +58,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
   const params = useSearchParams();
   const {user} = useAuth();
   const fromDesign = params.get("view") === "identity";
+  // Opened at its stock from a screen that is not an item, such as Stock differences: Back returns there.
+  const cameFrom = params.get("section") === "stock" ? safeMoreReturn(params.get("return"), "") : "";
+  const openedAtStock = Boolean(cameFrom) && !cameFrom.startsWith("/more/products");
   const [addedVariantId, setAddedVariantId] = useState("");
   const [previewAsset, setPreviewAsset] = useState("");
   const [priceSavedFor, setPriceSavedFor] = useState("");
@@ -206,7 +211,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
       </div>
     </div>
   );
-  const knownAttributes = known.length ? (
+  // Accepted photo details come first; what staff saved with the purchase fills in the rest.
+  const saved = (data.product.savedDetails ?? []).filter((detail) => !known.some((observation) => attributes[observation.attribute_key] === detail.label));
+  const knownAttributes = known.length || saved.length ? (
     <dl className="more-known-attributes">
       {known.map((observation) => (
         <div key={observation.observation_id}>
@@ -214,6 +221,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           <dd>{label(observation.value)}</dd>
         </div>
       ))}
+      {saved.map((detail) => <div key={detail.label}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
     </dl>
   ) : null;
   if (editing && context) return (
@@ -229,7 +237,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
     <MoreSurface
       title={title}
       onBack={
-        section === "item"
+        section === "item" || (section === "stock" && openedAtStock)
           ? props.onBack
           : () => setSection(section === "price-history" ? "pricing" : "item")
       }
@@ -296,6 +304,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 </Link>
                 <ItemTaxProfile key={onlyVariant.id} productId={onlyVariant.id} more fact />
                 <ItemReturns entity={data.product.entity} product={data.product.id} name={data.product.title} code={data.product.code || ""} />
+                <ItemAsked product={data.product.id} />
                 {menu("Activity", "View recorded movements", () => setSection("activity"))}
                 {knownAttributes}
               </> : <>
@@ -308,6 +317,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 () => setSection("pricing"),
               )}
               <ItemReturns entity={data.product.entity} product={data.product.id} name={data.product.title} code={data.product.code || ""} />
+              <ItemAsked product={data.product.id} />
               {menu(
                 "Stock & movements",
                 props.stockError
@@ -352,7 +362,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 {menu("Recorded movements","Purchase, work issues and sales",()=>setSection("activity"))}
               </> : <VariantMovementPreview key={data.product.id} entity={data.product.entity} product={data.product.id}
                 variant={[selectedVariant?.colour,selectedVariant?.size].filter(Boolean).join(" / ")}/>}
-              {known.length ? (
+              {knownAttributes ? (
                 <details className="more-item-extra">
                   <summary>Known attributes</summary>
                   {knownAttributes}

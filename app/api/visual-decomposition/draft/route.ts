@@ -4,17 +4,19 @@ import { withBusinessCookie } from "@/lib/server/visual-request";
 import { draftAccess, draftStorageError } from "@/lib/server/voucher-drafts";
 import { AuthError } from "@/lib/server/auth";
 import { parseDraft } from "@/lib/threadflo/durable-visual";
+import { sentToCheck } from "@/lib/threadflo/purchase-to-check";
 
 export const runtime = "nodejs";
 
 const headers = { "Cache-Control": "no-store" };
+const SENT = "You sent this to be checked. Take it back to change it.";
 function failure(error: unknown) {
   return NextResponse.json({ error: error instanceof AuthError ? error.message : "Draft service unavailable. Your on-device draft is retained." }, { status: error instanceof AuthError ? error.status : 503, headers });
 }
 
 export async function GET(request: Request) {
   try {
-    const access = await draftAccess(new URL(request.url).searchParams.get("key"));
+    const access = await draftAccess(new URL(request.url).searchParams.get("key"), undefined, true);
     if (access.db) {
       const tombstone=await access.db.from('purchase_draft_discards').select('draft_id').eq('business_id',access.businessId).eq('user_id',access.userId).eq('draft_key',access.key).maybeSingle();
       if(tombstone.error)throw draftStorageError(tombstone.error);
@@ -32,15 +34,16 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const body = await request.json().catch(() => null);
-    const access = await draftAccess(body?.key, body?.businessId);
+    const access = await draftAccess(body?.key, body?.businessId, true);
     const payload = parseDraft(JSON.stringify(body));
     if (!payload || !Number.isSafeInteger(payload.savedAt) || payload.savedAt <= 0) throw new AuthError("Invalid draft data. Keep this screen open and retry.", 400);
     if (access.db) {
+      if (!access.checking && sentToCheck(payload.doc)) throw new AuthError(SENT, 409);
       const { data, error } = await access.db.rpc("save_voucher_draft", {
         p_business_id: access.businessId, p_user_id: access.userId, p_key: access.key,
         p_saved_at: payload.savedAt, p_document: payload.doc,
       });
-      if (error) {if(error.message.includes('private_draft'))throw new AuthError('Draft not found in this account.',404);if(error.message.includes('purchase_draft_discarded'))throw new AuthError('This purchase draft was discarded. It cannot be saved again.',410);if(error.message.includes('purchase_line_removed'))throw new AuthError('An item was removed in another saved revision. Reload this draft before continuing.',409);throw draftStorageError(error);}
+      if (error) {if(error.message.includes('private_draft'))throw new AuthError('Draft not found in this account.',404);if(error.message.includes('purchase_draft_discarded'))throw new AuthError('This purchase draft was discarded. It cannot be saved again.',410);if(error.message.includes('purchase_sent_to_check'))throw new AuthError(access.checking?'This purchase was taken back to change it. Go back to Purchase.':SENT,409);if(error.message.includes('purchase_line_removed'))throw new AuthError('An item was removed in another saved revision. Reload this draft before continuing.',409);throw draftStorageError(error);}
       if (!data) throw new AuthError("A newer cloud draft exists. Your changes are kept on this device; review the other tab before retrying.", 409);
     } else {
       const existing = await readDraft(access.businessId, access.key);

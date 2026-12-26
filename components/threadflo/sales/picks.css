@@ -1,0 +1,41 @@
+/* Picks. Figma 3232:5028 (Sell, Send picks, the shop's details) and 3232:5030 (Draft Sales, her picks). */
+.tf-app .pk-heart { position: absolute; top: 0; right: 0; z-index: 1; display: grid; width: 44px; height: 44px; min-height: 44px; padding: 4px; place-items: center; border: 0; background: none; color: var(--tf-ink); }
+.tf-app .pk-heart > span { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--tf-border); border-radius: 50%; background: var(--tf-card); }
+.tf-app .pk-heart[aria-pressed="true"] { color: var(--tf-primary-dark); }
+.tf-app .pk-heart[aria-pressed="true"] svg { fill: currentColor; }
+.tf-app .pr-flow-page.pk-flow[open], .tf-app .pk-answers { display: flex; flex-direction: column; height: 100dvh; background: var(--tf-card); }
+.tf-app .pk-flow { padding: 0; }
+.tf-app :is(.pk-flow, .pk-answers) > .tf-task-header { flex: none; padding: 16px 16px 14px; border: 1px solid var(--tf-border); }
+.tf-app .pk-body { flex: 1; overflow-y: auto; padding: 12px 20px; background: var(--tf-card); }
+.tf-app :is(.pk-body, .pk-sent) h2 { margin: 0; padding: 12px 0 6px; font: 600 15px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app .pk-body > h2:first-child, .tf-app .pk-body > .pk-heading:first-child > h2 { padding-top: 0; }
+.tf-app .pk-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tf-app .pk-heading button { min-height: 44px; margin: -8px 0 -10px; padding: 0 0 0 16px; border: 0; background: none; font: 400 13px/18px var(--tf-font); color: var(--tf-muted); }
+.tf-app .pk-piece { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--tf-border); }
+.tf-app .pk-piece > .tf-photo { flex: none; width: 46px; height: 56px; overflow: hidden; border-radius: 10px; background: var(--tf-primary-soft); }
+.tf-app .pk-piece > .tf-photo img { width: 100%; height: 100%; object-fit: cover; }
+.tf-app .pk-none { font: 400 10px/12px var(--tf-font); text-align: center; color: var(--tf-muted); }
+.tf-app :is(.pk-piece, .pk-choice) > span:not(.tf-photo) { flex: 1; min-width: 0; }
+.tf-app :is(.pk-piece, .pk-choice) strong { display: block; font: 500 14px/20px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; }
+.tf-app :is(.pk-piece, .pk-choice) small { display: block; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .pk-piece > button { display: grid; flex: none; width: 44px; height: 44px; margin-right: -14px; padding: 0; place-items: center; border: 0; background: none; color: var(--tf-muted); }
+.tf-app .pk-choice { display: flex; align-items: center; gap: 10px; min-height: 61px; padding: 8px 0; border-bottom: 1px solid var(--tf-border); }
+.tf-app .pk-choice input { flex: none; width: 22px; height: 22px; margin: 0; appearance: none; border: 1.5px solid var(--tf-primary); border-radius: 50%; background: var(--tf-card); }
+.tf-app .pk-choice input:checked { background: var(--tf-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.tf-app .pk-message { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--tf-page); font: 400 14px/20px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; }
+.tf-app .pk-note { margin: 8px 0; font: 400 13px/19px var(--tf-font); color: var(--tf-muted); }
+.tf-app .pk-body .tf-alert { margin: 0 0 8px; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--tf-primary-soft); }
+.tf-app .pk-body .tf-alert strong { font: 500 14px/20px var(--tf-font); }
+.tf-app .pk-body .tf-alert p { margin: 2px 0 0; font: 400 12px/18px var(--tf-font); }
+.tf-app .pk-body .tf-alert .tf-button { margin-top: 10px; }
+.tf-app .pk-facts { margin: 0; }
+.tf-app .pk-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--tf-border); font: 400 13px/18px var(--tf-font); }
+.tf-app .pk-facts dd { margin: 0; }
+.tf-app .pk-copy { margin-top: 4px; }
+.tf-app .pk-footer { display: flex; flex: none; flex-direction: column; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--tf-card); }
+.tf-app .pk-footer .tf-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; text-decoration: none; }
+.tf-app .pk-sheet.tf-sheet { display: flex; flex-direction: column; gap: 12px; }
+.tf-app .pk-sheet.tf-sheet > p { margin: 0; }
+.tf-app .pk-sheet.tf-sheet > .tf-button { width: 100%; min-height: 48px; }
+.tf-app .pk-error { color: var(--tf-danger); font: 400 13px/19px var(--tf-font); }
+.tf-app .pk-sent { margin-bottom: 4px; }

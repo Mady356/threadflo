@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { LEGAL, LegalPage } from "../legal";
+import { googleSignInOn } from "@/lib/auth/google";
+import { picksAnywhere } from "@/lib/picks/release";
+import { Emails, LEGAL, LegalPage, Mail } from "../legal";
 
 export const metadata: Metadata = { title: "Privacy policy · Threadflo" };
 
@@ -8,7 +10,7 @@ export default function Page() {
     <LegalPage title="Privacy policy">
       <p>
         This policy explains what personal and business data Threadflo collects, why, how long we keep it and the choices you
-        have. It applies to the Threadflo app and website. Threadflo is operated by {LEGAL.operator} (&ldquo;we&rdquo;).
+        have. It applies to the Threadflo app and website. Threadflo is run by {LEGAL.operator} (&ldquo;we&rdquo;).
       </p>
 
       <h2>What we collect</h2>
@@ -18,6 +20,37 @@ export default function Page() {
         <li><strong>Data from services you connect</strong>, only after you choose to connect them: Meta Ads, Shopify, Zoho Books, Razorpay, Shiprocket, Delhivery and Tally (through Threadflo Bridge on your computer).</li>
         <li><strong>Technical data</strong>: device and browser type, IP address, and logs of errors and sign-ins, used to keep the service secure and working.</li>
       </ul>
+
+      {googleSignInOn() ? <>
+        <h2>Signing in with Google</h2>
+        <p>If you continue with Google, Google gives us your name, email address and profile picture. We use them to sign you in and to show the owner of a business who is asking to join it. Threadflo:</p>
+        <ul>
+          <li>does not see your Google password, and does not ask for access to your Gmail, contacts, calendar or files;</li>
+          <li>does not sell this data or use it to advertise.</li>
+        </ul>
+        <p>You can remove Threadflo from your Google account at any time. Write to <Emails /> to have your Threadflo account deleted.</p>
+      </> : null}
+
+      {picksAnywhere() ? <>
+        <h2>Pages a shop sends you</h2>
+        <p>A shop that uses Threadflo can send you a private link to pieces you liked. You do not sign in to open it. Threadflo:</p>
+        <ul>
+          <li>counts how many times the page is opened and how many hearts each piece gets, and keeps the day you choose to come;</li>
+          <li>shows the shop these totals, and never who opened the page or who tapped;</li>
+          <li>puts no cookies on your phone. Your phone itself remembers which hearts are yours.</li>
+        </ul>
+        <p>Anyone who has the link can open it. It closes after 30 days, or sooner if the shop stops it.</p>
+      </> : null}
+
+      <h2>If you are shopping on a store that uses Threadflo</h2>
+      <p>A shop can add two parts of Threadflo to its own Shopify store. Each is off until the shop turns it on. We keep this data for that shop, and use it only for what is said here.</p>
+      <ul>
+        <li><strong>Asking for a sold out piece.</strong> If you leave your WhatsApp number, we keep it with the piece and size you asked for, so the shop can message you about it. It is deleted 60 days after you last asked, or sooner if you press &ldquo;Take my number back&rdquo;, the shop stops making the piece, or the shop disconnects Shopify.</li>
+        <li><strong>Counting.</strong> We count how often a sold out size is picked or its page is opened. The count does not say who did it. If you refuse analytics in the store&rsquo;s own privacy choices, you are not counted.</li>
+        <li><strong>The chat.</strong> What you write is answered by OpenAI, and the shop can read it. We remove phone, card and bank numbers and email addresses that we recognise before keeping it or sending it. What you wrote is deleted 30 days after your last message.</li>
+        <li><strong>Your internet address</strong> is used to stop misuse. We keep it only as a scrambled code, which cannot be turned back once the day is over and is then deleted.</li>
+      </ul>
+      <p>To have something deleted, ask the shop or write to <Emails />.</p>
 
       <h2>Meta Ads data</h2>
       <p>If you connect Meta Ads, you sign in with Facebook Login for Business and choose which ad accounts to share. Threadflo:</p>
@@ -41,10 +74,18 @@ export default function Page() {
       </ul>
       <p>We process personal data with your consent, which you give when you sign up or connect a service, and you can withdraw it at any time.</p>
 
+      <h2>Reading with AI</h2>
+      <p>
+        When you scan or upload a bill or a job slip, add a product photo, or ask a question in Ask, Threadflo sends it to OpenAI,
+        with any records needed to read or answer it. OpenAI may process it outside India. OpenAI says it does not use this data to
+        train its models, and that it may keep it for up to 30 days to check for misuse. AI can make mistakes, so check what it reads
+        before you save it.
+      </p>
+
       <h2>Who we share data with</h2>
       <p>We do not sell personal data. We share it only with:</p>
       <ul>
-        <li>service providers who run Threadflo for us under contract, such as cloud hosting and database providers (data is stored in Singapore);</li>
+        <li>the companies that run parts of Threadflo for us: Vercel (hosting), Supabase (database and files, stored in Singapore) and OpenAI (reading with AI and the store chat, above);</li>
         <li>the services you connect, when you ask Threadflo to read from them;</li>
         <li>authorities, when the law requires it.</li>
       </ul>
@@ -61,11 +102,11 @@ export default function Page() {
       <h2>Your rights</h2>
       <p>
         Under India&rsquo;s Digital Personal Data Protection Act, 2023 you can ask to access, correct or erase your personal data,
-        withdraw consent, nominate someone to exercise these rights, and raise a grievance. Write to {LEGAL.email}.
+        withdraw consent, nominate someone to exercise these rights, and raise a grievance. Write to <Emails />.
       </p>
 
       <h2>Grievance officer</h2>
-      <p>{LEGAL.grievanceOfficer}, <a href={`mailto:${LEGAL.grievanceEmail}`}>{LEGAL.grievanceEmail}</a>, {LEGAL.address}. We respond within 30 days.</p>
+      <p>{LEGAL.grievanceOfficer}, <Mail to={LEGAL.grievanceEmail} />. We respond within 30 days.</p>
 
       <h2>Children</h2>
       <p>Threadflo is for businesses and is not meant for anyone under 18.</p>

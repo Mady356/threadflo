@@ -3,19 +3,20 @@ import type { ReactNode } from "react";
 import "./legal.css";
 
 /**
- * Every legal detail in one place. Replace each [bracketed] value before publishing; the policies must name the same
- * business and address as Meta Business Verification and the Udyam/GST registration.
+ * Every legal detail in one place, as Maadhavan gave them on 26 December 2026. Threadflo is not registered yet, so the two
+ * founders are named. When it is registered, change these: Meta's Business Verification wants the same name and address here
+ * as on the certificate. There is no postal address or city until then.
  */
 export const LEGAL = {
-  businessName: "[Business name]",
-  operator: "[Your full name], proprietor of [Business name]",
-  address: "[Registered address, city, state, PIN]",
-  email: "[support@your-domain]",
-  grievanceOfficer: "[Grievance officer name]",
-  grievanceEmail: "[grievance@your-domain]",
-  jurisdiction: "[City], India",
-  effectiveDate: "[Effective date]",
+  operator: "Maadhavan Gupta and Advik Harlalka",
+  emails: ["guptamaadhavan@gmail.com", "aharlalka28@cmc.edu"],
+  grievanceOfficer: "Maadhavan Gupta",
+  grievanceEmail: "guptamaadhavan@gmail.com",
+  effectiveDate: "26 December 2026",
 };
+export const Mail = ({ to }: { to: string }) => <a href={`mailto:${to}`}>{to}</a>;
+/** Either founder can be written to. */
+export const Emails = () => <>{LEGAL.emails.map((to, i) => <span key={to}>{i ? " or " : ""}<Mail to={to} /></span>)}</>;
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -26,10 +27,10 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         <Link href="/legal/data-deletion">Data deletion</Link>
       </nav>
       <h1>{title}</h1>
-      <p className="legal-meta">Threadflo, operated by {LEGAL.operator}. Effective {LEGAL.effectiveDate}.</p>
+      <p className="legal-meta">Threadflo is run by {LEGAL.operator}. Effective {LEGAL.effectiveDate}.</p>
       {children}
       <footer className="legal-footer">
-        Questions: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · {LEGAL.address}
+        Questions: <Emails />
       </footer>
     </main>
   );

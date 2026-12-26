@@ -16,8 +16,12 @@ export const VERIFICATION_PENDING_MESSAGE =
 export const VERIFICATION_RESEND_LIMIT = 1;
 export const VERIFICATION_RESEND_WINDOW_MS = 60_000;
 
+/** A staff invitation link: 32 random bytes, base64url. */
+const JOIN_PATH = /^\/join\/[A-Za-z0-9_-]{43}$/;
+
 export const PUBLIC_AUTH_PAGES = [
   "/login",
+  "/welcome",
   "/signup",
   "/logout",
   AUTH_CALLBACK_PATH,
@@ -37,7 +41,7 @@ const AUTO_CONFIRM_WINDOW_MS = 1000;
 export function isPublicAuthPath(pathname: string) {
   return (PUBLIC_AUTH_PAGES as readonly string[]).includes(pathname)
     || (PUBLIC_AUTH_API_PATHS as readonly string[]).includes(pathname)
-    || /^\/join\/[A-Za-z0-9_-]{43}$/.test(pathname)
+    || JOIN_PATH.test(pathname)
     || /^\/api\/onboarding\/invitations\/[A-Za-z0-9_-]{43}(?:\/(?:otp|accept))?$/.test(pathname);
 }
 
@@ -65,9 +69,13 @@ export function productionPasswordResetRedirectUrl() {
   return passwordResetRedirectUrl(PRODUCTION_SITE_URL);
 }
 
-/** Only the in-app reset page is accepted. Organization ids in the query are ignored. */
-export function safeAuthNextPath(next: string | null | undefined): "/" | typeof PASSWORD_RESET_PATH {
-  return next === PASSWORD_RESET_PATH ? PASSWORD_RESET_PATH : "/";
+export function isJoinPath(path: string | null | undefined): path is string {
+  return Boolean(path && JOIN_PATH.test(path));
+}
+
+/** Only the in-app reset page and a staff invitation are accepted. Organization ids in the query are ignored. */
+export function safeAuthNextPath(next: string | null | undefined): string {
+  return next === PASSWORD_RESET_PATH || isJoinPath(next) ? next : "/";
 }
 
 export function originFromRequestHeaders(headers: {

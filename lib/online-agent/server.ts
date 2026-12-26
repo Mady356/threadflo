@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { appUrl } from "@/lib/marketing";
 import { saleableUnit } from "@/lib/threadflo/retail-workflow";
+import { pieceFits } from "@/lib/threadflo/shop-choice";
 import { openaiModel } from "./model";
 import { agentShops } from "./release";
 import { dayOf, hostOf, MOST, said, storable, waLink, type Line, type Settings } from "./rules";
@@ -38,10 +39,15 @@ export function floorOf(db: DB, business: string, shop: string): Floor {
     const matched = got<{ external_variant_id: string; product_id: string; decided_fingerprint: string }[]>(await db.from("channel_variant_mappings").select("external_variant_id,product_id,decided_fingerprint").match({ ...here, decision: "confirmed" }).in("external_variant_id", seen.map((v) => v.external_variant_id)));
     const items = new Map(matched.map((m) => [m.external_variant_id, m])), ids = [...new Set(matched.map((m) => m.product_id))]; if (!ids.length) return out;
     const group = (await db.from("business_groups").select("id").or(`auth_business_id.eq.${business},id.eq.${business}`).maybeSingle()).data?.id ?? business;
-    const units = got<{ product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(await db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids })), free = new Map<string, number>();
+    const [stock, known] = await Promise.all([db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids }), db.from("products").select("id,color,metadata").eq("business_group_id", group).in("id", ids)]);
+    const units = got<{ product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(stock), facts = new Map(got<{ id: string; color: string | null; metadata: Record<string, unknown> | null }[]>(known).map((p) => [p.id, { size: p.metadata?.size, colour: p.metadata?.colour || p.color }]));
     const places = [...new Set(units.map((u) => u.location_id).filter(Boolean))], away = new Set(places.length ? got<{ id: string }[]>(await db.from("inventory_locations").select("id").in("id", places).in("location_type", ["external_party", "transit"])).map((l) => l.id) : []);
-    for (const u of units) if (saleableUnit(u) && !away.has(u.location_id)) free.set(u.product_id, (free.get(u.product_id) ?? 0) + Number(u.quantity));
-    for (const v of seen) { const m = items.get(v.external_variant_id); if (m?.decided_fingerprint === v.fingerprint) out.set(v.external_product_id, [...(out.get(v.external_product_id) ?? []), { variant: v.external_variant_id, label: Object.values(v.options).join(" / ") || "One size", pieces: free.get(m.product_id) ?? 0 }]); }
+    for (const v of seen) {
+      const m = items.get(v.external_variant_id); if (m?.decided_fingerprint !== v.fingerprint) continue;
+      const pieces = units.filter((u) => u.product_id === m.product_id && saleableUnit(u) && !away.has(u.location_id) && pieceFits(u.metadata, facts.get(m.product_id), v.options) === "yes").reduce((n, u) => n + Number(u.quantity), 0);
+      // "Default Title" is what Shopify calls the only choice of a piece without sizes, like a saree.
+      out.set(v.external_product_id, [...(out.get(v.external_product_id) ?? []), { variant: v.external_variant_id, label: Object.values(v.options).filter((o) => o !== "Default Title").join(" / ") || "One size", pieces }]);
+    }
     return out;
   };
 }

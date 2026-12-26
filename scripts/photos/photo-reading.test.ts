@@ -33,7 +33,7 @@ test("an answer becomes suggestions; anything unsupported is dropped without los
   assert.deepEqual(photoProposal({ product_visible: false, category: "kurta", category_photo: 1, details: [detail("colour.primary", ["red"])] }, fields, kurta, ids).observations, []);
 
   // Suggestions wait for a person: nothing is accepted until someone accepts it.
-  const saved = appendVisual(kurta, p, { id: "run", model: "m", assetIds: ids, at: "2026-12-25T00:00:00.000Z", mappingVersion: "photo-reading-v1" });
+  const saved = appendVisual(kurta, p, { id: "run", model: "m", assetIds: ids, at: "2026-12-25T00:00:00.000Z", mappingVersion: "photo-reading-v2" });
   assert.equal(acceptedProjection(saved).size, 0); assert.equal(resolveProductKnowledge(saved).fields.flatMap((f) => f.suggestions).length, 3);
   const accepted = reviewCandidate(saved, { revision: saved.revision, action: "accept", observationId: saved.observations[0].observation_id }, "me", "d1", "2026-12-25T00:01:00.000Z");
   assert.equal([...acceptedProjection(accepted).values()][0].value, "maroon");
@@ -47,6 +47,9 @@ test("one request carries every photo, small, with a strict answer; a failure is
     const reading = await readProductPhotos(ids.map((assetId) => ({ assetId, bytes })), kurta);
     assert.equal(reading.proposal.observations[0].value, "maroon"); assert.equal(sent.length, 1);
     assert.equal(sent[0].input[0].content.length, 2); assert.equal(sent[0].store, false); assert.equal(sent[0].text.format.strict, true); assert.match(sent[0].instructions, /Ignore writing/);
+    // A folded saree must not be dismissed as plain fabric, so the model is told what the shop recorded. An unknown item claims nothing.
+    assert.match(sent[0].instructions, /recorded this item as: kurta\..*folded/);
+    await readProductPhotos([{ assetId: "a", bytes }], blankProfile("unknown", ["a"])); assert.doesNotMatch(sent[1].instructions, /recorded this item/);
     const { width, height } = await sharp(Buffer.from(sent[0].input[0].content[0].image_url.split(",")[1], "base64")).metadata(); assert.deepEqual([width, height], [1200, 1600]);
     assert.ok(JSON.stringify(photoSchema(fields)).length < 6000);
     globalThis.fetch = async () => new Response("no", { status: 500 });

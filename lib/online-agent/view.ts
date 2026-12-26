@@ -17,6 +17,7 @@ export type State = {
   connected: boolean; shop: string; address: string; set: boolean; live: boolean; /** A shopper has used it, so it is really on the store. */ seen: boolean;
   settings: Settings; terms: Terms; month: Month; before: Month; waiting: { pieces: number; value: number; atMost: number };
   asked: { name: string; chats: number; detail: string }[]; talks: Talk[]; sales: Sale[]; ordersAt: string | null; ordersAllowed: boolean; editor: string | null;
+  /** Asking for sold out pieces, a separate switch on the same block. Absent until the database has that part. */ soldOut?: { live: boolean; waiting: number } | null;
 };
 
 const some = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;

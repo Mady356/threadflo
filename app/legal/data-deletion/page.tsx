@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEGAL, LegalPage } from "../legal";
+import { Emails, LegalPage } from "../legal";
 
 export const metadata: Metadata = { title: "Data deletion · Threadflo" };
 
@@ -19,7 +19,7 @@ export default function Page() {
 
       <h2>Delete your account and all data</h2>
       <p>
-        Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> from your account&rsquo;s email address with the subject
+        Email <Emails /> from your account&rsquo;s email address with the subject
         &ldquo;Delete my Threadflo data&rdquo;. We confirm the request, then delete your account, business records and every stored
         connection within 30 days, and email you when it is done.
       </p>
@@ -29,6 +29,8 @@ export default function Page() {
         <tbody>
           <tr><td>Meta access token and ad account details</td><td>Immediately on disconnect</td></tr>
           <tr><td>Other connected-service credentials</td><td>Immediately on disconnect</td></tr>
+          <tr><td>A number a shopper leaves for a sold out piece</td><td>60 days after they last asked, or at once when they take it back, the shop stops making the piece or the shop disconnects Shopify</td></tr>
+          <tr><td>What a shopper writes in a store&rsquo;s chat</td><td>30 days after their last message, or at once when the shop disconnects Shopify</td></tr>
           <tr><td>Account and business records</td><td>Within 30 days of a confirmed deletion request</td></tr>
           <tr><td>Records the law requires us to keep (for example, tax records)</td><td>At the end of the legally required period</td></tr>
         </tbody>

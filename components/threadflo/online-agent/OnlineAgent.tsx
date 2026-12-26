@@ -1,22 +1,22 @@
 "use client";
 /** The online agent, for a shop's owner. Proposed screens, not yet approved. Reached from Shopify under Connections: it has no menu of its own. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { rupees, type Chart, type Girth, type Settings } from "@/lib/online-agent/rules";
 import type { State } from "@/lib/online-agent/view";
-import { MoreSurface } from "../MoreSurface";
 import { ConnectField, Heading, NavRow, Notice, RecordRow, Value, day, when } from "../connections/parts";
 import { Button } from "../ui";
-import "./online-agent.css";
+import { Frame, OnStore, useAct } from "./parts";
 
 export type Act = (body: Record<string, unknown>) => Promise<State>;
 /** Starts the same chat shoppers see, inside `into`. */
 export type TryIt = (into: HTMLElement) => () => void;
-type Props = { state: State; view: string; go: (view: string, replace?: boolean) => void; back: () => void; act: Act; tryIt: TryIt };
+type Props = { state: State; view: string; go: (view: string, replace?: boolean) => void; back: () => void; act: Act; tryIt: TryIt; /** The same chat on a made-up shop. */ tryExample: TryIt };
 const some = (n: number, one: string) => `${n.toLocaleString("en-IN")} ${one}${n === 1 ? "" : "s"}`;
 const percent = (share: number) => `${share / 100}%`;
 
 export function OnlineAgent(props: Props) {
   const { state, view, go } = props, [name, at = ""] = view.split(":"), chart = Number(at);
+  if (name === "example") return <Try {...props} title="Example shop" context="Made-up pieces and prices" tryIt={props.tryExample} />;
   if (!state.set && name !== "settings") return <Start {...props} />;
   if (name === "settings") return <SettingsForm {...props} />;
   if (name === "sizes" && at) return <ChartForm key={at} {...props} at={Number.isInteger(chart) ? chart : null} />;
@@ -24,8 +24,8 @@ export function OnlineAgent(props: Props) {
     <Notice title="Fewer returns for size">The agent asks a shopper for bust, waist and hip, and reads your chart. Without a chart it never suggests a size.</Notice>
     {state.settings.charts.map((c, i) => <RecordRow key={i} title={c.name} detail={`For ${c.words}`} value={some(c.rows.length, "size")} onClick={() => go(`sizes:${i}`)} />)}
   </Frame>;
-  if (name === "store") return <OnStore {...props} />;
-  if (name === "try") return <Try {...props} />;
+  if (name === "store") return <OnStore editor={state.editor} back={props.back}>{state.live ? null : <Notice tone="attention" title="The agent is off">Shoppers see nothing until you also turn it on here.</Notice>}</OnStore>;
+  if (name === "try") return <Try {...props} title="Try it" context="Only you can see this" />;
   if (name === "asked") return <Frame {...props} title="Asked for, not found"><p className="cx-status">What shoppers wanted in the last 30 days that your store did not have.</p>{state.asked.map((a) => <Asked key={a.name} {...a} />)}</Frame>;
   if (name === "chats" && at) { const talk = state.talks.find((t) => t.id === at); return <Frame {...props} title="Chat" context={talk && when(talk.when)}>{talk ? <><p className="cx-status">{talk.outcome}</p><div className="oa-talk">{talk.lines.map((l, i) => <div key={i} className={l.who === "shopper" ? "oa-them" : ""}><small>{l.who === "shopper" ? "Shopper" : "Agent"}</small><p>{l.text}</p>{l.pieces?.map((p) => <span key={p.id}>{p.title} · {p.price}</span>)}</div>)}</div></> : <p className="cx-status">This chat has been deleted.</p>}</Frame>; }
   if (name === "chats") return <Frame {...props} title="What it said"><p className="cx-status">The latest 60 chats. Each is deleted 30 days after its last message. Phone numbers and emails are removed before they are stored.</p>{state.talks.length ? state.talks.map((t) => <RecordRow key={t.id} title={t.first} detail={`${day(t.when)} · ${t.outcome}`} onClick={() => go(`chats:${t.id}`)} />) : <p className="cx-status">No shopper has asked anything yet.</p>}</Frame>;
@@ -33,20 +33,6 @@ export function OnlineAgent(props: Props) {
   return <Home {...props} />;
 }
 
-/** Runs one step at a time, and says what went wrong. */
-function useAct(act: Act) {
-  const [busy, setBusy] = useState(false), [error, setError] = useState(""), held = useRef(false);
-  const run = async (body: Record<string, unknown>, then?: () => void) => {
-    if (held.current) return; held.current = true; setBusy(true); setError("");
-    try { await act(body); then?.(); } catch (e) { setError((e as Error).message); } finally { held.current = false; setBusy(false); }
-  };
-  return { busy, error, run, setError };
-}
-function Frame({ title, context, back, footer, error, children }: Pick<Props, "back"> & { title: string; context?: string; footer?: ReactNode; error?: string; children: ReactNode }) {
-  const top = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (error) top.current?.scrollIntoView({ block: "center" }); }, [error]);
-  return <MoreSurface title={title} context={context} onBack={back} operationalHeader className="cx-screen oa" footer={footer}>{error ? <div ref={top}><Notice tone="error" title="Not done">{error}</Notice></div> : null}{children}</MoreSurface>;
-}
 const Asked = ({ name, chats, detail }: State["asked"][number]) => <RecordRow title={name} detail={detail || "No size or budget given"} value={some(chats, "chat")} chevron={false} />;
 const Fee = ({ state }: { state: State }) => <Notice title="Free while we test it">Later, {percent(state.terms.share)} of a piece a shopper puts in the bag from the chat and keeps, at most {rupees(state.terms.most)} a piece. Nothing for a piece that comes back within three weeks of being sent. We ask you again before anything is charged.</Notice>;
 
@@ -55,21 +41,24 @@ function Start({ state, go, back }: Props) {
     {state.connected ? null : <Notice tone="attention" title="Connect Shopify first">The agent answers from your own store, so Threadflo needs to be able to read it.</Notice>}
     <Heading>An assistant on your online store</Heading>
     <p className="cx-status">Shoppers ask about a piece, their size or when it leaves. It answers from your Shopify store and your stock in Threadflo, in English, Hindi or Hinglish, and shows pieces they can put in the bag. It stays off until you turn it on.</p>
-    <Demo />
+    <Demo go={go} />
     <Notice title="It never does these">It does not change your store, give a discount, take payment or message anyone first. When it is not sure, it sends the shopper to you.</Notice>
     <Notice title="What is read and kept">Threadflo reads your orders to find pieces sold from the chat, without any customer’s details. What shoppers write is answered by OpenAI, which is asked not to keep it. You can read the chats for 30 days, then they are deleted.</Notice>
     <Fee state={state} />
+    {state.soldOut ? <section aria-label="Also for your store"><Heading>Also for your store</Heading><SoldOutRow {...state.soldOut} go={go} /></section> : null}
   </Frame>;
 }
+/** A second thing the same block can do, with a switch of its own. */
+const SoldOutRow = ({ live, waiting, go }: NonNullable<State["soldOut"]> & Pick<Props, "go">) => <NavRow title="Sold out pieces" status={!live ? "Off" : waiting ? `${waiting.toLocaleString("en-IN")} waiting` : "On"} onClick={() => go("soldout")} />;
 /** Shown until the owner turns the agent on. Written by hand, so it promises nothing the real one may not say. */
-function Demo() {
+function Demo({ go }: Pick<Props, "go">) {
   const lines: [who: "Shopper" | "Agent", text: string, under?: string][] = [
     ["Shopper", "Shaadi ke liye lal lehenga chahiye"], ["Agent", "Yeh aapke liye sahi rahega.", "Maroon Silk Lehenga Set · ₹12,500 · sizes and Add to bag"],
     ["Shopper", "Which size for me? Bust 37, waist 31"], ["Agent", "L is the closest size on the shop’s chart for your measurements."],
     ["Shopper", "Thoda discount milega?"], ["Agent", "Discount main nahi de sakta. Shop se pooch sakte hain.", "Message the shop on WhatsApp"],
   ];
   return <section aria-label="An example"><Heading>How it will work</Heading><p className="cx-status">An example from a made-up shop. Yours answers from your own store.</p>
-    <div className="oa-talk">{lines.map(([who, text, under], i) => <div key={i} className={who === "Shopper" ? "oa-them" : ""}><small>{who}</small><p>{text}</p>{under ? <span>{under}</span> : null}</div>)}</div></section>;
+    <div className="oa-talk">{lines.map(([who, text, under], i) => <div key={i} className={who === "Shopper" ? "oa-them" : ""}><small>{who}</small><p>{text}</p>{under ? <span>{under}</span> : null}</div>)}</div><Button onClick={() => go("example")}>Ask the example shop yourself</Button></section>;
 }
 
 function Home({ state, go, back, act }: Props) {
@@ -88,9 +77,9 @@ function Home({ state, go, back, act }: Props) {
       <NavRow title="Orders and fee" status={`${rupees(month.fee)}, not charged`} onClick={() => go("orders")} /></section>}
     {state.asked.length ? <section aria-label="Asked for, not found"><Heading>Asked for, not found</Heading>{state.asked.slice(0, 3).map((a) => <Asked key={a.name} {...a} />)}{state.asked.length > 3 ? <NavRow title="See all" status={String(state.asked.length)} onClick={() => go("asked")} /> : null}</section> : null}
     <section aria-label="Manage"><Heading>Manage</Heading>
-      <NavRow title="What it said" status={state.talks.length ? some(state.talks.length, "chat") : "None yet"} onClick={() => go("chats")} /><NavRow title="Size charts" status={state.settings.charts.length ? String(state.settings.charts.length) : "None yet"} onClick={() => go("sizes")} /><NavRow title="Settings" onClick={() => go("settings")} />
+      <NavRow title="What it said" status={state.talks.length ? some(state.talks.length, "chat") : "None yet"} onClick={() => go("chats")} /><NavRow title="Size charts" status={state.settings.charts.length ? String(state.settings.charts.length) : "None yet"} onClick={() => go("sizes")} /><NavRow title="Settings" onClick={() => go("settings")} />{state.soldOut ? <SoldOutRow {...state.soldOut} go={go} /> : null}
       {state.live && !state.seen ? null : <NavRow title="Put it on my store" onClick={() => go("store")} />}</section>
-    {state.live ? null : <Demo />}
+    {state.live ? null : <Demo go={go} />}
   </Frame>;
 }
 
@@ -133,18 +122,10 @@ function ChartForm({ state, back, act, at }: Props & { at: number | null }) {
   </Frame>;
 }
 
-function OnStore({ state, back }: Props) {
-  return <Frame title="Put it on my store" back={back} footer={state.editor ? <a className="tf-button tf-action-primary tf-primary" href={state.editor} target="_blank" rel="noreferrer">Open Shopify’s theme editor</a> : undefined}>
-    {state.editor ? null : <Notice tone="attention" title="Not available yet">Threadflo’s Shopify app is not set up on this server.</Notice>}
-    <ol className="oa-steps"><li>Open Shopify’s theme editor with the button below. It opens on App embeds.</li><li>Switch on <b>Online agent</b>. You can choose its colour and side there.</li><li>Press <b>Save</b> in Shopify.</li></ol>
-    <Notice title="Your theme stays yours">Threadflo never edits your theme. Switch the agent off there, or here, at any time, and nothing is left behind.</Notice>
-    {state.live ? null : <Notice tone="attention" title="The agent is off">Shoppers see nothing until you also turn it on here.</Notice>}
-  </Frame>;
-}
-function Try({ back, tryIt }: Props) {
+function Try({ back, tryIt, title, context }: Props & { title: string; context: string }) {
   const into = useRef<HTMLDivElement>(null);
   useEffect(() => (into.current ? tryIt(into.current) : undefined), [tryIt]);
-  return <Frame title="Try it" context="Only you can see this" back={back}><div className="oa-try" ref={into} /></Frame>;
+  return <Frame title={title} context={context} back={back}><div className="oa-try" ref={into} /></Frame>;
 }
 function Orders({ state, back, act }: Props) {
   const { busy, error, run } = useAct(act), { month, before, waiting, terms } = state;

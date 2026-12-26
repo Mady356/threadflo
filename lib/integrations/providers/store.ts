@@ -32,9 +32,18 @@ export async function saveRow(row: Partial<Row> & Pick<Row, "business_id" | "pro
   const { error } = await table().upsert({ ...row, updated_at: new Date().toISOString() });
   if (error) throw new ProviderError("Could not save the connection", "storage_error", 500);
 }
-export async function patchRow(businessId: string, provider: Provider, patch: Partial<Row>) {
-  const { error } = await table().update({ ...patch, updated_at: new Date().toISOString() }).eq("business_id", businessId).eq("provider", provider);
+/** `only`: change nothing unless this is still the same sign-in. A slow read must not write over a connection made after it began. */
+export async function patchRow(businessId: string, provider: Provider, patch: Partial<Row>, only?: Pick<Row, "account_id" | "created_at">) {
+  let change = table().update({ ...patch, updated_at: new Date().toISOString() }).eq("business_id", businessId).eq("provider", provider);
+  if (only) change = change.eq("account_id", only.account_id).eq("created_at", only.created_at);
+  const { error } = await change;
   if (error) throw new ProviderError("Could not update the connection", "storage_error", 500);
+}
+/** Connections nothing has touched since `before`, the one left alone the longest first. Named columns: the row also holds the tokens. */
+export async function quietRows(provider: Provider, before: string) {
+  const { data, error } = await table().select("business_id,granted_scope,last_read_summary,last_error").eq("provider", provider).lt("updated_at", before).order("updated_at").limit(500);
+  if (error) throw new ProviderError("Could not list the connections", "storage_error", 500);
+  return data as Pick<Row, "business_id" | "granted_scope" | "last_read_summary" | "last_error">[];
 }
 export async function deleteRow(businessId: string, provider: Provider) {
   const { error } = await table().delete().eq("business_id", businessId).eq("provider", provider);

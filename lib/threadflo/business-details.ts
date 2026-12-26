@@ -1,3 +1,4 @@
+import type { TurnoverAnswer } from "@/lib/tax/compliance";
 import { validateContactGst, type ContactGstStatus } from "./contact-gst";
 export type RegistrationKind = "regular" | "composition";
 export type BusinessProfile = {
@@ -12,8 +13,17 @@ export type BusinessProfile = {
   registrationKind?: RegistrationKind | null;
   registrationReviewedOn?: string | null;
   reviewRegistration?: RegistrationKind | "";
+  /** The saved answer about turnover above ₹5 crore, with the last year it covers. */
+  turnover?: TurnoverAnswer | null;
+  /** The answer being given now, and the last closed year the question named. */
+  turnoverAnswer?: "yes" | "no" | "";
+  turnoverThrough?: number;
   revision: number;
 };
+/** Only a regular registration is asked: the answer decides e-invoices and code length on its tax invoices.
+ * An earlier review counts only while the GSTIN is still the one it was given for. */
+export const asksTurnover = (profile: BusinessProfile, savedGstin: string) => profile.gstStatus === "Registered" && Boolean(profile.gstin.trim())
+  && (profile.reviewRegistration || (profile.gstin.trim().toUpperCase() === savedGstin ? profile.registrationKind : "")) === "regular";
 export function businessProfileIssue(
   profile: BusinessProfile,
   retainedGstin = "",
@@ -26,6 +36,8 @@ export function businessProfileIssue(
     !["regular", "composition"].includes(profile.reviewRegistration) || profile.gstStatus !== "Registered"
     || !profile.gstin.trim() || !profile.address.trim()
   )) return "Save the registered GSTIN and billing address to review the branch registration.";
+  if (profile.turnoverAnswer && !(["yes", "no"].includes(profile.turnoverAnswer) && asksTurnover(profile, retainedGstin)))
+    return "Review the regular GST registration before answering about turnover.";
   return validateContactGst(
     profile.gstStatus,
     profile.gstin.trim().toUpperCase(),

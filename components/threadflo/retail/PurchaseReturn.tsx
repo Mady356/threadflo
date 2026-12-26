@@ -18,6 +18,7 @@ import {
   Sheet,
   ActionLink,
   NavigationAction,
+  NavigationRow,
   EditableField,
   InlineAddAction,
   money,
@@ -734,20 +735,15 @@ function PurchaseReturnFlow() {
         ) : null}
         {plan && mode === "choose" ? (
           <>
-            <section className="purchase-return-summary">
-              <strong>Return goods</strong>
-              <Button variant="primary" onClick={() => setMode("return")}>
-                Choose items &amp; quantities
-              </Button>
-            </section>
-            <section className="purchase-return-summary">
-              <strong>Correct an amount</strong>
-              <ActionLink
-                href={`/purchase/purchase-returns?purchase=${encodeURIComponent(purchase)}&mode=correction`}
-              >
-                Correct a rate or charge
-              </ActionLink>
-            </section>
+            <button type="button" className="tf-navigation-row" onClick={() => setMode("return")}>
+              <span><strong>Return goods</strong><small>Choose the pieces going back</small></span>
+              <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
+            </button>
+            <NavigationRow
+              title="Correct an amount"
+              detail="Fix a rate or charge. Stock does not move."
+              href={`/purchase/purchase-returns?purchase=${encodeURIComponent(purchase)}&mode=correction`}
+            />
           </>
         ) : null}
         {plan && mode === "return" ? (

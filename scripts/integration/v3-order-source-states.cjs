@@ -13,7 +13,7 @@ async function main() {
   assert(["Source", "Make"].includes(fulfilment));
   assert(configFile && output);
   const config = JSON.parse(await fs.readFile(configFile));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { auth, branch, context, browser } = await openLocalOwner(
     configFile,
     "SourceOrder",
@@ -220,25 +220,25 @@ async function main() {
       .click();
     await capture(
       fulfilment === "Make" ? "2957:28163" : "2957:28234",
-      button("Save sales order"),
+      button("Save Sales Order"),
     );
     if (fulfilment === "Make") {
-      await page.getByRole("button",{name:/Custom lehenga.*Make/}).click();
+      await page.getByRole("button",{name:/Custom lehenga.*to make/}).click();
       const custom=page.getByRole("dialog",{name:"Custom item",exact:true});
       await expect(custom.getByRole("button",{name:/Reference design/})).toContainText("1 photo attached");
       await capture("2957:28305",custom.getByRole("button",{name:"Save custom item",exact:true}));
-      await custom.getByRole("button",{name:"Source",exact:true}).click();
-      await expect(custom.getByRole("button",{name:"Source",exact:true})).toHaveAttribute("aria-pressed","true");
+      await custom.getByRole("button",{name:"Buy it",exact:true}).click();
+      await expect(custom.getByRole("button",{name:"Buy it",exact:true})).toHaveAttribute("aria-pressed","true");
       await capture("2957:28362",custom.getByRole("button",{name:"Cancel"}));
       await custom.getByRole("button",{name:"Cancel"}).click();
-      await expect(page.getByRole("button",{name:/Custom lehenga.*Make/})).toBeVisible();
+      await expect(page.getByRole("button",{name:/Custom lehenga.*to make/})).toBeVisible();
     }
     const confirmed = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname === "/api/sales/orders" &&
         r.request().method() === "POST",
     );
-    await button("Save sales order").click();
+    await button("Save Sales Order").click();
     const response = await confirmed;
     assert(
       response.ok(),
@@ -254,17 +254,14 @@ async function main() {
       await expect(create).toBeVisible();
       await expect(
         page.getByRole("link", { name: /Order advance/ }),
-      ).toContainText("₹3,000 collected");
+      ).toContainText("₹3,000 available");
       await expect(
-        page
-          .locator(".source-mixed-value")
-          .filter({ hasText: "Custom pieces planned" }),
-      ).toHaveText("Custom pieces planned0 of 1");
+        page.locator(".sales-v2-fulfilment-line").filter({ hasText: "Custom lehenga" }),
+      ).toContainText("1 to make · not planned yet");
       await capture("2957:28419", create);
-      await page.getByRole("button", { name: /Custom lehenga/ }).click();
-      const original = page.getByRole("link", {
-        name: "Open reference photo 1",
-      });
+      // The item opens in place: instructions and the customer's reference photo.
+      await page.locator(".sales-v2-fulfilment-line").filter({ hasText: "Custom lehenga" }).click();
+      const original = page.getByRole("link", { name: /Open reference photo 1/ });
       assert.deepEqual(
         await (
           await context.request.get(
@@ -313,7 +310,7 @@ async function main() {
       ).toBeVisible();
       const savedOrder = (await response.json()).order;
       assert(savedOrder.reference);
-      await expect(plan.locator("header")).toContainText("From " + savedOrder.reference);
+      await expect(plan.locator("header")).toContainText("From SO-" + savedOrder.reference.slice(-6));
       await expect(plan.locator(".demand-created-item")).toContainText("1 pc");
       await capture("2957:28754",plan.getByRole("button",{name:/Create Job Issue/i}));
       const allocations = (
@@ -360,7 +357,7 @@ async function main() {
       });
     await page.goto(sourceRoute);
     await expect(
-      page.getByText("Awaiting supplier receipt", { exact: true }),
+      page.getByText("Waiting for the supplier", { exact: true }),
     ).toBeVisible();
     await capture("2957:28492", button("Choose received item"));
     const doc = {
@@ -447,7 +444,7 @@ async function main() {
     await button("Choose received item").click();
     const options = page.locator(".source-mixed-option");
     await expect(options).toHaveCount(2);
-    await expect(button("Review match")).toBeDisabled();
+    await expect(button("Use this item")).toBeDisabled();
     const search = page.getByRole("textbox", {
       name: "Search or scan received item",
     });
@@ -471,52 +468,28 @@ async function main() {
       .fill("");
     await expect(options).toHaveCount(2);
     await options.filter({ hasText: target.code }).click();
-    await capture("2957:28539", button("Review match"));
-    await button("Review match").click();
-    await expect(
-      page.getByRole("heading", { name: "Customer instructions" }),
-    ).toBeVisible();
-    const reference = page.getByRole("link", { name: /REF-LH12/ });
-    const asset = await context.request.get(
-      base + (await reference.getAttribute("href")),
-    );
-    assert(asset.ok());
-    assert.deepEqual(await asset.body(), image);
-    const original = new URL(await reference.getAttribute("href"), base);
-    original.searchParams.set("line", lines[0].id);
-    assert.equal(
-      (await context.request.get(original.toString())).status(),
-      404,
-    );
-    const provenance = (
-      await db.query(
-        "select target_type, source_line_identity from capture_assets where id=$1 and entity_id=$2",
-        [media.asset, branch],
-      )
-    ).rows[0];
-    assert.equal(provenance.target_type, "sales_order_reference");
-    assert.equal(provenance.source_line_identity, null);
-    await capture("2957:28587", button("Confirm item for order"));
+    await capture("2957:28539", button("Use this item"));
+    // Choosing the item saves the match: there is no second confirm page.
     const commit = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname === "/api/sales/fulfilment" &&
         r.request().method() === "POST",
     );
-    await button("Confirm item for order").click();
+    await button("Use this item").click();
     const match = await commit;
     assert(
       match.ok(),
       "Explicit match " + match.status() + " " + (await match.json()).error,
     );
     await expect(
-      page.getByText("Actual sourced item matched", { exact: true }),
+      page.getByText("Item received and matched", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /Advance/ })).toContainText(
       "₹3,000 collected",
     );
-    await capture("2957:28633", button("Select eligible pieces"));
+    await capture("2957:28633", button("Invoice ready pieces"));
     await page.reload();
-    await expect(button("Select eligible pieces")).toBeVisible();
+    await expect(button("Invoice ready pieces")).toBeVisible();
     const matches = (
       await db.query(
         "select line_id,source_snapshot,stock_id,purchase_id from sales_order_source_matches where order_id=$1",

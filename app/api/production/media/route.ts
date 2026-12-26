@@ -30,8 +30,10 @@ export async function POST(request: Request) {
     const actor = await productionActor(request),
       url = new URL(request.url),
       entity = url.searchParams.get("entity") || "",
-      job = url.searchParams.get("job") || "";
-    await productionScope(actor, entity, "issue");
+      job = url.searchParams.get("job") || "",
+      // A photo of what came back. The issued references themselves stay locked.
+      receipt = url.searchParams.get("for") === "receipt";
+    await productionScope(actor, entity, receipt ? "receive" : "issue");
     if (!UUID.test(job))
       throw new AuthError("Save this job before adding a reference", 400);
     const [existing] = await productionRows("production_jobs", {
@@ -41,8 +43,8 @@ export async function POST(request: Request) {
     });
     if (!existing?.workspace) throw new AuthError("Job not found", 404);
     assertDraftVisible(visibleProductionJob(actor.userId, existing));
-    if (existing.workspace.status !== "draft")
-      throw new AuthError("Original issued references are locked. Use the linked Production Order's approved Request change flow.", 409);
+    if (receipt ? existing.workspace.status !== "active" : existing.workspace.status !== "draft")
+      throw new AuthError(receipt ? "This job is already complete." : "Original issued references are locked. Use the linked Production Order's approved Request change flow.", 409);
     if (
       Number(request.headers.get("content-length") || 0) >
       10 * 1024 * 1024 + 65536
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
       throw new AuthError("Use an image or PDF up to 10 MB", 400);
     const bytes = Buffer.from(await file.arrayBuffer()),
       mime = sniffedMime(bytes);
-    if (!mime) throw new AuthError("Choose JPEG, PNG, WebP or PDF", 400);
+    if (!mime || (receipt && mime === "application/pdf")) throw new AuthError(receipt ? "Choose a JPEG, PNG or WebP photo" : "Choose JPEG, PNG, WebP or PDF", 400);
     const id = randomUUID(),
       path = `business/${actor.businessId}/production/${job}/${id}`,
       local = productionLocalDB(),

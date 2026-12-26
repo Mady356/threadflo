@@ -321,6 +321,23 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 10px;
 }
+.purchase-photo-colours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+.purchase-photo-colours .retail-colours button { min-height:44px; padding:8px 14px; }
+.purchase-photo-colours .retail-colours button:is([aria-pressed="true"], [aria-expanded="true"]) { background:var(--tf-primary-soft); border-color:var(--brand-accent); }
+.tf-app .purchase-return-content > .purchase-more-details { background:transparent; }
+.colour-line { position:relative; height:86px; border-radius:12px; }
+.colour-line-track { display:flex; height:100%; padding:4px calc(50% - 32px) 0; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; touch-action:pan-x pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+.colour-line-track::-webkit-scrollbar { display:none; }
+.colour-line-track.is-dragging { scroll-snap-type:none; cursor:grabbing; }
+.colour-line-track > span { flex:0 0 64px; scroll-snap-align:center; text-align:center; color:var(--tf-muted); font:400 12px/17px var(--tf-font); }
+.colour-line-track > .is-middle { color:var(--tf-ink); font-weight:600; }
+.colour-line-track i { display:block; height:48px; margin-bottom:8px; box-shadow:inset 0 1px var(--tf-border), inset 0 -1px var(--tf-border); }
+.colour-line-marker { position:absolute; top:0; left:calc(50% - 36px); width:72px; height:56px; border:3px solid var(--tf-ink); border-radius:12px; box-shadow:inset 0 0 0 2px var(--tf-card); pointer-events:none; }
 .purchase-preparation-photo {
   display: flex;
   gap: 10px;
@@ -346,8 +363,6 @@
   font-weight: 400;
   opacity: 1;
 }
-.purchase-location-choice { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 12px; }
-.purchase-location-choice input { width: 44px; height: 44px; flex: none; position: relative; }
 
 .tf-app.tf-approved .purchase-v3-picker {
   padding: 18px 20px 24px; gap: 0; background: var(--tf-card); border-radius: 0;
@@ -367,7 +382,7 @@
 .purchase-picker-row[aria-pressed="true"] .purchase-picker-circle { background: var(--tf-primary); }
 .tf-app.tf-approved .purchase-picker-add {
   align-self: flex-start; min-height: 44px; padding: 6px 0; border: 0; background: transparent;
-  color: var(--tf-primary); font: 500 13px/20px var(--tf-font);
+  color: var(--tf-action-text); font: 500 13px/20px var(--tf-font);
 }
 .purchase-v3-picker > small { margin: 12px 0 0; }
 .tf-app.tf-approved .purchase-v3-supplier-form .tf-editable-field {
@@ -405,12 +420,8 @@
 .purchase-document-pages .pe-pdf-original { font: var(--tf-type-support); }
 
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet.tf-sheet-compact {
-  display: grid; align-content: start; gap: 12px; width: min(350px, calc(100% - 32px)); height: auto;
-  border: 0; border-radius: 12px; padding: 20px; background: var(--tf-card); overflow-y: auto;
+  display: grid; align-content: start; gap: 12px; height: auto; background: var(--tf-card); overflow-y: auto;
 }
-.tf-app.tf-approved .purchase-return-reason-overlay[data-figma-node="2873:92431"] .tf-sheet.tf-sheet-compact { gap: 8px; }
-.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet-compact .tf-sheet-head { height: 23px; min-height: 23px; padding: 0; }
-.tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet-head h2 { font: 600 16px/23px var(--tf-font); }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-sheet > .tf-button { width: 100%; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field { display: grid; grid-template-columns: 1fr; gap: 4px; align-content: center; min-height: 59px; height: 59px; padding: 8px 12px; margin: 0; }
 .tf-app.tf-approved :is(.purchase-return-note-overlay, .purchase-return-reason-overlay) .tf-editable-field > :is(input, textarea) {
@@ -482,7 +493,22 @@
 .tf-app .purchase-match-select { width: 100%; min-height: 36px; padding: 0; background: transparent; border: 0; font: 600 14px/19px var(--tf-font); color: var(--tf-ink); }
 .purchase-item-match-sheet small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 .purchase-match-other > strong { font: 600 13px/18px var(--tf-font); }
-.tf-app.tf-approved .tf-overlay:has(> .purchase-item-match-sheet) { background: transparent; }
-.tf-app.tf-approved .purchase-item-match-sheet::before {
-  content: ""; width: 36px; height: 4px; flex: none; border-radius: 2px; background: var(--tf-border);
+
+/* Receiving location: the circle leads the row (2877:32484). */
+.purchase-location-choice { display: flex; align-items: center; min-height: 72px; gap: 8px; border-bottom: 1px solid var(--tf-border); cursor: pointer; }
+.purchase-location-choice > span { font: 500 14px/20px var(--tf-font); overflow-wrap: anywhere; }
+.purchase-location-choice small { display: block; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.tf-app.tf-approved .purchase-location-choice input {
+  appearance: none; width: 22px; height: 22px; min-height: 22px; margin: 0 2px 0 0; padding: 0; flex: none;
+  border: 1.5px solid var(--tf-primary); border-radius: 50%; background: transparent;
 }
+.tf-app.tf-approved .purchase-location-choice input:checked { background: var(--tf-primary); }
+.purchase-location-choice input:focus-visible { outline: 2px solid var(--tf-ink); outline-offset: 2px; }
+/* Supplier picker: the row itself is the choice (2931:22397). */
+.tf-app.tf-approved .purchase-supplier-row { justify-content: space-between; }
+.purchase-supplier-row > span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.purchase-supplier-row small { color: var(--tf-muted); }
+.purchase-supplier-row[aria-current="true"] > span > strong { font-weight: 700; }
+.purchase-supplier-row > img { flex: none; }
+/* Return or adjust: two plain rows (2873:91869). */
+.tf-app .purchase-return-content > .tf-navigation-row { width: 100%; }

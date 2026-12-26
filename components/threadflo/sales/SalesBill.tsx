@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 import { Scissors, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -105,7 +106,7 @@ export function SalesBill({
               <div>
                 <strong>{line.name}</strong>
                 <small>
-                  {line.code} · {String(line.variant || "")} ·{" "}
+                  {line.code} · {variantLabel(line.variant)} ·{" "}
                   {number(line.qty)} {String(line.unit || "pcs")}
                 </small>
                 <span className="sv-handover">

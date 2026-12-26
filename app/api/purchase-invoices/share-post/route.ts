@@ -16,6 +16,7 @@ import { deriveAccountingSnapshot } from "@/lib/server/operational/accounting-so
 import { AccountingService } from "@/lib/integrations/accounting";
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
 import {purchaseDraftAccess} from '@/lib/server/purchase-record-access';
+import {draftPeople} from '@/lib/server/purchase-to-check';
 import {purchaseDuplicates} from '@/lib/server/purchase-duplicates';
 import {resolvePurchaseColours} from '@/lib/server/purchase-colour-identity';
 import {partitionErrors,receiptPartitions} from '@/lib/threadflo/receipt-partitions';
@@ -91,6 +92,8 @@ export async function POST(request: Request) {
       .in("id", Array.from(new Set(ids)))
       .eq("business_id", actor.businessId) : {data:[],error:null};
     const byId = new Map((assets || []).map((asset) => [asset.id, asset]));
+    // A purchase that was sent to be checked has photos from more than one person.
+    const together = Boolean(assets?.some((asset) => asset.user_id !== actor.userId) && (await draftPeople(db, actor, draftId)).length);
     for (let index = 0; index < evidence.length; index++) {
       const line = evidence[index].line;
       const photoId=photoIds[index];if(!photoId)continue;
@@ -102,7 +105,7 @@ export async function POST(request: Request) {
         data.status !== "stored" ||
         (data.target_type === "draft"
           ? data.target_id !== draftId || data.line_id !== line.id ||
-            (data.user_id !== actor.userId && !(receipt && receipt.received_by === data.user_id &&
+            (data.user_id !== actor.userId && !together && !(receipt && receipt.received_by === data.user_id &&
               receipt.document.lines.some(recorded => recorded.id === line.id &&
                 [recorded.photo, ...receiptPartitions(recorded).map(partition => partition.photo)].includes(evidence[index].photo))))
           : data.target_type !== "product" || data.target_id !== line.pid)

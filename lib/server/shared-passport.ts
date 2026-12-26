@@ -1,4 +1,5 @@
 import { AuthError } from "./auth";
+import { savedDetails } from "@/lib/threadflo/item-details";
 import { intelligenceLocalDB } from "./intelligence-database";
 import { captureCheck } from "./smart-capture";
 import { passportDatabase as captureDB, passportLocalDB } from "./passport-database";
@@ -108,6 +109,7 @@ export async function sharedPassport(
         typeof p.metadata?.color_note === "string"
           ? p.metadata.color_note
           : null,
+      savedDetails: savedDetails(p.metadata),
     },
     canEdit,
     canInspect:['owner','admin'].includes(actor.role),

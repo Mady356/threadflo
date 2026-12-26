@@ -51,11 +51,11 @@ const days = (value: unknown, what: string) => {
   if (!Number.isInteger(n) || n < 0 || n > 180) throw new NotRight(`${what} must be a whole number of days, up to 180.`);
   return n;
 };
-/** An Indian number may be typed without 91. */
+/** An Indian number may be typed without 91. One that starts with + or 00 already says its country, and is never given another. */
 export function phoneOf(value: unknown) {
-  const digits = text(value, 40).replace(/\D/g, "").replace(/^0+/, "");
-  if (!digits) return "";
-  const full = digits.length === 10 ? `91${digits}` : digits;
+  const typed = text(value, 40).replace(/\(\s*0\s*\)/, ""), plus = typed.lastIndexOf("+"), digits = typed.slice(plus + 1).replace(/\D/g, ""), saysCountry = plus >= 0 || digits.startsWith("00"), bare = plus >= 0 ? digits : digits.replace(/^0+/, "");
+  if (!bare) return "";
+  const full = !saysCountry && bare.length === 10 ? `91${bare}` : bare.replace(/^910(?=\d{10}$)/, "91");
   if (!/^[1-9]\d{9,14}$/.test(full)) throw new NotRight("That WhatsApp number does not look complete.");
   return full;
 }

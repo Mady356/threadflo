@@ -1,5 +1,6 @@
 import { deliveryRepository, isObject, jobDelivery, pullRequestUrl } from "./hq-delivery";
 import { cloudDevice } from "./hq-cloud-view";
+import { ownLimits, ownReason } from "./hq-improve-view";
 import { suites as knownSuites } from "./hq-loop";
 
 /**
@@ -8,7 +9,8 @@ import { suites as knownSuites } from "./hq-loop";
  * HQ keeps the answer beside the job's result (`candidate.ship`), checks every part of it and builds every link itself.
  *
  *  - Nothing is merged without a founder's press, and a press names the job, the pull request, its exact commit and the
- *    exact commit of main it was checked with.
+ *    exact commit of main it was checked with. The one exception is a small job HQ started by itself, while a founder
+ *    allows that (docs/architecture/hq-improve.md): HQ asks for exactly the same merge, and every text here says it was HQ.
  *  - No Merge is offered before the Mac has checked that exact pair.
  */
 
@@ -72,7 +74,9 @@ export function readShipReport(value: unknown, asked: unknown): ShipReport | nul
 export type ShipState = "check" | "checking" | "ready" | "blocked" | "merge" | "merging" | "merged" | "closed" | "replaced" | "close" | "closing";
 const states: ShipState[] = ["check", "checking", "ready", "blocked", "merge", "merging", "merged", "closed", "replaced", "close", "closing"];
 export type JobShip = { state: ShipState; number: number; url: string; head: string | null; checks: ShipChecks | null; reason: string | null; detail: string | null;
-  by: string | null; merge: string | null; byHand: boolean; exact: boolean; live: "live" | "failed" | "waiting" | "unknown" | null; next: number | null };
+  by: string | null; merge: string | null; byHand: boolean; exact: boolean; live: "live" | "failed" | "waiting" | "unknown" | null; next: number | null;
+  /** HQ merged it by itself, or is about to. */ auto: boolean;
+  /** A job of HQ's own: it looks again in a few minutes, or left this to a founder, and why. */ own: { state: "wait" | "leave"; reason: string } | null };
 type JobPart = { state: string; candidate: unknown };
 
 export const storedShip = (candidate: unknown): Json | null => isObject(candidate) && isObject(candidate.ship) ? candidate.ship : null;
@@ -84,7 +88,8 @@ export function jobShip(job: JobPart): JobShip | null {
   const view: JobShip = { state: ship.state as ShipState, number: delivery.number, url: pullRequestUrl(delivery.number), head: isCommit(ship.head) ? ship.head : null, checks,
     reason: typeof ship.reason === "string" ? ship.reason : null, detail: typeof ship.detail === "string" ? ship.detail.slice(0, 300) : null,
     by: typeof ship.by === "string" ? ship.by : null, merge: isCommit(ship.merge) ? ship.merge : null, byHand: ship.by_hand === true, exact: ship.exact !== false,
-    live: ["live", "failed", "waiting", "unknown"].includes(String(ship.live)) ? ship.live as JobShip["live"] : null, next: isCount(ship.next, 1_000_000_000) ? ship.next : null };
+    live: ["live", "failed", "waiting", "unknown"].includes(String(ship.live)) ? ship.live as JobShip["live"] : null, next: isCount(ship.next, 1_000_000_000) ? ship.next : null,
+    auto: ship.auto === true, own: isObject(ship.own) && (ship.own.state === "wait" || ship.own.state === "leave") && typeof ship.own.reason === "string" ? { state: ship.own.state, reason: ship.own.reason } : null };
   if (view.state === "ready" && (!checks || !view.head)) return { ...view, state: "blocked", reason: "check_failed" };
   // A Mac that stopped partway three times is not asked again by itself.
   if (job.state !== "candidate_ready" && Number(ship.attempt) >= shipAttempts) {
@@ -169,17 +174,18 @@ export function checkLines(checks: ShipChecks): { passed: string[]; not: string[
 export type ShipText = { tone: "ok" | "warn" | "accent" | "neutral"; label: string; text: string };
 /** Where the pull request stands, in plain words. `who` names the founder who pressed Merge. */
 export function shipText(ship: JobShip, who: string | null = null, mac = "The Mac"): ShipText {
-  const by = who ?? "A founder";
+  const by = who ?? "A founder", { own } = ship;
   switch (ship.state) {
     case "check": return { tone: "accent", label: "Checking next", text: `${mac} checks it against main next. Merge appears here when the checks pass.` };
     case "checking": return { tone: "accent", label: "Checking", text: `${mac} is checking it against main now. This can take 10 minutes or more.` };
-    case "ready": return { tone: "ok", label: "Ready to merge", text: "The checks passed. Nothing is merged until a founder presses Merge. " + mergeMeaning };
-    case "merge": return { tone: "accent", label: "Merging next", text: `${by} pressed Merge. ${mac} checks everything once more and then merges.` };
-    case "merging": return { tone: "accent", label: "Merging", text: `${by} pressed Merge. ${mac} is checking once more and merging now.` };
+    case "ready": return own?.state === "wait" ? { tone: "accent", label: "HQ merges it soon", text: `The checks on the Mac passed. ${ownReason(own.reason, true)}. HQ looks again every ${ownLimits.minutes} minutes and then merges it by itself. You can also merge it now. ` + mergeMeaning }
+      : { tone: "ok", label: "Ready to merge", text: "The checks passed. " + (own ? `HQ did not merge it by itself, because ${ownReason(own.reason)}. ` : "") + "Nothing is merged until a founder presses Merge. " + mergeMeaning };
+    case "merge": return { tone: "accent", label: "Merging next", text: `${ship.auto ? "HQ merges this small change by itself." : by + " pressed Merge."} ${mac} checks everything once more and then merges.` };
+    case "merging": return { tone: "accent", label: "Merging", text: `${ship.auto ? "HQ merges this small change by itself." : by + " pressed Merge."} ${mac} is checking once more and merging now.` };
     case "blocked": return { tone: "warn", label: ship.reason === "merge_unknown" ? "Look on GitHub" : "Not ready to merge",
-      text: (ship.reason === "merge_unknown" ? "Unclear: " : "No Merge button, because ") + shipReason(ship.reason) + "." + (ship.detail ? " " + ship.detail : "") };
+      text: (ship.reason === "merge_unknown" ? "Unclear: " : "No Merge button, because ") + shipReason(ship.reason) + "." + (ship.detail ? " " + ship.detail : "") + (own?.state === "wait" ? " HQ checks again by itself in a few minutes." : "") };
     case "merged": return { tone: ship.live === "failed" ? "warn" : "ok", label: "Merged",
-      text: (ship.byHand ? "It was merged on GitHub." : `${by} pressed Merge, and the Mac that built it merged it.`) + (ship.exact ? "" : " Main moved at the same moment, so this exact combination was not checked.") + " " +
+      text: (ship.byHand ? "It was merged on GitHub." : ship.auto ? "HQ merged this small change by itself, as a founder allowed on Work." : `${by} pressed Merge, and the Mac that built it merged it.`) + (ship.exact ? "" : " Main moved at the same moment, so this exact combination was not checked.") + " " +
         (ship.live === "live" ? "HQ is live with it." : ship.live === "failed" ? "The HQ deployment FAILED, so HQ still runs the version before it. The merge itself stands."
           : ship.live === "waiting" ? "HQ is being rebuilt; it says here when that is done." : "HQ could not tell whether its deployment finished. Look at Vercel if something seems off.") + " The merchant app was not released." };
     case "replaced": return { tone: "neutral", label: "Replaced", text: "A follow-up job is making a new version. This draft stays open, without a Merge button, until the new one has its own pull request." };

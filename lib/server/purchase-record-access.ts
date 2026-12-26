@@ -1,5 +1,6 @@
 import { AuthError } from './auth';
 import { assertCaptureAccess } from './capture-access';
+import { draftPeople } from './purchase-to-check';
 import type { OperationalActor } from './operational/authz';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { validPurchaseBranch } from '@/lib/threadflo/purchase-branch';
@@ -31,6 +32,6 @@ export async function purchaseDraftAccess(db: DB, actor: OperationalActor, draft
       .eq('id', draftId).maybeSingle(),
   ]);
   if (voucher.error || legacy.error) throw new AuthError('Could not check invoice visibility. Keep the draft and retry.', 503);
-  if (voucher.data || (legacy.data && legacy.data.created_by !== actor.userId)) throw new AuthError('Invoice not found.', 404);
+  if ((voucher.data && !(await draftPeople(db, actor, draftId)).length) || (legacy.data && legacy.data.created_by !== actor.userId)) throw new AuthError('Invoice not found.', 404);
   return null;
 }

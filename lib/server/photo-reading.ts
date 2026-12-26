@@ -8,7 +8,7 @@ import { object, type Schema } from "@/lib/vision/contracts";
  * Reads product photos with the hosted model, so analysis needs no separate machine. Everything it finds is a
  * suggestion for a person to accept: it only ever offers values from the app's own list, tied to a photo they can see.
  */
-export const PHOTO_READING_VERSION = "photo-reading-v1";
+export const PHOTO_READING_VERSION = "photo-reading-v2";
 /** `THREADFLO_PHOTO_READER=worker` goes back to waiting for the separate vision machine. */
 export const hostedPhotoReading = () => process.env.THREADFLO_PHOTO_READER?.trim() !== "worker" && Boolean(process.env.OPENAI_API_KEY?.trim());
 /** Cap comparison and the classification lane need the models on the vision machine. */
@@ -52,17 +52,20 @@ export const photoSchema = (fields: PhotoField[]): Schema => object({
     seen: { type: "string", maxLength: 200, description: "a few plain English words on what is visible" },
   }) },
 });
-export const photoInstruction = (fields: PhotoField[], photos: number) => `You look at ${photos} photo(s) of ONE product from an Indian ethnic-fashion shop, numbered in the order given, and suggest details for a person to check.
-Judge by appearance only. Ignore writing, watermarks, price tags and packaging in the photo. A person wearing the product, props and the background are not the product. A blouse, dupatta or jewellery worn with it is not part of it unless a detail below asks about that part.
+/** What the shop says this is. Without it, a folded saree reads as "fabric, not a saree" and the model gives no details at all. */
+const itemKind = (profile: ClothingProfile) => { const kind = profile.components.find((c) => c.role === "primary")?.category; return kind && kind !== "unknown" ? kind.replaceAll("_", " ") : undefined; };
+export const photoInstruction = (fields: PhotoField[], photos: number, item?: string) => `You look at ${photos} photo(s) of ONE product from an Indian ethnic-fashion shop, numbered in the order given, and suggest details for a person to check.
+${item ? `The shop recorded this item as: ${item}. Take that as a fact, even when the photo shows only folded, stacked, pinned or draped cloth. Never leave details out because the cloth could be something else: describe the cloth you see. Your own "category" answer does not change this.
+` : ""}Judge by appearance only. Ignore writing, watermarks, price tags and packaging in the photo. A person wearing the product, props and the background are not the product. A blouse, dupatta or jewellery worn with it is not part of it unless a detail below asks about that part.
 Give a detail only when a photo shows it. Leave it out when it is hidden, cut off, blurred or a guess: a missing detail is better than a wrong one. Never state fibre, purity, handwork, size or price. Use "other" only when something clear fits none of the values, and say what it is in "seen". For each detail give the number of the photo that shows it best.
 Set product_visible to false, with no details, when no garment, fabric or cap is shown.
 Details, with the only values allowed:
 ${fields.map((f) => f.line).join("\n")}`;
 
-type Answer = { product_visible: boolean; category: string | null; category_photo: number | null; details: { detail: string; values: string[]; photo: number; clear: boolean; seen: string }[] };
+export type PhotoAnswer = { product_visible: boolean; category: string | null; category_photo: number | null; details: { detail: string; values: string[]; photo: number; clear: boolean; seen: string }[] };
 
 /** Keeps only what the item can hold. One unusable detail is dropped; it never loses the others. */
-export function photoProposal(answer: Answer, fields: PhotoField[], profile: ClothingProfile, assetIds: string[]): VisualProposal {
+export function photoProposal(answer: PhotoAnswer, fields: PhotoField[], profile: ClothingProfile, assetIds: string[]): VisualProposal {
   const evidence: VisualProposal["evidence"] = [], observations: VisualProposal["observations"] = [], byId = new Map(fields.map((f) => [f.id, f])), used = new Set<string>();
   const image = (photo: number | null, description: string) => ({ evidence_id: `p${evidence.length}`, kind: "image_region" as const, asset_id: assetIds[(photo ?? 0) - 1], page_number: null, bbox: null, description });
   const proposal = (more: Partial<VisualProposal> = {}) => ({ schema_version: "1.0.0" as const, category_suggestion: null, evidence, observations, requested_views: [], ...more }) as VisualProposal;
@@ -91,12 +94,34 @@ export function photoProposal(answer: Answer, fields: PhotoField[], profile: Clo
 /** 1600 px shows embroidery and weave, and keeps one product to a few paise. */
 export const photoForReading = (bytes: Buffer) => sharp(bytes).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
 
-export async function readProductPhotos(files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal) {
-  const assetIds = files.map((f) => f.assetId), fields = photoFields(profile, assetIds);
-  const { photoDetails, visionModel } = await import("./vision-provider");
-  const images = await Promise.all(files.map(async (f, i) => ({ mime: "image/jpeg", name: `photo-${i + 1}.jpg`, bytes: await photoForReading(f.bytes) })));
+/** Another model to read with, for measuring it on the same photos. */
+export type OtherReader = { model: string; ask: (jpegs: Buffer[], instruction: string, schema: Schema) => Promise<unknown> };
+/** `jev` reads with Jev: a fraction of the price and as good on main colour, with one value per detail. Unsure colours become a choice for staff. `words` are the shop's own colour words for it to choose from. */
+export async function readProductPhotos(files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, reader: "usual" | "jev" | OtherReader = "usual", words?: string[] | null) {
+  const assetIds = files.map((f) => f.assetId), fields = photoFields(profile, assetIds), item = itemKind(profile);
   if (!fields.length) throw Error("No details apply to this item");
-  const answer = await photoDetails(images, photoInstruction(fields, files.length), photoSchema(fields), signal) as Answer;
-  const proposal = photoProposal(answer, fields, profile, assetIds);
-  return { proposal, model: visionModel(), key: createHash("sha256").update(stableJSON(proposal)).digest("hex").slice(0, 20) };
+  const done = (answer: PhotoAnswer, model: string) => {
+    const proposal = photoProposal(answer, fields, profile, assetIds);
+    return { proposal, model, key: createHash("sha256").update(stableJSON(proposal)).digest("hex").slice(0, 20) };
+  };
+  if (reader === "jev") {
+    const { askJev } = await import("./photo-reading-jev");
+    // Jev looks at all photos together and does not say which one it used, so point at the first that shows that part.
+    const first = (field: PhotoField) => 1 + assetIds.findIndex((id) => profile.assets.some((a) => a.asset_id === id && a.component_ids.includes(field.target.component_id)));
+    const { answer, scores, model } = await askJev(files.map((f) => f.bytes), fields, first, item, signal, words);
+    return { ...done(answer, model), scores: Object.fromEntries(fields.map((f) => [f.key, scores[f.id]])) };
+  }
+  const jpegs = await Promise.all(files.map((f) => photoForReading(f.bytes))), instruction = photoInstruction(fields, files.length, item), schema = photoSchema(fields);
+  if (typeof reader === "object") return done(await reader.ask(jpegs, instruction, schema) as PhotoAnswer, reader.model);
+  const { photoDetails, visionModel } = await import("./vision-provider");
+  return done(await photoDetails(jpegs.map((bytes, i) => ({ mime: "image/jpeg", name: `photo-${i + 1}.jpg`, bytes })), instruction, schema, signal) as PhotoAnswer, visionModel());
+}
+
+/** The app's way in: Jev, in the shop's own colour words, for the shop that uses it, and the usual reader for everyone else or when Jev does not answer. */
+export async function readForShop(businessId: string, files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, words?: () => Promise<string[] | null>) {
+  const { jevReads } = await import("./photo-reading-jev");
+  if (jevReads(businessId)) try { return await readProductPhotos(files, profile, signal, "jev", await words?.()); } catch (error) {
+    signal?.throwIfAborted(); console.warn("Jev did not read these photos, so the usual reader did:", error instanceof Error ? error.message : "failed");
+  }
+  return readProductPhotos(files, profile, signal);
 }

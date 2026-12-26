@@ -12,9 +12,9 @@ test("Ask is on only for the exact value 1", () => {
 });
 
 test("the workspace bootstrap tells the browser, and says off by default", () => {
-  assert.deepEqual(workspaceFlags({}), { ask: false, startFromFiles: false });
-  assert.deepEqual(workspaceFlags({ INTELLIGENCE_ASK_ENABLED: "0" }), { ask: false, startFromFiles: false });
-  assert.deepEqual(workspaceFlags({ INTELLIGENCE_ASK_ENABLED: "1" }), { ask: true, startFromFiles: false });
+  assert.deepEqual(workspaceFlags({}), { ask: false, startFromFiles: false, shopOrders: false });
+  assert.deepEqual(workspaceFlags({ INTELLIGENCE_ASK_ENABLED: "0" }), { ask: false, startFromFiles: false, shopOrders: false });
+  assert.deepEqual(workspaceFlags({ INTELLIGENCE_ASK_ENABLED: "1" }), { ask: true, startFromFiles: false, shopOrders: false });
   const route = readFileSync("app/api/workspace/bootstrap/route.ts", "utf8");
   // Both answers the route can give carry the flags.
   assert.equal(route.match(/NextResponse\.json\(\{/g)?.length, 3); // two workspaces and the error

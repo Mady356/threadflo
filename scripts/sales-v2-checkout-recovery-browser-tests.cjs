@@ -419,7 +419,7 @@ function active(n = 39000, missingTax = false) {
         await expect(row("Total · GST inclusive")).toContainText(amount);
         await expect(row("Received · UPI")).toContainText(amount);
         await expect(row("Outstanding")).toContainText("₹0");
-        const finalize = review.getByRole("button",{name:"Finalize invoice",exact:true});
+        const finalize = review.getByRole("button",{name:"Issue invoice",exact:true});
         await expect(finalize).toBeInViewport();
         assert.equal((await finalize.boundingBox()).height,48);
       }
@@ -442,7 +442,7 @@ function active(n = 39000, missingTax = false) {
         .getByRole("button", { name: "Review invoice", exact: true })
         .click();
       await page
-        .getByRole("button", { name: "Finalize invoice", exact: true })
+        .getByRole("button", { name: "Issue invoice", exact: true })
         .click();
       await expect(page.locator('[data-figma-node="2956:29088"]')).toBeVisible();
       if (captureInitial) {
@@ -515,7 +515,7 @@ function active(n = 39000, missingTax = false) {
         "On this device",
       );
       await shot("cloud-unavailable-draft-locally-recoverable");
-      await page.getByRole("button", { name: /^Resume / }).click();
+      await page.getByRole("button", { name: /^Open / }).click();
       await expect(page).toHaveURL(
         (url) => url.searchParams.get("visit") === before.id,
       );
@@ -643,13 +643,13 @@ function active(n = 39000, missingTax = false) {
     ).toBeDisabled();
     await shot("overpayment-retained-requires-explicit-money-review");
     await page
-      .getByRole("button", { name: "Split / credit", exact: true })
+      .getByRole("button", { name: "Split payment or credit", exact: true })
       .click();
     await page
       .getByRole("spinbutton", { name: "Amount received 1", exact: true })
       .fill("1050");
     await page
-      .getByRole("button", { name: "Split / credit", exact: true })
+      .getByRole("button", { name: "Split payment or credit", exact: true })
       .click();
     await shot("T31");
     await page
@@ -658,7 +658,7 @@ function active(n = 39000, missingTax = false) {
     await shot("T32");
     confirmMode = "ok";
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "SI-1132", exact: true }),
@@ -675,7 +675,7 @@ function active(n = 39000, missingTax = false) {
       .click();
     await expect(page.locator('[data-figma-node="2956:29118"]')).toBeVisible();
     await expect(
-      page.getByText("HSN or SAC not verified", { exact: true }),
+      page.getByText("HSN or GST information missing", { exact: true }),
     ).toBeVisible();
     await shot("C33");
     await page.getByText("Tax and draft options",{exact:true}).click();
@@ -696,7 +696,7 @@ function active(n = 39000, missingTax = false) {
       page.getByText("Reviewed HSN or SAC recorded", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText("HSN or SAC not verified", { exact: true }),
+      page.getByText("HSN or GST information missing", { exact: true }),
     ).toHaveCount(0);
     await page.getByText("Tax and draft options",{exact:true}).click();
     await page
@@ -771,7 +771,7 @@ function active(n = 39000, missingTax = false) {
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator('[data-figma-node="2956:29088"]')).toBeVisible();
     const beforeStockPark = posts.filter((p) => p.action === "confirm").length;
@@ -889,7 +889,7 @@ function active(n = 39000, missingTax = false) {
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator(".tf-invoice-safeguard")).toBeVisible();
     await expect(page.locator(".tf-checkout-recovery")).toHaveCount(0);

@@ -190,7 +190,7 @@ async function main() {
       sg = ["SG-25", 10, 480],
       ks = ["KS-07", 8, 350];
     async function received(qty) {
-      await page.locator(".purchase-receiving-action").click();
+      await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
       const screen = page.getByRole("dialog", {
         name: "Received items",
         exact: true,
@@ -258,7 +258,7 @@ async function main() {
       });
       const validation = page.locator(".purchase-product-card").filter({hasText:"Cotton kurta"});
       await expect(validation).toContainText("HSN needs checking");
-      await expect(button(page,"Review purchase entry")).toBeDisabled();
+      await expect(button(page,"Continue to receive")).toBeDisabled();
       await expect(validation.getByText("Item Master tax classification needs review.", {exact:true})).toHaveCount(0);
       await capture("2873:92892",validation.getByText("HSN needs checking",{exact:false}).first());
       await page.getByRole("button",{name:/Discounts, charges.*GST/}).click();
@@ -309,8 +309,8 @@ async function main() {
       await charges.getByLabel("Freight · ₹", {exact:true}).fill("0");
       await button(charges,"Save changes").click();
       await attachCotton(first, "2873:91057");
-      await button(await received(30), "Done").click();
-      await expect(button(page, "Review purchase entry")).toBeEnabled();
+      await button(await received(30), "Back to purchase").click();
+      await expect(button(page, "Continue to receive")).toBeEnabled();
       await button(first, "Add sizes").click();
       const sizes = first.getByRole("region", {name: "Article CK-18 sizes"});
       await expect(sizes.getByLabel("Article CK-18 size quantity 1")).toHaveValue("12");
@@ -325,9 +325,8 @@ async function main() {
       await sizes.getByLabel("Article CK-18 size 2", {exact:true}).fill("L");
       await button(sizes, "Done").click();
       await expect(first.getByRole("button",{name:/M · 8.*L · 4.*Edit/})).toBeVisible();
-      await expect(button(page, "Review purchase entry")).toBeDisabled();
-      await button(await received(30), "Done").click();
-      await expect(button(page, "Review purchase entry")).toBeEnabled();
+      await button(await received(30), "Back to purchase").click();
+      await expect(button(page, "Continue to receive")).toBeEnabled();
       await page.locator(".purchase-review-content").evaluate(el => el.scrollTo(0,0));
       await capture("2873:92600", button(first, "Edit Article CK-18"));
       await button(first,"Add colour").click();
@@ -355,7 +354,7 @@ async function main() {
         await draft([["CK-18",12,500,[["","M",8,location],["","L",secondQty,place]],8+secondQty,[["M",8],["L",4]]],sg,ks]);
         const receipt = await received(30);
         await expect(receipt.getByLabel("Received Article CK-18", {exact:true})).toHaveValue(String(8+secondQty));
-        await button(receipt,"Done").click();
+        await button(receipt,"Back to purchase").click();
         await expect(first.getByRole("button",{name:/M · 8.*L · 4.*Edit/})).toBeVisible();
         await page.locator(".purchase-review-content").evaluate(el => el.scrollTo(0,0));
         await capture(node,button(first,"Edit Article CK-18"));
@@ -368,14 +367,12 @@ async function main() {
       await draft([["CK-18", 30, 500, [["", "M", 24, location], ["", "M", 6, showroom]], 30, [["M", 30]]]], { voucher: "PUR-1042" });
       const receiving = await received(30);
       if (process.env.V3_SELECTED_RETURN === "1") await attachCotton(receiving);
-      await button(receiving, "Done").click();
-      await button(page, "Review purchase entry").click();
-      const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
       const posted = page.waitForResponse(res => res.request().method() === "POST" && new URL(res.url()).pathname === "/api/purchase-invoices/share-post");
-      await button(preview, "Confirm purchase").click();
+      await button(receiving, "Confirm purchase").click();
       const reply = await posted;
       assert(reply.ok(), "Record original purchase for selected returns: " + (reply.ok() ? reply.status() : await reply.text()));
       const purchase = (await reply.json()).purchaseId;
+      await button(page.getByRole("dialog", { name: "Purchase invoice", exact: true }), "Done").click();
       await expect(page.getByRole("heading", { name: "Purchase recorded", exact: true })).toBeVisible();
       if (process.env.V3_SUPPLIER_ACCOUNT === "1") {
         const supplierPath = "/more/parties/" + supplier;
@@ -530,35 +527,18 @@ async function main() {
       "2880:19874",
       screen.getByText("Main Godown", { exact: true }).first().locator(".."),
     );
-    await button(screen, "Done").click();
-    await expect(button(page, "Review purchase entry")).toBeEnabled();
-    await capture("2873:91580", button(page, "Review purchase entry"));
-    await button(page, "Review purchase entry").click();
-    const preview = page.getByRole("dialog", {
-      name: "Purchase entry preview",
-    });
-    await expect(button(preview, "Confirm purchase")).toBeEnabled();
-    await expect(preview.locator(".purchase-summary-total")).toHaveText(
-      "Total₹6,300",
-    );
-    await expect(preview.locator(".purchase-summary-value")).toHaveText([
-      "Taxable amount₹6,000",
-      "CGST 2.5%₹150",
-      "SGST 2.5%₹150",
-    ]);
-    await capture("2880:19884", button(preview, "Confirm purchase"));
+    const step = page.getByRole("dialog", { name: "Received items", exact: true }),
+      preview = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
+    await expect(step.locator(".purchase-receiving-total")).toContainText("incl. ₹300 GST₹6,300");
+    await expect(button(step, "Confirm purchase")).toBeEnabled();
     const untouched = await db.query(
       "select count(*)::int as n from inventory_units where company_entity_id=$1",
       [branch],
     );
     assert.equal(untouched.rows[0].n, 0);
-    await button(preview, "View purchase document").click();
-    await expect(preview.locator(".pi-net strong")).toContainText("6,300");
-    await button(preview, "Full document · open to read all details").click();
-    await expect(button(preview, "Confirm purchase")).toHaveCount(0);
-    await button(preview, "Close preview").click();
-    await button(preview, "Back to summary").click();
-    await button(preview, "Back to items").click();
+    await button(step, "Back to purchase").click();
+    await expect(button(page, "Continue to receive")).toBeEnabled();
+    await capture("2873:91580", button(page, "Continue to receive"));
     for (const [state, parts, n] of [
       [
         "2873:92863",
@@ -602,13 +582,12 @@ async function main() {
         await expect(firstReceipt.getByRole("combobox", { name: "Article CK-18 location 2", exact: true })).toHaveValue(showroom);
       }
       const receiptNode = state === "2882:62693" ? "2873:92655" : n === 10 ? "2873:92665" : "2873:92645";
-      await capture(receiptNode, button(screen, "Done"));
-      await button(screen, "Done").click();
+      await expect(step.locator(".purchase-receiving-total")).toContainText("incl. ₹680 GST₹14,280");
+      if (n < 12) await expect(step.locator(".purchase-receiving-summary")).toContainText(18 + n + " received · " + (12 - n) + " pending");
+      await capture(receiptNode, button(screen, "Confirm purchase"));
+      await button(screen, "Back to purchase").click();
       await expect(screen).toHaveCount(0);
       if (state === "2882:62693") {
-        await expect(page.locator(".purchase-receiving-action")).toContainText(
-          "2 locations",
-        );
         await page
           .locator(".purchase-review-content")
           .evaluate((el) => el.scrollTo(0, 0));
@@ -617,25 +596,6 @@ async function main() {
           button(article("CK-18"), "Edit Article CK-18"),
         );
       }
-      await button(page, "Review purchase entry").click();
-      await expect(preview.locator(".purchase-summary-total")).toHaveText(
-        "Total₹14,280",
-      );
-      await expect(preview.locator(".purchase-summary-value")).toHaveText([
-        "Taxable amount₹13,600",
-        "CGST 2.5%₹340",
-        "SGST 2.5%₹340",
-      ]);
-      await expect(
-        preview.locator(".purchase-entry-summary > p"),
-      ).toContainText(
-        18 +
-          n +
-          " of 30 pieces · " +
-          (state === "2882:62693" ? "2 locations" : "Main Godown"),
-      );
-      await capture(state, button(preview, "Confirm purchase"));
-      await button(preview, "Back to items").click();
     }
     assert.equal(
       (
@@ -647,13 +607,13 @@ async function main() {
       0,
     );
     await page.goto(base + "/purchase/purchase-entry?draft=" + manualId);
-    await button(page, "Review purchase entry").click();
+    await button(page, "Continue to receive").click();
     const posted = page.waitForResponse(
       (res) =>
         res.request().method() === "POST" &&
         new URL(res.url()).pathname === "/api/purchase-invoices/share-post",
     );
-    await button(preview, "Confirm purchase").click();
+    await button(step, "Confirm purchase").click();
     const res = await posted;
     assert(
       res.ok(),
@@ -663,6 +623,7 @@ async function main() {
         (!res.ok() ? await res.text() : ""),
     );
     const purchase = (await res.json()).purchaseId;
+    await button(preview, "Done").click();
     await expect(
       page.getByRole("heading", { name: "Purchase recorded", exact: true }),
     ).toBeVisible();
@@ -696,13 +657,12 @@ async function main() {
 
     await draft([["CK-18",12,500,[["","M",8],["","L",4]]],sg,ks],{billNo:"EX-1043"});
     const allReceived=await received(30);
-    await button(allReceived,"Done").click();
-    await button(page,"Review purchase entry").click();
     const confirmed=page.waitForResponse(res=>res.request().method()==="POST" && new URL(res.url()).pathname==="/api/purchase-invoices/share-post");
-    await button(preview,"Confirm purchase").click();
+    await button(allReceived,"Confirm purchase").click();
     const reply=await confirmed;
     assert(reply.ok(), "Three-article Purchase: "+ (reply.ok()?reply.status():await reply.text()));
     const full=(await reply.json()).purchaseId;
+    await button(preview,"Done").click();
     await expect(page.getByRole("heading",{name:"Purchase recorded",exact:true})).toBeVisible();
     await page.goto(base + "/r/" + full);
     await button(page,"View ›").click();
@@ -713,6 +673,32 @@ async function main() {
     await capture("2873:92712",button(preview,"Share invoice"));
     await button(preview,"Done").click();
     assert.equal((await db.query("select count(*)::int as n from inventory_units where metadata->>'purchaseId'=$1 and company_entity_id=$2", [full,branch])).rows[0].n,30);
+    // Goods still to arrive: only the short receipt is on Home, and its row receives the rest.
+    await draft([["CK-18",12,500,[["","M",8],["","L",4]]],sg,ks],{billNo:"EX-1044"});
+    const short=await received(30);
+    await short.getByLabel("Received Article KS-07",{exact:true}).fill("6");
+    await expect(short.locator(".purchase-receiving-summary")).toContainText("28 received · 2 pending");
+    const shortReply=page.waitForResponse(res=>res.request().method()==="POST" && new URL(res.url()).pathname==="/api/purchase-invoices/share-post");
+    await button(short,"Confirm purchase").click();
+    const shortPurchase=(await (await shortReply).json()).purchaseId;
+    await button(preview,"Done").click();
+    const waiting=async()=>(await (await context.request.post(base+"/api/purchase-invoices/worklist",{data:{entity:branch,stage:"posted",toReceive:true}})).json()).toReceive;
+    assert.deepEqual((await waiting()).map(row=>[row.purchaseId,row.quantities]),[[shortPurchase,[{unit:"pcs",received:28,invoiced:30}]]]);
+    const refused=await context.request.post(base+"/api/purchase-invoices/worklist",{data:{entity:randomUUID(),stage:"posted",toReceive:true}});
+    assert(refused.status()>=400 && refused.status()<500, "Another store's purchases are refused: "+refused.status());
+    await page.goto(base+"/purchase");
+    await expect(page.getByRole("list",{name:"Purchases",exact:true})).toContainText("EX-1042 · 3 items · ₹14,280 · edited today");
+    const toReceive=page.getByRole("list",{name:"Purchases to receive",exact:true});
+    await expect(toReceive.getByRole("button")).toHaveCount(1);
+    await expect(toReceive).toContainText("28 of 30 received · 2 pcs to arrive");
+    await page.screenshot({path:path.join(out,"home-to-receive.png")});
+    await toReceive.getByRole("button").click();
+    const rest=page.getByRole("dialog",{name:"Received items",exact:true});
+    await rest.getByLabel("Received Article KS-07",{exact:true}).fill("8");
+    await button(rest,"Save received").click();
+    await expect(rest).toHaveCount(0);
+    assert.deepEqual(await waiting(),[]);
+    assert.equal((await db.query("select count(*)::int as n from inventory_units where metadata->>'purchaseId'=$1 and company_entity_id=$2",[shortPurchase,branch])).rows[0].n,30);
     assert.deepEqual(errors, []);
     console.log(
       "PASS " +

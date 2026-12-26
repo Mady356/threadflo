@@ -9,6 +9,7 @@ import {
 import { hashPayload } from "@/lib/server/operational/authz";
 import { captureBody } from "@/lib/server/capture-http";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import { costsFor } from "@/lib/buying-prices";
 export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
@@ -35,14 +36,14 @@ export async function GET(request: Request) {
         { headers: { "Cache-Control": "private, no-store" } },
       );
     return NextResponse.json(
-      await listTransfers(
+      costsFor(actor.role, await listTransfers(
         actor,
         params.get("entity") || "",
         params.get("id") || "",
         Number(params.get("offset") || 0),
         params.get("q") || "",
         params.get("state") || "active",
-      ),
+      )),
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {

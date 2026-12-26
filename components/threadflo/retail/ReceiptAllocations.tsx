@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button, InlineAddAction, IconButton } from "../ui";
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import {
@@ -16,12 +16,15 @@ export function ReceiptAllocations({
   locations,
   disabled,
   onChange,
+  received,
 }: {
   line: VoucherLine;
   defaultLocation: string;
   locations: Place[];
   disabled: boolean;
   onChange: (rows: ReceiptPartition[]) => void;
+  /** Everything is in one place: the received quantity is asked for once, here. */
+  received?: ReactNode;
 }) {
   const rows = receivingAllocations(line, defaultLocation),
     groups = [
@@ -91,7 +94,7 @@ export function ReceiptAllocations({
               ))}
             </select>
             <div className="purchase-allocation-value"><small>Qty</small>
-            {needsVariants ? <button
+            {received ?? (needsVariants ? <button
               type="button"
               className="purchase-allocation-toggle"
               aria-label={`Edit ${line.name} variant allocations at location ${index + 1}`}
@@ -114,7 +117,7 @@ export function ReceiptAllocations({
                   ),
                 )
               }
-            />}
+            />)}
             </div>
             {index > 0 ? (
               <IconButton
@@ -131,6 +134,12 @@ export function ReceiptAllocations({
               />
             ) : null}
           </div>
+          {received && needsVariants && (unresolved || !expanded.includes(parts[0].id)) ? <div className="purchase-allocation-sizes">
+            <small role="status">{unresolved ? `${parts.reduce((sum, row) => sum + (row.colour || row.size ? row.quantity : 0), 0)} of ${receiptQuantity(line)} ${line.unit || "pcs"} assigned` : ""}</small>
+            {!expanded.includes(parts[0].id) ? <button type="button" disabled={disabled} aria-expanded={false}
+              aria-label={`Edit ${line.name} variant allocations at location ${index + 1}`}
+              onClick={() => setExpanded(current => [...current, parts[0].id])}>Edit sizes</button> : null}
+          </div> : null}
           {groups.length > 1 && !expanded.includes(parts[0].id) && (
             <small className="purchase-receipt-variant">
               {parts.filter(part => part.quantity > 0 && (part.colour || part.size))

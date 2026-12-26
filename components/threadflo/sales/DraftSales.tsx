@@ -10,6 +10,7 @@ import { number } from "@/lib/threadflo/voucher-config";
 import {localParkedDrafts,unconfirmedParkedDrafts} from "@/lib/threadflo/sales-drafts";
 import {clearDraftRejection,validDraftOperation,type DraftOperation} from "@/lib/threadflo/sales-draft-recovery";
 import { Button, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
+import { PicksSent } from "./Picks";
 import "./sales-v2.css";
 const DraftScanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog));
 
@@ -38,7 +39,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     from = params.get("fromVisit") || "",
     currentId = uuid.test(from) ? from : "";
   const [rows, setRows] = useState<Draft[]>([]), [removed, setRemoved] = useState<Draft[]>([]),
-    [scanning, setScanning] = useState(false),
+    [scanning, setScanning] = useState(false), [renaming, setRenaming] = useState(false),
     [query, setQuery] = useState(""), [count, setCount] = useState(0),
     [offset, setOffset] = useState(0), [next, setNext] = useState<number | null>(null),
     [removedOffset, setRemovedOffset] = useState(0), [removedNext, setRemovedNext] = useState<number | null>(null),
@@ -124,28 +125,27 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
         <input aria-label="Search draft or customer" placeholder="Search draft or customer" maxLength={100} value={query} onChange={event=>{setQuery(event.target.value);setOffset(0);}}/>
         <button type="button" aria-label="Scan draft or customer" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button>
       </div>
-      <h2 className="sales-v2-drafts-count" aria-live="polite">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"Saved drafts"}</h2>
+      <PicksSent entity={entity} query={query}/>
+      <div className="sales-v2-drafts-count-row"><h2 className="sales-v2-drafts-count" aria-live="polite">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"Saved drafts"}</h2>{rows.some(row=>!row.localOnly)?<Button variant="navigation" className="sales-v2-rename-action" aria-pressed={renaming} disabled={locked} onClick={()=>setRenaming(value=>!value)}>{renaming?"Choose a draft":"Rename"}</Button>:null}</div>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(value=>value+1)}>Reload drafts</Button></div>:null}
       {recoveryIssue?<p role="alert">{recoveryIssue}</p>:null}
-      {pending?<div role="status"><p>Save status is uncertain. Check the original request before changing this draft.</p><Button disabled={busy||Boolean(recoveryIssue)} onClick={()=>void run({id:pending.id} as Draft,pending.action,pending.name)}>Check / retry original request</Button></div>:null}
+      {pending?<div role="status"><p>Not sure if it was saved. Check before changing this draft.</p><Button disabled={busy||Boolean(recoveryIssue)} onClick={()=>void run({id:pending.id} as Draft,pending.action,pending.name)}>Check again</Button></div>:null}
       {rows.map(row=>{
         const visit=row.document,count=visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0);
         return <article className="sales-v2-draft-row" key={row.id}>
-          <button type="button" className="sales-v2-draft-resume" disabled={locked} onClick={()=>resume(row)} aria-label={`Resume ${visitLabel(visit)}`}>
+          <button type="button" className="sales-v2-draft-resume" disabled={locked} onClick={()=>{if(renaming&&!row.localOnly){setRenaming(false);setRename(row);setName(String(visit.document.h.draft_name||visitLabel(visit)));}else resume(row);}} aria-label={`${renaming?"Rename":"Open"} ${visitLabel(visit)}`}>
             <RecordIdentity name={visitLabel(visit)} detail={[
               visit.document.h.customer_name && visit.document.h.customer_name !== visitLabel(visit) ? visit.document.h.customer_name : "",
-              `${count} pcs`, money(visitTotals(visit).net),
+              `${count} pcs`,
               row.localOnly ? "On this device" : "", savedTime(row.updated_at).replace(/^Saved (?=\d)/,"")
             ].filter(Boolean).join(" · ")}/>
-          </button>
-          <button type="button" className="sales-v2-rename-action" aria-label={`Rename ${visitLabel(visit)}`} disabled={locked||row.localOnly} onClick={()=>{setRename(row);setName(String(visit.document.h.draft_name||visitLabel(visit)));}}>
-            Rename <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
+            <span className="tf-directory-value">{money(visitTotals(visit).net)}</span><img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" />
           </button>
         </article>;
       })}
       {!loading && !error && !rows.length && (
         <p className="sales-v2-drafts-empty">
-          {query ? "No matching drafts. Try a different draft label or customer." : "No saved drafts. Park a sale to resume it later."}
+          {query ? "No matching drafts. Try a different draft label or customer." : "No saved drafts. Save a sale as a draft to finish it later."}
         </p>
       )}
       {next!==null?<Button disabled={loading} onClick={()=>setOffset(next)}>Load more drafts</Button>:null}
@@ -153,7 +153,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     </div>
     {scanning?<DraftScanner open title="Scan draft or customer" manualPlaceholder="Type a draft label or customer name" onClose={()=>setScanning(false)} onScanValue={async value=>{setQuery(value.trim().slice(0,100));setOffset(0);setScanning(false);return true;}}/>:null}
     {rename?<div className="sales-v2-draft-rename"><Sheet title="Rename draft" onClose={()=>{if(!busy)setRename(null);}} paused={busy} initialFocus="container" headerAction={<span aria-hidden="true"/>}>
-      <p>This changes the draft label, not the customer record.</p>
+      <p>Only the draft’s name changes.</p>
       <label>Draft name<input aria-label="Draft name" maxLength={120} disabled={locked} value={name} onChange={event=>setName(event.target.value)}/></label>
       {error?<p role="alert">{error}</p>:null}
       <Button variant="primary" loading={busy} disabled={locked||!name.trim()} onClick={()=>void run(rename,"rename",name.trim())}>Save name</Button>

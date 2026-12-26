@@ -110,6 +110,8 @@ export type PassportData = {
     entity: string;
     location: string | null;
     legacyColour: string | null;
+    /** What staff chose or typed when they first bought the item. */
+    savedDetails?: { label: string; value: string }[];
   };
   canEdit: boolean;
   canInspect?:boolean;

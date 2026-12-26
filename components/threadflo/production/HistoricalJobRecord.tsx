@@ -6,6 +6,7 @@ import type { MoreJobRecord } from "@/lib/server/more-job-record";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { productionReceiptShareAdapter } from "@/lib/share/adapters/production";
 import { ShareButton } from "@/components/share/ShareSheet";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { MoreSurface } from "../MoreSurface";
 import { Button, DirectoryRecord } from "../ui";
 import { JobIssueSlip } from "./JobIssueSlip";
@@ -136,7 +137,7 @@ export function HistoricalJobRecord({
         back={current}
         footer={<Button variant="primary" onClick={() => router.push(current)}>Done</Button>}
       >
-        <p className="more-history-status">Historical order</p>
+        <p className="more-history-status">Order as it was planned</p>
         {sources.size ? Array.from(sources, ([orderId, reference]) => (
           <DirectoryRecord key={orderId} name={sources.size === 1 ? plan.name || reference : reference}
             detail={[plan.workType, sources.size > 1 ? reference : ""].filter(Boolean).join(" · ")}
@@ -152,7 +153,7 @@ export function HistoricalJobRecord({
             {item.instructions.text && <p>{item.instructions.text}</p>}
           </section>
         ))}
-        <h3>Issued work</h3>
+        <h3>Work given out</h3>
         {issueHref && (
           <DirectoryRecord
             name={record.issue!.reference + " · " + record.worker}
@@ -197,19 +198,19 @@ export function HistoricalJobRecord({
           <span>From</span>
           <span>{place(job.source)}</span>
         </div>
-        <h3>Materials reconciled</h3>
+        <h3>Materials</h3>
         {record.issueLines.map((line, index) => {
           const latest = job.inputs.find((input) => input.id === line.id);
           const detail = latest
             ? [
                 line.quantity + " given",
-                latest.unused + " returned",
-                latest.used + " consumed",
+                ...(latest.used ? [latest.used + " used"] : []),
+                ...(latest.unused ? [latest.unused + " came back"] : []),
                 ...(latest.loss ? [latest.loss + " lost"] : []),
                 ...(latest.scrap ? [latest.scrap + " scrap"] : []),
                 ...(latest.short ? [latest.short + " short"] : []),
               ].join(" · ")
-            : "Reconciliation unavailable";
+            : "Details not available";
           return (
             <section key={line.id || index} className="more-history-line">
               <div className="more-history-fact">
@@ -222,12 +223,12 @@ export function HistoricalJobRecord({
             </section>
           );
         })}
-        <h3>Linked records</h3>
+        <h3>Documents</h3>
         {record.receipts.map((row) => (
           <DirectoryRecord
             key={row.id}
             name={row.reference}
-            detail={"Recorded receipt · " + dateLabel(row.date)}
+            detail={"Job receipt · " + dateLabel(row.date)}
             href={
               "/more/production/source/receipt/" +
               row.id +
@@ -254,7 +255,7 @@ export function HistoricalJobRecord({
           <DirectoryRecord
             key={group.id}
             name={group.snapshot.reference}
-            detail={group.snapshot.name || group.snapshot.workType}
+            detail={["Production Order", group.snapshot.name || group.snapshot.workType].filter(Boolean).join(" · ")}
             href={current + "&plan=" + group.id}
           />
         ))}
@@ -293,11 +294,11 @@ export function HistoricalJobRecord({
     >
       <article className="more-history-receipt">
         <strong>{record.store}</strong>
-        <h2>Job receipt · {record.reference}</h2>
+        <h2>Job receipt · {shortRefs(record.reference)}</h2>
         {issueHref && (
           <Link className="more-history-fact" href={issueHref}>
-            <span>Original issue</span>
-            <span>{record.issue!.reference}</span>
+            <span>Job</span>
+            <span>{shortRefs(record.issue!.reference)}</span>
           </Link>
         )}
         {record.groups.map((group) => (
@@ -307,7 +308,7 @@ export function HistoricalJobRecord({
             href={current + "&plan=" + group.id}
           >
             <span>Production order</span>
-            <span>{group.snapshot.reference}</span>
+            <span>{shortRefs(group.snapshot.reference)}</span>
           </Link>
         ))}
         <div className="more-history-fact">
@@ -336,9 +337,19 @@ export function HistoricalJobRecord({
             </span>
           </div>
         ))}
-        <small>
-          Historical receipt. Original issue and output stay linked.
-        </small>
+        <a
+          className="tf-inline-add-action"
+          href={
+            "/api/share/production/jobs/" +
+            job.id +
+            "/receipt?" +
+            new URLSearchParams({ entity, receipt: id })
+          }
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open or print PDF ›
+        </a>
       </article>
     </MoreSurface>
   );

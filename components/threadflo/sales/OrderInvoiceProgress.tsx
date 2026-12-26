@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ActionLink, Button, TaskHeader, money } from "../ui";
@@ -96,13 +97,13 @@ export function OrderInvoiceProgress({
           </div>
         ) : null}
         {!data && loading ? (
-          <p role="status">Opening original linked invoices…</p>
+          <p role="status">Opening invoices…</p>
         ) : null}
         {data ? (
           <>
             <div className="sales-v2-order-invoices-context">
               <strong>
-                {data.order.reference} · {data.order.customer.name}
+                {shortRefs(data.order.reference)} · {data.order.customer.name}
               </strong>
               <small>
                 {data.invoices.length > 1
@@ -131,7 +132,7 @@ export function OrderInvoiceProgress({
                 )}
               </small>
             </div>
-            <h2>Linked invoices</h2>
+            <h2>Invoices</h2>
             <div className="sales-v2-order-invoices-list">
               {data.invoices.map((invoice, index) => {
                 const status =
@@ -166,7 +167,7 @@ export function OrderInvoiceProgress({
                       ? "Handed over"
                       : invoice.handed
                         ? `${invoice.handed} handed over · ${invoice.quantity - invoice.handed} pending`
-                        : "Handover pending";
+                        : "Waiting for collection";
                 return (
                   <Link
                     key={invoice.id}
@@ -212,7 +213,7 @@ export function OrderInvoiceProgress({
                 );
               })}
               {!data.invoices.length && !loading ? (
-                <p>No linked issued invoices.</p>
+                <p>No invoices yet.</p>
               ) : null}
               {data.next !== null ? (
                 <Button
@@ -233,7 +234,7 @@ export function OrderInvoiceProgress({
               className="sales-v2-record-option"
               href={`${destination}&view=advance`}
             >
-              <span>View original advance and allocations</span>
+              <span>See what was collected and used</span>
               <span aria-hidden="true">›</span>
             </Link>
           </>
@@ -242,7 +243,7 @@ export function OrderInvoiceProgress({
       {data ? (
         <footer className="sales-v2-fulfilment-footer">
           <strong>
-            {data.order.reference} ·{" "}
+            {shortRefs(data.order.reference)} ·{" "}
             {units.length > 1
               ? "Mixed-unit invoice progress"
               : `${data.quantity}${pieceOnly ? "" : ` ${units[0]}`} invoiced · ${pending}${pieceOnly ? "" : ` ${units[0]}`} to hand over`}
@@ -250,7 +251,7 @@ export function OrderInvoiceProgress({
           <ActionLink variant="primary" href={destination}>
             View order fulfillment
           </ActionLink>
-          <small>All related records retained · no duplicated balances</small>
+          <small>Nothing is counted twice.</small>
         </footer>
       ) : null}
     </section>

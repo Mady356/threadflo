@@ -1,7 +1,7 @@
 "use client";
 import { PurchaseCapDesignReview } from "@/components/vision/CapDesignReview";
 import { unreviewedItemTax } from "@/lib/tax/purchase";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   type VoucherDocument,
@@ -14,9 +14,9 @@ import {
   invoiceInterstate,
   hasPurchaseSource,
 } from "@/lib/threadflo/purchase-invoice";
+import { purchaseEntryErrors } from "@/lib/threadflo/purchase-entry";
 import { receiptPartitions, partitionErrors } from "@/lib/threadflo/receipt-partitions";
 import {
-  receiptSummary,
   receivingLocationIds,
   receiptInvoicedSummary,
   receiptVariantSummary,
@@ -36,7 +36,6 @@ import { PlaceSelect, type Place } from "../PlaceSelect";
 import { PurchaseVariants, PurchaseInlineSizes } from "./PurchaseVariants";
 import { ReceivedItems } from "./ReceivedItems";
 import { RecordedPurchase } from "./RecordedPurchase";
-import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
 import { ManualPurchaseDetails, type ManualInvoiceAttachment } from "./PurchasePreparation";
 import { CapturedPurchaseDetails } from "./CapturedPurchaseDetails";
 import { PurchaseTaxDetails } from "./PurchaseTaxDetails";
@@ -50,6 +49,8 @@ const Scanner = dynamic(() =>
     (module) => module.ProductCodeScannerDialog,
   ),
 );
+
+const RECEIPT_NOT_CONFIRMED = "Confirm the goods physically received.";
 
 export function RetailPurchaseReview({
   doc,
@@ -76,6 +77,7 @@ export function RetailPurchaseReview({
   receiving,
   setReceiving,
   postNotice,
+  sending,
 }: {
   doc: VoucherDocument;
   errors: string[];
@@ -101,8 +103,12 @@ export function RetailPurchaseReview({
   receiving: boolean;
   setReceiving: (open: boolean) => void;
   onContextChange?: (context: string) => void;
+  /** The last step sends the purchase to be checked instead of saving it. */
+  sending?: boolean;
 }) {
-  const [preview, setPreview] = useState(false),
+  const submitted = useRef(false);
+  const [confirming, setConfirming] = useState(false),
+    [confirmError, setConfirmError] = useState(""),
     [taxReview, setTaxReview] = useState(false),
     [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
@@ -120,6 +126,7 @@ export function RetailPurchaseReview({
   const places = [...locations, ...newPlaces],
     recorded = Boolean(doc.confirmed) || doc.h.purchase_stage === "received",
     t = calculate(doc, invoiceInterstate(doc)),
+    gst = t.cgst + t.sgst + t.igst,
     receivingPlaces = receivingLocationIds(doc),
     location = receivingPlaces.length > 1 ? receivingPlaces.length + " locations" :
       places.find((place) => place.id === (receivingPlaces[0] || doc.h.godown))?.name ||
@@ -153,7 +160,24 @@ export function RetailPurchaseReview({
   const itemsFirst = !expanded && !matching && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
   const checkingTax = doc.lines.find(item => item.id === expanded && item.id === taxConfirmation),
     validTaxDetails = !checkingTax || (/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(checkingTax.hsn || "").trim()) && checkingTax.gst !== "" && checkingTax.gst !== undefined && Number.isFinite(Number(checkingTax.gst)) && Number(checkingTax.gst) >= 0 && Number(checkingTax.gst) <= 100 && number(checkingTax.qty) > 0 && Number.isFinite(Number(checkingTax.rate)) && number(checkingTax.rate) >= 0),
-    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : (expanded || matching) ? (doc.h.purchase_manual_entry ? "Manual entry · check the details" : "Invoice read · check the details") : "";
+    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : "Step 1 of 2 · Check invoice";
+  // The goods are confirmed on step 2. Everything else that would stop the
+  // purchase being recorded is shown here, before staff start receiving.
+  const stepErrors = useMemo(() => {
+    const received = { ...doc, h: { ...doc.h, physical_receipt_confirmed: true, purchase_receiving_version: 1 } };
+    return [...new Set([...errors.filter(error => error !== RECEIPT_NOT_CONFIRMED), ...purchaseEntryErrors(received)])];
+  }, [doc, errors]);
+  // Confirm purchase first saves the received quantities on this draft. Post
+  // on the render that has them, never from the document before that edit.
+  useEffect(() => {
+    if (!confirming || doc.h.physical_receipt_confirmed !== true) return;
+    setConfirming(false);
+    if (errors.length) setConfirmError(errors.join(" "));
+    else {
+      submitted.current = true;
+      post();
+    }
+  }, [confirming, doc, errors, post]);
   useEffect(() => { onContextChange?.(recorded ? "" : reviewContext); }, [onContextChange, recorded, reviewContext]);
   function allocationMessage(item: VoucherLine) {
     const unassigned = receivingAllocations(item, String(doc.h.godown || "")).filter(row => !row.colour && !row.size).reduce((sum, row) => sum + number(row.quantity), 0);
@@ -211,6 +235,7 @@ export function RetailPurchaseReview({
         original={original}
         locations={places}
         onReceived={onReceiptSaved}
+        justRecorded={submitted.current}
         locationName={location}
         locationFor={(item) =>
           [
@@ -245,54 +270,26 @@ export function RetailPurchaseReview({
         onLocationCreated={onLocationCreated}
       />
     );
-  if (preview)
-    return (
-      <PurchaseEntryPreview
-        doc={doc}
-        location={location}
-        busy={busy}
-        errors={errors}
-        back={() => setPreview(false)}
-        confirm={post}
-        notice={postNotice}
-      />
-    );
   const compactManual = itemsFirst && !missingTax && !missingOnlyHsn && doc.h.purchase_manual_entry && !hasOriginal && !hasPurchaseSource(doc);
   const invoiceSource = (
-<section className="purchase-source-card">
-          <div>
-            <button
-              type="button"
-              className="purchase-identity-action"
-              aria-label="Edit supplier"
-              onClick={() => edit("supplier")}
-            >
-              <strong>
-                {String(doc.h.supplier_name || "Choose supplier")}
-              </strong>
-            </button>
-            {original && (hasOriginal || hasPurchaseSource(doc)) ? (
-              <Button variant="navigation" onClick={original}>
-                <img
-                  src="/approved/icons/purchase-document.svg"
-                  width="18"
-                  height="18"
-                  alt=""
-                />
-                <span>View invoice</span>
-                <img
-                  src="/approved/icons/filter-chevron.svg"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-              </Button>
-            ) : null}
-          </div>
-          <small>
-            {String(doc.h.bill_no || "Unnumbered invoice")} · {date} ·{" "}
-            {location}
-          </small>
+<section className="purchase-source-row" data-figma-component="Supplier and invoice">
+          <button
+            type="button"
+            className="purchase-identity-action"
+            aria-label="Edit supplier"
+            onClick={() => edit("supplier")}
+          >
+            <strong>{String(doc.h.supplier_name || "Choose supplier")}</strong>
+            <small>
+              {String(doc.h.bill_no || "Unnumbered invoice")} · {date}
+              {doc.h.purchase_manual_entry ? " · entered by hand" : ""}
+            </small>
+          </button>
+          {original && (hasOriginal || hasPurchaseSource(doc)) ? (
+            <button type="button" className="purchase-source-link" onClick={original}>View invoice <span aria-hidden="true">›</span></button>
+          ) : (
+            <button type="button" className="purchase-source-link" onClick={() => edit("invoice")}>Edit details <span aria-hidden="true">›</span></button>
+          )}
         </section>
   );
   const chargeCard = (
@@ -317,6 +314,7 @@ export function RetailPurchaseReview({
   );
   return (
     <>
+      {invoiceSource}
       <div className="purchase-review-search">
         <SearchInput
           value={search}
@@ -330,7 +328,6 @@ export function RetailPurchaseReview({
         className={`retail-purchase purchase-review-content${itemsFirst ? " purchase-reviewed-items" : ""}`}
         data-figma-node="2387:2047"
       >
-        {!itemsFirst && invoiceSource}
         {itemIssues.length && !checkingTax && !(itemsFirst && missingOnlyHsn) ? <div className="purchase-review-attention" role="status">
           <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span>
           <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) || /HSN/i.test(String(itemIssues[0].ocrUnresolved || "")) ? "HSN" : "Item details"} ›</Button>
@@ -576,29 +573,10 @@ export function RetailPurchaseReview({
             </article>
           );
         })}
-        {!itemIssues.length && !allocationIssues.length && !checkingTax ? <button
-          type="button"
-          className={`tf-navigation-row purchase-receiving-action${compactManual ? " purchase-manual-receipt" : ""}`}
-          onClick={() => setReceiving(true)}
-        >
-          <span>
-            <strong>Received items</strong>
-            <small>
-              {receiptSummary(doc)} · {location}
-            </small>
-          </span>
-          <img
-            src="/approved/icons/filter-chevron.svg"
-            width="16"
-            height="16"
-            alt=""
-          />
-        </button> : null}
-        {itemsFirst && !compactManual && invoiceSource}
         {!compactManual && chargeCard}
         <details>
           <summary>Invoice and delivery details</summary>
-          {compactManual && <>{invoiceSource}{chargeCard}</>}
+          {compactManual && chargeCard}
           <Button variant="navigation" onClick={() => edit("invoice")}>
             Edit invoice details
           </Button>
@@ -623,9 +601,9 @@ export function RetailPurchaseReview({
             </Button>
           ) : null}
         </details>
-        {errors.length ? (
+        {stepErrors.length ? (
           <ul className="retail-error" aria-label="Details to check">
-            {errors.map((error) => (
+            {stepErrors.map((error) => (
               <li key={error}>{error}</li>
             ))}
           </ul>
@@ -639,7 +617,7 @@ export function RetailPurchaseReview({
         </strong>}
         <Button
           variant="primary"
-          disabled={busy || !validTaxDetails || (!expanded && errors.length > 0 && !allocationIssues.length)}
+          disabled={busy || !validTaxDetails || (!expanded && stepErrors.length > 0 && !allocationIssues.length)}
           onClick={() => {
             if (expanded) {
               if (checkingTax) update(value => { const item = value.lines.find(line => line.id === checkingTax.id); if (item) delete item.ocrUnresolved; });
@@ -650,12 +628,12 @@ export function RetailPurchaseReview({
               if (allocationErrors.get(first.id)?.some(error => /location/i.test(error))) setReceiving(true);
               else { setAddingColour(false); setColours(first.id); }
             }
-            else setPreview(true);
+            else { setConfirmError(""); setReceiving(true); }
           }}
         >
-          {checkingTax ? "Confirm item details" : expanded ? "Apply item details" : allocationIssues.length ? "Go to first issue" : "Review purchase entry"}
+          {checkingTax ? "Confirm item details" : expanded ? "Apply item details" : allocationIssues.length ? "Go to first issue" : "Continue to receive"}
         </Button>
-        <Button variant={itemsFirst ? "navigation" : "secondary"} disabled={busy} onClick={leave}>
+        <Button disabled={busy} onClick={leave}>
           Save draft
         </Button>
       </PrimaryActionBar>
@@ -666,14 +644,18 @@ export function RetailPurchaseReview({
       {receiving ? (
         <ReceivedItems
           doc={doc}
-          label="Done"
+          label={sending ? (busy ? "Sending…" : "Send to check") : busy ? "Recording…" : "Confirm purchase"}
+          busy={busy}
+          error={confirmError || postNotice}
+          tax={gst > 0 ? money(gst) : undefined}
+          total={Number.isFinite(t.net) ? money(t.net) : undefined}
           onSaveDraft={leave}
           photoFor={photoFor}
           onPhoto={photo}
           locations={places}
           update={update}
           onClose={() => setReceiving(false)}
-          onContinue={() => setReceiving(false)}
+          onContinue={() => { setConfirmError(""); setConfirming(true); }}
         />
       ) : null}
       {colours
@@ -749,7 +731,7 @@ export function RetailPurchaseReview({
           >
             Save note
           </Button>
-          <Button variant="navigation" onClick={() => setNotes(null)}>
+          <Button onClick={() => setNotes(null)}>
             Cancel
           </Button>
         </Sheet></div>

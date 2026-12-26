@@ -1,4 +1,5 @@
-/* Today v3 (Figma page 13, frame 110). A 1104px page: what waits on a founder, then to-dos beside active work. Tokens come from the HQ shell. */
+/* Today v4 (Figma page 13, frame 119). A 1104px page: what waits on a founder, then one to-do list for each founder, side by side. Work (frame 112) uses
+   these rows too. Tokens come from the HQ shell. */
 .surface {
   box-sizing: border-box; width: 100%; max-width: 1160px; margin: 0 auto; padding: 40px 28px 64px;
   background: var(--hq-paper); color: var(--hq-ink); font-size: 14px; line-height: 21px; overflow-wrap: anywhere;
@@ -37,12 +38,11 @@
 .surface .attention:last-child { border-bottom: 0; }
 .surface .attention > svg { width: 18px; height: 18px; color: var(--hq-accent); }
 
-/* To-dos beside active work. */
-.surface .columns { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 424px); justify-content: space-between; gap: 36px 40px; align-items: start; margin-top: 36px; }
+/* One to-do list for each founder, in equal columns. */
+.surface .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 36px 40px; align-items: start; margin-top: 36px; }
 .surface .columns > .section { border-top: 0; margin-top: 0; padding-top: 0; }
-.surface .columns .sub { margin-top: 12px; }
 
-/* Active work: one line per job. */
+/* Active work, on Work: one line per job. */
 .surface .job { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 16px; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--hq-rule); color: inherit; }
 .surface .job[data-quiet] { grid-template-columns: 8px minmax(0, 1fr) 16px; }
 .surface .job:hover { text-decoration: none; background: var(--hq-hover); }
@@ -59,8 +59,6 @@
 .surface .stopped > svg { flex: none; width: 15px; height: 15px; color: var(--hq-warn); }
 .surface .stopped > span { flex: 1; min-width: 0; }
 .surface .stopped b, .surface .stopped a { color: var(--hq-accent); font-weight: 600; white-space: nowrap; }
-.surface .all { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; }
-.surface .all svg { width: 14px; height: 14px; }
 
 /* Decisions and what changed, one click away. */
 .surface .foot { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--hq-rule); }
@@ -100,21 +98,10 @@
 /* To-do lists, one per founder (frames 92, 94). */
 .surface .todoList { display: grid; min-width: 0; margin-top: 14px; }
 .surface .todoList h3 { margin: 20px 0 0; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; }
-/* The other founder's list, folded. */
-.surface .other { margin-top: 22px; border: 1px solid var(--hq-rule); border-radius: 12px; }
-.surface .other summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
-.surface .other summary::-webkit-details-marker { display: none; }
-.surface .other summary > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.surface .other summary strong { font-weight: 600; }
-.surface .other summary small { color: var(--hq-muted); }
-.surface .other summary svg { width: 16px; height: 16px; color: var(--hq-muted); }
-.surface .other[open] summary svg { transform: rotate(180deg); }
-.surface .other .todoList { margin: 0; padding: 0 16px 12px; }
-.surface .avatar, .surface .avatarSmall {
-  display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--hq-soft); color: var(--hq-accent);
-  font-size: 12px; line-height: 1; font-weight: 600;
+.surface .avatarSmall {
+  display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--hq-soft); color: var(--hq-accent);
+  font-size: 11px; line-height: 1; font-weight: 600;
 }
-.surface .avatarSmall { width: 20px; height: 20px; font-size: 11px; }
 
 .surface .quickAdd {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 8px 7px 14px; border: 1px solid var(--hq-rule); border-radius: 10px;
@@ -217,9 +204,6 @@
 .surface .update > svg:last-child { width: 14px; height: 14px; color: var(--hq-muted); }
 .surface .update .text strong { font-weight: 500; }
 
-@media (max-width: 1023px) {
-  .surface .columns { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 735px) {
   .surface { padding: 22px 16px 40px; }
   .surface .head h1 { font-size: 23px; line-height: 30px; }

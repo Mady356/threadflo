@@ -35,7 +35,7 @@ export function ReceivedItems({
   error,
   readOnly = false,
   recovery,
-  onSaveDraft, photoFor, onPhoto,
+  onSaveDraft, photoFor, onPhoto, tax, total,
 }: {
   doc: VoucherDocument;
   locations: Place[];
@@ -50,6 +50,9 @@ export function ReceivedItems({
   onSaveDraft?: () => void;
   photoFor?: (line: VoucherLine) => string | undefined;
   onPhoto?: (index: number) => void;
+  /** Step 2 of a new purchase: what Confirm purchase will record. */
+  tax?: string;
+  total?: string;
 }) {
   const [checked, setChecked] = useState(false),
     defaultLocation = String(doc.h.godown || ""),
@@ -76,12 +79,12 @@ export function ReceivedItems({
     <ProductionFlow label="Received items" onClose={onClose} locked={busy}>
       <TaskHeader
         title="Received items"
-        context={onPhoto ? undefined : `${doc.h.supplier_name || "Supplier not selected"} · ${doc.h.bill_no || "Unnumbered invoice"}`}
+        context={onPhoto ? "Step 2 of 2 · Receive" : `${doc.h.supplier_name || "Supplier not selected"} · ${doc.h.bill_no || "Unnumbered invoice"}`}
         onBack={onClose}
         backLabel="Back to purchase"
         backDisabled={busy}
       />
-      <div className="purchase-receiving-content" data-article-receiving={Boolean(onPhoto) || undefined} data-figma-node="2387:4277">
+      <div className="purchase-receiving-content" data-article-receiving={Boolean(onPhoto) || undefined} data-figma-node={onPhoto ? "2873:92645" : "2387:4277"}>
         <p className="purchase-receiving-count">
           {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} ·{" "}
           {receiptInvoicedSummary(doc)} invoiced
@@ -101,6 +104,26 @@ export function ReceivedItems({
           }
           const sizeSummary = [...quantities].map(([name, qty]) => name ? name + " · " + qty
             : quantities.size > 1 ? qty + " " + (line.unit || "pcs") + " size not set" : "Size not set").join(" · ");
+          const split = new Set(receivedParts.map(row => row.location)).size > 1;
+          const receivedInput = <input
+            aria-label={`Received ${line.name}`}
+            type="number"
+            inputMode="decimal"
+            min="0"
+            max={number(line.qty)}
+            step="any"
+            disabled={busy || readOnly}
+            value={String(line.receivedQty ?? line.qty)}
+            onChange={(event) =>
+              patch(line.id, (current) =>
+                setReceivingQuantity(
+                  current,
+                  event.target.value,
+                  defaultLocation,
+                ),
+              )
+            }
+          />;
           return (
             <article key={line.id} className="purchase-receipt-card">
               {onPhoto ? <button type="button" className="purchase-photo-slot" aria-label={`${picture ? "View" : "Add"} photo for ${line.name}`} onClick={() => onPhoto(index)}>
@@ -114,28 +137,10 @@ export function ReceivedItems({
                       String(line.supplierCode || line.code || "")}
                   </small>
                 </div>
-                <label className="purchase-received-field">
+                {split ? <label className="purchase-received-field">
                   <span>Received</span>
-                  <input
-                    aria-label={`Received ${line.name}`}
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    max={number(line.qty)}
-                    step="any"
-                    disabled={busy || readOnly}
-                    value={String(line.receivedQty ?? line.qty)}
-                    onChange={(event) =>
-                      patch(line.id, (current) =>
-                        setReceivingQuantity(
-                          current,
-                          event.target.value,
-                          defaultLocation,
-                        ),
-                      )
-                    }
-                  />
-                </label>
+                  {receivedInput}
+                </label> : null}
               </div>
               {onPhoto ? <div className="purchase-received-sizes">{line.unit === "pcs" || quantities.size > 1 || receivedParts.some(part => part.size || part.colour) ? sizeSummary : null}</div> :
               <div className="purchase-receipt-invoiced">
@@ -154,6 +159,7 @@ export function ReceivedItems({
                 locations={locations}
                 disabled={busy || readOnly}
                 onChange={(rows) => allocations(line.id, rows)}
+                received={split ? undefined : receivedInput}
               />
             </article>
           );
@@ -174,8 +180,11 @@ export function ReceivedItems({
         ) : null}
       </div>
       <PrimaryActionBar flow>
-        {onSaveDraft ? <small className="purchase-receiving-summary">{doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty))
-          ? receiptProgressSummary(doc) : receiptSummary(doc)}</small> : null}
+        {onSaveDraft ? <div className="purchase-receiving-total">
+          <small className="purchase-receiving-summary">{doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty))
+            ? receiptProgressSummary(doc) : receiptSummary(doc)}{tax ? ` · incl. ${tax} GST` : ""}</small>
+          {total ? <strong>{total}</strong> : null}
+        </div> : null}
         <Button
           variant="primary"
           loading={busy}
@@ -195,7 +204,7 @@ export function ReceivedItems({
         >
           {label}
         </Button>
-        {onSaveDraft ? <Button variant="navigation" className="purchase-summary-back" disabled={busy} onClick={onSaveDraft}>Save draft</Button> : null}
+        {onSaveDraft ? <Button disabled={busy} onClick={onSaveDraft}>Save draft</Button> : null}
       </PrimaryActionBar>
     </ProductionFlow>
   );

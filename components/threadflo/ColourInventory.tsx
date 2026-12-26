@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic';
 import {Camera,ScanLine} from 'lucide-react';
 import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 import {captureJSON} from '@/lib/smart-capture/client';
+import {seesBuyingPrices} from '@/lib/buying-prices';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import {retainProductPhoto,uploadProductPhoto} from '@/lib/passport/photo-upload';
 import {type PurchasePhoto} from '@/lib/threadflo/purchase-photo-outbox';
@@ -88,7 +89,7 @@ export function AddColourInventoryItem(){
  useEffect(()=>{if(!entity)return;let live=true;void Promise.all([captureJSON('/api/item-naming'),captureJSON(`/api/colour-inventory?entity=${entity}&view=parties`)]).then(([n,p])=>{if(live){setRule(n.rule as ItemNamingRule);setParties(p.parties as typeof parties);}}).catch(e=>setError(e.message));return()=>{live=false;};},[entity]);
  useEffect(()=>{if(!row?.asset)return;let live=true,timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{const r=await captureJSON(`/api/colour-inventory?entity=${entity}&photo=${row.asset!.id}`);if(live)setColour(String(r.colour||''));if(live&&!r.colour)timer=setTimeout(()=>void poll(),5000);}catch{if(live)timer=setTimeout(()=>void poll(),10000);}};void poll();return()=>{live=false;clearTimeout(timer);};},[row?.asset?.id,entity]);
  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);},[preview]);
- const canPrice=['owner','admin','manager'].includes(boot.data?.user.role||''),canCost=['owner','admin','manager','purchase','accounts'].includes(boot.data?.user.role||'');
+ const canPrice=['owner','admin','manager'].includes(boot.data?.user.role||''),canCost=seesBuyingPrices(boot.data?.user.role);
  const party=parties.find(p=>p.name===who&&(kind==='supplier'?['supplier','manufacturer'].includes(p.party_type):p.party_type==='designer'));
  const code=rule?itemBusinessCode(rule,{who:rule.supplierLabels[party?.id||'']||who,product:rule.productLabels[category]||category,design:kind==='designer'?'Auto':design,colour:rule.colourLabels[colour]||colour}):'';
  async function save(){if(!row?.asset)return;setBusy(true);setError('');try{pending.current||={operationId:crypto.randomUUID(),entity,kind,who,whoId:party?.id,design,category,unit,cost:cost===''?null:Number(cost),price:price===''?null:Number(price),asset:row.asset.id};const r=await captureJSON('/api/colour-inventory',pending.current);router.replace(`${base}/${r.id}`);}catch(e){setError(e instanceof Error?e.message:'Could not save item.');if([400,403,404].includes((e as {status?:number}).status||0))pending.current=null;}finally{setBusy(false);}}

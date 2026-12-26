@@ -115,6 +115,30 @@ fs.mkdirSync(out, { recursive: true });
         url = new URL(req.url());
       if (url.origin !== base) return route.abort();
       if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (url.pathname === "/api/scanner/resolve") {
+        const code = String(url.searchParams.get("code") || "").toUpperCase(),
+          piece = [...fixture.state.pieces, ...(extraSourcePieces || [])].find(
+            (row) => row.barcode === code,
+          );
+        return route.fulfill({
+          json: piece
+            ? {
+                kind: "match",
+                record: {
+                  kind: "piece",
+                  id: piece.id,
+                  productId: piece.product_id,
+                  code: piece.barcode,
+                  name: piece.name,
+                  itemCode: piece.code || "",
+                  status: "in_stock",
+                  location: "",
+                  reason: "",
+                },
+              }
+            : { kind: "unknown" },
+        });
+      }
       if (url.pathname === "/api/workspace/bootstrap")
         return route.fulfill({
           json: {
@@ -294,7 +318,8 @@ fs.mkdirSync(out, { recursive: true });
             screen.getByText(fixture.state.order.reference, { exact: true }),
           ).toBeVisible();
           const review = await screen
-            .getByRole("button", { name: "Review updated selection" })
+            .locator(">footer")
+            .getByRole("button", { name: /^Hold/ })
             .boundingBox();
           const back = await screen
             .locator(">footer")
@@ -320,15 +345,11 @@ fs.mkdirSync(out, { recursive: true });
     }
     await page.goto(url());
     await page
-      .getByRole("button", { name: "Reserve 3 ready pieces", exact: true })
+      .getByRole("button", { name: "Hold 3 ready pieces", exact: true })
       .click();
-    await page
-      .getByRole("button", { name: "Review reservation", exact: true })
-      .click();
+    await expect(page.getByRole("button", { name: /^Hold \d+ (piece|pieces|items)$/ })).toBeEnabled();
     readError = true;
-    await page
-      .getByRole("button", { name: "Confirm reservation", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Hold \d+ (piece|pieces|items)$/ }).click();
     await expect(screen.getByRole("alert")).toContainText(
       "Fictional scoped stock unavailable",
     );
@@ -336,7 +357,7 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByRole("heading", { name: "Current availability unverified" }),
     ).toBeVisible();
     await expect(
-      screen.getByRole("button", { name: "Review updated selection" }),
+      screen.getByRole("button", { name: "Hold pieces", exact: true }),
     ).toBeDisabled();
     await shot("F28-unavailable-is-not-zero-stock-390");
     readError = false;
@@ -356,10 +377,11 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(posts.length, 1);
     await expect(screen.locator(".sales-v2-exact-mark").nth(1)).toHaveText("!");
     await expect(
-      screen.getByText("Unavailable · select an alternative", { exact: true }),
+      screen.getByText("No longer available · choose another", { exact: true }),
     ).toBeVisible();
+    // The pieces that are still available can be held straight from this page.
     await expect(
-      screen.getByRole("button", { name: "Review updated selection" }),
+      screen.getByRole("button", { name: "Hold 2 pieces", exact: true }),
     ).toBeEnabled();
     await screen
       .getByRole("textbox", { name: "Search available pieces" })
@@ -372,12 +394,9 @@ fs.mkdirSync(out, { recursive: true });
       .locator(".sales-v2-exact-selection")
       .filter({ hasText: "TF-REPLACEMENT" })
       .click();
-    await select.getByRole("button", { name: "Review reservation" }).click();
-    await page
-      .getByRole("button", { name: "Confirm reservation", exact: true })
-      .click();
+    await select.getByRole("button", { name: "Hold" }).click();
     await expect(
-      page.getByRole("link", { name: "Plan production for 2", exact: true }),
+      page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
     assert.equal(posts.length, 2);
     assert.notEqual(
@@ -508,7 +527,7 @@ fs.mkdirSync(out, { recursive: true });
     visits.set(v.id, record(v));
     await page.goto(`${base}/sales/drafts`);
     await page
-      .getByRole("button", { name: "Resume Aditi Sharma", exact: true })
+      .getByRole("button", { name: "Open Aditi Sharma", exact: true })
       .click();
     await expect(page.getByRole("button", { name: /View cart/ })).toContainText(
       "3",
@@ -516,7 +535,7 @@ fs.mkdirSync(out, { recursive: true });
     await page.getByRole("button", { name: /View cart/ }).click();
     await page
       .getByRole("button", {
-        name: "Continue to invoice checkout",
+        name: "Go to checkout",
         exact: true,
       })
       .click();
@@ -555,11 +574,11 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+      page.getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeEnabled();
     piecePageFault = true;
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
       "Original order stock could not be verified",
@@ -620,11 +639,11 @@ fs.mkdirSync(out, { recursive: true });
     ).toHaveCount(0);
     await shot("F29-source-picker-first100-390", false);
     await picker
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(picker.locator(".retail-row")).toHaveCount(200);
     await picker
-      .getByRole("button", { name: "Load more eligible pieces", exact: true })
+      .getByRole("button", { name: "Load more pieces", exact: true })
       .click();
     await expect(picker.locator(".retail-row")).toHaveCount(204);
     await expect(
@@ -637,7 +656,7 @@ fs.mkdirSync(out, { recursive: true });
     ).toBeEnabled();
     await expect(
       picker.getByRole("button", {
-        name: "Load more eligible pieces",
+        name: "Load more pieces",
         exact: true,
       }),
     ).toHaveCount(0);
@@ -655,17 +674,19 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Scan exact barcode", exact: true })
       .click();
     const scanner = page.getByRole("dialog", {
-      name: "Scan item or enter code",
+      name: "Scan for Sales",
       exact: true,
     });
     await expect(scanner).toBeVisible();
     await scanner
-      .getByPlaceholder("Type product, barcode, or supplier item code")
+      .getByLabel("Label or item code")
       .fill("TF-INVOICE-REPLACEMENT");
     await shot("F29-source-barcode-beyond100-390", false);
-    await scanner
-      .getByRole("button", { name: "Add item", exact: true })
-      .click();
+    await scanner.getByRole("button", { name: "Find", exact: true }).click();
+    await scanner.getByRole("button", { name: "Add to sale", exact: true }).click();
+    // The scanner stays open for the next label, so staff close it when they are done.
+    await expect(scanner.getByRole("button", { name: "Scan next item", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
     await expect(scanner).toHaveCount(0);
     await expect(picker).toHaveCount(0);
     await expect(
@@ -716,7 +737,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       screen.getByText("Availability not verified", { exact: true }).first(),
@@ -747,7 +768,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Check invoice status" }),
@@ -759,7 +780,7 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(posts.filter(p => p.action === "confirm").length, priorAttempts);
     denied = true;
     await page.getByRole("button", { name: "Review invoice", exact:true }).click();
-    await page.getByRole("button", { name: "Finalize invoice", exact:true }).click();
+    await page.getByRole("button", { name: "Issue invoice", exact:true }).click();
     await expect.poll(()=>posts.filter(p => p.action === "confirm").length).toBe(priorAttempts + 1);
     await expect(
       page.getByRole("button", { name: "Check invoice status" }),

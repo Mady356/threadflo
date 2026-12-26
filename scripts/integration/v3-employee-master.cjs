@@ -104,7 +104,7 @@ async function main() {
     await capture(
       "2965:34706",
       page.getByText(
-        "No work history is explicitly linked to this employee record.",
+        "No work recorded for this person yet.",
       ),
     );
     await button("Back").click();

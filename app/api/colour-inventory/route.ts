@@ -5,7 +5,11 @@ import {captureBody,captureError} from '@/lib/server/capture-http';
 import {catalogueBranch,catalogueContext} from '@/lib/server/item-master-catalogue';
 import {createSupabaseAdminClient} from '@/lib/supabase/admin';
 import {AuthError} from '@/lib/server/auth';
+import {seesBuyingPrices} from '@/lib/buying-prices';
 import {detectedPurchaseColour} from '@/lib/threadflo/purchase-colour-read';
+import {photoColour} from '@/lib/threadflo/photo-colour';
+import {photoDetails} from '@/lib/threadflo/photo-details';
+import {shopColours} from '@/lib/server/shop-colours';
 import type {ClothingProfile} from '@/lib/smart-capture/validation';
 
 const headers={'Cache-Control':'private, no-store'},uuid=/^[0-9a-f-]{36}$/i;
@@ -19,7 +23,10 @@ export async function GET(request:Request){
    const {data,error}=await db.from('clothing_profiles').select('id,document').eq('business_id',actor.businessId).eq('user_id',actor.userId).eq('entity_id',entity).eq('target_id',asset.target_id).eq('line_id',asset.line_id).maybeSingle();
    if(error)throw new AuthError('Photo analysis unavailable.',503);
    const colours=data?await purchasePhotoColours(actor,entity,[{profile:data.id,asset:photo}]):{};
-   return NextResponse.json({colour:data?(detectedPurchaseColour(data.document as ClothingProfile,photo)||colours[photo]||''):''},{headers});
+   const read=data?.document as ClothingProfile|undefined;if(!read)return NextResponse.json({colour:'',suggestion:null,details:null,words:null},{headers});
+   // The shop's own colour words are looked up only once there is something to show in them.
+   const words=photoColour(read,photo)||photoDetails(read,photo).otherColours.length?await shopColours(actor.businessGroupId):null;
+   return NextResponse.json({colour:detectedPurchaseColour(read,photo)||colours[photo]||'',suggestion:photoColour(read,photo,words),details:photoDetails(read,photo,words),words},{headers});
   }
   if(url.searchParams.get('view')==='parties'){
    const {data,error}=await db.from('external_parties').select('id,name,party_type').eq('business_group_id',actor.businessGroupId).in('party_type',['supplier','manufacturer','designer']).order('name').limit(500);
@@ -38,7 +45,7 @@ export async function GET(request:Request){
    let context;
    if(p.current_entity_id===entity)context=await catalogueContext(actor,canonicalProductId);
    else {const read=await db.rpc('item_master_context',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:p.current_entity_id,p_product:canonicalProductId});if(read.error)throw new AuthError('Item details unavailable.',503);context=read.data;context.price.editable=false;}
-   const canSeeCost=['owner','admin','manager','purchase','accounts'].includes(actor.role);
+   const canSeeCost=seesBuyingPrices(actor.role);
    let purchases:Array<{rate:number}>=[];
    if(canSeeCost){const history=await db.rpc('colour_inventory_purchases',{p_group:actor.businessGroupId,p_entity:entity,p_product:canonicalProductId});
     if(history.error)throw new AuthError('Purchase history unavailable.',503);purchases=history.data||[];}
@@ -68,7 +75,7 @@ export async function POST(request:Request){
   if(body.kind==='supplier'&&(typeof body.design!=='string'||!body.design.trim()||body.design.length>160))throw new AuthError('Enter their item code.',400);
   if(body.whoId&&!uuid.test(String(body.whoId)))throw new AuthError('Choose a valid supplier or designer.',400);
   for(const key of ['cost','price'])if(body[key]!=null&&(typeof body[key]!=='number'||!Number.isFinite(body[key])||body[key]<0||body[key]>100000000))throw new AuthError('Enter valid prices.',400);
-  if(body.price!=null&&!['owner','admin','manager'].includes(actor.role)||body.cost!=null&&!['owner','admin','manager','purchase','accounts'].includes(actor.role))throw new AuthError('Price changes require an authorised manager.',403);
+  if(body.price!=null&&!['owner','admin','manager'].includes(actor.role)||body.cost!=null&&!seesBuyingPrices(actor.role))throw new AuthError('Price changes require an authorised manager.',403);
   const input={kind:body.kind,who:body.who.trim(),whoId:body.whoId||null,category:body.category.trim(),design:body.kind==='supplier'?body.design.trim():'',unit:body.unit.trim(),cost:body.cost??null,price:body.price??null,asset:body.asset,entity};
   const prior=await db.from('catalogue_operations').select('actor_id,request,result').eq('business_id',actor.businessId).eq('operation_id',body.operationId).maybeSingle();
   if(prior.error)throw new AuthError('Could not check item creation status.',503);

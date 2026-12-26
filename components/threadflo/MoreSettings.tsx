@@ -1,26 +1,29 @@
 "use client";
 import { useOSAccess } from "@/components/os/useOSAccess";
+import { googleSignInOn } from "@/lib/auth/google";
 import { DirectoryRecord } from "./ui";
 import { MoreSurface } from "./MoreSurface";
 export function MoreSettings() {
-  const canImport = useOSAccess().functionAccess.includes("manage_permissions");
+  const access = useOSAccess(), canImport = access.functionAccess.includes("manage_permissions");
   return (
     <MoreSurface title="Settings" node="2965:38559">
       <div className="tf-directory-list">
         <DirectoryRecord
           name="Business details"
-          detail="Business information and defaults"
+          detail="Name, GST and default godown"
           href="/more/settings/business"
         />
+        {googleSignInOn() && ["owner", "admin"].includes(access.role) ? <DirectoryRecord name="Set up" detail="What a new business needs, in one place"
+          href="/more/setup" /> : null}
         <DirectoryRecord
           name="Codes & names"
-          detail="Item codes and retained aliases"
+          detail="How item codes are made"
           href="/more/naming-logic"
         />
         {canImport ? <DirectoryRecord name="Import / export" detail="Import lists and download the product catalogue"
           href="/more/import-export" /> : null}
         <DirectoryRecord
-          name="Install threadflo"
+          name="Install Threadflo"
           detail="Add to your home screen or desktop"
           href="/more/settings/install"
         />

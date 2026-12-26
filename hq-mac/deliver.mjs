@@ -43,7 +43,7 @@ export function deliveryPlan({goal,files,ready}){
  const reason=undeliverable(files).length?'sensitive_files':keepReasons.includes(ready)?ready:ready===''&&goalId.test(goal)?'':'gh_not_signed_in';
  return reason?{mode:'keep',reason,text:'Patches stay on this Mac: '+keepWords[reason]+'.'}
   :{mode:'draft_pull_request',repository:pullRequestRepository,base:pullRequestBase,branch:branchFor(goal),
-   text:'When the result passes, this Mac opens a DRAFT pull request on GitHub: a new branch '+branchFor(goal)+' (or the same name with a number, if it is taken) against '+pullRequestBase+'. Nothing is merged. A founder reviews it.'};
+   text:'When the result passes, this Mac opens a DRAFT pull request on GitHub: a new branch '+branchFor(goal)+' (or the same name with a number, if it is taken) against '+pullRequestBase+'. This job merges nothing. A founder does, or HQ when it is a small improvement HQ started itself and a founder allows that.'};
 }
 // The readiness a plan was made with, so an approved plan derives again to itself even when gh changed since.
 export const plannedReady=plan=>plan?.delivery===undefined?undefined

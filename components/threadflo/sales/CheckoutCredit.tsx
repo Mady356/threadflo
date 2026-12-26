@@ -89,7 +89,7 @@ export function StoreCreditUnavailable({
         </>
       }
     >
-      <p className="order-fulfilment-status" role="status">
+      <p className="order-fulfilment-status" role="status" data-attention>
         Store credit no longer available
       </p>
       <div className="tf-review-value">
@@ -97,15 +97,15 @@ export function StoreCreditUnavailable({
         <span>{money(total)}</span>
       </div>
       <div className="tf-review-value">
-        <span>Previously selected credit</span>
+        <span>Store credit you chose</span>
         <span>{money(requested)}</span>
       </div>
       <div className="tf-review-value">
-        <span>Available credit now</span>
+        <span>Store credit left now</span>
         <span>{money(available)}</span>
       </div>
       <p className="production-caption">
-        Invoice has not been issued. Update payment before continuing.
+        The invoice is not issued yet. Choose another way to pay.
       </p>
       {usedOn && (
         <p className="production-caption">
@@ -402,7 +402,7 @@ export function CheckoutCredit({
               {applying ? "Checking credit…" : "Apply to checkout"}
             </Button>
             <small className="tf-credit-sheet-caption">
-              Credit is used only when the invoice is issued.
+              Store credit is used when the invoice is issued.
             </small>
           </Sheet>
         </div>

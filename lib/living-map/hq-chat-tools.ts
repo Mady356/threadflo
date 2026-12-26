@@ -13,7 +13,7 @@ import { jobDelivery } from "./hq-delivery";
 import { filesView, finishUpload, startChatUpload, storedFile } from "./hq-files";
 import type { FilesStorage } from "./hq-files-storage";
 import { categoryLabel, documentsPath, fileCategories, fileLimits, fileProblem, FilesError, isFileCategory, setupProblem, type FileView } from "./hq-files-view";
-import { kindName, privateLine } from "./hq-job-context-view";
+import { entryName, privateLine } from "./hq-job-context-view";
 import { jobSize, sizeLine } from "./hq-job-size";
 import { loopHours, loopRounds, loopSuites, readLoop, suggestLoop, suites, draftLoop, type Loop } from "./hq-loop";
 import { looksSecret, secretMessage } from "./hq-logistics-view";
@@ -162,7 +162,7 @@ function fullPlan(job: WorkerJobView, deps: ChatDeps): Json {
     const done = partConfirms(job.plan);
     body = { goal: all(plan.goal), ...(done && { approvingSaysThisIsDone: all(done) }), ...(plan.planned && { asked: all(plan.planned.prose) }), ...(plan.picture && { understoodFromPicture: all(plan.picture.saw) }),
       // Background. With a current app every agent reads it; an older one gave it to the planner alone. Its words were written by the people and tools it names.
-      ...(plan.context && { [plan.notes ? "hqToldTheAgents" : "hqToldThePlanner"]: plan.context.items.map((entry, at) => ({ kind: kindName[entry.kind], date: entry.date || null, by: all(entry.by), text: all(entry.text),
+      ...(plan.context && { [plan.notes ? "hqToldTheAgents" : "hqToldThePlanner"]: plan.context.items.map((entry, at) => ({ kind: entryName(entry), date: entry.date || null, by: all(entry.by), text: all(entry.text),
         ...(plan.notes?.details?.[at] && { details: all(plan.notes.details[at]) }) })) }),
       ...(plan.notes && { openPullRequestsTheyKnow: plan.notes.pulls ? plan.notes.pulls.map(pull => ({ number: pull.number, state: pull.state, title: all(pull.title), ...(pull.about && { about: all(pull.about) }) })) : "GitHub could not be read" }),
       tasks: plan.tasks.map(task => ({ item: itemName(deps, task.component), files: task.files.map(all), does: all(task.instructions), check: all(task.checks), difficulty: all(task.difficulty),

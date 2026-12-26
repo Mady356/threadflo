@@ -1,15 +1,7 @@
 import type { AppRole } from "@/lib/auth-types";
 
-export const INVITE_ROLES = ["admin", "purchase", "production", "sales"] as const;
+export const INVITE_ROLES = ["admin", "manager", "purchase", "production", "sales"] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
-
-export const BUSINESS_TYPES = ["manufacturer", "retailer", "wholesaler", "exporter"] as const;
-export type BusinessType = (typeof BUSINESS_TYPES)[number];
-
-export const ONBOARDING_LANGUAGES = [
-  { code: "en", label: "English (English)" },
-  { code: "hi", label: "हिन्दी (Hindi)" },
-] as const;
 
 export const OTP_COOLDOWN_MS = 30_000;
 export const OTP_HOURLY_LIMIT = 5;
@@ -17,10 +9,6 @@ export const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function isInviteRole(value: string): value is InviteRole {
   return (INVITE_ROLES as readonly string[]).includes(value);
-}
-
-export function isBusinessType(value: string): value is BusinessType {
-  return (BUSINESS_TYPES as readonly string[]).includes(value);
 }
 
 export function invitationExpiry(from = Date.now()) {
@@ -64,6 +52,15 @@ export function assertRoleChange(input: {
     return { ok: false, error: "The business must keep an owner." };
   }
   return { ok: true };
+}
+
+/**
+ * Sales, Purchase and Production see only the branches they are given, so someone moved there from wider access would see
+ * none and be locked out. They get the first branch, the same as a person who is let in with that access.
+ */
+export function branchToGive(nextRole: AppRole, branches: { id: string; is_active?: boolean | null }[], given: string[]) {
+  if (["owner", "admin", "manager"].includes(nextRole) || branches.some((branch) => given.includes(branch.id))) return null;
+  return branches.find((branch) => branch.is_active !== false)?.id || null;
 }
 
 export function assertMemberRemoval(input: {

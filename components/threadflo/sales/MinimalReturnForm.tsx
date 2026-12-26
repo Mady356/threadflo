@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { FullScreenTask } from "../FullScreenTask";
 import { Button, EditableField, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
@@ -146,7 +147,7 @@ export function MinimalReturnForm(p: {
           : "2515:10759";
   const variant = (line: NonNullable<VisitRecord["lines"]>[number]) =>
     String(
-      line.snapshot.variant ||
+      variantLabel(line.snapshot.variant) ||
         [line.snapshot.pieceColour, line.snapshot.pieceSize]
           .filter(Boolean)
           .join(" / "),
@@ -184,8 +185,6 @@ export function MinimalReturnForm(p: {
     setPayment(false);
   }
   const [initialPickerClosed, setInitialPickerClosed] = useState(false);
-  const [otherOptions, setOtherOptions] = useState(false);
-  const [choosingMethod, setChoosingMethod] = useState(false);
   function selectCondition(id: string, saleable: boolean) {
     p.setSelected(old => ({
       ...old, [id]: { ...old[id], condition: saleable ? "Sellable" : "Damaged",
@@ -197,62 +196,6 @@ export function MinimalReturnForm(p: {
     return <SoldPiecePicker record={p.record} lines={remaining} locked={locked} accountContext={Boolean(p.accountReturn)}
       close={() => router.push(invoiceHref)} add={ids => { add(...ids); setInitialPickerClosed(true); }}/>;
   }
-  const onePiece = selected.length === 1 && selected[0][1].quantity === 1 && available.find(line => line.id === selected[0][0]);
-  if (p.accountReturn && onePiece && onePiece.quantity === 1 && onePiece.snapshot.pieceSerialized &&
-      p.outcome === "Refund" && !p.actualRefund && !otherOptions && !p.error && !p.valueIssue && !allocation.issue &&
-      !p.recoveryBlocked && (!p.locked || p.busy) && p.canReturn && settlementAmount > 0 && allocation.balanceReduction === 0) {
-    const line = onePiece.snapshot, choice = p.selected[onePiece.id];
-    const context = [p.record.invoice_number, p.record.document.document.h.customer_name].filter(Boolean).join(" · ");
-    const back = () => {
-      if (p.review) p.setReview(false);
-      else { p.setSelected({}); setInitialPickerClosed(false); }
-    };
-    const row = (label: string, value: string) => <div className="tf-review-value"><span>{label}</span><span>{value}</span></div>;
-    const locationValid = p.locations.some(l => l.id === p.location);
-    return <FullScreenTask title={p.review ? "Review return" : "Return goods"} context={context}
-      node={p.review ? "2967:39374" : "2967:39302"} onBack={back} locked={p.busy}
-      className="checkout-native-task more-original-return more-account-task"
-      footer={<><Button variant="primary" disabled={locked || !valid || !locationValid}
-        onClick={p.review ? p.confirm : () => p.setReview(true)}>{p.review ? "Confirm return" : "Review return"}</Button>
-        <Button disabled={p.busy} onClick={back}>Back</Button></>}>
-      <div className="tf-directory-row">
-        <RecordIdentity name={p.review ? line.name : String(line.stockBarcode)} detail={(p.review ? [variant(onePiece), "1 piece"] : [line.name, variant(onePiece)]).filter(Boolean).join(" · ")} />
-        <span className="tf-directory-value">{money(p.amount)}</span>
-      </div>
-      {p.review ? <>
-        {row("Condition", choice.condition === "Sellable" ? "Saleable" : "Not saleable")}
-        {row("Receive at", locationName)}
-        {row("Return value", money(p.amount))}
-        {row("Refund payable", money(settlementAmount))}
-        <p className="checkout-note">Refund is not yet paid. Original invoice and service charge remain unchanged.</p>
-      </> : <>
-        <h2>Condition</h2>
-        {["Saleable", "Not saleable"].map((label, i) => <button type="button" className="tf-directory-row" key={label}
-          aria-pressed={choice.condition === (i === 0 ? "Sellable" : "Damaged")} disabled={locked}
-          onClick={() => selectCondition(onePiece.id, i === 0)}>
-          <span aria-hidden="true" className="checkout-choice-dot" />
-          <RecordIdentity name={label} detail={i === 0 ? "Restock as available" : "Unavailable for sale"} />
-        </button>)}
-        <h2>Receive at</h2>
-        <select className="tf-directory-row" aria-label="Receiving location" value={p.location} disabled={locked} onChange={e => p.setLocation(e.target.value)}>
-          {!locationValid && <option value="">Choose location</option>}
-          {p.locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </select>
-        <EditableField label="Reason"><input disabled={locked} value={p.reason} onChange={e => p.setReason(e.target.value)} /></EditableField>
-        <button type="button" className="tf-directory-row" disabled={locked} onClick={() => setChoosingMethod(true)}>
-          <RecordIdentity name="Settlement" detail={"Refund later · " + method} /><span className="tf-directory-value">{money(settlementAmount)} ›</span>
-        </button>
-        <details className="sold-piece-search"><summary>Other return options</summary>
-          <Button disabled={locked} onClick={() => setOtherOptions(true)}>Change pieces or settlement</Button>
-        </details>
-        {choosingMethod && <Sheet title="Settlement" onClose={() => setChoosingMethod(false)}>
-          {["Cash", "UPI", "Bank transfer"].map(m => <Button key={m} disabled={locked}
-            onClick={() => {p.setMethod(m); setChoosingMethod(false);}}>Refund later · {m}</Button>)}
-          <Button disabled={locked} onClick={() => {setChoosingMethod(false); setOtherOptions(true);}}>Other settlement options</Button>
-        </Sheet>}
-      </>}
-    </FullScreenTask>;
-  }
   const originalPieces = selected.flatMap(([id, choice]) => {
     const source = available.find(line => line.id === id);
     if (!source || choice.quantity !== 1 || source.quantity !== 1 || !source.snapshot.pieceSerialized ||
@@ -260,7 +203,7 @@ export function MinimalReturnForm(p: {
     return [{id, barcode: source.snapshot.stockBarcode, name: source.snapshot.name, variant: variant(source),
       soldAmount: source.total, amount: allocation.lines[id]?.excess ?? 0, condition: choice.condition}];
   });
-  if (!p.accountReturn && p.outcome !== "Exchange" && originalPieces.length && originalPieces.length === selected.length &&
+  if (p.outcome !== "Exchange" && originalPieces.length && originalPieces.length === selected.length &&
       (!remaining.length || serialized) && p.canReturn && (!p.locked || p.busy) && !p.recoveryBlocked &&
       !p.error && !p.valueIssue && !allocation.issue && allocation.balanceReduction === 0 && settlementAmount > 0) {
     if (picking) return <SoldPiecePicker record={p.record} lines={remaining} locked={locked}
@@ -269,7 +212,7 @@ export function MinimalReturnForm(p: {
       p.record.document.document.h.customer_name || "Walk-in"].filter(Boolean).join(" · ")}
       customer={p.record.customer_id ? String(p.record.document.document.h.customer_name || "the original customer") : undefined}
       locations={p.locations} location={p.location} amount={settlementAmount} outcome={p.outcome} paid={paid}
-      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid} review={p.review}
+      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid}
       close={() => router.push(invoiceHref)} addMore={remaining.length ? () => setPicking(true) : undefined}
       remove={id => {
         p.setSelected(old => { const next = {...old}; delete next[id]; return next; });
@@ -277,7 +220,7 @@ export function MinimalReturnForm(p: {
       }}
       condition={selectCondition} receiveAt={p.setLocation} setReference={p.setRefundReference}
       settle={(option, reference) => { choosePayment(option); setRefundChosen(option !== "Store credit"); p.setRefundReference(reference); }}
-      setReview={p.setReview} confirm={p.confirm} />;
+      confirm={p.confirm} />;
   }
   return (
     <section className="tf-minimal-return" data-figma-node={node}>
@@ -306,7 +249,7 @@ export function MinimalReturnForm(p: {
         ) : null}
         {p.locked ? (
           <div className="tf-minimal-return-notice" role="status">
-            <p>Check the original return before making another.</p>
+            <p>Check whether the return was saved before making another.</p>
             <Button disabled={p.busy} onClick={p.recover}>
               Check saved return
             </Button>
@@ -423,17 +366,17 @@ export function MinimalReturnForm(p: {
                       role="group"
                       aria-label={"Condition · " + source.snapshot.name}
                     >
-                      {["Saleable", "Not saleable"].map((condition) => (
+                      {["Good to sell", "Not fit to sell"].map((condition) => (
                         <button
                           type="button"
                           key={condition}
                           disabled={locked}
                           aria-pressed={
-                            condition === "Saleable"
+                            condition === "Good to sell"
                               ? value.condition === "Sellable"
                               : value.condition === "Damaged"
                           }
-                          onClick={() => selectCondition(id, condition === "Saleable")}
+                          onClick={() => selectCondition(id, condition === "Good to sell")}
                         >
                           {condition}
                         </button>
@@ -461,7 +404,7 @@ export function MinimalReturnForm(p: {
                 <label className="tf-minimal-return-datum tf-minimal-return-location">
                   <span>Location</span>
                   <span className="tf-minimal-return-location-value">
-                    {held ? <span>QC hold · </span> : null}
+                    {held ? <span>Kept aside · </span> : null}
                     <select
                       aria-label="Receiving location"
                       disabled={locked}
@@ -607,7 +550,7 @@ export function MinimalReturnForm(p: {
       {picking && serialized ? <SoldPiecePicker record={p.record} lines={remaining} locked={locked} accountContext={Boolean(p.accountReturn)} close={()=>setPicking(false)} add={ids=>add(...ids)}/> : picking ? (
         <div className="tf-minimal-return-picker">
           <Sheet
-            title="Original invoice items"
+            title="Items on invoice"
             onClose={() => setPicking(false)}
           >
             {remaining.map((l) => (
@@ -769,8 +712,8 @@ export function MinimalReturnForm(p: {
                       <span>Condition</span>
                       <strong>
                         {value.disposition === "Back to sale"
-                          ? "Saleable"
-                          : "Not saleable"}
+                          ? "Good to sell"
+                          : "Not fit to sell"}
                       </strong>
                     </div>
                     <div className="tf-minimal-return-review-datum">
@@ -779,8 +722,8 @@ export function MinimalReturnForm(p: {
                         {value.disposition === "Back to sale"
                           ? locationName
                           : p.outcome === "Store credit"
-                            ? "QC hold"
-                            : "QC hold · " + locationName}
+                            ? "Kept aside · not for sale"
+                            : "Kept aside · " + locationName}
                       </strong>
                     </div>
                     {allocation.balanceReduction>0?<div className="tf-minimal-return-review-datum tf-minimal-return-review-total">
@@ -809,9 +752,9 @@ export function MinimalReturnForm(p: {
               onClick={p.confirm}
             >
               {settlementAmount===0?"Confirm return":paid
-                ? "Confirm return + refund"
+                ? "Confirm return"
                 : p.outcome === "Store credit"
-                  ? "Confirm return + credit"
+                  ? "Confirm return"
                   : "Confirm return"}
             </Button>
             <p className="tf-minimal-return-sheet-caption">

@@ -53,7 +53,7 @@ export async function GET(
           detail.entities.find((entity) => entity.id === detail.job.entity)
             ?.name || "Business",
         lines: original.workspace_lines.map((line: any) => ({
-          name: String(line.name || "Recorded material"),
+          name: String(line.name || "Recorded material") + (line.kind === "lost" && line.reason ? ` (${line.reason})` : ""),
           kind: String(line.kind),
           quantity: Number(line.quantity),
           unit: String(line.unit),

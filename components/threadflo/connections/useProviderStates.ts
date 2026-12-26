@@ -13,7 +13,7 @@ export type ProviderStates = {
 };
 /** Stored state for the providers that are not managed through Threadflo Bridge. */
 export function useProviderStates() {
-  const [state, setState] = useState<{ data: ProviderStates | null; forwardBills?: boolean; googleShop?: boolean; instagram?: InstagramRow | null; loading: boolean; error: string }>({ data: null, loading: true, error: "" });
+  const [state, setState] = useState<{ data: ProviderStates | null; forwardBills?: boolean; /** Shopify's orders, products and stock are read, not only its name. */ shopOrders?: boolean; googleShop?: boolean; instagram?: InstagramRow | null; loading: boolean; error: string }>({ data: null, loading: true, error: "" });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -22,7 +22,7 @@ export function useProviderStates() {
       .then(async (response) => {
         const body = await response.json().catch(() => ({}));
         if (!response.ok || !body.providers) throw Error(response.status === 403 ? "Connections are not available to your role." : body.error || "Connection status unavailable.");
-        if (!controller.signal.aborted) setState({ data: body.providers, forwardBills: body.forwardBills === true, googleShop: body.googleShop === true, instagram: body.instagram ?? null, loading: false, error: "" });
+        if (!controller.signal.aborted) setState({ data: body.providers, forwardBills: body.forwardBills === true, shopOrders: body.shopOrders === true, googleShop: body.googleShop === true, instagram: body.instagram ?? null, loading: false, error: "" });
       })
       .catch((error) => { if (!controller.signal.aborted) setState({ data: null, loading: false, error: error.message }); });
     return () => controller.abort();

@@ -6,7 +6,7 @@ export function SalesNavigator({
   ordersHref = "/sales/orders",
   onOrders,
 }: {
-  active: "sell" | "orders";
+  active: "sell" | "orders" | "invoices";
   sellHref?: string;
   ordersHref?: string;
   onOrders?: () => void;
@@ -34,6 +34,12 @@ export function SalesNavigator({
           Sales Orders
         </Link>
       )}
+      <Link
+        href="/sales/invoices"
+        aria-current={active === "invoices" ? "page" : undefined}
+      >
+        Invoices
+      </Link>
     </nav>
   );
 }

@@ -40,7 +40,9 @@ exports.verify = async function (args) {
     await page.goto(base + "/more/customers/" + customer);
     await page.getByRole("link", { name: /Transactions/ }).click();
     const invoice = page
-      .locator(".tf-directory-list a")
+      .locator(".tf-directory-list")
+      .first() // The closed "All account entries" list below repeats the invoice.
+      .locator("a")
       .filter({ hasText: "Sales invoice" });
     await expect(invoice).toHaveCount(1);
     assert.equal(
@@ -62,7 +64,7 @@ exports.verify = async function (args) {
     exact: true,
   });
   await expect(
-    accountRecord.getByRole("heading", { name: "Original items" }),
+    accountRecord.getByRole("heading", { name: "Items" }),
   ).toBeVisible();
   await expect(
     accountRecord.getByRole("link", { name: /Correct amount/ }),
@@ -99,24 +101,16 @@ exports.verify = async function (args) {
   await picker.getByRole("button", { name: new RegExp(codes[0]) }).click();
   await capture("2967:39261");
   await button(picker, "Add selected piece").click();
-  await page.getByRole("button", { name: /^Saleable Restock/ }).click();
-  await page.getByLabel("Reason", { exact: true }).fill("Size did not suit");
-  await page.getByRole("button", { name: /Settlement Refund later/ }).click();
-  await page
-    .getByRole("button", { name: "Refund later · UPI", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: /Settlement Refund later · UPI/ }),
-  ).toBeVisible();
+  // The customer account uses the same one-page return as Sales.
+  const task = page.getByRole("dialog", { name: "Return goods", exact: true });
+  await button(task, "Good to sell").click();
+  await expect(task.getByRole("button", { name: /^Refund Refund later/ })).toBeVisible();
+  await expect(task).toContainText("₹1,050");
   await capture("2967:39302");
-  await button(page, "Review return").click();
-  const review = page.getByRole("dialog", {
-    name: "Review return",
-    exact: true,
-  });
-  await expect(review).toContainText("₹1,050");
-  await capture("2967:39374");
-  await button(review, "Confirm return").click();
+  await task.getByRole("button", { name: /^Refund Refund later/ }).click();
+  await capture("3190:23355");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await button(task, "Confirm return").click();
   await expect(
     page.getByRole("heading", { name: "Sales return", exact: true }),
   ).toBeVisible();
@@ -128,7 +122,6 @@ exports.verify = async function (args) {
   ).rows;
   assert.equal(result.length, 1);
   assert.equal(result[0].snapshot.lines.length, 1);
-  assert.equal(result[0].snapshot.reason, "Size did not suit");
   assert.equal(
     result[0].snapshot.lines[0].lineId,
     cart.document.lines.find((l) => l.stockBarcode === codes[0]).id,
@@ -159,7 +152,7 @@ exports.verify = async function (args) {
   const accountUrl = base + "/more/customers/" + customer + "/account?" + new URLSearchParams({entity: args.branch});
   await page.goto(accountUrl);
   const beforeRefund = page.getByRole("dialog", { name: "Customer account", exact: true });
-  await expect(beforeRefund).toContainText("Refund payable₹1,050");
+  await expect(beforeRefund).toContainText("Refund due₹1,050");
   const sourceInvoice = beforeRefund.getByRole("link", {name:/Sales invoice/});
   assert.equal(new URL(await sourceInvoice.getAttribute("href"), base).searchParams.get("visit"), cart.id);
   const sourceReturn = beforeRefund.getByRole("link", {name:/Sales return/});
@@ -175,7 +168,7 @@ exports.verify = async function (args) {
   await capture("2965:34571");
   if (args.customerHistory) {
     await page.goto(base + "/more/customers/" + customer);
-    const accountLink = page.getByRole("link",{name:/Customer account.*1,050 refund payable/});
+    const accountLink = page.getByRole("link",{name:/Customer account.*1,050 refund (?:payable|due)/});
     await expect(accountLink).toBeVisible();
     await expect(accountLink).toContainText(result[0].reference);
     await capture("2965:34560");
@@ -193,11 +186,11 @@ exports.verify = async function (args) {
     const editor = page.getByRole("dialog",{name:"Edit customer"});
     await editor.getByLabel("Contact note (optional)").fill("Call before dispatch");
     await editor.getByRole("button",{name:"Save changes"}).click();
-    await expect(page.getByRole("link",{name:/Refund payable.*1,050/})).toBeVisible();
+    await expect(page.getByRole("link",{name:/Refund due.*1,050/})).toBeVisible();
     await expect(page.getByText("Call before dispatch",{exact:true})).toBeVisible();
     await capture("2965:35632");
-    await page.getByRole("link",{name:/Refund payable.*1,050/}).click();
-    await expect(beforeRefund).toContainText("Refund payable₹1,050");
+    await page.getByRole("link",{name:/Refund due.*1,050/}).click();
+    await expect(beforeRefund).toContainText("Refund due₹1,050");
     console.log("PASS original customer, linked sale and return history, saved contact note and unchanged ₹1,050 refund payable.");
     return;
   }
@@ -218,7 +211,6 @@ exports.verify = async function (args) {
   const original = refunds.payables.find(
     (row) => row.id === result[0].event_id,
   );
-  assert.equal(original.planned_method, "UPI");
   assert.equal(original.paid, 0);
   const form = page.getByRole("dialog", { name: "Record refund", exact: true });
   await expect(form)
@@ -232,7 +224,7 @@ exports.verify = async function (args) {
           (await page.locator("body").innerText()).slice(-1400),
       );
     });
-  const method = form.getByRole("button", { name: "Method UPI", exact: true });
+  const method = form.getByRole("button", { name: /^Method/ });
   await method.click();
   await page
     .getByRole("dialog", { name: "Refund method", exact: true })
@@ -242,15 +234,6 @@ exports.verify = async function (args) {
     "₹1,050",
   );
   await capture("2967:39517");
-  await form
-    .getByRole("button", { name: "Review refund", exact: true })
-    .click();
-  const refundReview = page.getByRole("dialog", {
-    name: "Review refund",
-    exact: true,
-  });
-  await expect(refundReview).toContainText("Refund due after₹0");
-  await capture("2967:39557");
   const beforeConfirm = await (
     await context.request.get(base + "/api/sales/refunds?visit=" + cart.id)
   ).json();
@@ -258,7 +241,7 @@ exports.verify = async function (args) {
     beforeConfirm.payments.filter((row) => row.payable === original.id).length,
     0,
   );
-  await refundReview
+  await form
     .getByRole("button", { name: "Confirm refund", exact: true })
     .click();
   const refundPaper = page.locator(".sales-return-document article");
@@ -323,9 +306,9 @@ exports.verify = async function (args) {
   await expect(account).toContainText("Refund due₹0");
   await expect(account).toContainText("Return credit₹1,050");
   await expect(account).toContainText("Refund recorded₹1,050 · UPI");
-  const originalReturn = account.getByRole("link", { name: /Settled return/ });
+  const originalReturn = account.getByRole("link", { name: /Return refunded/ });
   const originalInvoice = account.getByRole("link", {
-    name: /Original invoice · paid/,
+    name: /Invoice · paid/,
   });
   await expect(originalReturn).toContainText("₹1,050");
   assert.equal(
@@ -403,7 +386,7 @@ async function verifyServiceCorrection(
     .getByLabel("Reason", { exact: true })
     .fill("Agreed price correction");
   await expect(editor).toContainText("Previous corrections₹0");
-  await expect(editor).toContainText("Reduction₹50");
+  await expect(editor).toContainText("Amount reduced₹50");
   assert.equal(
     JSON.parse(
       before.record.document.document.lines.find(
@@ -413,28 +396,12 @@ async function verifyServiceCorrection(
     tax.id,
   );
   await capture("2967:39677");
-  await page
-    .getByRole("button", { name: "Review correction", exact: true })
-    .click();
-  const review = page.getByRole("dialog", {
-    name: "Review correction",
-    exact: true,
-  });
-  await expect(review).toContainText("₹500");
-  await expect(review).toContainText("₹450");
-  await expect(review).toContainText("₹50");
+  const confirmCorrection = editor.getByRole("button", { name: "Confirm correction" });
   assert.equal((await state()).finance.adjustments.length, 0);
-  await expect(
-    review.getByRole("button", { name: "Confirm correction" }),
-  ).toBeDisabled();
-  await review
-    .getByText("Credit-note eligibility review", { exact: true })
-    .click();
-  await review.getByRole("checkbox").check();
-  await review.getByText("Credit-note eligibility review", { exact:true }).click();
-  await expect(review.getByRole("button", {name:"Confirm correction"})).toBeEnabled();
-  await capture("2967:39720");
-  await review.getByRole("button", { name: "Confirm correction" }).click();
+  await expect(confirmCorrection).toBeDisabled();
+  await editor.getByRole("checkbox").check();
+  await expect(confirmCorrection).toBeEnabled();
+  await confirmCorrection.click();
   await expect(page).toHaveURL(/adjustment=/);
   const after = await state();
   assert.equal(after.finance.adjustments.length, 1);
@@ -469,10 +436,10 @@ async function verifyServiceCorrection(
   ).json();
   assert.equal(account.summary.spendableCredit, 50);
   const paper = page.locator(".sales-return-document article");
-  await expect(paper).toContainText("Credit adjustment · " + entry.reference);
+  await expect(paper).toContainText("Amount adjustment · " + entry.reference);
   await expect(paper).toContainText("Customer credit₹50");
   await expect(paper).toContainText(
-    "Agreed price correction. No stock movement.",
+    "Reason: Agreed price correction.",
   );
   await capture("2967:39767");
   const endpoint =

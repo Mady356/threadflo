@@ -206,7 +206,7 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
         <span aria-hidden="true">›</span>
       </Button>
       {open ? (
-        <FullScreenTask title="Record handover" node="2959:33031" className="checkout-native-task"
+        <FullScreenTask title="Hand over" node="2959:33031" className="checkout-native-task"
           context={[state?.reference, record.invoice_number].filter(Boolean).join(" · ")}
           onBack={() => setOpen(false)} locked={busy}
           footer={<>
@@ -221,7 +221,7 @@ export function CustomerGarmentHandover({ record }: { record: VisitRecord }) {
           </div>
           <div className="custody-recipient"><small>Received by</small><span>{state?.customer.name || customer}</span></div>
           <div className="tf-review-value"><span>Service invoice</span><span>{[record.invoice_number, summary?.status].filter(Boolean).join(" · ")}</span></div>
-          <p className="production-caption">Closes customer-owned garment custody. No stock sale.</p>
+          <p className="production-caption">The garment goes back to the customer.</p>
               {!state && !error ? (
                 <p role="status">Checking saved garment…</p>
               ) : null}

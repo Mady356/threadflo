@@ -8,6 +8,7 @@ import { mapOperationalQueryToLocalData } from "@/lib/operational/map-query";
 import { allowedEntities } from "@/lib/server/sales-workspace";
 import { visibleProductionJob } from "@/lib/server/store-record-visibility";
 import { canAccessFunction } from "@/lib/function-access";
+import { shopRecordsFor } from "@/lib/buying-prices";
 
 /** The canonical snapshot could not be read; callers answer with a generic 500. */
 export class SnapshotUnavailable extends Error {}
@@ -265,7 +266,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor, options: 
     salesReturns: salesReturns.data,
   };
 
-  const mapped = await perfSpan("mapping",()=>mapOperationalQueryToLocalData(rawData));
+  const mapped = await perfSpan("mapping",()=>mapOperationalQueryToLocalData(shopRecordsFor(actor.role, rawData)));
 
   return {
     complete: hit.length === 0,

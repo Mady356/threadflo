@@ -46,13 +46,15 @@ export type WorkerJobView = {
   picture?: boolean;
   /** Claude plans and builds it in the cloud (hq-cloud.ts). No Mac is asked. Absent on older servers. */
   cloud?: boolean;
+  /** HQ started it by itself (docs/architecture/hq-improve.md): the founder who allows that, and the map item. */
+  own?: { by: string; item: string | null };
 };
 /** A judge job only reads. Its plan, steps and result are worded differently. */
 export const isJudgeJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "assess";
 /** A steward job only reads and reports: a check runs on the Mac, and no agent starts. */
 export const isStewardJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "steward";
 /** "Judge job · read only", "Steward job · read only" or "HQ job": the kind shown in lists. */
-export const jobKindLabel = (job: Pick<WorkerJobView, "kind">) => isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : job.kind === "part" ? "Plan part"
+export const jobKindLabel = (job: Pick<WorkerJobView, "kind" | "own">) => job.own ? (isJudgeJob(job) ? "HQ’s own look · read only" : "HQ’s own improvement") : isJudgeJob(job) ? "Judge job · read only" : isStewardJob(job) ? "Steward job · read only" : job.kind === "part" ? "Plan part"
   : isNoteJob(job) ? "HQ job · from a note" : "HQ job";
 /** A job a founder queued from a job draft (Slack or a chat): a prose goal for one map item, planned on the Mac, with both approvals. */
 export const isNoteJob = (job: Pick<WorkerJobView, "kind">) => job.kind === "note";
@@ -74,7 +76,7 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   todos?: TodosView;
   /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
   logistics?: LogisticsAttentionView;
-  /** Today: WhatsApp chats on a founder's own number that wait for a reply or a follow-up. Absent when WhatsApp is off. */
+  /** Sales: WhatsApp chats on a founder's own number that wait for a reply or a follow-up. Absent when WhatsApp is off. */
   whatsapp?: WhatsAppAttention[];
   /** Connections: WhatsApp accounts this founder may see, and whether HQ has a GitHub key. Absent on older servers. */
   connections?: ConnectionsView;
@@ -96,8 +98,8 @@ export const needsApproval = (job: WorkerJobView) =>
 /** The plan is approved in HQ and waits for the Mac: for a person's click there, or for a small job the Mac's own start. */
 export const awaitsMac = (job: WorkerJobView) =>
   job.state === "awaiting_plan_approval" && !job.control && isApproved(job) && !job.macApproved && !job.cloud;
-/** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. */
-export const waitingJobs = (jobs: WorkerJobView[]) => jobs.filter(job => needsApproval(job) || awaitsMac(job)).length;
+/** Jobs that wait for a person: a founder's approval in HQ, or a confirmation on a Mac. The count on Today and in the tab title. A job HQ approved itself starts by itself within a minute. */
+export const waitingJobs = (jobs: WorkerJobView[]) => jobs.filter(job => needsApproval(job) || (awaitsMac(job) && !job.own)).length;
 /** "(2) Living Map | Threadflo": the tab says how many jobs wait, and nothing when none do. */
 export const waitingTitle = (title: string, count: number) => (count > 0 ? "(" + count + ") " : "") + title.replace(/^\(\d+\) /, "");
 /** Where a job opens in HQ. Notifications link here. */
@@ -205,7 +207,7 @@ export function jobStatus(job: WorkerJobView, devices: Pick<WorkerDeviceView, "i
     case "running": return job.cloud ? { label: "Building in the cloud", tone: "accent", needsYou: false } : { label: (isJudgeJob(job) ? "Judging on " : isStewardJob(job) ? "Checking on " : "Running on ") + macName(job, devices), tone: "accent", needsYou: false };
     case "candidate_ready": case "awaiting_delivery": {
       const delivery = jobDelivery(job)?.state, ship = jobShip(job);
-      if (ship) { const { label, tone } = shipText(ship); return { label: "Pull request · " + label.toLowerCase(), tone, needsYou: ship.state === "ready" }; }
+      if (ship) { const { label, tone } = shipText(ship); return { label: "Pull request · " + label.replace(/^(?!HQ)./, letter => letter.toLowerCase()), tone, needsYou: ship.state === "ready" && ship.own?.state !== "wait" }; }
       if (delivery === "opened") return { label: "Draft pull request ready", tone: "ok", needsYou: false };
       if (delivery === "opening" || delivery === "requested" || delivery === "planned") return { label: "Opening a draft pull request", tone: "accent", needsYou: false };
       return { label: isJudgeJob(job) ? "Verdict ready" : isStewardJob(job) ? "Report ready" : "Result ready", tone: "ok", needsYou: false };
@@ -492,13 +494,13 @@ export function exhaustedDetail(details: Record<string, unknown>, clock: (value:
   return who + until;
 }
 
-/** What a plan says happens at the end, in plain words. */
-export function endsWith(plan: Pick<KnownPlan, "delivery"> & { format?: string }) {
+/** What a plan says happens at the end, in plain words. `own`: HQ approved it by itself, and may merge it too, or only build it. */
+export function endsWith(plan: Pick<KnownPlan, "delivery"> & { format?: string }, own: "merge" | "build" | null = null) {
   if (!plan.delivery) return null;
   if (plan.format === cloudFormat) return { title: "Opens a draft pull request when it passes",
     detail: `Claude pushes ${plan.delivery.branch} and opens a draft against main. HQ checks on GitHub that it changes only the files below. Nothing is merged: a founder reviews it and merges it on GitHub.` };
   return plan.delivery.opens ? { title: "Opens a draft pull request when it passes",
-    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. Nothing is merged by itself: a founder reviews it, and only a founder’s press on Merge merges it.` }
+    detail: `The Mac pushes a new branch${plan.delivery.branch ? " " + plan.delivery.branch : ""} and opens a draft against main with its own GitHub sign-in. ${own === "merge" ? "HQ merges it by itself if every check passes and it stays small. Otherwise it waits for a founder." : own === "build" ? "A founder merges it, because it changes a screen that is not on the list HQ may merge by itself." : "Nothing is merged by itself: a founder reviews it, and only a founder’s press on Merge merges it."}` }
     : { title: "Patches stay on the Mac", detail: `No pull request is opened because ${deliveryReason(plan.delivery.reason)}.` };
 }
 

@@ -3,6 +3,7 @@ import { retailVisitEvent, setReaction } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { useCallback, useState, useMemo, type ReactNode } from "react";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
+import { Heart } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
@@ -11,6 +12,7 @@ import { CatalogueFilters } from "./CatalogueFilters";
 import { clearCatalogueFacets } from "@/lib/threadflo/catalogue-filters";
 import { useSalesWorkspace } from "./useSalesCatalogue";
 import "./catalogue.css";
+import "./picks.css";
 export function SalesCatalogue({
   catalogue,
   ready,
@@ -21,7 +23,7 @@ export function SalesCatalogue({
   details,
   filters,
   request,
-  saveForCustomer,
+  hearts,
   customerControl,
   scan,
 }: {
@@ -35,7 +37,8 @@ export function SalesCatalogue({
   details: (item: CatalogueItem) => void;
   filters: () => void;
   request: () => void;
-  saveForCustomer?: (id: string) => void;
+  /** Pieces can be marked as liked, to send as picks. */
+  hearts?: boolean;
   customerControl?: ReactNode;
   scan: () => void;
 }) {
@@ -206,54 +209,27 @@ export function SalesCatalogue({
                       }
                     />
                   </button>
-                  <button
-                    className="wf-reaction wf-like"
-                    aria-label={`Save ${item.product.title} for customer`}
-                    aria-pressed={visit.reactions[item.product.id] === "like"}
-                    onClick={() => {
-                      if (!visit.document.h.party) {
-                        saveForCustomer?.(item.product.id);
-                        return;
-                      }
-                      update((visit) => {
-                        const prior = visit.reactions[item.product.id];
-                        setReaction(visit, item.product.id, "like");
-                        retailVisitEvent(
-                          visit,
-                          prior === "like" ? "unsaved" : "saved",
-                          item.product.id,
-                        );
-                      });
-                    }}
-                  >
-                    <img
-                      src="/approved/icons/like.svg"
-                      width="17"
-                      height="17"
-                      alt=""
-                    />
-                  </button>
-                  <button
-                    className="wf-reaction wf-dislike"
-                    aria-label={`Pass on ${item.product.title}`}
-                    aria-pressed={visit.reactions[item.product.id] === "pass"}
-                    onClick={() =>
-                      update((visit) =>
-                        setReaction(visit, item.product.id, "pass"),
-                      )
-                    }
-                  >
-                    <img
-                      src="/approved/icons/dislike.svg"
-                      width="17"
-                      height="17"
-                      alt=""
-                    />
-                  </button>
                   {!item.stock.here ? <span className="wf-stock-state">{!item.stock.elsewhere&&!item.stock.reserved?'Out of stock':item.stock.label}</span> : quantity>0&&variant.length ? (
                     <span className="wf-variant-badge">
                       {[...new Set(variant)].join(" / ").replaceAll(' · ',' / ')}
                     </span>
+                  ) : null}
+                  {hearts ? (
+                    <button
+                      type="button"
+                      className="pk-heart"
+                      disabled={!ready}
+                      aria-pressed={visit.reactions[item.product.id] === "like"}
+                      aria-label={`Customer likes ${item.product.title}`}
+                      onClick={() =>
+                        update((v) => {
+                          setReaction(v, item.product.id, "like");
+                          retailVisitEvent(v, v.reactions[item.product.id] === "like" ? "saved" : "unsaved", item.product.id);
+                        })
+                      }
+                    >
+                      <span><Heart size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+                    </button>
                   ) : null}
                 </div>
                 <button

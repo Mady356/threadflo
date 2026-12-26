@@ -131,7 +131,6 @@ async function main() {
     await d.getByRole("textbox", { name: "Supplier name search" }).fill(fixture.supplier.name);
     await d.getByRole("button", { name: fixture.supplier.name + " saved supplier" }).click({ timeout: TIMEOUT });
     mark("supplierFound");
-    await d.getByRole("button", { name: "Use selected supplier" }).click();
     const addItem = page.getByRole("button", { name: "Add invoice item" });
     await page.waitForFunction(() => !document.querySelector('[aria-label="Add invoice item"]')?.hasAttribute("disabled"), null, { timeout: TIMEOUT });
     await addItem.click();

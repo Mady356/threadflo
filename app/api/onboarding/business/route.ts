@@ -1,30 +1,25 @@
-import { NextRequest, NextResponse } from "next/server";
-import { isBusinessType } from "@/lib/onboarding/policy";
-import { AuthError, authErrorResponse, requireAuth } from "@/lib/server/auth";
-import { createOwnerWorkspace } from "@/lib/server/onboarding";
+import { NextResponse } from "next/server";
+import { googleSignInOn } from "@/lib/auth/google";
+import { toE164 } from "@/lib/onboarding/phone";
+import { AuthError, authErrorResponse, createBusinessFromSession } from "@/lib/server/auth";
+import { boundedBody } from "@/lib/server/vision-storage";
 
-export async function POST(request: NextRequest) {
+/** The business for an account that signed in with Google and has none yet. */
+export async function POST(request: Request) {
   try {
-    const user = await requireAuth();
-    const body = await request.json() as {
-      fullName?: string;
-      businessName?: string;
-      businessTypes?: string[];
-      city?: string;
-      language?: string;
-    };
-    const types = (body.businessTypes || []).filter(isBusinessType);
-    const result = await createOwnerWorkspace({
-      userId: user.id,
-      fullName: body.fullName || user.name || "",
-      businessName: body.businessName || "",
-      businessTypes: types,
-      city: body.city || "",
-      language: body.language || "en",
-    });
-    return NextResponse.json(result);
+    if (!googleSignInOn()) throw new AuthError("This is not available yet.", 404);
+    const origin = request.headers.get("origin");
+    if (origin && origin !== new URL(request.url).origin) throw new AuthError("Request not allowed.", 403);
+    const body = await (await boundedBody(request, 2048)).json() as { fullName?: unknown; businessName?: unknown; countryCode?: unknown; mobile?: unknown };
+    const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
+    const fullName = text(body.fullName), businessName = text(body.businessName);
+    if (businessName.length < 2) throw new AuthError("Enter the business name.", 400);
+    if (fullName.length < 2) throw new AuthError("Enter your name.", 400);
+    const mobile = toE164(text(body.countryCode) || "91", text(body.mobile));
+    if (!mobile) throw new AuthError("Enter a valid mobile number.", 400);
+    return NextResponse.json(await createBusinessFromSession({ fullName, businessName, mobile }));
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
-    return NextResponse.json({ error: "Could not create the business." }, { status: 500 });
+    return NextResponse.json({ error: "Could not create the business. Try again." }, { status: 500 });
   }
 }

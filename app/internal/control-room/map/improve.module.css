@@ -1,0 +1,68 @@
+/* HQ improves itself, on Work (Figma page 13, frames 121 and 122). Tokens come from the HQ shell. Rules carry two classes, so the workspace's generic button rules never win. */
+.setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.setting .modes { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--hq-hover); }
+.setting .modes button {
+  min-height: 32px; margin: 0; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--hq-muted);
+  font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer;
+}
+.setting .modes button:hover:not(:disabled) { color: var(--hq-ink); }
+.setting .modes button[aria-pressed="true"] { background: var(--hq-paper); color: var(--hq-accent); box-shadow: 0 1px 3px #1b1f351a; }
+.improve .setting + p { margin-top: 10px; }
+
+.screens ul { margin: 6px 0 0; padding: 0; list-style: none; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.screens li + li { margin-top: 4px; }
+.screens strong { color: var(--hq-ink); font-weight: 600; }
+
+.allow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.allow label { display: inline-flex; align-items: center; gap: 10px; }
+.allow select { width: auto; min-height: 36px; padding: 0 10px; border: 1px solid var(--hq-rule); border-radius: 9px; background: var(--hq-paper); color: var(--hq-ink); font: inherit; font-weight: 600; }
+.allow > span { flex-basis: 100%; }
+
+.held { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--hq-warn-bg); }
+.held > span { flex: 1 1 320px; }
+.improve .held > span strong { color: var(--hq-warn); }
+.improve .held > span small { color: var(--hq-ink); }
+.now { margin-top: 14px; }
+
+.columns { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 424px); justify-content: space-between; align-items: start; gap: 28px 40px; margin: 24px 0 14px; }
+.column { display: grid; gap: 26px; min-width: 0; }
+.improve .column h3 { color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; }
+.summary { margin-top: 4px; }
+.improve .summary a { color: var(--hq-accent); font-weight: 600; }
+.columns .rows { margin: 0; padding: 0; list-style: none; }
+.rows > li { padding: 12px 0; border-bottom: 1px solid var(--hq-rule); }
+.rows > li + li { margin-top: 0; }
+
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
+.idea .actions { display: flex; gap: 8px; }
+.idea button[data-quiet] { color: var(--hq-muted); }
+.idea .why { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.why input { flex: 1 1 220px; min-width: 0; min-height: 36px; padding: 0 12px; border: 1px solid var(--hq-rule); border-radius: 9px; background: var(--hq-paper); color: var(--hq-ink); font: inherit; font-size: 13px; }
+.why small { flex-basis: 100%; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+
+.change { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.change > i { width: 8px; height: 8px; border-radius: 50%; background: var(--hq-accent); }
+.change > i[data-tone="ok"] { background: var(--hq-ok); }
+.change > i[data-tone="warn"] { background: var(--hq-warn); }
+.change > i[data-tone="neutral"] { background: var(--hq-wire); }
+.change strong a { color: inherit; }
+.change small a { color: var(--hq-accent); }
+
+.lesson small { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 2px; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.lesson small button { min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer; }
+.lesson small button:hover:not(:disabled) { text-decoration: underline; }
+
+@media (max-width: 1023px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 735px) {
+  /* Twice, because Today's heading rule has two classes as well. */
+  section.improve.improve h2 { flex-wrap: wrap; gap: 0 12px; }
+  section.improve.improve h2 small { text-align: left; }
+  .setting .modes { display: flex; width: 100%; }
+  .setting .modes button { flex: 1 1 auto; }
+  .idea { grid-template-columns: minmax(0, 1fr); }
+  .idea .why input { flex-basis: 100%; }
+}
+@media (pointer: coarse) {
+  .setting .modes button, .allow select, .why input { min-height: 44px; }
+  .lesson small button { min-height: 32px; padding: 0 0 0 12px; }
+}

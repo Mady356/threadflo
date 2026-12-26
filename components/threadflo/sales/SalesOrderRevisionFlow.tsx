@@ -1,21 +1,16 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useState } from "react";
 import type {
   SalesOrder,
   SalesOrderLine,
   OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
-import {
-  ActionLink,
-  Button,
-  DirectoryRecord,
-  RecordIdentity,
-  TaskHeader,
-} from "../ui";
+import { Button, DirectoryRecord, RecordIdentity, TaskHeader } from "../ui";
 import "./order-revision.css";
 
-/** O17–O19 are real revision states, not another editable order or a modal.
- * Only the original save operation can leave an uncertain-money/write state. */
+/** Changing the instructions on an open order. "Save change" saves directly; the second page
+ * appears only when the work is already with a karigar, who must agree to the change. */
 export function SalesOrderRevisionFlow({
   source,
   order,
@@ -34,7 +29,7 @@ export function SalesOrderRevisionFlow({
 }: {
   source: SalesOrder;
   order: SalesOrder;
-  stage: "edit" | "review" | "saved";
+  stage: "edit" | "review";
   impacts: OrderProductionImpact[];
   busy: boolean;
   pending: boolean;
@@ -69,45 +64,17 @@ export function SalesOrderRevisionFlow({
     const old = source.lines.find((o) => o.id === l.id);
     return old && JSON.stringify(old) !== JSON.stringify(l);
   });
-  const nextVersion = Math.max(
-    1,
-    ...order.lines
-      .filter((l) => {
-        const old = source.lines.find((o) => o.id === l.id);
-        return old && JSON.stringify(old) !== JSON.stringify(l);
-      })
-      .map((l) =>
-        stage === "saved"
-          ? Number(l.instructionVersion || 1)
-          : Number(
-              source.lines.find((o) => o.id === l.id)?.instructionVersion || 1,
-            ) + 1,
-      ),
-  );
-  const issuedReview =
-    stage === "review" && issues.some((issue) => issue.status === "active");
+  const issuedReview = stage === "review";
   const locked = busy || pending;
   return (
     <section
       className="so-screen sales-v2-order-editor sales-v2-source-match sales-v2-order-revision"
       data-figma-node={
-        issuedReview
-          ? "2957:28805"
-          : stage === "edit"
-            ? "2464:14490"
-            : stage === "review"
-              ? "2464:14523"
-              : "2464:14557"
+        issuedReview ? "2957:28805" : "2464:14490"
       }
     >
       <TaskHeader
-        title={
-          stage === "edit"
-            ? "Edit instructions"
-            : stage === "review"
-              ? "Review changes"
-              : "Revision saved"
-        }
+        title={issuedReview ? "Change order" : "Change instructions"}
         context={
           issuedReview
             ? [order.reference, linked].filter(Boolean).join(" · ")
@@ -121,42 +88,34 @@ export function SalesOrderRevisionFlow({
         {error ? <div role="alert">{error}</div> : null}
         {pending ? (
           <div role="status">
-            Save status is uncertain. Check the original request before editing.
+            We could not confirm this was saved. Check before doing it again.
             <Button disabled={busy} onClick={recover}>
-              Check original order save
+              Check again
             </Button>
           </div>
         ) : null}
         {!issuedReview && (
         <div className="sales-v2-source-context">
           <strong>
-            {order.reference}
-            {stage === "review" && linked
-              ? ` · ${linked}`
-              : line
-                ? ` · ${line.name}`
-                : ""}
+            {shortRefs(order.reference)}
+            {line ? ` · ${line.name}` : ""}
           </strong>
-          <small>
-            {stage === "saved"
-              ? `Version ${nextVersion} recorded`
-              : stage === "review"
-                ? "Action required"
-                : `Revision ${source.revision + 1}`}
-          </small>
+          <small>{order.customer.name}</small>
         </div>
         )}
         {issuedReview ? (
           <div className="sales-issued-revision">
-            <p className="sales-issued-revision-status">Work already issued</p>
+            <p className="sales-issued-revision-status">Work is with the karigar</p>
             {issues.map((issue) => (
               <DirectoryRecord
                 key={issue.id + ":" + issue.version}
                 name={issue.reference}
                 detail={
-                  (issue.status === "active"
-                    ? "Karigar has instructions v"
-                    : "Completed with instructions v") + issue.version
+                  issue.status === "active"
+                    ? issue.version > 1
+                      ? "Karigar has the earlier instructions"
+                      : "Karigar has the first instructions"
+                    : "Finished with the earlier instructions"
                 }
                 newTab
                 disabled={locked}
@@ -173,21 +132,13 @@ export function SalesOrderRevisionFlow({
                   className="sales-issued-revision-row"
                 >
                   <RecordIdentity
-                    name={
-                      impact.productionReference || "Linked Production plan"
-                    }
-                    detail={
-                      "Original instructions v" +
-                      (impact.original.instructionVersion || 1)
-                    }
+                    name={impact.productionReference || "Production Order"}
+                    detail="Planned · not yet with a karigar"
                   />
                 </div>
               ))}
-            <h2>Requested revision</h2>
+            <h2>Change asked for</h2>
             {changedLines.map((line) => {
-              const version =
-                (source.lines.find((old) => old.id === line.id)
-                  ?.instructionVersion || 1) + 1;
               const affected = impacts.some(
                 (impact) => impact.lineId === line.id,
               );
@@ -195,14 +146,14 @@ export function SalesOrderRevisionFlow({
                 <div className="sales-issued-revision-row" key={line.id}>
                   <RecordIdentity
                     name={[
-                      "Version " + version,
+                      "New instructions",
                       changedLines.length > 1 && line.name,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                     detail={[
-                      line.instructions || "Updated reference files",
-                      affected ? "awaiting acknowledgement" : "",
+                      line.instructions || "New photos or measurements",
+                      affected ? "karigar has not agreed yet" : "",
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -211,11 +162,10 @@ export function SalesOrderRevisionFlow({
               );
             })}
             <p className="sales-issued-revision-note">
-              Existing issue, stock and costs remain recorded. Flag the update
-              for Production review.
+              The karigar must agree before the work changes.
             </p>
           </div>
-        ) : stage === "edit" ? (
+        ) : (
           <>
             {eligible.length > 1 ? (
               <div
@@ -239,18 +189,17 @@ export function SalesOrderRevisionFlow({
             {line && original ? (
               <>
                 <div className="sales-v2-source-detail">
-                  <strong>Current request</strong>
+                  <strong>Instructions now</strong>
                   <small>
                     {[original.colour, original.instructions, original.code]
                       .filter(Boolean)
-                      .join(" · ") || "No instruction text recorded"}
+                      .join(" · ") || "None recorded"}
                   </small>
-                  <span>Saved version {original.instructionVersion || 1}</span>
                 </div>
                 <label className="sales-v2-revision-field">
-                  <small>New instruction</small>
+                  <small>New instructions</small>
                   <textarea
-                    aria-label="New instruction"
+                    aria-label="New instructions"
                     disabled={locked}
                     value={line.instructions}
                     maxLength={10000}
@@ -259,7 +208,7 @@ export function SalesOrderRevisionFlow({
                   />
                 </label>
                 <div className="sales-v2-revision-field">
-                  <small>Reference media</small>
+                  <small>Photos and measurements</small>
                   <Button
                     variant="navigation"
                     disabled={locked}
@@ -272,179 +221,39 @@ export function SalesOrderRevisionFlow({
             ) : (
               <p role="status">
                 {eligible.length
-                  ? "Choose the requested item to change."
-                  : "No open custom instructions can be changed on this order."}
+                  ? "Choose the item to change."
+                  : "This order has no custom item left to change."}
               </p>
             )}
             <aside>
-              <strong>Earlier version is preserved</strong>
+              <strong>The earlier instructions are kept</strong>
               <p>
-                The change is linked to this SO line; it never overwrites
-                instructions already issued to a karigar.
+                If the work is already with a karigar, the karigar must agree
+                before the work changes.
               </p>
             </aside>
-          </>
-        ) : (
-          <>
-            <div className="sales-v2-revision-hero">
-              <h2>
-                {stage === "saved"
-                  ? "New instructions saved"
-                  : impacts.length === 1
-                    ? "One work item affected"
-                    : impacts.length
-                      ? `${impacts.length} work items affected`
-                      : "No linked work affected"}
-              </h2>
-              <small>
-                {stage === "saved"
-                  ? `${changedLines.length === 1 ? changedLines[0].instructions || "Updated request" : `${changedLines.length} updated requests`} · previous version preserved`
-                  : `Version ${nextVersion} requested${impacts.length ? " · Production linked" : " · Customer demand only"}`}
-              </small>
-            </div>
-            {stage === "review" ? (
-              <>
-                {impacts.map((impact) => (
-                  <div
-                    key={impact.allocationId}
-                    className="sales-v2-source-detail"
-                  >
-                    <strong>
-                      {impact.issues?.length
-                        ? "Existing Job Issue"
-                        : "Existing Production plan"}
-                    </strong>
-                    <small>
-                      {impact.issues?.length
-                        ? impact.issues
-                            .map(
-                              (j) =>
-                                `${j.reference} · ${j.status === "active" ? "sent to karigar" : "completed"}`,
-                            )
-                            .join(", ")
-                        : impact.productionReference ||
-                          "Linked Production plan"}
-                    </small>
-                    <span>
-                      Instructions v{impact.original.instructionVersion || 1}
-                    </span>
-                  </div>
-                ))}
-                {order.lines
-                  .filter(
-                    (l) =>
-                      JSON.stringify(
-                        source.lines.find((o) => o.id === l.id),
-                      ) !== JSON.stringify(l),
-                  )
-                  .map((l) => (
-                    <div className="sales-v2-source-detail" key={l.id}>
-                      <strong>
-                        New instructions
-                        {eligible.length > 1 ? ` · ${l.name}` : ""}
-                      </strong>
-                      <small>
-                        {l.instructions || "No instruction text recorded"} ·
-                        version{" "}
-                        {(source.lines.find((o) => o.id === l.id)
-                          ?.instructionVersion || 1) + 1}
-                      </small>
-                      <span>
-                        {impacts.some((i) => i.lineId === l.id)
-                          ? "Not yet acknowledged"
-                          : "No issued work is changed"}
-                      </span>
-                    </div>
-                  ))}
-                <aside>
-                  <strong>
-                    {issues.some((j) => j.status === "active")
-                      ? "Work is already in progress"
-                      : issues.length
-                        ? "Work has already been issued"
-                        : impacts.length
-                          ? "Work is already planned"
-                          : "Earlier version is preserved"}
-                  </strong>
-                  <p>
-                    {impacts.length
-                      ? "Flag the update for Production review. The existing issue and costs remain recorded."
-                      : "Save a new customer-request revision. No stock, invoice or Production work is created."}
-                  </p>
-                </aside>
-              </>
-            ) : (
-              <>
-                {impacts.length ? (
-                  <div className="sales-v2-source-detail">
-                    <strong>Production review required</strong>
-                    <small>
-                      {linked
-                        ? `${linked} · linked work`
-                        : "Linked Production work"}
-                    </small>
-                    <span>Update pending</span>
-                  </div>
-                ) : null}
-                {issues.map((j) => (
-                  <div className="sales-v2-source-detail" key={j.id + ":" + j.version}>
-                    <strong>Job already issued</strong>
-                    <small>
-                      {j.reference} · original instructions v{j.version}
-                    </small>
-                    <span>Snapshot unchanged</span>
-                  </div>
-                ))}
-                <aside>
-                  <strong>No silent karigar update</strong>
-                  <p>
-                    Production must explicitly review and acknowledge changes to
-                    work already issued.
-                  </p>
-                </aside>
-              </>
-            )}
           </>
         )}
       </div>
       <footer className="sales-v2-source-footer">
-        {stage === "saved" ? (
-          <ActionLink
-            variant="primary"
-            href={`/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`}
-          >
-            View linked work
-          </ActionLink>
-        ) : (
-          <Button
-            variant="primary"
-            disabled={
-              locked ||
-              (stage === "edit" &&
-                (!line ||
-                  JSON.stringify(source.lines) === JSON.stringify(order.lines)))
-            }
-            onClick={stage === "edit" ? review : confirm}
-          >
-            {busy
-              ? "Checking…"
-              : stage === "edit"
-                ? "Review work impact"
-                : impacts.length
-                  ? "Save revision & flag work"
-                  : "Save revision"}
-          </Button>
-        )}
+        <Button
+          variant="primary"
+          disabled={
+            locked ||
+            (stage === "edit" &&
+              (!line ||
+                JSON.stringify(source.lines) === JSON.stringify(order.lines)))
+          }
+          onClick={stage === "edit" ? review : confirm}
+        >
+          {busy ? (stage === "edit" ? "Checking…" : "Saving…") : "Save change"}
+        </Button>
         <Button
           variant="secondary"
           disabled={locked}
           onClick={stage === "edit" ? discard : back}
         >
-          {stage === "edit"
-            ? "Discard changes"
-            : stage === "review"
-              ? "Back to edit"
-              : "Back to order"}
+          {stage === "edit" ? "Discard changes" : "Back to edit"}
         </Button>
       </footer>
     </section>

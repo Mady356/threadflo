@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 
 import { groupCartLines } from "@/lib/threadflo/sales-cart";
 import {
@@ -76,17 +77,19 @@ export function CheckoutInvoiceDocument({
     .filter((p) => p.amount > 0)
     .map((p) => receiptMethodLabel(p.mode) + " " + money(p.amount))
     .join(" + ");
+  const wholesaleInfo = [
+    due && h.due_date ? "Due " + invoiceDate(h.due_date) : "",
+    methodText || (received === 0 ? "no receipt yet" : ""),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const info = wholesale
-    ? [
-        due && h.due_date ? "Due " + invoiceDate(h.due_date) : "",
-        methodText || (received === 0 ? "No receipt at issue" : ""),
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : (h.tax_inclusive ? "GST included in item price. " : "") +
-      (received
-        ? "Issued invoice and receipt remain linked."
-        : "No receipt at issue.");
+    ? wholesaleInfo && wholesaleInfo + "."
+    : h.tax_inclusive
+      ? "GST is included in the item price."
+      : received
+        ? ""
+        : "No payment receipt is created until money is received.";
   const row = (label: string, value: string, total = false) => (
     <div key={label} className={total ? "invoice-receipt-total" : undefined}>
       <dt>{label}</dt>
@@ -118,7 +121,7 @@ export function CheckoutInvoiceDocument({
         const detail =
           [line.pieceColour, line.pieceSize || line.size]
             .filter(Boolean)
-            .join(" / ") || line.variant;
+            .join(" / ") || variantLabel(line.variant);
         const rate =
           line.rate !== "" &&
           line.rate != null &&

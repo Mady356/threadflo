@@ -202,19 +202,17 @@ async function main() {
       .click();
     await expect(task.getByRole("spinbutton")).toHaveValue("2");
     await task.getByRole("button", { name: /Dispatch now/ }).click();
-    await task
-      .getByRole("button", { name: "Review transfer", exact: true })
-      .click();
+    await expect(task.locator(".production-footer-summary")).toContainText("on the way");
     assert.deepEqual(
       await stock(),
       before,
-      "Review is not a physical handover",
+      "The stock preview is not a physical handover",
     );
     await page
       .getByRole("button", { name: "Dispatch transfer", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${out}/dispatched.png` });
     const original = commands[0];
@@ -266,29 +264,27 @@ async function main() {
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
-    await page.locator(".production-transfer-list-card").click();
+    await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
     await page
       .getByRole("button", { name: "Receive transfer", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Receive transfer", exact: true });
-    await task.getByText("Receipt options",{exact:true}).click();
-    await task.getByRole("spinbutton").first().fill("1");
     await expect(
-      task.getByRole("button", { name: "Record partial receipt", exact: true }),
+      task.getByRole("button", { name: "Confirm arrival", exact: true }),
     ).toBeDisabled();
     async function scanBarcode(barcode) {
       await task
-        .getByRole("button", { name: /Verify arrived barcode/ })
+        .getByRole("button", { name: /Scan arrived piece/ })
         .click();
       const scanner = task.getByRole("dialog", {
-        name: "Verify arrived barcode",
+        name: "Scan arrived piece",
         exact: true,
       });
       await scanner
-        .getByPlaceholder("Type product, barcode, or supplier item code")
+        .getByLabel("Label or item code")
         .fill(barcode);
       await scanner
-        .getByRole("button", { name: "Add item", exact: true })
+        .getByRole("button", { name: "Find", exact: true })
         .click();
       await scanner
         .getByRole("button", { name: "Close scanner", exact: true })
@@ -296,14 +292,14 @@ async function main() {
     }
     await scanBarcode(seed.barcodes[0]);
     await expect(
-      task.getByRole("button", { name: "Record partial receipt", exact: true }),
+      task.getByRole("button", { name: "Confirm 1 piece", exact: true }),
     ).toBeEnabled();
     await task
-      .getByRole("button", { name: "Record partial receipt", exact: true })
+      .getByRole("button", { name: "Confirm 1 piece", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Transfer record",
+        name: "Transfer",
         exact: true,
       }),
     ).toBeVisible();
@@ -330,24 +326,24 @@ async function main() {
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
-    await page.locator(".production-transfer-list-card").click();
+    await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
     await page
-      .getByRole("button", { name: "Report discrepancy", exact: false })
+      .getByRole("button", { name: "Report missing piece", exact: false })
       .click();
     task = page.getByRole("dialog", {
-      name: "Report discrepancy",
+      name: "Report missing piece",
       exact: true,
     });
     await expect(task.getByRole("checkbox", { name: "Not received " + seed.barcodes[1], exact: true })).toBeChecked();
     await task
-      .getByRole("textbox", { name: "Discrepancy reason", exact: true })
+      .getByRole("textbox", { name: "Reason", exact: true })
       .fill("Fictional second piece not delivered yet");
     const beforeReport = await stock();
     await task
-      .getByRole("button", { name: "Record discrepancy", exact: true })
+      .getByRole("button", { name: "Save report", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
     assert.deepEqual(
       await stock(),
@@ -357,9 +353,9 @@ async function main() {
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
-    await page.locator(".production-transfer-list-card").click();
+    await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
     await page
-      .getByRole("button", { name: "Receive remaining piece", exact: true })
+      .getByRole("button", { name: "Receive piece if found", exact: true })
       .click();
     task = page.getByRole("dialog", {
       name: "Receive transfer",
@@ -370,7 +366,7 @@ async function main() {
       .getByRole("button", { name: "Confirm arrival", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${out}/final-arrival.png` });
     stored = (
@@ -441,7 +437,7 @@ async function main() {
             "exact two barcodes dispatched, unavailable in transit",
             "strict original replay and changed-payload rejection",
             "exact operation status result",
-            "manual quantity cannot bypass serial barcode verification",
+            "arrival stays blocked until a piece is ticked or scanned",
             "one exact piece partially received, other stays in transit",
             "discrepancy adds evidence with zero physical effect",
             "final original barcode received, one live copy, exact cost preserved",

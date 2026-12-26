@@ -15,6 +15,7 @@ import {
   EditableField,
   EditableActionField,
   NavigationAction,
+  DirectoryRecord,
   money,
 } from "../ui";
 import { PrimaryActionBar } from "../foundation";
@@ -23,6 +24,10 @@ import type { Place } from "../PlaceSelect";
 import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import "./purchase-return.css";
 import { PurchaseReceivingLocation } from "./PurchaseReceivingLocation";
+import { ColourFromPhoto } from "./ColourFromPhoto";
+import { OtherColoursFromPhoto, WorkFromPhoto } from "./DetailsFromPhoto";
+import { usePhotoReading } from "./usePhotoReading";
+import { sameWord } from "@/lib/threadflo/photo-details";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog),
 );
@@ -44,6 +49,15 @@ function PickerRow({ title, detail, selected, onClick }: {
   return <button type="button" className="purchase-picker-row" aria-pressed={selected} onClick={onClick}>
     <span className="purchase-picker-circle" aria-hidden="true" />
     <span><strong>{title}</strong><small>{detail}</small></span>
+  </button>;
+}
+/** Tapping the supplier chooses it. There is no second "use selected" step. */
+function SupplierRow({ title, detail, current, disabled, onClick }: {
+  title: string; detail: string; current: boolean; disabled: boolean; onClick: () => void;
+}) {
+  return <button type="button" className="purchase-picker-row purchase-supplier-row" aria-current={current || undefined} disabled={disabled} onClick={onClick}>
+    <span><strong>{title}</strong><small>{detail}</small></span>
+    <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
   </button>;
 }
 type Update = (fn: (doc: VoucherDocument) => void) => void;
@@ -181,7 +195,6 @@ export function PurchaseSupplier({
     [formFields, setFormFields] = useState<Record<string, string>>(retainedFields),
     [query, setQuery] = useState(""),
     [records, setRecords] = useState<Supplier[]>([]),
-    [selectedId, setSelectedId] = useState(String(doc.h.party || "")),
     [offset, setOffset] = useState(0),
     [more, setMore] = useState(false),
     [loading, setLoading] = useState(false),
@@ -225,11 +238,9 @@ export function PurchaseSupplier({
     setOffset(0);
     setRecords([]);
     setMore(false);
-    setSelectedId("");
     setError("");
     setLoading(true);
   }
-  const selectedSupplier = records.find(record => record.id === selectedId);
   function set(key: string, value: string) {
     const next = { ...formFields, [key]: value };
     setFormFields(next);
@@ -407,9 +418,9 @@ export function PurchaseSupplier({
             <PickerSearch label="Supplier name search" scanLabel="Scan supplier code" hint="Search suppliers" value={query} onChange={searchSuppliers}/>
             <h2>Suppliers</h2>
             {loading ? <small role="status">Loading suppliers…</small> : null}
-            {records.map(record => <PickerRow key={record.id} title={record.name}
+            {records.map(record => <SupplierRow key={record.id} title={record.name}
               detail={[record.location || record.gstin, "saved supplier"].filter(Boolean).join(" · ")}
-              selected={selectedId === record.id} onClick={() => setSelectedId(record.id)} />)}
+              current={doc.h.party === record.id} disabled={loading} onClick={() => choose(record)} />)}
             {!loading && !error && !records.length && query.trim() ? <small role="status">No matching suppliers.</small> : null}
             {more ? (
               <Button
@@ -437,12 +448,7 @@ export function PurchaseSupplier({
               : "Save supplier"}
           </Button>
         </PrimaryActionBar>
-      ) : (
-        <PrimaryActionBar flow>
-          <Button variant="primary" disabled={!selectedSupplier || loading || Boolean(error)}
-            onClick={() => selectedSupplier && choose(selectedSupplier)}>Use selected supplier</Button>
-        </PrimaryActionBar>
-      )}
+      ) : null}
     </ProductionFlow>
   );
 }
@@ -612,7 +618,12 @@ export function PurchaseItemPreparation({
 }) {
   const line = doc.lines.find((line) => line.id === id),
     [details, setDetails] = useState(false);
+  const photoId = typeof line?.visualImageId === "string" ? line.visualImageId : "";
+  const reading = usePhotoReading(String(doc.h.company_entity_id || ""), photoId);
   if (!line) return null;
+  const text = (key: string) => String(line[key] ?? "");
+  const work = reading?.details?.work ?? [], otherColours = (reading?.details?.otherColours ?? []).filter((colour) => !sameWord(colour, text("colour").trim()));
+  const choose = (key: string) => (value: string) => update((next) => { const row = next.lines.find((line) => line.id === id); if (row) row[key] = value; });
   const field = (key: string, label: string, type = "text") => (
     <EditableField key={key} label={label}>
       <input
@@ -638,6 +649,7 @@ export function PurchaseItemPreparation({
               occasion: "Add occasion",
               fabric: "Add fabric",
               work: "Add work",
+              otherColours: "Add other colours",
               pattern: "Add pattern",
               fit: "Add fit",
               productState: "Add product state",
@@ -670,16 +682,19 @@ export function PurchaseItemPreparation({
       >
         <TaskHeader
           title="More item details"
-          context={`${line.name || "New item"} · optional attributes`}
+          context={`${line.name || "New item"} · optional`}
           onBack={() => setDetails(false)}
         />
         <div
           className="purchase-return-content purchase-return-focused"
           data-figma-node="2387:2230"
         >
+          {field("work", "Work / embellishment")}
+          <WorkFromPhoto key={`work:${photoId}`} guesses={work} value={text("work")} onChange={choose("work")} />
+          {field("otherColours", "Other colours")}
+          <OtherColoursFromPhoto key={`colours:${photoId}`} guesses={otherColours} words={reading?.words} value={text("otherColours")} onChange={choose("otherColours")} />
           {[
             ["fabric", "Fabric / material"],
-            ["work", "Work / embellishment"],
             ["pattern", "Pattern / motif"],
             ["fit", "Fit / silhouette"],
             ["productState", "Product state"],
@@ -693,6 +708,8 @@ export function PurchaseItemPreparation({
         </PrimaryActionBar>
       </ProductionFlow>
     );
+  const offers = [work.length && "work", otherColours.length && "other colours"].filter(Boolean).join(" and ");
+  const chosen = [text("work"), text("otherColours")].filter((value) => value.trim()).join(" · ");
   return (
     <ProductionFlow label="New item" onClose={onClose}>
       <TaskHeader
@@ -736,6 +753,7 @@ export function PurchaseItemPreparation({
           {field("supplierCode", "Supplier article *")}
           {field("colour", "Colour")}
           {field("size", "Size")}
+          {reading?.suggestion ? <ColourFromPhoto key={photoId} read={reading.suggestion} words={reading.words} value={text("colour")} onChoose={choose("colour")} /> : null}
           {field("hsn", "HSN *")}
           {field("qty", `Quantity (${line.unit || "pcs"}) *`, "number")}
           {doc.h.purchase_manual_entry ? <>
@@ -747,7 +765,9 @@ export function PurchaseItemPreparation({
         <small>
           Business code follows the saved naming rule.
         </small>
-        {doc.h.purchase_manual_entry ? (
+        {offers ? (
+          <DirectoryRecord className="purchase-more-details" name="More item details · optional" detail={chosen || `Photo suggests ${offers}`} onClick={() => setDetails(true)} />
+        ) : doc.h.purchase_manual_entry ? (
           <NavigationAction
             aria-label="More item details · optional"
             onClick={() => setDetails(true)}

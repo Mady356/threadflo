@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { HQ_BRANCHES, HQ_PROJECT_ID, isJobBranch, shouldBuild } from "./vercel-ignore-build.mjs";
 
 const merchant = "prj_VZdXFhj6SAqKhp5uQNrq1XUnxfvu";
@@ -33,4 +34,23 @@ test("a push to main never builds the merchant app, even if Vercel calls it prod
     assert.equal(run({ VERCEL_PROJECT_ID: HQ_PROJECT_ID, VERCEL_GIT_COMMIT_REF, VERCEL_ENV }), 1);
   }
   assert.equal(run({ VERCEL_PROJECT_ID: merchant, VERCEL_GIT_COMMIT_REF: "codex/new-work", VERCEL_ENV: "preview" }), 1);
+});
+test("a build takes half of its machine's memory: HQ builds on 8 GB, the merchant app on 16 GB", () => {
+  const { build } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
+  const [, sum] = build.match(/^NODE_OPTIONS=--max-old-space-size=\$\(node -p '([^']+)'\) next build$/);
+  const gb = 2 ** 30, on = (machine, box) => runInNewContext(sum, { os: { totalmem: () => machine * gb }, process: { constrainedMemory: () => box && box * gb }, console: { error() {} } });
+  assert.deepEqual([on(8), on(16), on(64), on(64, 8)], [4096, 8192, 8192, 4096]);
+  const real = execFileSync("sh", ["-c", build.replace(/next build$/, "node -p process.env.NODE_OPTIONS")], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  assert.match(real, /^--max-old-space-size=\d{3,4}\n$/);
+});
+test("a build on HQ's 8 GB machine leaves webpack's saved cache alone; the merchant app's 16 GB machine uses it as before", async () => {
+  const { smallMachine } = await import("../next.config.mjs"), gb = 2 ** 30;
+  assert.deepEqual([smallMachine(8 * gb, 0), smallMachine(16 * gb, 0), smallMachine(15.3 * gb, null), smallMachine(64 * gb, 8 * gb)], [true, false, false, true]);
+  // The config read by itself on a machine of each size: a fresh process, so nothing else in this file is affected.
+  const settings = box => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `process.constrainedMemory = () => ${box * gb};
+    const { default: config } = await import("./next.config.mjs"), old = { cache: { type: "filesystem" }, name: "server" };
+    console.log(JSON.stringify([config.experimental ?? null, config.webpack?.(old, { dev: false }).cache ?? null, config.webpack?.(old, { dev: true }).cache.type ?? null]));`],
+    { encoding: "utf8", env: { ...process.env, NEXT_DIST_DIR: "a-folder-that-is-not-there" } }));
+  assert.deepEqual(settings(8), [{ webpackBuildWorker: true }, false, "filesystem"]);
+  if (!smallMachine()) assert.deepEqual(settings(16), [null, null, null]);
 });

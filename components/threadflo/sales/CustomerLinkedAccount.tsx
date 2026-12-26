@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -415,7 +416,7 @@ export function CustomerLinkedAccount({
         {account.refundPayables?.map((p) => (
           <DirectoryRecord
             key={p.id}
-            name={p.remaining > 0 ? "Refund payable" : "Refund settled"}
+            name={p.remaining > 0 ? "Refund due" : "Refund settled"}
             detail={
               money(p.remaining) +
               " remaining · " +
@@ -453,7 +454,7 @@ export function CustomerLinkedAccount({
                   <DirectoryRecord name={linkedReturn.invoice.reference} detail={"Sales invoice · " + money(linkedReturn.invoice.amount)}
                     href={salesAccountInvoiceHref(linkedReturn.invoice.invoice_id, customer, entity) || activity(linkedReturn.invoice).href} />
                   <DirectoryRecord name={linkedReturn.document.reference}
-                    detail={"Sales return · " + money(linkedReturn.document.amount) + (linkedReturn.payment ? " refund recorded" : " refund payable")}
+                    detail={"Sales return · " + money(linkedReturn.document.amount) + (linkedReturn.payment ? " refund recorded" : " refund due")}
                     href={`/sales/return-documents/${linkedReturn.invoice.invoice_id}/${linkedReturn.document.event_id}?${new URLSearchParams({accountReturn:accountPath})}`} />
                 </div>
                 <details className="more-customer-extra"><summary>All account entries</summary>{ledgerRows}</details>
@@ -478,12 +479,12 @@ export function CustomerLinkedAccount({
       return <FullScreenTask title="Customer account" context={[c.name, c.phone && "•••• " + c.phone.slice(-4)].filter(Boolean).join(" · ")}
         node="2965:34571" className="checkout-native-task" onBack={() => router.push(back)}>
         <h2>Balances</h2>
-        <div className="tf-review-value"><span>Refund payable</span><span>{money(summary.refundDue)}</span></div>
+        <div className="tf-review-value"><span>Refund due</span><span>{money(summary.refundDue)}</span></div>
         <div className="customer-account-activity-heading"><h2>Recent activity</h2><Link href={fullHistory}>All</Link></div>
         <DirectoryRecord name={invoice.reference + " · Sales invoice"} detail={linkedReturn.quantityText + " · " + shortDate(invoice.date)} value={money(invoice.amount)}
           href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href}/>
         <DirectoryRecord name={document.reference + " · Sales return"}
-          detail={[line.quantity + " " + (line.name || line.code || line.unit), "refund payable", shortDate(document.accounting_date)].join(" · ")} value={money(document.amount)}
+          detail={[line.quantity + " " + (line.name || line.code || line.unit), "refund due", shortDate(document.accounting_date)].join(" · ")} value={money(document.amount)}
           href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`}/>
       </FullScreenTask>;
     }
@@ -496,9 +497,9 @@ export function CustomerLinkedAccount({
         <div className="tf-review-value"><span>Refund recorded</span><span>{money(summary.refundRecorded)} · {payment.method}</span></div>
         <h2>Activity</h2>
         <DirectoryRecord name={document.reference} value={money(document.amount)}
-          detail={["Settled return", [line.quantity, line.name || line.code || line.unit].filter(Boolean).join(" ")].join(" · ")}
+          detail={["Return refunded", [line.quantity, line.name || line.code || line.unit].filter(Boolean).join(" ")].join(" · ")}
           href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`} />
-        <DirectoryRecord name={invoice.reference} detail="Original invoice · paid" value={money(invoice.amount)}
+        <DirectoryRecord name={invoice.reference} detail="Invoice · paid" value={money(invoice.amount)}
           href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href} />
         <Link className="checkout-note" href={accountPath + "&view=history"}>Full account history</Link>
       </FullScreenTask>
@@ -602,7 +603,7 @@ export function CustomerLinkedAccount({
           );
         })}
         {pagination}
-        <small>Balances derive from linked records.</small>
+        
       </FullScreenTask>
     );
   }
@@ -766,9 +767,9 @@ export function CustomerLinkedAccount({
                       key={row.key}
                       href={`/sales/corrections?${new URLSearchParams({ visit: row.invoice_id, adjustment: row.source_id })}`}
                     >
-                      <strong>{row.reference} · Price correction</strong>
+                      <strong>{shortRefs(row.reference)} · Price correction</strong>
                       <b>−{money(row.amount)}</b>
-                      <span>Recorded separately from original invoice</span>
+                      <span>Recorded separately from the invoice</span>
                     </Link>
                   ))}
                 </>
@@ -799,7 +800,7 @@ export function CustomerLinkedAccount({
                   key={p.id}
                 >
                   <strong>
-                    {p.remaining > 0 ? "Refund payable" : "Refund settled"}
+                    {p.remaining > 0 ? "Refund due" : "Refund settled"}
                   </strong>
                   <b>{money(p.remaining)}</b>
                   <span>{money(p.paid)} recorded</span>

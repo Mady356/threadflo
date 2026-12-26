@@ -20,7 +20,9 @@ import {
   visitLabel,
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
-import { ActionLink, Button, IconButton, SearchInput, TaskHeader, money } from "../ui";
+import { ActionLink, Button, DirectoryRecord, IconButton, SearchInput, TaskHeader, money } from "../ui";
+import { HomeHeader } from "../foundation";
+import { SalesNavigator } from "./SalesNavigator";
 import "./sales-v2.css";
 import "./invoice-index.css";
 
@@ -31,7 +33,7 @@ const shortDate = (value: string | null) =>
   value ? invoiceDate(value).replace(/ \d{4}$/, "") : "Date not recorded";
 
 /** I01–I03, backed by an invoice-only, scope-checked read projection. */
-export function SalesInvoiceIndex() {
+export function SalesInvoiceIndex({ tab = false }: { tab?: boolean } = {}) {
   const fromRecords = useSearchParams().get("from") === "more";
   const [scanning,setScanning] = useState(false);
   const auth = useAuth(),
@@ -39,7 +41,7 @@ export function SalesInvoiceIndex() {
     actor = auth.user?.id || "",
     entity = workspace.data?.activeEntityId || "",
     scope = `${auth.user?.businessId}:${auth.user?.id}:${entity}`;
-  const [filter, setFilter] = useState<Filter>("All"),
+  const [filter, setFilter] = useState<Filter>(tab ? "Outstanding" : "All"),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
     [attempt, setAttempt] = useState(0),
@@ -62,7 +64,7 @@ export function SalesInvoiceIndex() {
     setData(null);
     setPage(1);
     setQuery("");
-    setFilter("All");
+    setFilter(tab ? "Outstanding" : "All");
     const rows: SalesVisit[] = [];
     try {
       const prefix = `threadflo:sales:v3:${auth.user?.businessId}:${auth.user?.id}:`;
@@ -87,7 +89,7 @@ export function SalesInvoiceIndex() {
       /* Server history remains available if local storage is denied. */
     }
     setLocalDrafts({ scope, rows });
-  }, [scope, entity, auth.user?.businessId, auth.user?.id]);
+  }, [scope, entity, auth.user?.businessId, auth.user?.id, tab]);
   useEffect(() => {
     if (!entity || !actor) return;
     const controller = new AbortController(),
@@ -148,13 +150,124 @@ export function SalesInvoiceIndex() {
         ? "No matching invoices"
         : `${count} matching ${count === 1 ? "invoice" : "invoices"}`
       : filter === "Outstanding"
-        ? "Outstanding invoices"
+        ? "To collect"
         : filter === "Paid"
           ? "Paid invoices"
           : "Recent invoices";
   function choose(next: Filter) {
     setFilter(next);
     setPage(1);
+  }
+  if (tab) {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
+      rows = current?.invoices || [],
+      groups = [
+        { title: "To collect", rows: rows.filter((row) => row.balance_due > 0) },
+        { title: "Paid", rows: rows.filter((row) => !(row.balance_due > 0)) },
+      ].filter((group) => group.rows.length);
+    return (
+      <section
+        className="so-screen final-sales-orders sales-v2 sales-v2-invoices-tab"
+        data-figma-node="2959:31143"
+      >
+        <HomeHeader title="Sales" />
+        <div className="so-body so-worklist">
+          <SalesNavigator active="invoices" />
+          <SearchInput
+            density="item"
+            iconSrc="/approved/icons/invoice-search.svg"
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+            placeholder="Search invoice or customer"
+          />
+          <div className="sales-v2-index-filters tf-register-filters" aria-label="Invoice status">
+            {(
+              [
+                ["Outstanding", "To collect"],
+                ["All", "All"],
+                ["Paid", "Paid"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={filter === value}
+                onClick={() => choose(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {error ? (
+            <div role="alert">
+              {error}
+              <Button onClick={() => setAttempt((value) => value + 1)}>Retry</Button>
+            </div>
+          ) : null}
+          {loading ? <p role="status">Loading invoices…</p> : null}
+          {!error && current
+            ? groups.map((group) => (
+                <div className="so-order-group" key={group.title}>
+                  <h3 className="tf-list-group-heading">{group.title}</h3>
+                  {group.rows.map((row) => {
+                    const due = row.balance_due > 0,
+                      late =
+                        due && row.due_date && row.due_date < today
+                          ? Math.round((Date.parse(today) - Date.parse(row.due_date)) / 86400000)
+                          : 0;
+                    return (
+                      <DirectoryRecord
+                        key={row.id}
+                        className={"so-order-row" + (late > 0 ? " tf-attention" : "")}
+                        name={row.customer_name || "Walk-in"}
+                        detail={
+                          due
+                            ? [
+                                row.invoice_number || "Invoice",
+                                `${money(row.balance_due)} of ${money(row.total)}`,
+                                late > 0
+                                  ? `${late} ${late === 1 ? "day" : "days"} overdue`
+                                  : row.due_date
+                                    ? `due ${shortDate(row.due_date)}`
+                                    : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")
+                            : `${row.invoice_number || "Invoice"} · ${row.quantity} pcs · ${shortDate(row.date)}`
+                        }
+                        value={money(due ? row.balance_due : row.total)}
+                        href={`/sales/record-sale?visit=${encodeURIComponent(row.id)}`}
+                      />
+                    );
+                  })}
+                </div>
+              ))
+            : null}
+          {!loading && !error && current && count === 0 ? (
+            <p className="sales-v2-orders-empty">
+              {searching
+                ? "No matching invoices."
+                : filter === "Outstanding"
+                  ? "Nothing to collect."
+                  : "No invoices here yet."}
+            </p>
+          ) : null}
+          {current && current.total > page * 20 ? (
+            <Button disabled={loading} onClick={() => setPage((value) => value + 1)}>
+              Next page
+            </Button>
+          ) : null}
+          {page > 1 ? (
+            <Button disabled={loading} onClick={() => setPage((value) => value - 1)}>
+              Previous page
+            </Button>
+          ) : null}
+        </div>
+      </section>
+    );
   }
   return (
     <section
@@ -196,14 +309,20 @@ export function SalesInvoiceIndex() {
           ) : null}
         </div>
         <div className="sales-v2-index-filters tf-register-filters" aria-label="Invoice status">
-          {(["All", "Outstanding", "Paid"] as const).map((value) => (
+          {(
+            [
+              ["Outstanding", "To collect"],
+              ["All", "All"],
+              ["Paid", "Paid"],
+            ] as const
+          ).map(([value, label]) => (
             <button
               type="button"
               key={value}
               aria-pressed={filter === value}
               onClick={() => choose(value)}
             >
-              {value}
+              {label}
             </button>
           ))}
         </div>

@@ -90,7 +90,8 @@ export function useTransferSourceAvailability(entity: string, location: string, 
   return result.scope === scope ? result.balances : {};
 }
 
-export function TransferMovementPreview({
+/** What the transfer will do to stock at both places, in one line above the button. */
+export function useTransferMovement({
   entity,
   from,
   to,
@@ -138,28 +139,12 @@ export function TransferMovementPreview({
       });
     return () => controller.abort();
   }, [entity, from, to, product, identity, immediate]);
-  const forecast = (previous: number, delta: number) =>
-    `${previous.toLocaleString("en-IN")} → ${Number((previous + delta).toFixed(3)).toLocaleString("en-IN")} ${unit}`;
-  return (
-    <section className="production-transfer-review-card">
-      <div>
-        <span>{fromName}</span>
-        <span>
-          {balance?.from != null && balance.from >= amount
-            ? forecast(balance.from, -amount)
-            : `− ${quantities}`}
-        </span>
-      </div>
-      <div>
-        <span>{immediate ? toName : "In transit"}</span>
-        <span>
-          {immediate
-            ? balance?.to != null
-              ? forecast(balance.to, amount)
-              : `+ ${quantities}`
-            : quantities}
-        </span>
-      </div>
-    </section>
-  );
+  if (!quantities) return "";
+  const step = (previous: number, delta: number, withUnit: boolean) =>
+    `${previous.toLocaleString("en-IN")} → ${Number((previous + delta).toFixed(3)).toLocaleString("en-IN")}${withUnit ? ` ${unit}` : ""}`;
+  const known = balance?.from != null && balance.from >= amount;
+  if (!immediate) return known ? `${fromName} ${step(balance!.from!, -amount, true)} · ${quantities} on the way` : `${quantities} from ${fromName} · on the way to ${toName}`;
+  return known && balance?.to != null
+    ? `${fromName} ${step(balance.from!, -amount, unit !== "pcs")} · ${toName} ${step(balance.to, amount, unit !== "pcs")}`
+    : `${quantities} from ${fromName} to ${toName}`;
 }

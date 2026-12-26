@@ -1,5 +1,6 @@
 import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 import { NextRequest, NextResponse } from "next/server";
+import { googleSignInOn } from "@/lib/auth/google";
 import { admittedStaffPhone, appEntryBlock, FOUNDER_INVITE_PATH, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -35,8 +36,10 @@ const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-
 const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
 // "Show your shop on Google": Google opens these without a session. Each holds a long random part, checked by its route.
 const GOOGLE_SHOP_FILE = /^\/shop-feed\/[A-Za-z0-9_-]{43}\/(?:products|stock)\.xml$/, GOOGLE_SHOP_PHOTO = /^\/shop-photo\/[0-9a-f]{32}\/[0-9a-f]{8}\.jpg$/;
-// The online agent on shops' own Shopify pages: shoppers have no session. The route checks the store, the chat and the limits itself.
-const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile"];
+// Picks: the page a shop sends a customer, its photos and the taps on it (docs/integrations/picks-link.md). The code in the address is the only key.
+const PICKS_PAGE = /^\/p\/[a-hjkmnp-z2-9]{12}$/, PICKS_PHOTO = /^\/p\/[a-hjkmnp-z2-9]{12}\/\d{1,2}-[0-9a-f]{8}\.jpg$/, PICKS_ANSWER = /^\/api\/picks\/[a-hjkmnp-z2-9]{12}$/;
+// The online agent and the box for sold out pieces, on shops' own Shopify pages: shoppers have no session. Each route checks the store and the limits itself.
+const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile", "/api/shop-ask"];
 // A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
 const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 
@@ -50,6 +53,10 @@ function isPublicAsset(pathname: string) {
 }
 
 function loginRedirect(request: NextRequest) {
+  // Opening the app itself, signed out: say what it is and offer Google. A deep link still goes to Log in and back.
+  if (request.nextUrl.pathname === "/" && googleSignInOn() && !isHostedHqDeployment() && !isBridgeHost(request.headers.get("host"))) {
+    return NextResponse.redirect(new URL("/welcome", request.url));
+  }
   const login = new URL("/login", request.url);
   const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
   login.searchParams.set("next", next);
@@ -95,7 +102,7 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/files", "/api/internal/hq-worker/research", "/api/internal/hq-worker/mail", "/api/internal/hq-worker/sales", "/api/auth/me", "/api/auth/signout",
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/files", "/api/internal/hq-worker/research", "/api/internal/hq-worker/mail", "/api/internal/hq-worker/sales", "/api/internal/hq-worker/improve", "/api/auth/me", "/api/auth/signout",
       "/internal/communication-pilot", ...(config?.pilot ? [] : [hqChatConsentPath, hqChatDecidePath, hqChatConnectionsPath])];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
@@ -155,6 +162,15 @@ async function handleRequest(request: NextRequest) {
     requestHeaders.set("x-threadflo-surface", "marketing");
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
+  // On threadflo.in as well as the app's own address, before threadflo.in sends everything else to the app.
+  if (["GET", "HEAD"].includes(request.method) && PICKS_PAGE.test(pathname)) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-threadflo-surface", "marketing");
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.headers.set("X-Robots-Tag", "noindex, nofollow"); response.headers.set("Referrer-Policy", "same-origin");
+    return response;
+  }
+  if (request.method === "POST" ? PICKS_ANSWER.test(pathname) : ["GET", "HEAD"].includes(request.method) && PICKS_PHOTO.test(pathname)) return NextResponse.next();
   const marketingHost = isMarketingHost(request.headers.get("host"));
   const marketingPreview = pathname === "/marketing-preview";
 
@@ -270,8 +286,8 @@ async function handleRequest(request: NextRequest) {
 export async function middleware(request: NextRequest) {
   const response = await handleRequest(request);
   const { pathname } = request.nextUrl;
-  // The shop-chat routes and the photos for Google say for themselves how long an answer may be kept.
-  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname) && !SHOP_CHAT_ROUTES.includes(pathname) && !GOOGLE_SHOP_PHOTO.test(pathname)
+  // The shop-chat routes, the photos for Google and the photos on a picks page say for themselves how long an answer may be kept.
+  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname) && !SHOP_CHAT_ROUTES.includes(pathname) && !GOOGLE_SHOP_PHOTO.test(pathname) && !PICKS_PHOTO.test(pathname)
     && !isMarketingHost(request.headers.get("host"))) {
     response.headers.set("Cache-Control", "private, no-store");
   }

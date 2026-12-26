@@ -35,7 +35,7 @@ export type AttentionItem = {
   note?: string;
 };
 
-/** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
+/** Order: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
 export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "whatsapp", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
 /** A job that failed is shown for three days: the queue has no way to close a failed job. */
 export const stoppedWindowMs = 3 * 86_400_000;
@@ -86,7 +86,7 @@ export const isStalledLong = (job: Pick<WorkerJobView, "state" | "stalledAt" | "
 /** A subscription is out of tokens until its reset time, or for a day when the Mac did not say. */
 const stillExhausted = (event: ExhaustedView, now: number) => event.until ? Date.parse(event.until) > now : now - Date.parse(event.at) < 86_400_000;
 
-/** Everything waiting on a founder, most urgent first. The Today badge and the tab title count all of it. */
+/** Everything waiting on a founder, most urgent first. `todayParts` says which page shows and counts each row. */
 export function attentionItems(data: TodayData, ctx: TodayContext = defaultContext()): AttentionItem[] {
   const { now } = ctx;
   const items: (AttentionItem & { rank: number })[] = [];
@@ -116,6 +116,8 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
     const title = ctx.titleOf(job);
     const item = jobItem(job, ctx);
     const href = jobPath(job.goal);
+    // HQ's own jobs (hq-improve.md) are told in their own section on Work. Only a plan HQ may not approve itself waits here.
+    if (job.own && !needsApproval(job)) continue;
     if (job.state === "failed" && now - Date.parse(job.updatedAt) < stoppedWindowMs && !(isExhausted(job.reason) && outOfTokens.has(job.goal))) {
       push({ key: "stopped:" + job.goal, kind: "stopped", tone: "warn", icon: "triangle-alert", eyebrow: eyebrow("Job stopped", item), title: title + " stopped",
         detail: [reasonText(job.reason).replace(/^./, letter => letter.toUpperCase()), job.worker ? macOf(data.devices, job.worker) : "", ctx.clock(job.updatedAt)].filter(Boolean).join(" · "),
@@ -129,7 +131,7 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
         title: title + " has not moved for " + minutes(now - Date.parse(heard)),
         detail: [macOf(data.devices, job.worker, job.proposedByName), "last heard " + ctx.clock(heard)].join(" · "), action: "Release", href }, Date.parse(heard));
     } else if (needsApproval(job)) {
-      push({ key: "plan:" + job.goal, kind: "plan", tone: "accent", icon: "clipboard-list", eyebrow: eyebrow("Plan to approve", item), title,
+      push({ key: "plan:" + job.goal, kind: "plan", tone: "accent", icon: "clipboard-list", eyebrow: eyebrow(job.own ? "HQ’s own plan to approve" : "Plan to approve", item), title,
         detail: ["Planned on " + macOf(data.devices, job.proposedBy, job.proposedByName), relative(job.updatedAt, now)].filter(Boolean).join(" · "),
         action: "Approve plan", href }, Date.parse(job.updatedAt));
     } else if (awaitsMac(job)) {
@@ -216,21 +218,25 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
 }
 
 /**
- * Where each row lives since Today v3 (Figma frame 110). Today shows only what waits on a founder before work can go on;
- * stopped jobs and spent subscriptions sit with Active work; Logistics rows are counted on the Logistics tab. Unfiled
- * notes and out-of-date ratings are not on Today: a to-do note is already on a to-do list, a job draft is on Work,
- * and a rating is on its item.
+ * Where each row lives since Today v4 (Figma frame 119). Today shows only what waits on a founder before work can go on.
+ * Stopped jobs and spent subscriptions are on Work, with the rest of the active work. WhatsApp chats to answer are on
+ * Sales, under its WhatsApp tab (frame 120). Logistics rows are counted on the Logistics tab. Unfiled notes and
+ * out-of-date ratings are not on Today: a to-do note is already on a to-do list, a job draft is on Work, and a rating
+ * is on its item.
  */
-export const waitingKinds: AttentionKind[] = ["stalled", "plan", "question", "whatsapp"];
+export const waitingKinds: AttentionKind[] = ["stalled", "plan", "question"];
+export const salesKinds: AttentionKind[] = ["whatsapp"];
 export const logisticsKinds: AttentionKind[] = ["renewal", "owner_only", "vault", "setting"];
 export function todayParts(items: AttentionItem[]) {
   const of = (...kinds: AttentionKind[]) => items.filter(item => kinds.includes(item.kind));
-  return { waiting: of(...waitingKinds), stopped: of("stopped"), tokens: of("tokens"), logistics: of(...logisticsKinds) };
+  return { waiting: of(...waitingKinds), stopped: of("stopped"), tokens: of("tokens"), sales: of(...salesKinds), logistics: of(...logisticsKinds) };
 }
 const partsOf = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now: number) =>
   todayParts(data ? attentionItems(data, { ...defaultContext(now), revisionOf }) : []);
 /** The number beside Today and in the tab title: what waits on a founder. */
 export const attentionCount = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now = Date.now()) => partsOf(data, revisionOf, now).waiting.length;
+/** The number beside Sales: WhatsApp chats that wait for a reply or a follow-up. */
+export const salesCount = (data: TodayData | null | undefined, now = Date.now()) => partsOf(data, () => undefined, now).sales.length;
 /** The number beside Logistics: renewals, accounts and settings to look at. */
 export const logisticsCount = (data: TodayData | null | undefined, now = Date.now()) => partsOf(data, () => undefined, now).logistics.length;
 
@@ -322,7 +328,7 @@ export function runningCards(data: TodayData, ctx: TodayContext = defaultContext
       const step = runningStep(job, progress.get(job.goal) ?? null, builders.get(job.goal) ?? [], data.devices, ctx.now, ctx.clock);
       const judge = isJudgeJob(job), steward = isStewardJob(job);
       const item = jobItem(job, ctx);
-      return { goal: job.goal, title: ctx.titleOf(job), ...step,
+      return { goal: job.goal, title: ctx.titleOf(job), ...step, ...(job.own && { line: "Started by HQ itself · " + step.line }),
         eyebrow: judge ? "Rating check" + (item ? " · " + item : "") : steward ? "Read-only check" : item ?? "HQ job",
         icon: step.tone === "warn" ? "laptop" : judge ? "scan-eye" : steward ? "search-check" : "repeat-2",
         mac: job.worker || !awaitsMac(job) ? macOf(data.devices, job.worker, job.proposedByName) : macOf(data.devices, job.proposedBy, job.proposedByName),
@@ -334,7 +340,9 @@ export type MacRow = { id: string; name: string; state: "busy" | "free" | "offli
 /** Finished jobs whose draft pull request waits for a founder: the newest three of the last seven days. */
 export function reviewCards(data: TodayData, ctx: TodayContext = defaultContext()): RunningCard[] {
   return data.jobs.filter(job => job.state === "awaiting_delivery" && !isJudgeJob(job) && !isStewardJob(job) && ctx.now - Date.parse(job.updatedAt) < 7 * 86_400_000
-      && jobDelivery(job)?.state === "opened" && !["merged", "closed", "replaced"].includes(jobShip(job)?.state ?? ""))
+      && jobDelivery(job)?.state === "opened" && !["merged", "closed", "replaced"].includes(jobShip(job)?.state ?? "")
+      // HQ merges its own small ones. Only what it left to a founder waits for one.
+      && (!job.own || (jobShip(job)?.state === "ready" && jobShip(job)?.own?.state === "leave")))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
     .map(job => ({ goal: job.goal, title: ctx.titleOf(job), eyebrow: jobItem(job, ctx) ?? "HQ job", tag: "Ready to review", tone: "ok" as const, icon: "git-pull-request",
       phase: null, fraction: null, line: "Draft pull request " + jobDelivery(job)!.number, elapsed: ctx.day(job.updatedAt), mac: macOf(data.devices, job.worker, job.proposedByName), agent: null, readOnly: false }));

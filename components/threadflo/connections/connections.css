@@ -54,3 +54,7 @@
 .cx-sheet-body > p { margin: 0; font: 400 14px/22px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
 .tf-app.tf-approved .cx-sheet .tf-sheet-head h2 { font: 600 18px/25px var(--tf-font); }
 .cx-status { margin: 0; font: var(--tf-type-body); color: var(--tf-muted); }
+/* Stock differences 3074:1577: 12px lines around the list, 12px above it, and room for two actions in the footer. */
+.cx-support { margin: 0; font: var(--tf-type-support); color: var(--tf-muted); }
+.tf-app .cx-screen[data-figma-node="3074:1577"] > .more-body { padding-top: 12px; }
+.tf-app.tf-approved .cx-screen[data-figma-node="3074:1577"]:has(.more-footer > :nth-child(2)) > .more-body { padding-bottom: calc(153px + var(--more-keyboard-inset, 0px)); }

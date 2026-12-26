@@ -6,6 +6,7 @@ import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { MOST } from "../../lib/online-agent/rules";
 import { SAMPLE_SETTINGS } from "../../lib/online-agent/sample";
+import { hosted } from "./pg-client";
 
 const SHOP = "00000000-0000-4000-8000-000000000001", STORE = "kesar-lane.myshopify.com", HOST = "kesarlane.example", REF = "abcdefghij0123456789", API = "https://app.threadflo.in/api/shop-chat";
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json" } });
@@ -19,15 +20,10 @@ async function rig(t: { after: (f: () => void) => void }) {
     create table provider_connections(business_id uuid not null, provider text not null, account_id text not null, account_name text, primary key (business_id, provider)); insert into provider_connections values ('${SHOP}', 'shopify', '${STORE}', 'Kesar Lane');`);
   await pg.exec(readFileSync("supabase/migrations/20261225230000_online_agent.sql", "utf8"));
   await rows("insert into online_agents(business_id, shop, domains, live, settings, fee_share, fee_most, month_most) values ($1, $2, $3, true, $4, 200, 10000, 200000)", [SHOP, STORE, [HOST, STORE], SAMPLE_SETTINGS]);
-  const args = new Map((await rows("select proname, pg_get_function_identity_arguments(oid) a from pg_proc where proname like 'online\\_agent\\_%'")).map((f) => [f.proname, f.a as string])), ai: { key: string; body: any }[] = []; let down = false;
+  const supabase = await hosted(pg, "online\\_agent\\_%"), ai: { key: string; body: any }[] = []; let down = false; // No sizes are matched to Threadflo items here.
   globalThis.fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = new URL(input instanceof Request ? input.url : String(input)), body = JSON.parse(String(init.body ?? "null")), auth = new Headers(init.headers).get("authorization") ?? "";
-    if (url.host === `${REF}.supabase.co`) {
-      const name = /\/rpc\/(\w+)$/.exec(url.pathname)?.[1]; if (!name) return json([]); // no sizes matched to Threadflo items
-      const given = args.get(name)!.split(", ").filter((a) => a.split(" ")[0] in body);
-      try { const v = (await rows(`select public.${name}(${given.map((a) => a.split(" ")[0]).map((n) => `${n} => x.${n}`).join(", ")}) v from json_to_record($1::json) as x(${given.join(", ")})`, [JSON.stringify(body)]))[0]?.v; return json(v === "" ? null : v ?? null); }
-      catch (e) { const { code, message } = e as { code: string; message: string }; return json({ code, message }, 400); }
-    }
+    if (url.host === `${REF}.supabase.co`) return supabase(url, body);
     if (url.host === "api.openai.com") {
       ai.push({ key: auth, body }); if (down) return json({ error: "x" }, 500); const calls = ai.filter((a) => a.body.tools.length > 1).length, [name, said] = body.tools.length === 1 ? ["verdict", { wrong: false, what: "" }] : calls === 1 ? ["search", { words: "red lehenga", most: null }] : ["answer", { say: "This one is ₹12,500.", show: calls === 2 ? ["p1"] : [], choices: [], person: true, wanted: null }];
       return json({ output: [{ type: "function_call", call_id: `c${ai.length}`, name, arguments: JSON.stringify(said) }], usage: { input_tokens: 2000, output_tokens: 100 } });

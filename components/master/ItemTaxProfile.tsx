@@ -218,7 +218,7 @@ export function ItemTaxProfile({
                 set("rule", event.target.value as TaxProfile["rule"])
               }
             >
-              <option value="apparel">Chapter 61 / 62 · per piece</option>
+              <option value="apparel">Chapters 61 to 64 · per piece or pair</option>
               <option value="fixed">
                 Reviewed fixed rate or special treatment
               </option>
@@ -430,10 +430,10 @@ export function ItemTaxProfile({
             )}
             {!reviewed && (
               <div>
-                <strong>Don’t guess a rate</strong>
+                <strong>Check before you invoice</strong>
                 <p>
-                  Classification and value/date conditions must be verified
-                  before issuing a statutory invoice.
+                  The HSN code and GST rate must be checked before a GST invoice
+                  is issued.
                 </p>
               </div>
             )}

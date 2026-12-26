@@ -97,6 +97,7 @@ export async function productionReceiptPdf(
     ["transformed", "Finished / changed items"],
     ["unchanged", "Materials came back"],
     ["consumed", "Materials used"],
+    ["lost", "Lost or spoiled"],
   ]) {
     const rows = model.lines.filter((line) => line.kind === kind);
     if (!rows.length) continue;

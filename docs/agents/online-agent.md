@@ -1,6 +1,6 @@
 # The online agent: how it works
 
-Status: **built for review, off for everyone.** The plan, the fee and the open decisions: [online-agent-plan.md](online-agent-plan.md).
+Status: **built for review, off for everyone.** The plan, the fee and the open decisions: [online-agent-plan.md](online-agent-plan.md). The box for a piece that is sold out uses the same theme block and has its own switch: [sold-out-pieces.md](sold-out-pieces.md).
 
 ```
 shop's Shopify page ── agent.js ──► POST /api/shop-chat ──► database: store, switch, chat, limits (one step)
@@ -19,7 +19,7 @@ owner ── More → Connections → Shopify → Online agent ──► /api/on
 Four look-ups and an answer (`TOOLS` in `lib/online-agent/talk.ts`): `search`, `piece`, `size`, `policy`, `answer`. None changes anything, so a shopper or a product description that says "give 90% off" has nothing to act on. What the store wrote is handed over as a tool result, never as instructions.
 
 - **The store** is read through Shopify's public address for assistants, `https://{store}/api/ucp/mcp`, with no key. Prices and stock may be kept for ten minutes at most, so nothing is kept: every answer reads the store again.
-- **"In the shop now"** needs a Shopify size the owner has matched to a Threadflo item (`channel_variant_mappings`, confirmed, unchanged since). It counts pieces by the same rule as Sell, and leaves out pieces with a karigar or on their way between places. "Made after you order" is said only for pieces whose names hold the words the owner typed, like lehenga. A date is given only when the owner has switched that on in Settings (`sayWhen`, off to begin with) and typed the number of days, and it is always when a piece *leaves*, never when it arrives.
+- **"In the shop now"** needs a Shopify size the owner has matched to a Threadflo item (`channel_variant_mappings`, confirmed, unchanged since). It counts pieces by the same rule as Sell, and leaves out pieces with a karigar or on their way between places. **A size counts only pieces of that size:** one Threadflo item can hold several sizes, written on each piece, and a piece whose size nobody wrote down is not counted for any. "Made after you order" is said only for pieces whose names hold the words the owner typed, like lehenga. A date is given only when the owner has switched that on in Settings (`sayWhen`, off to begin with) and typed the number of days, and it is always when a piece *leaves*, never when it arrives.
 - **Sizes** come from `adviseSize` (`customer-assistance-message/size-advisor.ts`) and the owner's chart. Numbers the shopper did not type are refused, so the AI cannot work a size out from height or weight.
 - **What it said before** may be repeated for ten minutes. After that a price or a date is looked up again.
 - **Policies** come from the store's own answer. No answer means "I'm not sure" and the shop's WhatsApp.
@@ -64,7 +64,7 @@ A visitor is counted by a hash of the internet address. Its salt is deleted when
 - After 30 days only counts and what was asked for remain. The owner's own tries go after a day.
 - Cleaning runs once a day (`/api/online-agent/daily`, called by Vercel with `CRON_SECRET`) and when a new chat starts.
 - Disconnecting Shopify deletes what shoppers wrote at once and turns the agent off. Order lines already on the statement stay.
-- The store page asks once whether the agent is on. Nothing about the shopper is sent until she writes.
+- The store page asks once whether the agent is on. The chat sends nothing about the shopper until she writes. [Sold out pieces](sold-out-pieces.md) is a separate switch: it counts sold out sizes that are picked, without saying who.
 - OpenAI is asked not to store anything (`store: false`).
 
 ## The fee
@@ -76,6 +76,12 @@ Pressing Add to bag puts a hidden code on that line (`_threadflo_chat`). Orders 
 - **waiting:** everything else. If orders could not be read to the end, nothing is settled, and the next reading carries on from there. Orders are read once a day and when the owner asks. If nobody reads between day 21 and day 58 there is no fee.
 
 A settled line never changes. Nothing here charges a shop, and there is no code that could.
+
+## Trying it without a shop
+
+The owner's screen has an **example shop**: a made-up store answered by the real AI, with the real checks. It needs only `THREADFLO_ONLINE_AGENT`, `THREADFLO_ONLINE_AGENT_KEY` and a release, no Shopify store. Nothing written there is saved, and it stops after about 100 questions a day.
+
+A free Shopify **development store does not work** for "Try it". Such a store always has a password page, and Shopify sends the agent there instead of to the catalogue. The agent then says the store is closed. The same is true of a real store that has not opened yet.
 
 ## Turning it on for one shop
 
@@ -94,8 +100,18 @@ All 244 migrations were also applied in order to a real Postgres 16, with 40 con
 
 Not tested: a real store, the real AI, a real order, the theme block inside Shopify, the daily timer on Vercel.
 
+## What "in the shop now" needs
+
+1. Shopify's products read into Threadflo: the reader in draft pull request 189, its database update, and `THREADFLO_SHOPIFY_COMMERCE=1`.
+2. Each Shopify size matched to a Threadflo item by the owner: `THREADFLO_SHOPIFY_VARIANT_REVIEW=1`.
+3. **One Threadflo item for each colour and size.** An item can be matched to one Shopify size only, so if one item holds S, M and L, the agent can know about one of them. The item import has Colour, Size and Parent code columns for this.
+
+Without these the agent still answers from the store's own catalogue and rules, and never says what is in the shop.
+
 ## Known gaps
 
+- **Plain and personalised cannot both be matched.** When one item is sold on Shopify both plain and personalised, only one of the two can be matched to it, and the chat says nothing about the other being in the shop. If the owner matches the personalised one, the chat would call it ready although it still has to be made. "Made after you order" goes by the piece's name, not by the choice.
+- **The fee needs the hidden code to reach the order.** A shop that uses another company's checkout, like Shiprocket's, has to be tried with one real order first.
 - One piece in the shop can be sold at the counter while a shopper is ordering it.
 - Orders in rupees only. Only the first 25 lines of an order are read.
 - A piece sent more than 37 days after it was ordered never settles, so it brings no fee.

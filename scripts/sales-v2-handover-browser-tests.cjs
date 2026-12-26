@@ -195,11 +195,11 @@ fs.mkdirSync(out, { recursive: true });
     await search.fill("TF-001B");
     await expect(screen.locator(".sales-v2-exact-selection")).toHaveCount(1);
     await screen.getByRole("button",{name:/TF-001B/}).click();
-    await expect(screen.locator("footer>strong")).toHaveText("2 verified pieces");
+    await expect(screen.locator("footer>strong")).toHaveText("2 pieces ticked");
     await search.fill("");
     await screen.getByRole("button",{name:/TF-001A/}).click();
     await expect(screen.locator("footer>strong")).toHaveText(
-      "1 verified piece",
+      "1 piece ticked",
     );
     await screen.getByRole("button", { name: /TF-002C/ }).click();
     await expect(screen.locator("footer>.tf-primary")).toBeDisabled();
@@ -276,7 +276,7 @@ fs.mkdirSync(out, { recursive: true });
     gate = new Promise((r) => (release = r));
     await page.reload();
     await expect(screen.getByRole("status")).toHaveText(
-      "Opening original handover…",
+      "Opening…",
     );
     await shot("F19-loading-390", false);
     gate = null;
@@ -291,7 +291,7 @@ fs.mkdirSync(out, { recursive: true });
       screen.getByRole("button", { name: /TF-001A/ }),
     ).toBeDisabled();
     await expect(screen.locator("footer>strong")).toHaveText(
-      "1 verified piece",
+      "1 piece ticked",
     );
     await shot("F19-not-ready-390");
     await open();

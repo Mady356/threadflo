@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { TaskHeader } from "./ui";
 import "./more.css";
 
@@ -28,6 +30,10 @@ export function MoreSurface({
   operationalHeader?: boolean;
   className?: string;
 }) {
+  // Opened from the setup screen, or from GST on your items: go back there.
+  const from = useSearchParams()?.get("from");
+  if (from === "setup") back = "/more/setup";
+  if (from === "gst") back = "/more/products/gst";
   return (
     <section className={`more-screen ${className}`.trim()} data-figma-node={node}>
       {operationalHeader ? (
@@ -48,7 +54,7 @@ export function MoreSurface({
             <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
           </Link>
         )}
-        {context ? <div className="more-task-identity"><h1>{title}</h1><small>{context}</small></div> : <h1>{title}</h1>}
+        {context ? <div className="more-task-identity"><h1>{title}</h1><small>{shortRefs(context)}</small></div> : <h1>{title}</h1>}
         {action}
       </header>
       )}

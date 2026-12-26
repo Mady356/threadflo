@@ -14,6 +14,7 @@ import { DeliveryPreferenceSheet } from "./DeliveryPreferenceSheet";
 import { OrderInvoiceProgress } from "./OrderInvoiceProgress";
 import { OrderPhysicalHandover } from "./OrderPhysicalHandover";
 import { OrderFulfilmentSummary } from "./OrderFulfilmentSummary";
+import { fulfilmentOverview } from "@/lib/threadflo/sales-fulfilment-overview";
 import { bindReceiptPrice } from "@/lib/threadflo/sales-pricing";
 import { sameQuantityUnit } from "@/lib/threadflo/quantity-unit";
 import {
@@ -109,7 +110,10 @@ function SalesOrderFulfilmentWorkspace() {
   const [piecePage, setPiecePage] = useState<OrderPiecePage | null>(null),
     [pieceLoading, setPieceLoading] = useState(false),
     [pieceError, setPieceError] = useState("");
-  const pieceRequest = useRef(0);
+  const pieceRequest = useRef(0),
+    choosePieces = useRef(params.get("choose") === "1"),
+    openedSource = useRef<string | undefined>(undefined),
+    openedChoice = useRef(false);
   const [recoveryView, setRecoveryView] = useState<ConflictRecoveryView>();
   const [conflict, setConflict] = useState<{
     original: FulfilmentConflictPiece[];
@@ -298,6 +302,13 @@ function SalesOrderFulfilmentWorkspace() {
       setBusy(false);
     }
   }
+  // Opened from checkout with "Choose pieces": show the piece list once.
+  useEffect(() => {
+    if (!state || openedChoice.current || !choosePieces.current) return;
+    openedChoice.current = true;
+    void choose("invoice");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
   async function choose(
     action: "reserve" | "invoice",
     recovery?: {
@@ -307,16 +318,25 @@ function SalesOrderFulfilmentWorkspace() {
     },
   ) {
     const source = recovery?.fresh || state;
+    // "Invoice ready pieces" goes straight to checkout with every ready piece ticked.
+    // The piece list opens only when asked for, or when the ready pieces need a choice.
+    const direct = action === "invoice" && !recovery && !choosePieces.current;
+    choosePieces.current = false;
     setRecoveryView(recovery?.view);
     setPurpose(action);
-    setSheet(recovery?.view.review ? "review" : "pieces");
+    setSheet(direct ? null : "pieces");
     setPiecePage(null);
     setPieceError("");
     if (!source) return;
     if (source.piecePagingVersion !== 1) {
-      setSelected(
-        recovery?.selected || suggestFulfilmentSelection(source, action),
-      );
+      const suggested =
+        recovery?.selected || suggestFulfilmentSelection(source, action);
+      setSelected(suggested);
+      if (direct) {
+        if (validFulfilmentSelection(source, suggested, "invoice"))
+          await invoice(source, suggested);
+        else setSheet("pieces");
+      }
       return;
     }
     const token = ++pieceRequest.current;
@@ -333,13 +353,17 @@ function SalesOrderFulfilmentWorkspace() {
           "This order allocation requires review before selecting stock.",
         );
       setPiecePage(page);
-      setSelected(
-        recovery?.selected ||
-          suggestFulfilmentSelection(
-            { ...source, pieces: page.pieces, hasMore: page.hasMore },
-            action,
-          ),
-      );
+      const paged = { ...source, pieces: page.pieces, hasMore: page.hasMore },
+        suggested =
+          recovery?.selected || suggestFulfilmentSelection(paged, action);
+      setSelected(suggested);
+      if (direct) {
+        // More pieces than one page holds, or nothing clear to suggest: let staff choose.
+        if (!page.hasMore && validFulfilmentSelection(paged, suggested, "invoice")) {
+          setPieceLoading(false);
+          await invoice(paged, suggested);
+        } else setSheet("pieces");
+      }
     } catch (e) {
       if (alive.current && token === pieceRequest.current)
         setPieceError((e as Error).message);
@@ -376,9 +400,9 @@ function SalesOrderFulfilmentWorkspace() {
         setPieceLoading(false);
     }
   }
-  function selection() {
-    return Object.entries(selected).flatMap(([stockId, choice]) => {
-      const p = pieceState?.pieces.find((p) => p.id === stockId);
+  function selection(chosen = selected, from = pieceState) {
+    return Object.entries(chosen).flatMap(([stockId, choice]) => {
+      const p = from?.pieces.find((p) => p.id === stockId);
       return p
         ? [
             {
@@ -392,16 +416,16 @@ function SalesOrderFulfilmentWorkspace() {
         : [];
     });
   }
-  async function invoice() {
-    const source = pieceState;
-    if (!state || !source || lock.current || pieceLoading || pieceError) return;
-    if (!validFulfilmentSelection(source, selected, "invoice")) {
+  async function invoice(given?: State, chosen = selected) {
+    const source = given || pieceState;
+    if (!state || !source || lock.current || (!given && (pieceLoading || pieceError))) return;
+    if (!validFulfilmentSelection(source, chosen, "invoice")) {
       setError(
-        "Review the exact original pieces and remaining quantities before checkout.",
+        "Check the pieces and quantities before checkout.",
       );
       return;
     }
-    const pieces = selection();
+    const pieces = selection(chosen, source);
     if (!pieces.length) return;
     const locations = new Set(
       pieces.map(
@@ -410,7 +434,7 @@ function SalesOrderFulfilmentWorkspace() {
     );
     if (locations.size !== 1) {
       setError(
-        "Create separate invoices for different selling godowns. No location is substituted.",
+        "These pieces are in different godowns. Make a separate invoice for each godown.",
       );
       setSheet(null);
       return;
@@ -547,7 +571,7 @@ function SalesOrderFulfilmentWorkspace() {
               </Button>
             </div>
           ) : (
-            <p role="status">Opening original advance ledger…</p>
+            <p role="status">Opening the advance…</p>
           )}
         </div>
       </section>
@@ -582,9 +606,18 @@ function SalesOrderFulfilmentWorkspace() {
         />
       </section>
     );
+  // A sourced order opens on its waiting page when choosing the received item is the next step,
+  // and stays there after the item is matched so it can be invoiced from the same page.
+  const nextStep = state && !params.get("view") ? fulfilmentOverview(state).action.href : undefined,
+    nextSource = nextStep?.includes("&view=source&line=")
+      ? nextStep.split("&line=")[1]?.split("&")[0]
+      : undefined;
+  if (nextSource && !openedSource.current) openedSource.current = nextSource;
+  const sourceView = params.get("view") === "source" || (!params.get("view") && Boolean(openedSource.current)),
+    sourceLineId = params.get("view") === "source" ? params.get("line") : openedSource.current;
   const sourceLine = order?.lines.find(
     (l) =>
-      l.id === params.get("line") &&
+      l.id === sourceLineId &&
       l.kind === "custom" &&
       l.fulfilment === "Source",
   );
@@ -592,7 +625,7 @@ function SalesOrderFulfilmentWorkspace() {
     return (
       <section className="sales-v2-fulfilment sales-v2-source-match source-order-native">
         <TaskHeader
-          title="Order details"
+          title="Sales Order"
           back={`/sales/orders?id=${id}`}
           backIcon="invoice"
         />
@@ -604,15 +637,15 @@ function SalesOrderFulfilmentWorkspace() {
                 disabled={busy}
                 onClick={() => setAttempt((value) => value + 1)}
               >
-                Retry original received-item matches
+                Retry
               </Button>
             </div>
           ) : (
-            <p role="status">Reading original received-item matches…</p>
+            <p role="status">Opening the Sales Order…</p>
           )}
           {pending ? (
             <div role="status">
-              Check the original received-item match before another attempt.
+              We could not confirm this was saved. Check before doing it again.
               <Button disabled={busy} onClick={() => void recover()}>
                 Check saved result
               </Button>
@@ -643,13 +676,25 @@ function SalesOrderFulfilmentWorkspace() {
           setError("");
           void choose("reserve", { fresh, selected: selection, view });
         }}
+        hold={(fresh, chosen) => {
+          // Hold the pieces that are still available; the missing one is simply left out.
+          setState(fresh);
+          setConflict(null);
+          setError("");
+          void commit({
+            action: "reserve",
+            pieces: selection(chosen, fresh),
+            orderRevision: fresh.order.revision,
+            revision: fresh.revision,
+          });
+        }}
       />
     );
   if (
     state &&
     order &&
     sourceLine &&
-    params.get("view") === "source" &&
+    sourceView &&
     sheet !== "pieces" &&
     sheet !== "review"
   )
@@ -682,7 +727,11 @@ function SalesOrderFulfilmentWorkspace() {
           pieces={state.pieces}
           onInvoice={() => void choose("invoice")}
           onBack={() =>
-            router.replace(`/sales/orders/fulfilment?id=${id}&entity=${entity}`)
+            router.replace(
+              params.get("view") === "source"
+                ? `/sales/orders/fulfilment?id=${id}&entity=${entity}&view=order`
+                : "/sales/orders",
+            )
           }
           commit={(actual) =>
             void commit({
@@ -770,13 +819,10 @@ function SalesOrderFulfilmentWorkspace() {
       {state && pieceState && (sheet === "pieces" || sheet === "review") ? (
         <OrderPieceSelection
           initialSearch={recoveryView}
-          invoiceFromOrder={params.get("view") === "source"}
           state={pieceState}
           purpose={purpose}
           selected={selected}
           setSelected={setSelected}
-          review={sheet === "review"}
-          setReview={(review) => setSheet(review ? "review" : "pieces")}
           back={() => {
             pieceRequest.current++;
             setPieceLoading(false);

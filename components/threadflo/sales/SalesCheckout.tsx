@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { TaskHeader, Button, Sheet, money } from "../ui";
@@ -54,6 +55,9 @@ export function SalesCheckout({
   onPiece,
   onChannel,
   onConfirm,
+  handNow = true,
+  setHandNow = () => {},
+  onChoosePieces = () => {},
   onReconcile,
   onAcknowledgeKnownFailure,
   onRetry,
@@ -81,6 +85,9 @@ export function SalesCheckout({
   onPiece: (id: string) => void;
   onChannel: (channel: string) => void;
   onConfirm: () => void;
+  handNow?: boolean;
+  setHandNow?: (now: boolean) => void;
+  onChoosePieces?: () => void;
   onReconcile: () => void | Promise<unknown>;
   onAcknowledgeKnownFailure: () => boolean;
   onRetry: () => void | Promise<unknown>;
@@ -369,6 +376,9 @@ export function SalesCheckout({
         onComplexCredit={showCompleteOrderCheckout}
         review={review}
         setReview={setReview}
+        handNow={handNow}
+        setHandNow={setHandNow}
+        onChoosePieces={onChoosePieces}
       >
         {split ? (
           <CheckoutPaymentBreakdown
@@ -523,7 +533,7 @@ export function SalesCheckout({
                     {[
                       [line.pieceColour, line.pieceSize]
                         .filter(Boolean)
-                        .join(" / ") || line.variant,
+                        .join(" / ") || variantLabel(line.variant),
                       line.priceKnown === false
                         ? "Price pending"
                         : `${qty} × ${money(number(line.rate))}`,
@@ -676,7 +686,7 @@ export function SalesCheckout({
                   <span>
                     Outstanding
                     {visit.document.h.due_date
-                      ? " · " + invoiceDate(visit.document.h.due_date)
+                      ? " · " + invoiceDate(visit.document.h.due_date).replace(/ \d{4}$/, "")
                       : ""}
                   </span>
                   <span>{money(allocation.remaining)}</span>
@@ -769,7 +779,7 @@ export function SalesCheckout({
                   )}
                   {!nativeCredit && !standardCheckout ? (
                     <button disabled={busy} onClick={() => setSplit(!split)}>
-                      Split / credit ›
+                      Split payment or credit ›
                     </button>
                   ) : null}
                 </div>
@@ -779,7 +789,7 @@ export function SalesCheckout({
                     disabled={busy}
                     onClick={() => setSplit(!split)}
                   >
-                    Split / credit
+                    Split payment or credit
                   </button>
                 )}
                 {split ? (

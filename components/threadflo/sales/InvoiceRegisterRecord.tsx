@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -137,7 +138,7 @@ export function InvoiceRegisterRecord({
                   <dt>
                     {line.name}
                     {!line.serviceOnly &&
-                      " · " + quantity + " " + (line.unit || "pcs")}
+                      " · " + quantity + " " + (quantity === 1 && (line.unit || "pcs") === "pcs" ? "pc" : line.unit || "pcs")}
                   </dt>
                   <dd>{amount}</dd>
                 </div>
@@ -171,9 +172,17 @@ export function InvoiceRegisterRecord({
               </div>
             </dl>
             <small>
-              {h.tax_inclusive ? "GST included." : "GST as invoiced."} Original
-              invoice remains unchanged after returns and corrections.
+              {h.tax_inclusive ? "GST included." : "GST as invoiced."} Returns
+              and corrections do not change this invoice.
             </small>
+            <a
+              className="tf-inline-add-action"
+              href={`/print/sales-visit/${record.id}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open or print PDF ›
+            </a>
           </article>
           {shareMessage && <p role="status">{shareMessage}</p>}
         </div>
@@ -204,12 +213,12 @@ export function InvoiceRegisterRecord({
               ? ""
               : [line.pieceColour, line.pieceSize || line.size]
                   .filter(Boolean)
-                  .join(" / ") || String(line.variant || ""),
+                  .join(" / ") || variantLabel(line.variant),
             line.serviceOnly && accountReturn
               ? quantity + (quantity === 1 ? " service" : " services")
               : retailPaid || accountReturn
                 ? quantity + " × " + money(Number(line.rate))
-                : quantity + " " + (line.unit || "pcs"),
+                : quantity + " " + (quantity === 1 && (line.unit || "pcs") === "pcs" ? "pc" : line.unit || "pcs"),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -230,7 +239,7 @@ export function InvoiceRegisterRecord({
         <span>Invoice total</span><span>{money(record.total)}</span>
       </button>
       <Link className="tf-directory-row" href={"/sales/corrections?" + correctionQuery}>
-        <RecordIdentity name="Correct amount" detail="Linked adjustment · no stock movement" />
+        <RecordIdentity name="Correct amount" detail="Fix a price entered wrongly" />
         <span aria-hidden="true">›</span>
       </Link>
     </FullScreenTask>;
@@ -266,7 +275,7 @@ export function InvoiceRegisterRecord({
         <small className="invoice-register-status">
           {[status, invoiceDate(h.date)].filter(Boolean).join(" · ")}
         </small>
-        {accountReturn && <h2>Original items</h2>}
+        {accountReturn && <h2>Items</h2>}
         {items}
         {valueRow("Invoice total", record.total)}
         {(accountReturn
@@ -294,14 +303,14 @@ export function InvoiceRegisterRecord({
         {valueRow("Outstanding", balance)}
         {accountReturn && Number(record.returned) > 0 && (
           <>
-            <h2>Linked return</h2>
+            <h2>Return</h2>
             <IssuedReturnHistory
               record={record}
               accountReturn={accountReturn}
             />
             {record.lines && (
               <div className="tf-review-value">
-                <span>Remaining returnable</span>
+                <span>Can still be returned</span>
                 <span>
                   {record.lines
                     .filter((l) => !l.snapshot.serviceOnly)
@@ -331,7 +340,7 @@ export function InvoiceRegisterRecord({
           <RecordIdentity
             name="View invoice"
             detail={
-              accountReturn ? "Original issued document" : "Issued document"
+              "Open the invoice"
             }
           />
           <span aria-hidden="true">›</span>
@@ -342,8 +351,8 @@ export function InvoiceRegisterRecord({
               name="Return goods"
               detail={
                 accountReturn
-                  ? "Select eligible original pieces"
-                  : "Select original sold pieces"
+                  ? "Choose the pieces coming back"
+                  : "Choose the pieces coming back"
               }
             />
             <span aria-hidden="true">›</span>
@@ -356,7 +365,7 @@ export function InvoiceRegisterRecord({
           >
             <RecordIdentity
               name="Correct amount"
-              detail="Adjustment without stock movement"
+              detail="Fix a price entered wrongly"
             />
             <span aria-hidden="true">›</span>
           </Link>
@@ -432,7 +441,7 @@ export function InvoiceRegisterRecord({
       {items}
       {Number(h.discount_ch) > 0 &&
         valueRow("Bill discount", -Number(h.discount_ch))}
-      <h2>Linked payments</h2>
+      <h2>Payments</h2>
       {events.map((event) => {
         const document = event.document;
         const content = (
@@ -465,7 +474,7 @@ export function InvoiceRegisterRecord({
         );
       })}
       <button className="tf-directory-row" type="button" onClick={onInvoice}>
-        <RecordIdentity name="Sales invoice" detail="View issued document" />
+        <RecordIdentity name="Sales invoice" detail="Open the invoice" />
         <span aria-hidden="true">›</span>
       </button>
     </FullScreenTask>

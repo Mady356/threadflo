@@ -1,7 +1,13 @@
-.tf-app.tf-approved .purchase-document-share-sheet.tf-sheet.tf-sheet-compact {
-  width: min(350px, calc(100% - 32px)); padding: 20px; gap: 12px; border: 1px solid var(--tf-border); border-radius: 20px; background: var(--tf-card);
-}
 .purchase-document-share-sheet a { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tf-ink); font: 500 13px/18px var(--tf-font); }
 .purchase-document-share-sheet p { margin: 0; color: var(--tf-muted); font: 400 14px/20px var(--tf-font); }
-.tf-app.tf-approved .purchase-document-share-sheet.tf-sheet-compact .tf-sheet-head { min-height: 28px; height: auto; padding: 0; }
-.tf-app.tf-approved .purchase-document-share-sheet.tf-sheet-compact .tf-sheet-head h2 { font: 600 20px/28px var(--tf-font); }
+/* The facts at phone size, above the A4 page (2873:92712, 2873:92370). */
+.purchase-document-summary { flex: none; width: 100%; display: grid; gap: 4px; padding-bottom: 14px; }
+.purchase-document-summary > strong { font: 500 14px/20px var(--tf-font); overflow-wrap: anywhere; }
+.purchase-document-summary small { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.purchase-document-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.purchase-document-summary b { font: 600 16px/22px var(--tf-font); }
+.tf-app .purchase-document-summary a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -6px;
+  color: var(--tf-action-text); font: 500 13px/18px var(--tf-font); text-decoration: none;
+}
+.purchase-document-actions-error { padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 400 12px/17px var(--tf-font); }

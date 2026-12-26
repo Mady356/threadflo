@@ -15,7 +15,7 @@ Founders' own numbers only. Never a merchant's.
 
 Needs macOS and Node 22.13 or later.
 
-1. In HQ, open **WhatsApp** from Today and choose **Create connection key**. It is shown once.
+1. In HQ, open **WhatsApp** from Connections and choose **Create connection key**. It is shown once.
 2. In this folder:
 
    ```sh
@@ -41,7 +41,7 @@ You can always unlink from the phone: WhatsApp > Settings > Linked devices > **T
 ## Good to know
 
 - It reads while the Mac is awake and online. WhatsApp should deliver what was missed when it reconnects. **This has not been tested on a real number.**
-- HQ Today shows **WhatsApp has stopped updating** if WhatsApp refuses the link, or after a day without a connection.
+- HQ shows **WhatsApp has stopped updating** on Sales, under WhatsApp, if WhatsApp refuses the link, or after a day without a connection.
 - Someone chosen later is read from then on. To get their past messages, `npm run unlink`, create a new key in HQ and set up again.
 - **Updating from the first version:** groups and the full list need a fresh link, so do the same.
 - To stop reading someone, use HQ: it also deletes what was stored.

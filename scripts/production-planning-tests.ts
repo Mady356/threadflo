@@ -176,8 +176,8 @@ async function main(){
   await assert.rejects(commitEffect(overflow.effect,2,overflow.operation),/planned_output_already_received/);
   assert.equal(Number((await db.query<any>('select count(*) n from job_receive_records')).rows[0].n),beforeOverflow,'Shared plan bound fails before any stock or receipt is posted');
   assert.equal((await db.query<any>('select workspace_revision from production_jobs where id=$1',[another.job.id])).rows[0].workspace_revision,2);
-  await assert.rejects(prepareIncremental(another.job,9,2,1),/exceed material/);
-  await assert.rejects(prepareIncremental(another.job,1,0,0),/Material-only receipts require/);
+  await assert.rejects(prepareIncremental(another.job,9,2,1),/more than what is still with/);
+  await assert.rejects(prepareIncremental(another.job,1,0,0),/Add the finished items this material was used for/);
   const changed=structuredClone(overflow.effect);delete changed.job!.receiptWorkflowVersion;
   await assert.rejects(commitEffect(changed,2),/receipt_contract_immutable/);
   const batchFirst=await seedIncremental(),batchSecond=await seedIncremental(batchFirst.plan);

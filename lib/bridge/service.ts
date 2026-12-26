@@ -15,6 +15,7 @@ import type { ConnectorPlan, ErpMappings, ErpReturn, ErpVoucher } from "./erp/co
 import { capabilitiesFor, createConnector, ErpCapabilityError } from "./erp/registry";
 import { describeTemplate, LABEL_FIELDS, productLabelV1, fitLabelText, PRODUCT_LABEL_PAPERS, type ProductLabelPaper, labelIdentityFits, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
 import { nudgeLayout } from "./setup-check-model";
+import { seesBuyingPrices } from "@/lib/buying-prices";
 import { friendlyError } from "./messages";
 import {
   generateDeviceSecret,
@@ -1474,8 +1475,9 @@ export async function exportDiagnostics(ctx: BridgeContext) {
     devices: w.devices.map(({ secret_hash: _s, ...d }) => ({ ...d, online: isOnline(d) })),
     printers: w.printers,
     connections: w.connections.map(({ secret_ciphertext, ...c }) => ({ ...c, hasCredentials: !!secret_ciphertext })),
-    printJobs: printJobs.map(({ payload, ...j }) => ({ ...j, labelRows: payload.length })),
-    syncJobs: syncJobs.map(({ request, ...j }) => ({ ...j, transport: (request as { transport?: string }).transport ?? null })),
+    // Any of the staff can save this file: no printed papers in it, and what the accounts answered only for those who see buying prices.
+    printJobs: printJobs.map(({ payload, document_snapshot: _paper, ...j }) => ({ ...j, labelRows: payload.length })),
+    syncJobs: syncJobs.map(({ request, result, ...j }) => ({ ...j, ...(seesBuyingPrices(ctx.role) ? { result } : {}), transport: (request as { transport?: string }).transport ?? null })),
     connectorLogs: logs,
     events,
   };

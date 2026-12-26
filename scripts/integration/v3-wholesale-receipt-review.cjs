@@ -23,7 +23,7 @@ exports.verify = async function verify({
     exact: true,
   });
   await expect(review).toContainText("₹32,000");
-  await getButton(review, "Finalize invoice").click();
+  await getButton(review, "Issue invoice").click();
   const original = async () =>
     (
       await db.query(
