@@ -19,7 +19,7 @@ import { addPhoto, advance, ALLOWED, BUCKET, changeInstagram, connect, instagram
 import { ASKS_A_DAY, showExample, writeWords, type StyleWorld } from "../../lib/server/instagram-style";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, SHOP = id(1), OTHER = id(2), OWNER = id(3), ACCOUNT = "17841400000000001", SECOND = "17841400000000002", ANITA = "5550000000001", RAVI = "5550000000002";
-const who = { businessId: SHOP, userId: OWNER }, START = Date.parse("2026-12-26T06:00:00Z"), HOUR = 3_600_000, DAY = 24 * HOUR;
+const who = { businessId: SHOP, userId: OWNER }, START = Date.now(), HOUR = 3_600_000, DAY = 24 * HOUR;
 Object.assign(process.env, { THREADFLO_INSTAGRAM: `${SHOP},${OTHER}`, THREADFLO_INSTAGRAM_REPLY: "", INSTAGRAM_APP_ID: "1000", INSTAGRAM_APP_SECRET: "app-secret", INSTAGRAM_LOGIN_CONFIG_ID: "77", INSTAGRAM_REDIRECT_URI: "https://app.example/cb", INSTAGRAM_WEBHOOK_VERIFY_TOKEN: "verify-me", INSTAGRAM_TOKEN_ENCRYPTION_KEY: randomBytes(32).toString("base64"), THREADFLO_FFMPEG: "ffmpeg" });
 
 test("off for everyone unless a business is named, and answering needs a second yes", () => {
