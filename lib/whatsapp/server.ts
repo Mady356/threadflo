@@ -3,12 +3,15 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { EVIDENCE_BUCKET } from "@/lib/server/vision-storage";
 import { AuthError } from "@/lib/server/auth";
 import type { OperationalActor } from "@/lib/server/operational/authz";
+import { canAccessFunction } from "@/lib/function-access";
 import { look, NotPossible, plan, WEEK, type Action, type AskRow, type Change, type ItemRow, type Me, type Parts, type Rows, type State } from "./model";
 
 type Actor = Pick<OperationalActor, "businessId" | "userId" | "role">;
 const DB = () => createSupabaseAdminClient() as any;
 const meOf = (a: Actor): Me => ({ id: a.userId, admin: a.role === "owner" || a.role === "admin" });
 const got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error) throw new AuthError("WhatsApp could not be opened. Try again.", 503); return r.data as T; };
+/** The same roles the forms themselves ask for. */
+const canOf = (role: Actor["role"]): Parts => ({ purchase: canAccessFunction(role, "purchase_entry"), sales: canAccessFunction(role, "sales_entry"), production: canAccessFunction(role, "job_issue") });
 export const ALL_PARTS: Parts = { purchase: true, production: true, sales: true };
 const ITEM = "id,user_id,kind,status,person,role,phone,design_id,due_on,said_at,decided_at,data";
 /** What may be read about buyers a colleague talks to. No name, phone or words: they never leave the database. */
@@ -26,14 +29,17 @@ export async function loadRows(actor: Actor, now: number, db = DB()): Promise<Ro
   // "Nobody asked" has to mean ever, not this week.
   const silent = quiet.filter((d) => !asks.some((a) => a.design_id === d.id)).map((d) => d.id);
   if (silent.length) asks.push(...got<AskRow[]>(await shop("whatsapp_asks", FROM_STAFF).in("design_id", silent).lt("asked_at", since).limit(5000)));
-  return { linked: got<{ status: string } | null>(link)?.status === "linked", people: got<unknown[]>(linked).length, items, asks, designs: quiet, chats: got(chats), topics: got(topics), parts: got<Parts | null>(parts) ?? ALL_PARTS };
+  // An order keeps the id of the record it came from, so its own table says whether it was finished.
+  const approved = (kind: ItemRow["kind"]) => items.filter((i) => i.kind === kind && i.status === "approved" && (i.decided_at ?? "") >= since).map((i) => i.id), orders = approved("order"), jobs = approved("job"), found = async (table: string, ids: string[]) => (ids.length ? got<{ id: string }[]>(await shop(table, "id").in("id", ids)).map((r) => r.id) : []);
+  const made = (await Promise.all([found("sales_orders", orders), found("production_orders", jobs)])).flat();
+  return { can: canOf(actor.role), made, linked: got<{ status: string } | null>(link)?.status === "linked", people: got<unknown[]>(linked).length, items, asks, designs: quiet, chats: got(chats), topics: got(topics), parts: got<Parts | null>(parts) ?? ALL_PARTS };
 }
 
 /** Storage paths become addresses that check who is asking. */
 function withMedia(state: State): State {
   const url = (id: string, kind: string) => `/api/whatsapp/media/${id}?kind=${kind}`, item = <T extends State["approve"][number]>(i: T): T => ({ ...i, ...(i.photo ? { photo: url(i.id, "photo") } : {}), ...(i.voice ? { voice: { seconds: i.voice.seconds, ...(i.voice.file ? { file: url(i.id, "voice") } : {}) } } : {}) });
   const design = (d: State["designs"][number]) => ({ ...d, photo: d.photo ? url(d.id, "design") : null });
-  return { ...state, approve: state.approve.map(item), answer: state.answer.map(item), promised: state.promised.map(item), people: state.people.map((p) => ({ ...p, open: p.open.map(item), promised: p.promised.map(item), before: p.before.map(item) })), more: state.more.map(design), quiet: state.quiet.map(design), designs: state.designs.map(design) };
+  return { ...state, approve: state.approve.map(item), answer: state.answer.map(item), promised: state.promised.map(item), finish: state.finish.map(item), people: state.people.map((p) => ({ ...p, open: p.open.map(item), promised: p.promised.map(item), before: p.before.map(item) })), more: state.more.map(design), quiet: state.quiet.map(design), designs: state.designs.map(design) };
 }
 export const readState = async (actor: Actor, now = Date.now(), db = DB()) => withMedia(look(await loadRows(actor, now, db), meOf(actor), now));
 

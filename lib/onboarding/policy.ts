@@ -1,15 +1,7 @@
 import type { AppRole } from "@/lib/auth-types";
 
-export const INVITE_ROLES = ["admin", "purchase", "production", "sales"] as const;
+export const INVITE_ROLES = ["admin", "manager", "purchase", "production", "sales"] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
-
-export const BUSINESS_TYPES = ["manufacturer", "retailer", "wholesaler", "exporter"] as const;
-export type BusinessType = (typeof BUSINESS_TYPES)[number];
-
-export const ONBOARDING_LANGUAGES = [
-  { code: "en", label: "English (English)" },
-  { code: "hi", label: "हिन्दी (Hindi)" },
-] as const;
 
 export const OTP_COOLDOWN_MS = 30_000;
 export const OTP_HOURLY_LIMIT = 5;
@@ -17,10 +9,6 @@ export const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function isInviteRole(value: string): value is InviteRole {
   return (INVITE_ROLES as readonly string[]).includes(value);
-}
-
-export function isBusinessType(value: string): value is BusinessType {
-  return (BUSINESS_TYPES as readonly string[]).includes(value);
 }
 
 export function invitationExpiry(from = Date.now()) {
