@@ -36,8 +36,8 @@ const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-
 const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
 // "Show your shop on Google": Google opens these without a session. Each holds a long random part, checked by its route.
 const GOOGLE_SHOP_FILE = /^\/shop-feed\/[A-Za-z0-9_-]{43}\/(?:products|stock)\.xml$/, GOOGLE_SHOP_PHOTO = /^\/shop-photo\/[0-9a-f]{32}\/[0-9a-f]{8}\.jpg$/;
-// The online agent on shops' own Shopify pages: shoppers have no session. The route checks the store, the chat and the limits itself.
-const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile"];
+// The online agent and the box for sold out pieces, on shops' own Shopify pages: shoppers have no session. Each route checks the store and the limits itself.
+const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile", "/api/shop-ask"];
 // A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
 const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 

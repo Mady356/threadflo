@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError, owner } from "@/lib/integrations/providers/route-helpers";
-import { factRows, madeHere } from "@/lib/online-agent/asks";
+import { factNote, factRows, madeHere } from "@/lib/online-agent/asks";
 import { factsFor, giveUp, itemAsked, markMessaged, planFor, setSoldOut, soldOutState } from "@/lib/online-agent/asks-server";
 import { agentOn } from "@/lib/online-agent/release";
 import { NotRight } from "@/lib/online-agent/rules";
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   try {
     const business = await who(), ask = new URL(request.url).searchParams, item = ask.get("item"), variant = ask.get("facts");
     if (item !== null) return NextResponse.json({ result: await itemAsked(business, item) }, { headers });
-    if (variant !== null) { const facts = await factsFor(business, variant); return NextResponse.json({ rows: factRows(facts), make: madeHere(facts), entity: facts?.entity ?? null, shop: facts?.shop ?? null }, { headers }); }
+    if (variant !== null) { const facts = await factsFor(business, variant); return NextResponse.json({ rows: factRows(facts), note: factNote(facts), make: madeHere(facts), entity: facts?.entity ?? null, shop: facts?.shop ?? null }, { headers }); }
     return NextResponse.json(await soldOutState(business), { headers });
   } catch (e) { return failed(e); }
 }

@@ -9,25 +9,26 @@ create table public.sold_out_shops (
  shop text not null unique check (shop ~ '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$'),
  domains text[] not null check (cardinality(domains) between 1 and 20),
  live boolean not null default false,
+ used_at timestamptz, -- when a page of the store first used it, so the block is really there
  updated_at timestamptz not null default now()
 );
--- One size of one piece, by Shopify's own number for it. Its words, and whether it is on sale, are read from the shop's Shopify
--- connection. Nothing that a browser sent is ever shown to the owner as a name.
+-- One size of one piece, by Shopify's own number for it. A row is made only for a size that Shopify says this store has. Its words, and
+-- whether it is on sale, come from the shop's Shopify connection. Nothing that a browser sent is ever shown to the owner as a name.
 create table public.sold_out_pieces (
  business_id uuid not null references public.sold_out_shops(business_id) on delete cascade,
  variant_id text not null check (variant_id ~ '^[0-9]{1,20}$'),
- product_id text check (product_id ~ '^[0-9]{1,20}$'),
- handle text check (char_length(handle) <= 255), title text check (char_length(title) <= 200),
- choice text check (char_length(choice) <= 120), -- 'XL'. Blank when the piece comes one way only, like a cap
- by_size boolean not null default true,          -- the choice is a size or a colour, so "in XL" reads right. "in Custom" does not
- on_sale boolean, pieces integer,                -- what Shopify said when it was last read
- missing boolean not null default false,         -- Shopify does not know this number: deleted, or never real
- read_at timestamptz,
+ product_id text not null check (product_id ~ '^[0-9]{1,20}$'),
+ handle text not null check (char_length(handle) <= 255), title text not null check (char_length(title) <= 200),
+ choice text not null check (char_length(choice) <= 120), -- 'XL'. Blank when the piece comes one way only, like a cap
+ by_size boolean not null,                       -- the choice is a size or a colour, so "in XL" reads right. "in Custom" does not
+ on_sale boolean not null, pieces integer,       -- what Shopify said when it was last read
+ missing boolean not null default false,         -- Shopify no longer has this size
+ read_at timestamptz not null default now(),
  stopped boolean not null default false,         -- the owner is not making it again: shoppers are no longer asked
  whole boolean not null default false,           -- and not in any other size either
- first_at timestamptz not null default now(),
  primary key (business_id, variant_id)
 );
+create index sold_out_pieces_product on public.sold_out_pieces(business_id, product_id);
 create table public.sold_out_taps (
  business_id uuid not null, variant_id text not null, day date not null,
  taps integer not null default 0 check (taps >= 0),   -- a shopper picked this size
@@ -39,19 +40,22 @@ create table public.sold_out_asks (
  id uuid primary key default gen_random_uuid(),
  business_id uuid not null, variant_id text not null,
  phone text not null check (phone ~ '^[1-9][0-9]{9,14}$'),
- key_hash text not null unique check (key_hash ~ '^[0-9a-f]{64}$'), -- the shopper's browser holds the key, so she can take her number back
+ -- Each browser she asked from holds its own key. Any one of them takes the number back.
+ key_hashes text[] not null check (cardinality(key_hashes) between 1 and 50),
  asked_at timestamptz not null default now(), messaged_at timestamptz,
  unique (business_id, variant_id, phone),
  foreign key (business_id, variant_id) references public.sold_out_pieces(business_id, variant_id) on delete cascade
 );
 create index sold_out_asks_oldest on public.sold_out_asks(business_id, asked_at);
 create index sold_out_asks_phone on public.sold_out_asks(business_id, phone);
+create index sold_out_asks_keys on public.sold_out_asks using gin (key_hashes);
 -- What each day used, so one visitor or one bad day cannot fill the shop's list.
 create table public.sold_out_days (
  business_id uuid not null references public.sold_out_shops(business_id) on delete cascade,
  day date not null,
  who text not null, -- '' is the whole shop. Otherwise one visitor, as a hash with a salt that is thrown away with the day
  salt text, taps integer not null default 0, asks integer not null default 0,
+ looks integer not null default 0, -- sizes met for the first time, which Shopify was asked about
  primary key (business_id, day, who)
 );
 do $$ declare t text; begin
@@ -62,26 +66,33 @@ do $$ declare t text; begin
  end loop;
 end $$;
 
--- Counts one step against today's limits. Null means go on; otherwise why not.
-create function public.sold_out_count(p_business uuid, p_day date, p_ip text, p_asking boolean, p_most jsonb) returns text
+-- Counts one step against today's limits: a tap, an ask, or a look at Shopify. Null means go on; otherwise why not.
+create function public.sold_out_count(p_business uuid, p_day date, p_ip text, p_what text, p_most jsonb) returns text
 language plpgsql security invoker set search_path = '' as $$
-declare today public.sold_out_days; visitor public.sold_out_days; n integer := p_asking::integer;
+declare today public.sold_out_days; visitor public.sold_out_days; tap integer := (p_what = 'tap')::integer; ask integer := (p_what = 'ask')::integer; look integer := (p_what = 'look')::integer;
 begin
  insert into public.sold_out_days(business_id, day, who, salt) values (p_business, p_day, '', gen_random_uuid()::text) on conflict do nothing;
  select * into today from public.sold_out_days where business_id = p_business and day = p_day and who = '' for update;
- if (p_asking and today.asks >= (p_most->>'dayAsks')::integer) or (not p_asking and today.taps >= (p_most->>'dayTaps')::integer) then return 'resting'; end if;
- insert into public.sold_out_days as d (business_id, day, who, asks, taps)
-  values (p_business, p_day, encode(sha256(convert_to(today.salt || p_ip, 'UTF8')), 'hex'), n, 1 - n)
-  on conflict (business_id, day, who) do update set asks = d.asks + excluded.asks, taps = d.taps + excluded.taps returning * into visitor;
- if visitor.asks > (p_most->>'visitorAsks')::integer or visitor.taps > (p_most->>'visitorTaps')::integer then return 'slow'; end if;
- update public.sold_out_days set asks = asks + n, taps = taps + 1 - n where business_id = p_business and day = p_day and who = '';
+ -- Each kind has its own limit: a visitor who tapped too often can still ask.
+ if (case p_what when 'tap' then today.taps >= (p_most->>'dayTaps')::integer when 'ask' then today.asks >= (p_most->>'dayAsks')::integer else today.looks >= (p_most->>'dayLooks')::integer end) then return 'resting'; end if;
+ insert into public.sold_out_days as d (business_id, day, who, taps, asks, looks)
+  values (p_business, p_day, encode(sha256(convert_to(today.salt || p_ip, 'UTF8')), 'hex'), tap, ask, look)
+  on conflict (business_id, day, who) do update set taps = d.taps + tap, asks = d.asks + ask, looks = d.looks + look returning * into visitor;
+ if (case p_what when 'tap' then visitor.taps > (p_most->>'visitorTaps')::integer when 'ask' then visitor.asks > (p_most->>'visitorAsks')::integer else visitor.looks > (p_most->>'visitorLooks')::integer end) then return 'slow'; end if;
+ update public.sold_out_days set taps = taps + tap, asks = asks + ask, looks = looks + look where business_id = p_business and day = p_day and who = '';
  return null;
 end $$;
 
+-- Every step of a shopper first holds the shop's row a little (key share), and the steps below hold it alone. So nothing a shopper
+-- does can land in the middle of a clean-up, a piece being given up, or a store being disconnected, and none waits on another in a ring.
+create function public.sold_out_alone(p_business uuid) returns void
+language sql security invoker set search_path = '' as $$ select 1 from public.sold_out_shops where business_id = p_business for update $$;
 -- A shopper's number goes 60 days after she gave it, and so do the counts. Yesterday's visitor hashes go at once with the salt they
 -- were made with, so they can never be turned back into an address. A size nobody has asked about or tapped since is forgotten.
 create function public.sold_out_clean(p_business uuid, p_day date) returns void
-language sql security invoker set search_path = '' as $$
+language plpgsql security invoker set search_path = '' as $$
+begin
+ perform public.sold_out_alone(p_business);
  delete from public.sold_out_days where business_id = p_business and ((who <> '' and day < p_day) or day < p_day - 60);
  update public.sold_out_days set salt = null where business_id = p_business and who = '' and day < p_day and salt is not null;
  delete from public.sold_out_asks where business_id = p_business and asked_at < now() - interval '60 days';
@@ -89,20 +100,16 @@ language sql security invoker set search_path = '' as $$
  delete from public.sold_out_pieces p where p.business_id = p_business and not p.stopped
   and not exists (select 1 from public.sold_out_asks a where a.business_id = p.business_id and a.variant_id = p.variant_id)
   and not exists (select 1 from public.sold_out_taps t where t.business_id = p.business_id and t.variant_id = p.variant_id);
-$$;
--- The store is no longer connected: it is off, and every number, count and name is deleted now.
+end $$;
+-- The store is no longer connected: every number, count and name is deleted now, and the store is free for whoever connects it next.
 create function public.sold_out_stop(p_business uuid) returns void
-language sql security invoker set search_path = '' as $$
- update public.sold_out_shops set live = false, updated_at = now() where business_id = p_business;
- delete from public.sold_out_pieces where business_id = p_business;
- delete from public.sold_out_days where business_id = p_business;
-$$;
+language sql security invoker set search_path = '' as $$ delete from public.sold_out_shops where business_id = p_business $$;
 -- Once a day, for every shop that ever switched it on, whether or not it still does.
 create function public.sold_out_daily(p_day date) returns void
 language plpgsql security invoker set search_path = '' as $$
 declare s record;
 begin
- for s in select o.business_id, exists (select 1 from public.provider_connections c where c.business_id = o.business_id and c.provider = 'shopify' and c.account_id = o.shop) connected from public.sold_out_shops o loop
+ for s in select o.business_id, exists (select 1 from public.provider_connections c where c.business_id = o.business_id and c.provider = 'shopify' and c.account_id = o.shop) connected from public.sold_out_shops o order by o.business_id loop
   if s.connected then perform public.sold_out_clean(s.business_id, p_day); else perform public.sold_out_stop(s.business_id); end if;
  end loop;
 end $$;
@@ -110,37 +117,30 @@ end $$;
 -- The shop this may be asked at: named for this server, switched on by its owner, asked from the store's own address, and still
 -- connected, so disconnecting Shopify ends it at once.
 create function public.sold_out_here(p_on uuid[], p_shop text, p_host text) returns setof public.sold_out_shops
-language sql stable security invoker set search_path = '' as $$
+language sql security invoker set search_path = '' as $$
  select s.* from public.sold_out_shops s join public.provider_connections c on c.business_id = s.business_id and c.provider = 'shopify' and c.account_id = s.shop
-  where s.shop = p_shop and s.live and s.business_id = any(p_on) and p_host = any(s.domains);
+  where s.shop = p_shop and s.live and s.business_id = any(p_on) and p_host = any(s.domains) for key share of s;
 $$;
 -- What the store's own pages need before anyone asks: that it is on, and the sizes and whole pieces it is not making again.
 create function public.sold_out_card(p_on uuid[], p_shop text) returns jsonb
 language sql stable security invoker set search_path = '' as $$
  select jsonb_build_object('stopped', coalesce((select jsonb_agg(p.variant_id order by p.variant_id) from public.sold_out_pieces p where p.business_id = s.business_id and p.stopped), '[]'::jsonb),
-   'whole', coalesce((select jsonb_agg(distinct p.product_id) from public.sold_out_pieces p where p.business_id = s.business_id and p.whole and p.product_id is not null), '[]'::jsonb))
+   'whole', coalesce((select jsonb_agg(distinct p.product_id) from public.sold_out_pieces p where p.business_id = s.business_id and p.whole), '[]'::jsonb))
   from public.sold_out_shops s join public.provider_connections c on c.business_id = s.business_id and c.provider = 'shopify' and c.account_id = s.shop
   where s.shop = p_shop and s.live and s.business_id = any(p_on);
 $$;
--- Makes room for a size the first time it is met. A flood of invented numbers stops at the limit.
-create function public.sold_out_piece(p_business uuid, p_variant text, p_most jsonb) returns boolean
-language plpgsql security invoker set search_path = '' as $$
-begin
- if exists (select 1 from public.sold_out_pieces where business_id = p_business and variant_id = p_variant) then return true; end if;
- if (select count(*) from public.sold_out_pieces where business_id = p_business) >= (p_most->>'pieces')::integer then return false; end if;
- insert into public.sold_out_pieces(business_id, variant_id) values (p_business, p_variant) on conflict do nothing;
- return true;
-end $$;
 -- One sold out size was picked, or its page was opened. A number goes up, and that is all that is written.
+-- A size met for the first time answers 'new' and the business: the server asks the shop's Shopify whether there is such a size, puts it
+-- down with sold_out_add, and comes back. So a made-up number never gets a row, and cannot crowd out a real one.
 create function public.sold_out_tap(p_on uuid[], p_shop text, p_host text, p_variant text, p_open boolean, p_ip text, p_day date, p_most jsonb) returns text
 language plpgsql security invoker set search_path = '' as $$
 declare s public.sold_out_shops; no text;
 begin
  select * into s from public.sold_out_here(p_on, p_shop, p_host);
  if not found then return 'off'; end if;
- no := public.sold_out_count(s.business_id, p_day, p_ip, false, p_most);
+ if not exists (select 1 from public.sold_out_pieces where business_id = s.business_id and variant_id = p_variant) then return coalesce(public.sold_out_count(s.business_id, p_day, p_ip, 'look', p_most), 'new ' || s.business_id); end if;
+ no := public.sold_out_count(s.business_id, p_day, p_ip, 'tap', p_most);
  if no is not null then return no; end if;
- if not public.sold_out_piece(s.business_id, p_variant, p_most) then return 'resting'; end if;
  insert into public.sold_out_taps as t (business_id, variant_id, day, taps, opens) values (s.business_id, p_variant, p_day, (not p_open)::integer, p_open::integer)
   on conflict (business_id, variant_id, day) do update set taps = t.taps + excluded.taps, opens = t.opens + excluded.opens;
  return null;
@@ -148,38 +148,51 @@ end $$;
 -- A shopper left her number for one size. Asking twice keeps her place; asking again after she was messaged puts her back in line.
 create function public.sold_out_ask(p_on uuid[], p_shop text, p_host text, p_variant text, p_phone text, p_key_hash text, p_ip text, p_day date, p_most jsonb) returns text
 language plpgsql security invoker set search_path = '' as $$
-declare s public.sold_out_shops; no text;
+declare s public.sold_out_shops; no text; given_up boolean;
 begin
  select * into s from public.sold_out_here(p_on, p_shop, p_host);
  if not found then return 'off'; end if;
- no := public.sold_out_count(s.business_id, p_day, p_ip, true, p_most);
+ select stopped into given_up from public.sold_out_pieces where business_id = s.business_id and variant_id = p_variant;
+ if not found then return coalesce(public.sold_out_count(s.business_id, p_day, p_ip, 'look', p_most), 'new ' || s.business_id); end if;
+ no := public.sold_out_count(s.business_id, p_day, p_ip, 'ask', p_most);
  if no is not null then return no; end if;
- if not public.sold_out_piece(s.business_id, p_variant, p_most) then return 'resting'; end if;
- if (select stopped from public.sold_out_pieces where business_id = s.business_id and variant_id = p_variant) then return 'stopped'; end if;
- if (select count(*) from public.sold_out_asks where business_id = s.business_id and phone = p_phone and variant_id <> p_variant) >= (p_most->>'phoneAsks')::integer then return 'slow'; end if;
- insert into public.sold_out_asks as a (business_id, variant_id, phone, key_hash) values (s.business_id, p_variant, p_phone, p_key_hash)
-  on conflict (business_id, variant_id, phone) do update set key_hash = excluded.key_hash, asked_at = case when a.messaged_at is null then a.asked_at else excluded.asked_at end, messaged_at = null;
+ if given_up then return 'stopped'; end if;
+ if (select count(*) from public.sold_out_asks where business_id = s.business_id and phone = p_phone and variant_id <> p_variant) >= (p_most->>'phoneAsks')::integer
+  or exists (select 1 from public.sold_out_asks where business_id = s.business_id and phone = p_phone and variant_id = p_variant and cardinality(key_hashes) >= 50) then return 'slow'; end if;
+ insert into public.sold_out_asks as a (business_id, variant_id, phone, key_hashes) values (s.business_id, p_variant, p_phone, array[p_key_hash])
+  on conflict (business_id, variant_id, phone) do update set key_hashes = a.key_hashes || excluded.key_hashes, asked_at = case when a.messaged_at is null then a.asked_at else excluded.asked_at end, messaged_at = null;
  return null;
 end $$;
--- She takes her number back. This works whether or not the shop still has it switched on.
-create function public.sold_out_take_back(p_key_hash text) returns boolean
+-- She takes her number back, from any browser she asked in. This works whether or not the shop still has it switched on.
+create function public.sold_out_take_back(p_key_hash text) returns void
+language sql security invoker set search_path = '' as $$ delete from public.sold_out_asks where key_hashes @> array[p_key_hash] $$;
+-- A size that Shopify says this store has, with Shopify's own words for it.
+create function public.sold_out_add(p_business uuid, p_size jsonb) returns void
 language sql security invoker set search_path = '' as $$
- with gone as (delete from public.sold_out_asks where key_hash = p_key_hash returning 1) select exists (select 1 from gone);
+ insert into public.sold_out_pieces(business_id, variant_id, product_id, handle, title, choice, by_size, on_sale, pieces, stopped, whole)
+  select p_business, p_size->>'variant', p_size->>'product', p_size->>'handle', p_size->>'title', p_size->>'choice', (p_size->>'bySize')::boolean, (p_size->>'onSale')::boolean, (p_size->>'pieces')::integer, w.gone, w.gone
+  from (select exists (select 1 from public.sold_out_pieces where business_id = p_business and product_id = p_size->>'product' and whole) as gone) w on conflict do nothing;
+ update public.sold_out_shops set used_at = now() where business_id = p_business and used_at is null;
 $$;
 
--- The owner messages somebody, or says a piece is not being made again. Then its numbers go at once and shoppers are not asked.
+-- The owner messages somebody because it is on the store again. Writing to her before that keeps her place, so she is still told.
 create function public.sold_out_messaged(p_business uuid, p_id uuid) returns void
 language sql security invoker set search_path = '' as $$
- update public.sold_out_asks set messaged_at = now() where business_id = p_business and id = p_id and messaged_at is null;
+ update public.sold_out_asks a set messaged_at = now() where a.business_id = p_business and a.id = p_id and a.messaged_at is null
+  and exists (select 1 from public.sold_out_pieces p where p.business_id = a.business_id and p.variant_id = a.variant_id and p.on_sale);
 $$;
+-- The owner is not making a piece again, in one size or in any. Its numbers go at once and shoppers are no longer asked.
 create function public.sold_out_give_up(p_business uuid, p_variant text, p_stopped boolean, p_whole boolean) returns void
-language sql security invoker set search_path = '' as $$
- with these as (select p.variant_id from public.sold_out_pieces p where p.business_id = p_business and (p.variant_id = p_variant
-  or (p_whole and p.product_id = (select product_id from public.sold_out_pieces where business_id = p_business and variant_id = p_variant)))),
- gone as (delete from public.sold_out_asks a using these t where p_stopped and a.business_id = p_business and a.variant_id = t.variant_id)
- update public.sold_out_pieces p set stopped = p_stopped, whole = p_stopped and p_whole from these t where p.business_id = p_business and p.variant_id = t.variant_id;
-$$;
--- Puts down what Shopify said about the sizes it was asked for. One it did not know is marked, and never shown.
+language plpgsql security invoker set search_path = '' as $$
+declare these text[];
+begin
+ perform public.sold_out_alone(p_business);
+ select array_agg(p.variant_id) into these from public.sold_out_pieces p where p.business_id = p_business and (p.variant_id = p_variant
+  or (p_whole and p.product_id = (select product_id from public.sold_out_pieces where business_id = p_business and variant_id = p_variant)));
+ update public.sold_out_pieces set stopped = p_stopped, whole = p_stopped and p_whole where business_id = p_business and variant_id = any(these);
+ if p_stopped then delete from public.sold_out_asks where business_id = p_business and variant_id = any(these); end if;
+end $$;
+-- Puts down what Shopify said about the sizes it was asked for. One it no longer has keeps its name and is marked.
 create function public.sold_out_read(p_business uuid, p_asked text[], p_found jsonb) returns void
 language sql security invoker set search_path = '' as $$
  update public.sold_out_pieces p set read_at = now(), missing = f.value is null, product_id = coalesce(f.value->>'product', p.product_id), handle = coalesce(f.value->>'handle', p.handle), title = coalesce(f.value->>'title', p.title),
@@ -203,28 +216,33 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 -- What Threadflo already knows about the item a size is matched to, so the owner can decide: what is planned, what is with a
 -- karigar, and how the last batch came in. Read only. A shop that makes nothing, or buys nothing, gets a blank for that part.
+-- An order line may be typed by hand and name no item. Nobody can say whose pieces those are, so they are counted apart ('unsaid').
 create function public.sold_out_facts(p_business uuid, p_group uuid, p_product uuid) returns jsonb
 language plpgsql stable security invoker set search_path = '' as $$
-declare entity uuid; planned numeric; making numeric; made jsonb; bought jsonb;
+declare entity uuid; planned numeric; making numeric; unsaid integer; made jsonb; bought jsonb;
 begin
  select current_entity_id into entity from public.products where id = p_product and business_group_id = p_group;
  if entity is null then return null; end if;
- with plans as ( -- what is still to come of this item on the 26 newest production orders that have it
-  select o.document->>'id' as plan, d.value->>'id' as item, (i.value->>'remaining')::numeric as still
-   from public.production_order_progress_page(p_business, p_group, entity, null, p_product::text, 'active', 0) o
-   cross join lateral jsonb_array_elements(o.document->'items') d join lateral jsonb_array_elements(o.progress->'items') i on i.value->>'itemId' = d.value->>'id'
-   where d.value->>'productId' = p_product::text
- ), jobs as (
-  select j.workspace as w, coalesce(j.workspace->'orderGroups', '[]'::jsonb) as plans from public.production_jobs j where j.business_group_id = p_group and j.workspace->>'status' = 'active'
- ), handed as ( -- a line of an order is with a karigar when a job that is out has material for that very line. Older jobs name only the order
-  select p.still, exists (select 1 from jobs j cross join lateral jsonb_array_elements(j.plans) g where g.value->>'orderId' = p.plan
-   and (j.w->>'receiptWorkflowVersion' is distinct from '2' or exists (select 1 from jsonb_array_elements(j.w->'inputs') m where m.value->>'orderGroupId' = g.value->>'id' and m.value->>'orderItemId' = p.item))) as is_out from plans p
- ), direct as ( -- jobs handed over without an order for it
-  select greatest((l.value->>'quantity')::numeric - coalesce((l.value->>'returned')::numeric, 0) - coalesce((l.value->>'lost')::numeric, 0), 0) as still
-   from jobs j cross join lateral jsonb_array_elements(coalesce(j.w->'outputs', '[]'::jsonb)) l
-   where l.value->>'productId' = p_product::text and not exists (select 1 from jsonb_array_elements(j.plans) g join plans p on p.plan = g.value->>'orderId')
+ with jobs as materialized (
+  select j.workspace as w, coalesce(j.workspace->'orderGroups', '[]'::jsonb) as plans, j.workspace->>'status' = 'active' as is_out from public.production_jobs j where j.business_group_id = p_group and j.workspace->>'status' in ('active', 'completed')
+ ), back as ( -- what has come back for each line of an order, counted as production_order_progress_page counts it
+  select g.value->>'orderId' as plan, r.value->>'orderItemId' as item, sum((r.value->>'returned')::numeric) as pieces
+   from jobs j cross join lateral jsonb_array_elements(j.plans) g cross join lateral jsonb_array_elements(coalesce(j.w->'outputs', '[]'::jsonb)) r
+   where r.value->>'orderGroupId' = g.value->>'id' and r.value->>'orderItemId' is not null and r.value->>'allocationStatus' is distinct from 'unresolved' group by 1, 2
+ ), lines as ( -- what is still to come, on every open order in every branch
+  select o.id::text as plan, d.value->>'id' as item, d.value->>'productId' as product, greatest((d.value->>'quantity')::numeric - coalesce(b.pieces, 0), 0) as still
+   from public.production_orders o cross join lateral jsonb_array_elements(o.document->'items') d left join back b on b.plan = o.id::text and b.item = d.value->>'id'
+   where o.business_id = p_business and o.business_group_id = p_group and o.document->>'status' is distinct from 'closed'
+ ), ours as ( -- a line is with a karigar when a job that is out has material for that very line. Older jobs name only the order
+  select l.plan, l.still, exists (select 1 from jobs j cross join lateral jsonb_array_elements(j.plans) g where j.is_out and g.value->>'orderId' = l.plan
+   and (j.w->>'receiptWorkflowVersion' is distinct from '2' or exists (select 1 from jsonb_array_elements(j.w->'inputs') m where m.value->>'orderGroupId' = g.value->>'id' and m.value->>'orderItemId' = l.item))) as is_out
+   from lines l where l.product = p_product::text
+ ), direct as ( -- jobs handed over without an order that names it
+  select greatest((r.value->>'quantity')::numeric - coalesce((r.value->>'returned')::numeric, 0) - coalesce((r.value->>'lost')::numeric, 0), 0) as still
+   from jobs j cross join lateral jsonb_array_elements(coalesce(j.w->'outputs', '[]'::jsonb)) r
+   where j.is_out and r.value->>'productId' = p_product::text and not exists (select 1 from jsonb_array_elements(j.plans) g join ours o on o.plan = g.value->>'orderId')
  )
- select coalesce((select sum(still) from handed where not is_out), 0), coalesce((select sum(still) from handed where is_out), 0) + coalesce((select sum(still) from direct), 0) into planned, making;
+ select coalesce((select sum(still) from ours where not is_out), 0), coalesce((select sum(still) from ours where is_out), 0) + coalesce((select sum(still) from direct), 0), (select count(*) from lines where coalesce(product, '') = '' and still > 0) into planned, making, unsaid;
  -- A piece that only went out and came back, for a repair or one more step, was not made then.
  select jsonb_build_object('pieces', b.pieces, 'began', b.began, 'done', b.done) into made from (
   select sum((l.value->>'returned')::numeric) pieces, coalesce(nullif(j.workspace->>'issueDate', ''), j.workspace->>'createdAt') began, coalesce(j.workspace->>'completedAt', j.workspace->>'finalizedAt') done
@@ -234,7 +252,7 @@ begin
  select jsonb_build_object('pieces', b.pieces, 'day', b.invoice_date, 'supplier', b.name) into bought from (
   select sum(l.quantity) pieces, e.invoice_date, x.name from public.purchase_line_items l join public.purchase_entries e on e.id = l.purchase_entry_id left join public.external_parties x on x.id = e.supplier_id
    where l.product_id = p_product and e.business_group_id = p_group and e.status = 'confirmed' group by e.id, e.invoice_date, x.name order by e.invoice_date desc nulls last limit 1) b;
- return jsonb_build_object('entity', entity, 'planned', planned, 'making', making, 'made', made, 'bought', bought);
+ return jsonb_build_object('entity', entity, 'planned', planned, 'making', making, 'unsaid', unsaid, 'made', made, 'bought', bought);
 end $$;
 do $$ declare f regprocedure; begin
  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'sold\_out\_%' loop
