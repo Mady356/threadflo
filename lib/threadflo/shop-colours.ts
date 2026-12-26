@@ -61,6 +61,7 @@ const BASIC = ["White", "Gold", "Yellow", "Orange", "Brown", "Red", "Pink", "Pur
 const ENOUGH = 25, MORE = 12, MANY = placeOf("Multicolour");
 /**
  * The shop's own colour words, as it spells them, from what its items already say: the plain colours and up to twelve more it uses most.
+ * Always one of the names in the table above, so nothing staff typed freely is ever sent to the reader.
  * Null until 25 items have a colour the app knows; the reader's own list is used until then.
  * On 230 photos of one shop (26 Dec 2026) the shop's exact word was in front of staff on 55% with our list, on 68% and 74% with words from
  * 25 of its other items, and on 79% with words from 434. Ten items were too few to help, and adding words to our own list did not help.
@@ -69,7 +70,7 @@ export function shopWords(saved: Iterable<SavedColour>): string[] | null {
   const uses = new Map<number, Map<string, number>>(), counted = new Set<string>();
   for (const { item, colour } of saved) {
     const place = placeOf(colour ?? ""), once = `${item} ${place}`; if (place < 0 || counted.has(once)) continue;
-    const word = colour!.trim().replace(/\s+/g, " ").toLowerCase(), spellings = uses.get(place) ?? new Map<string, number>();
+    const word = tidy(colour!), spellings = uses.get(place) ?? new Map<string, number>();
     counted.add(once); uses.set(place, spellings.set(word, (spellings.get(word) ?? 0) + 1));
   }
   if (counted.size < ENOUGH) return null;

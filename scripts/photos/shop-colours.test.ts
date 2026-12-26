@@ -25,7 +25,7 @@ test("a shop's words are used only once 25 items have a colour the app knows, an
 });
 
 test("the list is the shop's own words in its own spelling, with the plain colours always there", () => {
-  const words = shopWords(items(...times(9, "RANI"), ...times(2, "Rani pink"), ...times(8, "golden"), "Gold", ...times(4, " off  White "), ...times(3, "Wine"), "Multi"))!;
+  const words = shopWords(items(...times(5, "RANI"), ...times(4, "Rani #2 (new stock)"), ...times(4, "rani-2"), ...times(2, "Rani pink"), ...times(8, "golden"), "Gold", ...times(4, " off  White "), "off-white", ...times(3, "Wine"), "Multi"))!;
   assert.deepEqual(words, ["White", "Off white", "Golden", "Yellow", "Orange", "Brown", "Wine", "Red", "Rani", "Pink", "Purple", "Blue", "Green", "Black", "Grey"]);
   for (const unused of ["Teal", "Beige", "Mustard", "Copper", "Silver", "Multicolour"]) assert.ok(!words.includes(unused), unused);
   assert.deepEqual(shopWords(items(...times(30, "Red"))), PLAIN);
