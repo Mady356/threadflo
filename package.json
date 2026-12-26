@@ -117,6 +117,7 @@
     "bills:score": "node --import tsx scripts/bills/score.ts score",
     "whatsapp:sample": "node scripts/whatsapp/sample-page.mjs",
     "test:whatsapp-part": "node --import tsx --test scripts/whatsapp/whatsapp.test.ts",
+    "test:vyapar-import": "node --import tsx --test scripts/vyapar/vyapar.test.ts",
     "online-agent:sample": "node scripts/online-agent/sample-page.mjs",
     "online-agent:score": "node --import tsx scripts/online-agent/score.ts",
     "test:online-agent": "node --import tsx --test scripts/online-agent/agent.test.ts scripts/online-agent/replies.test.ts scripts/online-agent/server.test.ts scripts/online-agent/route.test.ts",

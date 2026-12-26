@@ -456,6 +456,7 @@
   "app/more/customers/legacy/page.tsx",
   "app/more/customers/page.tsx",
   "app/more/import-export/page.tsx",
+  "app/more/import-export/vyapar/page.tsx",
   "app/more/integrations/[id]/page.tsx",
   "app/more/integrations/accounting/[visitId]/page.tsx",
   "app/more/integrations/delhivery/page.tsx",
