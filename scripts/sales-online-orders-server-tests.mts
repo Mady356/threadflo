@@ -16,7 +16,8 @@ const start = (): Record<string, any[]> => ({
   channel_variant_mappings: [{ ...at, external_variant_id: "v1", decision: "confirmed", product_id: item, decided_fingerprint: "a" }, { ...at, external_variant_id: "v2", decision: "confirmed", product_id: other, decided_fingerprint: "old" },
     { ...at, external_variant_id: "v3", decision: "rejected", product_id: null, decided_fingerprint: "c" }, { ...at, external_variant_id: "v4", decision: "confirmed", product_id: other, decided_fingerprint: "d" }],
   channel_variant_observations: [{ ...at, external_variant_id: "v1", fingerprint: "a", deleted_at: null }, { ...at, external_variant_id: "v2", fingerprint: "new", deleted_at: null }, { ...at, external_variant_id: "v4", fingerprint: "d", deleted_at: "2026-12-01T00:00:00Z" }],
-  inventory_locations: [{ id: "here", company_entity_id: entity }, { id: "back", company_entity_id: entity }, { id: "away", company_entity_id: uuid(4) }],
+  inventory_locations: [{ id: "here", company_entity_id: entity, location_type: "store" }, { id: "back", company_entity_id: entity, location_type: null }, { id: "away", company_entity_id: uuid(4), location_type: "store" },
+    { id: "karigar", company_entity_id: entity, location_type: "external_party" }, { id: "moving", company_entity_id: entity, location_type: "transit" }],
   inventory_units: [], item_colour_code_aliases: [], purchase_item_code_map: [], products: [{ id: item, business_group_id: group, sku: "TF-7" }],
 });
 let tables = start(), calls: { path: string; body: any }[] = [], broken = "";
@@ -27,7 +28,7 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
   calls.push({ path: url.pathname + decodeURIComponent(url.search), body });
   if (name === broken) return json({ message: "down" }, 500);
   if (name === "channel_orders_page") return json({ total: 3, orders: [tables.channel_orders[0]] });
-  if (name === "sales_catalogue_stock_summary") return json([unit("here", 5), unit("back", 3), unit("away", 40), unit("here", 9, { status: "reserved" }), unit("here", 9, { metadata: { reservation: "x" } }), unit("here", 9, { metadata: { condition: "Damaged" } })].filter(u => body.p_products.includes(u.product_id)));
+  if (name === "sales_catalogue_stock_summary") return json([unit("here", 5), unit("back", 3), unit("away", 40), unit("karigar", 7), unit("moving", 2), unit("here", 9, { status: "reserved" }), unit("here", 9, { metadata: { reservation: "x" } }), unit("here", 9, { metadata: { condition: "Damaged" } })].filter(u => body.p_products.includes(u.product_id)));
   assert.equal(init.method ?? "GET", "GET", name + " is only read");
   let rows = tables[name]; assert.ok(rows, "unexpected table " + name);
   for (const [key, value] of url.searchParams) {

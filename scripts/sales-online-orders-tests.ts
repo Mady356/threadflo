@@ -29,7 +29,9 @@ test("stock counts every piece the order needs, and only what is left to send", 
   assert.equal(shortLines(show({ lines: [line({ quantity: 9, toSend: 1 })] })).length, 0, "eight were sent already");
   assert.equal(lineDetail(show({ lines: [line({ quantity: 9, toSend: 1 })] }).lines[0]), "9 pcs · 8 sent · 8 in stock");
   assert.equal(show({ lines: [line(), line({ id: "gone", quantity: 0, toSend: 0 })] }).lines.length, 1, "a line removed in Shopify");
-  assert.equal(onlineOrder(row(), both, new Map()).lines[0].inStock, 0, "matched with nothing here is out of stock, not unknown");
+  assert.equal(lineDetail(show({ lines: [line({ variant: "v2" })] }).lines[0]), "1 pc · Out of stock");
+  const uncounted = onlineOrder(row({ lines: [line()] }), both, new Map());
+  assert.deepEqual([lineDetail(uncounted.lines[0]), shortLines(uncounted).length, orderNote(uncounted)], ["1 pc · No stock recorded", 0, "Cash on delivery"], "no piece of it was ever recorded: that is not out of stock");
   assert.equal(onlineOrder(row({ lines: [line({ variant: null })] }), both, stock).lines[0].item, null);
 });
 
@@ -51,7 +53,7 @@ test("times are India's, and old or partial orders say so", () => {
   assert.equal(dayTime("2026-12-23T18:29:00Z", now), "Yesterday, 11:59 pm"); assert.equal(dayTime("2026-12-23T18:31:00Z", now), "Today, 12:01 am");
   assert.equal(dayTime("2026-12-20T08:45:00Z", now, false), "20 Dec"); assert.equal(dayTime("2025-12-20T08:45:00Z", now, false), "20 Dec 2025");
   assert.equal(updatedTime("2026-12-24T10:40:00Z", now), "4:10 pm");
-  const shop = (over: Partial<OnlineShop> = {}): OnlineShop => ({ state: "ready", updatedAt: "2026-12-24T10:40:00Z", failed: false, complete: true, canUpdate: true, canMatch: true, ...over });
+  const shop = (over: Partial<OnlineShop> = {}): OnlineShop => ({ state: "ready", updatedAt: "2026-12-24T10:40:00Z", failed: false, signedOut: false, complete: true, canUpdate: true, canMatch: true, ...over });
   assert.equal(onlineNotice(shop(), now), null);
   assert.deepEqual(onlineNotice(shop({ failed: true }), now), { title: "Couldn’t update from Shopify", text: "These orders are from today, 4:10 pm. New ones may be missing." });
   assert.equal(onlineNotice(shop({ complete: false }), now)?.title, "Some orders are still missing");

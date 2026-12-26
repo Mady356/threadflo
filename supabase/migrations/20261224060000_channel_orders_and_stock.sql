@@ -1,6 +1,6 @@
 -- What a connected Shopify shop says about its orders and stock. Read-only evidence: nothing here creates a Threadflo
 -- sale, reserves a piece or changes stock. No customer name, contact or address is stored; the reader never asks for one.
--- Additive only. Rollback: drop the three functions, then the two tables.
+-- Additive only. Rollback: drop the four functions, then the two tables.
 
 create table public.channel_orders (
   business_id uuid not null references public.businesses(id) on delete cascade,
@@ -99,7 +99,45 @@ returns jsonb language sql stable set search_path = public as $$
     'orders', coalesce((select jsonb_agg(to_jsonb(page) - 'business_id' order by placed_at desc, external_order_id desc) from page), '[]'::jsonb))
 $$;
 
-revoke all on function public.channel_orders_page(uuid, text, text, text, text[], integer, integer) from public, anon, authenticated;
-grant execute on function public.channel_orders_page(uuid, text, text, text, text[], integer, integer) to service_role;
+-- What can be compared: each of the shop's items whose confirmed match still holds, with what the shop says it can sell (null: it
+-- does not count that item) and the pieces waiting in orders not sent yet. A match holds as on the matching screen: Shopify still has
+-- the item, nothing that was confirmed has changed, and the Threadflo item is not archived. toReview is that screen's own count of
+-- items to decide; unmatched leaves out the ones Shopify no longer has. readAt is the oldest stock count held.
+create function public.channel_stock_matches(p_business uuid, p_account text)
+returns jsonb language sql stable set search_path = public as $$
+  -- Every look-up is a lateral of its own and waiting is one object, so each row is found by its whole key. As plain joins, just after
+  -- a shop's first read, when Postgres has not counted its new rows yet, 5,000 items took 34 seconds; this way half of one.
+  with waiting as (
+    select coalesce(jsonb_object_agg(id, pieces), '{}'::jsonb) as pieces from (
+      select l->>'variant' as id, sum((l->>'toSend')::integer) as pieces
+      from channel_orders o cross join lateral jsonb_array_elements(o.lines) l
+      where o.business_id = p_business and o.provider = 'shopify' and o.provider_account_id = p_account
+        and o.cancelled_at is null and o.fulfilment_status not in ('FULFILLED', 'RESTOCKED') and l->>'variant' is not null
+      group by 1) w
+  ), seen as (
+    select o.external_variant_id as id, o.product_title, o.options, o.deleted_at, m.decision, m.product_id, s.available, s.observed_at,
+      coalesce(o.deleted_at is null and m.decided_fingerprint = o.fingerprint and (m.decision = 'rejected' or p.active), false) as holds
+    from channel_variant_observations o
+    left join lateral (select x.decision, x.product_id, x.decided_fingerprint from channel_variant_mappings x
+      where x.business_id = o.business_id and x.provider = o.provider and x.provider_account_id = o.provider_account_id
+        and x.external_variant_id = o.external_variant_id limit 1) m on true
+    left join lateral (select c.status is distinct from 'archived' and d.status is distinct from 'archived' as active
+      from products c join products d on d.id = c.parent_product_id where c.id = m.product_id limit 1) p on true
+    left join lateral (select x.available, x.observed_at from channel_stock_levels x
+      where x.business_id = o.business_id and x.provider = o.provider and x.provider_account_id = o.provider_account_id
+        and x.external_variant_id = o.external_variant_id limit 1) s on true
+    where o.business_id = p_business and o.provider = 'shopify' and o.provider_account_id = p_account
+  )
+  select jsonb_build_object(
+    'readAt', (select min(observed_at) from channel_stock_levels where business_id = p_business and provider = 'shopify' and provider_account_id = p_account),
+    'toReview', (select count(*) from seen where not holds and (deleted_at is null or decision is not null)),
+    'unmatched', (select count(*) from seen where not holds and deleted_at is null),
+    'items', coalesce((select jsonb_agg(jsonb_build_object('product', seen.product_id, 'title', seen.product_title, 'options', seen.options,
+        'available', seen.available, 'waiting', coalesce((waiting.pieces->>seen.id)::integer, 0)) order by seen.id)
+      from seen cross join waiting where seen.holds and seen.decision = 'confirmed' and seen.observed_at is not null), '[]'::jsonb))
+$$;
+
+revoke all on function public.channel_orders_page(uuid, text, text, text, text[], integer, integer), public.channel_stock_matches(uuid, text) from public, anon, authenticated;
+grant execute on function public.channel_orders_page(uuid, text, text, text, text[], integer, integer), public.channel_stock_matches(uuid, text) to service_role;
 revoke all on function public.record_channel_orders(uuid, text, timestamptz, jsonb), public.record_channel_stock(uuid, text, timestamptz, jsonb, boolean) from public, anon, authenticated;
 grant execute on function public.record_channel_orders(uuid, text, timestamptz, jsonb), public.record_channel_stock(uuid, text, timestamptz, jsonb, boolean) to service_role;

@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import * as commerce from "../lib/integrations/shopify/commerce-read";
+import { buildReview } from "../lib/integrations/shopify/variant-review";
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "./security-pg17-harness";
 const { ORDERS_QUERY, VARIANTS_QUERY, orderRow, readCatalogue, readOrders } = commerce;
 
@@ -118,6 +119,38 @@ try {
   assert.deepEqual(await live(), ["v1", "v2"], "a complete read removes what the shop no longer has");
   assert.deepEqual(await levels(), { v1: 1, v2: -1 }, "oversold stays negative");
 
+  // What can be compared: matches that still hold, with the pieces of them waiting to be sent. Counted the way the matching screen counts.
+  await db.query("reset role");
+  const owner = randomUUID(), group = randomUUID(), design = randomUUID(), [olive, rust, slate, sand] = [1, 2, 3, 4].map(() => randomUUID());
+  await q("insert into auth.users(id,email) values ($1,'owner@sample.invalid')", [owner]);
+  await q("insert into business_groups(id,name,auth_business_id) values ($1,'Synthetic caps',$2)", [group, A]);
+  await q("insert into user_profiles(user_id,business_id,full_name,role) values ($1,$2,'Owner','owner')", [owner, A]);
+  await q("insert into products(id,sku,title,category,status,business_group_id,metadata) values ($1,'D1','Trail Cap','Headwear','approved_for_sampling',$2,'{}')", [design, group]);
+  for (const [i, id] of [olive, rust, slate, sand].entries()) await q("insert into products(id,sku,title,category,status,business_group_id,parent_product_id,metadata) values ($1,$2,$3,'Headwear','approved_for_sampling',$4,$5,'{}')", [id, "C" + i, "Trail Cap " + i, group, design]);
+  await db.query("set role service_role");
+  const five = [1, 2, 3, 4, 5].map(n => variant(n + 10, n === 3 ? { inventoryItem: { id: "i13", tracked: false } } : {}));
+  await readCatalogue(shop({ variants: five }).query, rpc, at(A, T + 20_000));
+  const matches = async (business = A, shopName = account) => (await q("select channel_stock_matches($1,$2) r", [business, shopName]))[0].r;
+  const seen = async () => (await q("select channel_variant_review_data($1,$2,$3,'shopify',$4) r", [A, group, owner, account]))[0].r;
+  const review = async () => { const { counts, items } = buildReview(account, await seen()); return items.length - counts.confirmed - counts.rejected; };
+  const decide = async (list: [string, string, string?][]) => { const prints = Object.fromEntries((await seen()).observations.map((o: any) => [o.id, o.fingerprint]));
+    return (await q("select decide_channel_variant_mappings($1,$2,$3,$4,'shopify',$5,$6) r", [A, group, owner, randomUUID(), account, JSON.stringify(list.map(([v, action, product]) => ({ variant: v, action, ...(product && { product }), fingerprint: prints[v] })))]))[0].r; };
+  assert.deepEqual([(await matches()).items, (await matches()).unmatched, (await matches()).toReview, await review()], [[], 5, 5, 5], "nothing matched yet");
+  assert.equal((await decide([["v11", "confirm", olive], ["v12", "confirm", rust], ["v13", "confirm", slate], ["v14", "reject"]])).applied, 4);
+  const sells = (n: number, toSend: number, over = {}) => order(n, { updatedAt: iso(T + n), lineItems: { pageInfo: { hasNextPage: false }, nodes: [{ id: "x" + n, title: "Trail Cap", variantTitle: null, sku: null, currentQuantity: 3, unfulfilledQuantity: toSend, variant: { id: "v11" }, discountedTotalSet: usd("5") }] }, ...over });
+  await readOrders(shop({ orders: [sells(31, 2), sells(32, 1, { displayFulfillmentStatus: "PARTIALLY_FULFILLED" }), sells(33, 0, { displayFulfillmentStatus: "FULFILLED" }), sells(34, 3, { cancelledAt: iso(T) }), sells(35, 3, { displayFulfillmentStatus: "RESTOCKED" })] }).query, rpc, { ...at(A, T + 21_000), since: null });
+  const both = await matches();
+  assert.deepEqual(both.items.map((i: any) => [i.product, i.available, i.waiting]), [[olive, 11, 3], [rust, 12, 0], [slate, null, 0]], "waiting: two and one, not the sent, cancelled or restocked");
+  assert.deepEqual([both.items[0].title, both.items[0].options], ["Trail Cap", { colour: "Olive" }]); assert.equal(Date.parse(both.readAt), T + 20_000);
+  assert.deepEqual([both.unmatched, both.toReview, await review()], [1, 1, 1], "a refused item is decided");
+  // Changed or removed in Shopify, or archived here: no longer compared until a person looks again.
+  await readCatalogue(shop({ variants: [variant(11, { sku: "NEW" }), five[1], five[2], five[3]] }).query, rpc, at(A, T + 30_000));
+  await db.query("reset role"); await q("update products set status='archived' where id=$1", [rust]); await db.query("set role service_role");
+  assert.deepEqual((await matches()).items.map((i: any) => i.product), [slate]); assert.deepEqual([(await matches()).unmatched, (await matches()).toReview, await review()], [2, 2, 2]);
+  await readCatalogue(shop({ variants: five.slice(0, 2) }).query, rpc, at(A, T + 40_000));
+  assert.deepEqual([(await matches()).items.map((i: any) => i.product), (await matches()).unmatched, (await matches()).toReview, await review()], [[olive], 1, 3, 3], "two decided items are gone from Shopify");
+  for (const [business, shopName] of [[B, account], [A, "other.myshopify.com"]]) assert.deepEqual(await matches(business, shopName), { items: [], readAt: null, toReview: 0, unmatched: 0 });
+
   // Nothing of Threadflo's own moved, and no signed-in browser can read the shop's orders directly.
   assert.deepEqual((await q("select (select count(*) from sale_entries)::int s, (select count(*) from inventory_units)::int u, (select count(*) from sales_orders)::int o"))[0], { s: 0, u: 0, o: 0 });
   for (const role of ["anon", "authenticated"]) {
@@ -125,6 +158,7 @@ try {
     for (const table of ["channel_orders", "channel_stock_levels"]) await assert.rejects(q(`select 1 from ${table}`), /permission denied/);
     await assert.rejects(q("select record_channel_orders($1,'x',now(),'[]')", [A]), /permission denied/);
     await assert.rejects(q("select channel_orders_page($1,'x','done','','{}',0,5)", [A]), /permission denied/);
+    await assert.rejects(q("select channel_stock_matches($1,'x')", [A]), /permission denied/);
   }
-  console.log("PASS Shopify orders, products and stock: paging, repeat reads, late and broken reads, business scope, grants, no buyer details, no change to Threadflo stock or sales");
+  console.log("PASS Shopify orders, products and stock: paging, repeat reads, late and broken reads, business scope, grants, no buyer details, what can be compared, no change to Threadflo stock or sales");
 } finally { await cluster.stop?.(); }

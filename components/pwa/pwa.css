@@ -42,6 +42,6 @@ body:has(.tf-pwa-update) .tf-pwa-install {
   padding: var(--tf-environment-top) 12px 0;
 }
 
-.tf-app.tf-approved:has(> .tf-environment) :is(.sales-v2-order-revision, .sales-v2-order-cancellation, .sales-v2-collection-task) {
+.tf-app.tf-approved:has(> .tf-environment) :is(.sales-v2-order-revision, .sales-v2-order-cancellation, .sales-v2-collection-task, .online-order) {
   height: calc(100dvh - var(--tf-environment-top) - var(--tf-environment-line));
 }

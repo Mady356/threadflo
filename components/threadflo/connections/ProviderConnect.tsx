@@ -1,11 +1,14 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { dayTime } from "@/lib/threadflo/online-orders";
+import type { ShopifyNext } from "@/lib/threadflo/stock-differences";
 import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
-import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, Value, day, when } from "./parts";
+import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, Value, day } from "./parts";
 
-type Connection = { accountId: string; accountName: string | null; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null };
+type LastRead = { ordersReadAt?: string | null; ordersComplete?: boolean; catalogueComplete?: boolean };
+type Connection = { accountId: string; accountName: string | null; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null; needsSignIn?: boolean; scopes?: string[]; lastRead?: LastRead | null };
 type Status = { configured: boolean; connection?: Connection | null };
 const PROVIDERS = {
   shopify: {
@@ -23,6 +26,13 @@ const PROVIDERS = {
     stops: "Threadflo removes its access in Razorpay and stops reading your payments. What was already read stays in Threadflo. Your Razorpay account is not changed.",
   },
 } as const;
+/** The same, once this server also stores the shop's orders, products and stock: exactly what lib/integrations/shopify/commerce-read.ts asks for, and what disconnect() removes. */
+const COMMERCE = {
+  connectNode: "3051:145", connectedNode: "3074:1686",
+  reads: [["Store", "Name and currency"], ["Products", "Names, options and SKUs"], ["Orders", "Last 60 days, no customer details"], ["Stock", "Pieces available to sell"]],
+  notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
+  stops: "Threadflo removes its access in Shopify and stops reading your store. The orders and stock it read are removed from Threadflo. Your product matches stay, in case you connect again. Your Shopify store is not changed.",
+} as const;
 const ERRORS: Record<string, string> = {
   authorization_cancelled: "You cancelled the sign-in. Nothing was connected.",
   extra_permissions: "The provider granted more than read access, so Threadflo refused the connection. Try again and allow reading only.",
@@ -36,13 +46,17 @@ const ERRORS: Record<string, string> = {
   not_configured: "This sign-in is not switched on in Threadflo yet.",
 };
 
+const waiting = (n: number | null | undefined, to: string) => n === null || n === undefined ? undefined : `${n || "None"} to ${to}`;
+/** What the owner did not allow. It is never reported as read. */
+const notShared = (c: Connection) => ([["read_orders", "orders"], ["read_inventory", "stock"]] as const).filter(([scope]) => !c.scopes?.includes(scope)).map(([, name]) => name).join(" and ");
+
 /**
- * Shopify: connect (Figma 3051:145) and connected (Figma 3051:188).
+ * Shopify: connect (Figma 3051:145) and connected (Figma 3051:188, and 3074:1686 once orders and stock are read).
  * Razorpay: connect (Figma 3051:243) and the same connected pattern.
  * Both are read-only. The owner signs in on the provider's own page.
  */
-export function ProviderConnect({ provider, variantReview = false, onlineAgent = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean; onlineAgent?: boolean }) {
-  const p = PROVIDERS[provider];
+export function ProviderConnect({ provider, variantReview = false, onlineAgent = false, commerce = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean; onlineAgent?: boolean; commerce?: boolean }) {
+  const p = commerce ? { ...PROVIDERS[provider], ...COMMERCE } : PROVIDERS[provider];
   const params = useSearchParams();
   const [status, setStatus] = useState<Status | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -52,13 +66,19 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
   const [message, setMessage] = useState<{ tone: "success" | "error"; title: string; text: string } | null>(
     params.get("error") ? { tone: "error", title: `${p.name} was not connected`, text: ERRORS[params.get("error")!] || "The sign-in did not finish. Nothing was connected. Try again." } : null,
   );
+  const [next, setNext] = useState<ShopifyNext | null>(null);
   const load = useCallback(async () => {
     setLoadError("");
-    const response = await fetch(`/api/integrations/${provider}/status`, { cache: "no-store" });
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) { setLoadError(body.error || `${p.name} could not be checked.`); return; }
-    setStatus(body as Status);
-  }, [provider, p.name]);
+    try {
+      const response = await fetch(`/api/integrations/${provider}/status`, { cache: "no-store" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) { setLoadError(body.error || `${p.name} could not be checked.`); return null; }
+      setStatus(body as Status);
+      // The counts are extra. Without them the rows still open.
+      if (commerce && body.connection) void fetch("/api/integrations/shopify/stock?next=1", { cache: "no-store" }).then(async (found) => setNext(found.ok ? await found.json() : null)).catch(() => setNext(null));
+      return body as Status;
+    } catch { setLoadError("The connection was lost. Try again."); return null; }
+  }, [provider, p.name, commerce]);
   useEffect(() => { void load(); }, [load]);
 
   const post = async (path: string) => {
@@ -66,16 +86,26 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
     try {
       const response = await fetch(`/api/integrations/${provider}/${path}`, { method: "POST" });
       const body = await response.json().catch(() => ({}));
-      await load();
-      return { ok: response.ok, error: body.error as string | undefined };
-    } finally { setBusy(false); }
+      return { ok: response.ok, error: body.error as string | undefined, status: await load() };
+    } catch { return { ok: false, error: path === "read" ? "The connection was lost. The update may still be finishing. Open this page again in a few minutes." : undefined, status: null }; }
+    finally { setBusy(false); }
   };
   const read = async () => {
-    const result = await post("read");
-    setMessage(result.ok
-      ? { tone: "success", title: "Read just now", text: `Threadflo can read from ${p.name}.` }
-      : { tone: "error", title: `${p.name} could not be read`, text: result.error || "Try again." });
+    const result = await post("read"), got = result.status?.connection, missing = commerce && got ? notShared(got) : "";
+    setMessage(!result.ok ? got?.needsSignIn ? null : { tone: "error", title: `${p.name} could not be read`, text: result.error || "Try again." }
+      : { tone: "success", title: "Read just now", text: !commerce || !got ? `Threadflo can read from ${p.name}.`
+        : missing ? `Shopify has not shared your ${missing}. To bring them in, disconnect, connect again and allow it.`
+        : got.lastRead?.ordersComplete === false || got.lastRead?.catalogueComplete === false ? "Your shop has more than one update could read. Read again to get the rest."
+        : "Your orders, products and stock are up to date." });
   };
+  const unread = Boolean(commerce && status?.connection && !notShared(status.connection) && !status.connection.lastRead?.ordersReadAt && !status.connection.lastError);
+  // The owner has just come back from Shopify, where they allowed this. The first read starts by itself, once.
+  const first = useRef(false);
+  useEffect(() => {
+    if (first.current || !unread || params.get("connected") !== "1") return;
+    first.current = true;
+    void read();
+  });
   const surface = (node: string | undefined, footer: React.ReactNode, children: React.ReactNode) => (
     <MoreSurface title={p.name} back="/more/integrations" node={node} operationalHeader className="cx-screen" footer={footer}>
       {message ? <Notice tone={message.tone} title={message.title}>{message.text}</Notice> : null}
@@ -92,29 +122,30 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
   if (loadError) return surface(undefined, null, <><Notice tone="error" title={`${p.name} could not be checked`}>{loadError}</Notice><Button onClick={() => void load()}>Retry</Button></>);
   if (!status) return surface(undefined, null, <p className="cx-status" role="status">Checking {p.name}…</p>);
 
-  const connection = status.connection;
+  const connection = status.connection, signIn = (shop: string) => provider === "shopify" ? `/api/integrations/shopify/connect?shop=${encodeURIComponent(shop)}` : "/api/integrations/razorpay/connect";
   if (connection)
-    return surface(p.connectedNode, null, <>
-      {connection.lastError
-        ? <Notice tone="error" title="Needs attention">{connection.lastError}</Notice>
-        : <Notice tone="success" title="Connected">Read access only. {connection.lastReadAt ? `Last read ${when(connection.lastReadAt)}.` : "Not read yet."}</Notice>}
-      <Value label={p.account} value={connection.accountName && connection.accountName !== connection.accountId ? `${connection.accountName} · ${connection.accountId}` : connection.accountId} />
+    return surface(p.connectedNode, connection.needsSignIn ? <a className="tf-button tf-action-primary tf-primary" href={signIn(connection.accountId)}>Sign in to {p.name} again</a> : null, <>
+      {connection.needsSignIn ? <Notice tone="error" title={`${p.name} sign-in ended`}>{p.name} no longer lets Threadflo read. What was read before is kept. Sign in again to keep it up to date.</Notice>
+        : !connection.lastError ? <Notice tone="success" title="Connected">Read access only. {unread ? "Your orders, products and stock have not been read yet." : connection.lastReadAt ? `Last read ${dayTime(connection.lastReadAt, new Date()).replace(/^(?:Today|Yesterday)/, (word) => word.toLowerCase())}.` : "Not read yet."}</Notice>
+        : message?.text === connection.lastError ? null : <Notice tone="error" title="Needs attention">{connection.lastError}</Notice>}
+      <Value label={p.account} value={!commerce && connection.accountName && connection.accountName !== connection.accountId ? `${connection.accountName} · ${connection.accountId}` : connection.accountId} />
       <Value label="Access" value="Read only" />
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
-      {provider === "shopify" && (variantReview || onlineAgent) ? <>
+      {provider === "shopify" && (commerce || variantReview || onlineAgent) ? <>
         <Heading>Next</Heading>
-        {variantReview ? <NavRow title="Match products to items" href="/more/integrations/shopify-variants" /> : null}
+        {commerce ? <NavRow title="Online orders" status={waiting(next?.toSend, "send")} href="/sales/orders/online" /> : null}
+        {variantReview ? <NavRow title="Match products to items" status={waiting(next?.toReview, "review")} href="/more/integrations/shopify-variants" /> : null}
+        {commerce ? <NavRow title="Stock differences" status={next?.matched ? waiting(next.toCheck, "check") : undefined} href="/more/integrations/shopify/stock" /> : null}
         {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
       <Heading>Manage</Heading>
-      <Button loading={busy} onClick={() => void read()}>Read again now</Button>
+      {connection.needsSignIn ? null : <Button loading={busy} onClick={() => void read()}>{busy && commerce && !confirm ? "Reading… this can take a few minutes" : unread ? "Read now" : "Read again now"}</Button>}
       <Button variant="danger" onClick={() => setConfirm(true)}>Disconnect</Button>
     </>);
 
   const ready = status.configured && (provider !== "shopify" || store.trim().length > 0);
-  const href = provider === "shopify" ? `/api/integrations/shopify/connect?shop=${encodeURIComponent(store.trim())}` : "/api/integrations/razorpay/connect";
   return surface(p.connectNode,
-    ready ? <a className="tf-button tf-action-primary tf-primary" href={href}>{p.action}</a> : <Button variant="primary" disabled>{p.action}</Button>, <>
+    ready ? <a className="tf-button tf-action-primary tf-primary" href={signIn(store.trim())}>{p.action}</a> : <Button variant="primary" disabled>{p.action}</Button>, <>
     {status.configured ? null : <Notice tone="attention" title="Not available yet">{p.name} sign-in is not switched on in Threadflo yet. Nothing is connected from this screen.</Notice>}
     {provider === "shopify" ? (
       <ConnectField label="Store address">
@@ -131,7 +162,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
     ) : null}
     <Heading>Threadflo will read</Heading>
     {p.reads.map(([label, value]) => <Value key={label} label={label} value={value} />)}
-    {provider === "shopify" && onlineAgent ? <Value label="Orders, once you turn on the online agent" value="Only pieces sold from its chat. No customer details" /> : null}
+    {provider === "shopify" && onlineAgent && !commerce ? <Value label="Orders, once you turn on the online agent" value="Only pieces sold from its chat. No customer details" /> : null}
     <Notice title={p.notice[0]}>{p.notice[1]}</Notice>
   </>);
 }

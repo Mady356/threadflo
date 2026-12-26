@@ -3,13 +3,14 @@ export type StoredLine = { id: string; title: string; option: string | null; sku
 /** A row of channel_orders as the database returns it. */
 export type StoredOrder = { external_order_id: string; order_name: string; placed_at: string; cancelled_at: string | null; is_test: boolean; financial_status: string | null;
   fulfilment_status: string; currency: string; total: string | number; outstanding: string | number; payment_methods: string[]; lines: StoredLine[]; lines_complete: boolean };
-/** `item`: the Threadflo item a founder matched it to. `inStock`: sellable pieces of it in this store, null when not matched. */
+/** `item`: the Threadflo item a person matched it to. `inStock`: sellable pieces of it in this store, null when not matched or when no piece of it was ever recorded. */
 export type OnlineLine = { id: string; name: string; sku: string; quantity: number; toSend: number; total: number; item: string | null; inStock: number | null };
 export type OnlineOrder = { id: string; name: string; placedAt: string; status: "to_send" | "sent" | "restocked" | "cancelled"; partlySent: boolean; test: boolean; payment: string; cashOnDelivery: boolean;
   currency: string; total: number; outstanding: number; lines: OnlineLine[]; moreLines: boolean };
 /** ready: orders were read. never: connected, nothing read yet. The rest have no orders to show. */
 export type OnlineState = "off" | "not_connected" | "not_allowed" | "never" | "ready";
-export type OnlineShop = { state: OnlineState; updatedAt: string | null; failed: boolean; complete: boolean; canUpdate: boolean; canMatch: boolean };
+/** signedOut: Shopify ended the sign-in, so updating cannot work until an owner or admin signs in again. */
+export type OnlineShop = { state: OnlineState; updatedAt: string | null; failed: boolean; signedOut: boolean; complete: boolean; canUpdate: boolean; canMatch: boolean };
 export type OnlinePage = { shop: OnlineShop; orders: OnlineOrder[]; total: number; next: number | null };
 export type OnlineDetail = { shop: OnlineShop; order: OnlineOrder; shopifyUrl: string };
 
@@ -22,7 +23,7 @@ const payments: Record<string, string> = { PAID: "Paid", PENDING: "Payment pendi
   REFUNDED: "Refunded", VOIDED: "Payment cancelled", EXPIRED: "Payment expired" };
 const codMethod = (method: string) => /cash[ _-]on[ _-]delivery|\bcod\b/i.test(method);
 
-/** items: variant id to Threadflo item. stock: item to sellable pieces in this store. */
+/** items: variant id to Threadflo item. stock: item to sellable pieces in this store, without the items no piece was ever recorded of. */
 export function onlineOrder(row: StoredOrder, items: Map<string, string>, stock: Map<string, number>): OnlineOrder {
   const outstanding = Number(row.outstanding);
   const cashOnDelivery = row.payment_methods.some(codMethod) && outstanding > 0 && !row.cancelled_at;
@@ -35,7 +36,7 @@ export function onlineOrder(row: StoredOrder, items: Map<string, string>, stock:
     lines: row.lines.filter(line => line.quantity > 0).map(line => {
       const item = line.variant ? items.get(line.variant) ?? null : null;
       return { id: line.id, name: [line.title, line.option === "Default Title" ? "" : line.option].filter(Boolean).join(" · "), sku: line.sku ?? "", quantity: line.quantity, toSend: line.toSend, total: Number(line.total),
-        item, inStock: item ? stock.get(item) ?? 0 : null };
+        item, inStock: item ? stock.get(item) ?? null : null };
     }),
   };
 }
@@ -46,7 +47,7 @@ export const pieceCount = (order: OnlineOrder) => order.lines.reduce((sum, line)
 export function shortLines(order: OnlineOrder) {
   const need = new Map<string, number>();
   for (const line of order.lines) if (line.item) need.set(line.item, (need.get(line.item) ?? 0) + line.toSend);
-  return order.lines.filter(line => line.item && line.toSend > 0 && need.get(line.item)! > (line.inStock ?? 0));
+  return order.lines.filter(line => line.item && line.inStock !== null && line.toSend > 0 && need.get(line.item)! > line.inStock);
 }
 /** The one thing staff should know first about an order in the list. */
 export function orderNote(order: OnlineOrder) {
@@ -66,7 +67,7 @@ export const shortDetail = (order: OnlineOrder) => [itemsLabel(order), order.pay
 export const statusLine = (order: OnlineOrder) => [order.status === "cancelled" ? "Cancelled" : order.status === "restocked" ? "Restocked" : order.status === "sent" ? "Sent" : order.partlySent ? "Partly sent" : "To send", order.payment, order.test && "Test order"].filter(Boolean).join(" · ");
 export function lineDetail(line: OnlineLine) {
   const pieces = count(line.quantity, "pc", "pcs"), sent = line.quantity - line.toSend;
-  return [pieces, sent > 0 && line.toSend > 0 && `${sent} sent`, line.item ? line.inStock ? `${line.inStock} in stock` : "Out of stock" : "Not matched"].filter(Boolean).join(" · ");
+  return [pieces, sent > 0 && line.toSend > 0 && `${sent} sent`, line.item ? line.inStock === null ? "No stock recorded" : line.inStock ? `${line.inStock} in stock` : "Out of stock" : "Not matched"].filter(Boolean).join(" · ");
 }
 
 const zone = "Asia/Kolkata", ymd = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(date);

@@ -6,7 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
 import { ApprovedIcon } from "../ApprovedIcon";
-import { Alert, Button, DirectoryRecord, TaskHeader } from "../ui";
+import { useShopifyRead } from "../connections/useShopifyRead";
+import { ActionLink, Alert, Button, DirectoryRecord, TaskHeader } from "../ui";
 import "./sales-v2.css";
 import "./online-orders.css";
 const Scanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(m => m.ProductCodeScannerDialog));
@@ -48,9 +49,9 @@ const empty: Record<Exclude<OnlineShop["state"], "ready">, [string, string]> = {
 export function OnlineOrders() {
   const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send";
   const [page, setPage] = useState<OnlinePage | null>(null), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
-  const [updating, setUpdating] = useState(false), [updateError, setUpdateError] = useState(""), [scan, setScan] = useState(false), [now, setNow] = useState(() => new Date());
-  const alive = useRef(true), more = useRef<AbortController | null>(null), lock = useRef(false);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; more.current?.abort(); }; }, []);
+  const [scan, setScan] = useState(false), [now, setNow] = useState(() => new Date()), more = useRef<AbortController | null>(null);
+  const { read: update, reading: updating, readError: updateError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []));
+  useEffect(() => () => more.current?.abort(), []);
   useEffect(() => {
     if (!entity) return;
     const controller = new AbortController();
@@ -74,21 +75,9 @@ export function OnlineOrders() {
     } catch (reason) { if (!controller.signal.aborted) setError((reason as Error).message); }
     if (!controller.signal.aborted) setLoading(false);
   };
-  /** Reads the shop again. Only an owner or admin can, as on the Connections page. */
-  const update = useCallback(async () => {
-    if (lock.current) return;
-    lock.current = true;
-    setUpdating(true); setUpdateError("");
-    try {
-      const response = await fetch("/api/integrations/shopify/read", { method: "POST" });
-      if (!response.ok) { const body = await response.json().catch(() => null); if (alive.current) setUpdateError(body?.error || "Shopify could not be read. Try again."); }
-    } catch { if (alive.current) setUpdateError("The connection was lost. The update may still be finishing."); }
-    lock.current = false;
-    if (alive.current) { setUpdating(false); setAttempt(n => n + 1); }
-  }, []);
 
   const shop = page?.shop, ready = shop?.state === "ready", notice = shop ? onlineNotice(shop, now) : null, blank = shop && shop.state !== "ready" ? empty[shop.state] : null;
-  const updateButton = shop?.canUpdate && (notice || shop.state === "never") ? <Button className="online-orders-update" loading={updating} onClick={() => void update()}>{updating ? "Updating… this can take a few minutes" : shop.failed ? "Try again" : "Update now"}</Button> : null;
+  const updateButton = shop?.canUpdate && shop.signedOut ? <ActionLink variant="primary" className="online-orders-update" href="/more/integrations/shopify">Sign in to Shopify again</ActionLink> : shop?.canUpdate && (notice || shop.state === "never") ? <Button className="online-orders-update" loading={updating} onClick={() => void update()}>{updating ? "Updating… this can take a few minutes" : shop.failed ? "Try again" : "Update now"}</Button> : null;
   const total = page?.total ?? 0, heading = view === "to_send" ? `${total} to send` : `${total} sent or cancelled`;
   return <section className="so-screen final-sales-orders sales-v2 online-orders" data-figma-node={notice ? "3074:1456" : "3074:1214"}>
     <TaskHeader title="Online orders" back="/sales/orders" context={shop?.updatedAt ? `Shopify · ${notice ? "from" : "updated"} ${updatedTime(shop.updatedAt, now)}` : "Shopify"} />

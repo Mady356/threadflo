@@ -9,9 +9,13 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const SHOPIFY_VERSION = "2026-10";
 export const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
-/** The read permissions asked for at sign-in. Today only the shop, a product count and a location count are read (SHOP_QUERY); the Connect Shopify screen says exactly that. */
+/** The read permissions asked for at sign-in. The Connect Shopify screen says exactly what is read with them: the shop and two counts (SHOP_QUERY), and with THREADFLO_SHOPIFY_COMMERCE its orders, products and stock too. */
 export const SHOPIFY_SCOPES = ["read_products", "read_orders", "read_locations", "read_inventory"];
 const CALLBACK_TTL_MS = 90_000;
+/** After these, reading again cannot help. Only signing in can. */
+const REFUSED = "Shopify no longer accepts this connection. Connect again.", EXPIRED = "Shopify access has expired. Connect again.";
+const DOWN = "Shopify did not answer. Try again in a few minutes.";
+export const signInEnded = (row: { last_error: string | null }) => row.last_error === REFUSED || row.last_error === EXPIRED;
 type Fetch = typeof fetch;
 
 export function shopifyConfig() {
@@ -68,21 +72,27 @@ async function tokenRequest(shop: string, params: Record<string, string | number
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, ...params }) });
   const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; expires_in?: number; refresh_token_expires_in?: number };
-  if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, "exchange_failed", 502);
+  if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, res.status >= 400 && res.status < 500 ? "exchange_refused" : "exchange_failed", 502);
   return body;
 }
 const THROTTLE_WAITS_MS = [2_000, 5_000, 10_000];
 async function admin<T>(shop: string, token: string, query: string, http: Fetch, variables?: Record<string, unknown>, attempt = 0): Promise<T> {
   const res = await http(`https://${shop}/admin/api/${SHOPIFY_VERSION}/graphql.json`, { method: "POST", cache: "no-store",
     headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query, variables }) });
-  if (res.status === 401 || res.status === 403) throw new ProviderError("Shopify no longer accepts this connection. Connect again.", "reauthorise", 401);
+  if (res.status === 401 || res.status === 403) throw new ProviderError(REFUSED, "reauthorise", 401);
   const body = (await res.json().catch(() => null)) as { data?: T; errors?: unknown } | null;
+  const errors = Array.isArray(body?.errors) ? body.errors as { message?: string; extensions?: { code?: string } }[] : [];
+  // Since 10 December 2026 a new Shopify app reads no order until "Protected customer data access" is turned on in its own
+  // settings, although it never asks for a customer. Only Threadflo can do that, so the owner is not sent round in circles.
+  if (errors.some(e => e?.extensions?.code === "ACCESS_DENIED" || /not approved to access/i.test(e?.message ?? "")))
+    throw new ProviderError("Shopify is not letting Threadflo read this yet. This is for Threadflo to fix, not you. Please tell us.", "access_denied", 403);
   // Shopify limits how fast one shop is read. Reads are safe to repeat, so wait and ask again.
-  const throttled = res.status === 429 || (Array.isArray(body?.errors) && body.errors.some(e => e?.extensions?.code === "THROTTLED"));
+  const throttled = res.status === 429 || errors.some(e => e?.extensions?.code === "THROTTLED");
   if (throttled && attempt < THROTTLE_WAITS_MS.length) {
     await new Promise(done => setTimeout(done, THROTTLE_WAITS_MS[attempt]));
     return admin<T>(shop, token, query, http, variables, attempt + 1);
   }
+  if (res.status >= 500) throw new ProviderError(DOWN, "read_failed", 502);
   if (!res.ok || !body?.data || body.errors) throw new ProviderError(`Shopify could not be read (${res.status})`, "read_failed", 502);
   return body.data;
 }
@@ -114,8 +124,10 @@ const summarise = (read: ShopRead) => ({ products: read.productsCount?.count ?? 
 async function freshToken(row: Row, http: Fetch) {
   if (!row.access_expires_at || Date.parse(row.access_expires_at) - Date.now() > 60_000) return open(row.access_ciphertext);
   if (!row.refresh_ciphertext || (row.refresh_expires_at && Date.parse(row.refresh_expires_at) <= Date.now()))
-    throw new ProviderError("Shopify access has expired. Connect again.", "reauthorise", 401);
-  const token = await tokenRequest(row.account_id, { grant_type: "refresh_token", refresh_token: open(row.refresh_ciphertext) }, http);
+    throw new ProviderError(EXPIRED, "reauthorise", 401);
+  // An access token lasts an hour, so an app the owner removed in Shopify is noticed here first.
+  const token = await tokenRequest(row.account_id, { grant_type: "refresh_token", refresh_token: open(row.refresh_ciphertext) }, http)
+    .catch((error: unknown) => { throw (error as ProviderError).code === "exchange_refused" ? new ProviderError(REFUSED, "reauthorise", 401) : new ProviderError(DOWN, "read_failed", 502); });
   assertReadOnlyScopes(token.scope ?? row.granted_scope.join(","));
   const now = Date.now();
   await patchRow(row.business_id, "shopify", {
@@ -130,7 +142,7 @@ export async function status(businessId: string, userId?: string) {
   const c = shopifyConfig();
   if (!c.configured) return { configured: false as const };
   const row = await loadRow(businessId, "shopify");
-  return { configured: true as const, connection: row ? publicConnection(row, userId) : null };
+  return { configured: true as const, connection: row ? { ...publicConnection(row, userId), needsSignIn: signInEnded(row) } : null };
 }
 const rpc: Rpc = async (name, args) => {
   const { data, error } = await createSupabaseAdminClient().rpc(name, args);

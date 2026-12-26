@@ -2,6 +2,7 @@ import { AuthError } from "@/lib/server/auth";
 import type { OperationalActor } from "@/lib/server/operational/authz";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { itemsForCode } from "@/lib/server/purchase-item-origins";
+import { signInEnded } from "@/lib/integrations/providers/shopify";
 import { shopifyVariantReviewReleased } from "@/lib/integrations/shopify/availability";
 import { shopifyCommerceEnabled } from "@/lib/integrations/shopify/commerce-read";
 import { onlineOrder, orderGid, shopifyOrderUrl, type OnlineDetail, type OnlinePage, type OnlineShop, type StoredOrder } from "@/lib/threadflo/online-orders";
@@ -13,21 +14,27 @@ export const pageSize = 25;
 const unavailable = () => new AuthError("Online orders are unavailable. Try again.", 503);
 const chunks = <T,>(values: T[], size = 100) => Array.from({ length: Math.ceil(values.length / size) }, (_, i) => values.slice(i * size, (i + 1) * size));
 
-type Connection = { account_id: string; granted_scope: string[]; last_read_summary: { ordersReadAt?: string | null; ordersComplete?: boolean; ordersFailed?: boolean } | null };
-async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: OnlineShop; account: string }> {
-  const manages = ["owner", "admin"].includes(actor.role);
-  const shop: OnlineShop = { state: "off", updatedAt: null, failed: false, complete: true, canUpdate: manages, canMatch: manages && shopifyVariantReviewReleased() };
-  if (!shopifyCommerceEnabled()) return { shop, account: "" };
-  // Named columns: the row also holds the shop's tokens, which have no business here.
-  const { data, error } = await db.from("provider_connections").select("account_id,granted_scope,last_read_summary").eq("business_id", actor.businessId).eq("provider", "shopify").maybeSingle();
+type Connection = { account_id: string; granted_scope: string[]; last_error: string | null; last_read_summary: { ordersReadAt?: string | null; ordersComplete?: boolean; ordersFailed?: boolean; catalogueComplete?: boolean } | null };
+/** The connected shop. Named columns: the row also holds the shop's tokens, which have no business here. */
+export async function shopRow(db: Db, actor: OperationalActor) {
+  const { data, error } = await db.from("provider_connections").select("account_id,granted_scope,last_error,last_read_summary").eq("business_id", actor.businessId).eq("provider", "shopify").maybeSingle();
   if (error) throw unavailable();
-  const row = data as Connection | null, read = row?.last_read_summary ?? {};
+  return data as Connection | null;
+}
+/** The shop before anything read from it is known, and what this person may do with it. */
+export function shopFor(actor: OperationalActor, row: Connection | null = null): OnlineShop {
+  const manages = ["owner", "admin"].includes(actor.role);
+  return { state: "off", updatedAt: null, failed: false, signedOut: Boolean(row && signInEnded(row)), complete: true, canUpdate: manages, canMatch: manages && shopifyVariantReviewReleased() };
+}
+async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: OnlineShop; account: string }> {
+  if (!shopifyCommerceEnabled()) return { shop: shopFor(actor), account: "" };
+  const row = await shopRow(db, actor), shop = shopFor(actor, row), read = row?.last_read_summary ?? {};
   if (!row) return { shop: { ...shop, state: "not_connected" }, account: "" };
   if (!row.granted_scope.includes("read_orders")) return { shop: { ...shop, state: "not_allowed" }, account: "" };
   return { account: row.account_id, shop: { ...shop, state: read.ordersReadAt ? "ready" : "never", updatedAt: read.ordersReadAt ?? null, failed: read.ordersFailed === true, complete: read.ordersComplete !== false } };
 }
 
-/** The Threadflo item a founder confirmed for each variant. One Shopify has changed or removed since then needs a new decision, so it is not used. */
+/** The Threadflo item a person confirmed for each variant. One Shopify has changed or removed since then needs a new decision, so it is not used. */
 async function confirmedItems(db: Db, actor: OperationalActor, account: string, variants: string[]) {
   const items = new Map<string, string>();
   for (const part of chunks([...new Set(variants)], 60)) {
@@ -43,21 +50,25 @@ async function confirmedItems(db: Db, actor: OperationalActor, account: string, 
   return items;
 }
 
-/** Sellable pieces of each item in this store, by the same rule Sell uses. */
-async function storeStock(db: Db, actor: OperationalActor, entity: string, products: string[]) {
+/**
+ * Sellable pieces of each item in these stores, by the same rule Sell uses. A piece with a karigar or on its way is not in a store.
+ * An item Threadflo has never recorded a piece of is left out: nobody has counted it, which is not the same as none.
+ */
+export async function storeStock(db: Db, actor: OperationalActor, entities: string[], products: string[]) {
   const stock = new Map<string, number>();
   if (!products.length) return stock;
-  const [places, units] = await Promise.all([db.from("inventory_locations").select("id").eq("company_entity_id", entity), db.rpc("sales_catalogue_stock_summary", { p_group: actor.businessGroupId, p_products: products })]);
-  if (places.error || units.error || !Array.isArray(units.data)) throw unavailable();
-  const here = new Set((places.data as { id: string }[]).map(row => row.id));
-  for (const unit of units.data as { product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[])
-    if (here.has(unit.location_id) && saleableUnit(unit)) stock.set(unit.product_id, (stock.get(unit.product_id) ?? 0) + Number(unit.quantity));
+  const [places, ...parts] = await Promise.all([db.from("inventory_locations").select("id,location_type").in("company_entity_id", entities),
+    ...chunks(products, 2000).map(part => db.rpc("sales_catalogue_stock_summary", { p_group: actor.businessGroupId, p_products: part }))]);
+  if (places.error || parts.some(part => part.error || !Array.isArray(part.data))) throw unavailable();
+  const here = new Set((places.data as { id: string; location_type: string | null }[]).filter(row => !["external_party", "transit"].includes(row.location_type ?? "")).map(row => row.id));
+  for (const unit of parts.flatMap(part => part.data as { product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]))
+    stock.set(unit.product_id, (stock.get(unit.product_id) ?? 0) + (here.has(unit.location_id) && saleableUnit(unit) ? Number(unit.quantity) : 0));
   return stock;
 }
 
 async function present(db: Db, actor: OperationalActor, entity: string, account: string, rows: StoredOrder[]) {
   const items = await confirmedItems(db, actor, account, rows.flatMap(row => row.lines.flatMap(line => line.variant ?? [])));
-  const stock = await storeStock(db, actor, entity, [...new Set(items.values())]);
+  const stock = await storeStock(db, actor, [entity], [...new Set(items.values())]);
   return rows.map(row => onlineOrder(row, items, stock));
 }
 
