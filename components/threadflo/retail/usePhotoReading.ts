@@ -4,7 +4,8 @@ import { captureJSON } from "@/lib/smart-capture/client";
 import type { PhotoColour } from "@/lib/threadflo/photo-colour";
 import type { PhotoDetails } from "@/lib/threadflo/photo-details";
 
-export type PhotoReading = { suggestion: PhotoColour | null; details: PhotoDetails | null };
+/** `words` are the shop's own colour words, once it has enough of them. */
+export type PhotoReading = { suggestion: PhotoColour | null; details: PhotoDetails | null; words?: string[] | null };
 
 /** What the item's photo suggests, once it has been read, or null. Reading usually takes a few seconds. It stops asking after a minute: staff can fill everything in without it. */
 export function usePhotoReading(entity: string, photo: string): PhotoReading | null {

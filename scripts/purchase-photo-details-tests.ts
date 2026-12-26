@@ -8,7 +8,7 @@ import { purchaseIntent } from "../lib/threadflo/retail-workflow";
 import { calculate, type VoucherDocument, type VoucherLine } from "../lib/threadflo/voucher-config";
 import { id, retailPurchaseFixture } from "./retail-test-fixture";
 
-const NEW = "20261226120000_purchase_other_colours_and_detail_search";
+const NEW = "20261226120500_purchase_other_colours_and_detail_search";
 async function main() {
   const db = await retailPurchaseFixture();
   try {

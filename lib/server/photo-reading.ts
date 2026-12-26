@@ -96,8 +96,8 @@ export const photoForReading = (bytes: Buffer) => sharp(bytes).rotate().resize({
 
 /** Another model to read with, for measuring it on the same photos. */
 export type OtherReader = { model: string; ask: (jpegs: Buffer[], instruction: string, schema: Schema) => Promise<unknown> };
-/** `jev` reads with Jev: a fraction of the price and as good on main colour, with one value per detail. Unsure colours become a choice for staff. */
-export async function readProductPhotos(files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, reader: "usual" | "jev" | OtherReader = "usual") {
+/** `jev` reads with Jev: a fraction of the price and as good on main colour, with one value per detail. Unsure colours become a choice for staff. `words` are the shop's own colour words for it to choose from. */
+export async function readProductPhotos(files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, reader: "usual" | "jev" | OtherReader = "usual", words?: string[] | null) {
   const assetIds = files.map((f) => f.assetId), fields = photoFields(profile, assetIds), item = itemKind(profile);
   if (!fields.length) throw Error("No details apply to this item");
   const done = (answer: PhotoAnswer, model: string) => {
@@ -108,7 +108,7 @@ export async function readProductPhotos(files: { assetId: string; bytes: Buffer 
     const { askJev } = await import("./photo-reading-jev");
     // Jev looks at all photos together and does not say which one it used, so point at the first that shows that part.
     const first = (field: PhotoField) => 1 + assetIds.findIndex((id) => profile.assets.some((a) => a.asset_id === id && a.component_ids.includes(field.target.component_id)));
-    const { answer, scores, model } = await askJev(files.map((f) => f.bytes), fields, first, item, signal);
+    const { answer, scores, model } = await askJev(files.map((f) => f.bytes), fields, first, item, signal, words);
     return { ...done(answer, model), scores: Object.fromEntries(fields.map((f) => [f.key, scores[f.id]])) };
   }
   const jpegs = await Promise.all(files.map((f) => photoForReading(f.bytes))), instruction = photoInstruction(fields, files.length, item), schema = photoSchema(fields);
@@ -117,10 +117,10 @@ export async function readProductPhotos(files: { assetId: string; bytes: Buffer 
   return done(await photoDetails(jpegs.map((bytes, i) => ({ mime: "image/jpeg", name: `photo-${i + 1}.jpg`, bytes })), instruction, schema, signal) as PhotoAnswer, visionModel());
 }
 
-/** The app's way in: Jev for the shop that uses it, and the usual reader for everyone else or when Jev does not answer. */
-export async function readForShop(businessId: string, files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal) {
+/** The app's way in: Jev, in the shop's own colour words, for the shop that uses it, and the usual reader for everyone else or when Jev does not answer. */
+export async function readForShop(businessId: string, files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, words?: () => Promise<string[] | null>) {
   const { jevReads } = await import("./photo-reading-jev");
-  if (jevReads(businessId)) try { return await readProductPhotos(files, profile, signal, "jev"); } catch (error) {
+  if (jevReads(businessId)) try { return await readProductPhotos(files, profile, signal, "jev", await words?.()); } catch (error) {
     signal?.throwIfAborted(); console.warn("Jev did not read these photos, so the usual reader did:", error instanceof Error ? error.message : "failed");
   }
   return readProductPhotos(files, profile, signal);

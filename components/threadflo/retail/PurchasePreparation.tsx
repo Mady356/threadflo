@@ -692,7 +692,7 @@ export function PurchaseItemPreparation({
           {field("work", "Work / embellishment")}
           <WorkFromPhoto key={`work:${photoId}`} guesses={work} value={text("work")} onChange={choose("work")} />
           {field("otherColours", "Other colours")}
-          <OtherColoursFromPhoto key={`colours:${photoId}`} guesses={otherColours} value={text("otherColours")} onChange={choose("otherColours")} />
+          <OtherColoursFromPhoto key={`colours:${photoId}`} guesses={otherColours} words={reading?.words} value={text("otherColours")} onChange={choose("otherColours")} />
           {[
             ["fabric", "Fabric / material"],
             ["pattern", "Pattern / motif"],
@@ -753,7 +753,7 @@ export function PurchaseItemPreparation({
           {field("supplierCode", "Supplier article *")}
           {field("colour", "Colour")}
           {field("size", "Size")}
-          {reading?.suggestion ? <ColourFromPhoto key={photoId} read={reading.suggestion} value={text("colour")} onChoose={choose("colour")} /> : null}
+          {reading?.suggestion ? <ColourFromPhoto key={photoId} read={reading.suggestion} words={reading.words} value={text("colour")} onChoose={choose("colour")} /> : null}
           {field("hsn", "HSN *")}
           {field("qty", `Quantity (${line.unit || "pcs"}) *`, "number")}
           {doc.h.purchase_manual_entry ? <>
