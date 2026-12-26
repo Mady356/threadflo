@@ -5,8 +5,10 @@ export type StoredOrder = { external_order_id: string; order_name: string; place
   fulfilment_status: string; currency: string; total: string | number; outstanding: string | number; payment_methods: string[]; lines: StoredLine[]; lines_complete: boolean };
 /** What is known about one of the shop's items. item: the Threadflo item a person matched it to. onSale: it can still be matched. */
 export type ShopItem = { item: string | null; onSale: boolean };
-/** `item`: the Threadflo item a person matched it to. `matchable`: not matched, and it can be. `inStock`: sellable pieces of it in this store, null when not matched or when no piece of it was ever recorded. */
-export type OnlineLine = { id: string; name: string; sku: string; quantity: number; toSend: number; total: number; item: string | null; matchable: boolean; inStock: number | null };
+/** Sellable pieces of an item, of the size and colour the shop sells. unsure: pieces nobody wrote a size or colour on, so nobody can say. */
+export type ShopStock = { pieces: number; unsure: number };
+/** `item`: the Threadflo item a person matched it to. `matchable`: not matched, and it can be. `inStock` and `unsure`: ShopStock in this store. `inStock` is null when not matched or when no piece of it was ever recorded. */
+export type OnlineLine = { id: string; name: string; sku: string; quantity: number; toSend: number; total: number; item: string | null; matchable: boolean; inStock: number | null; unsure: number };
 /** nothing: not sent, and nothing left on it to send. removed: Shopify no longer has it. waits: a reason not to send it now. tooOld: Shopify no longer says whether it was sent. */
 export type OnlineOrder = { id: string; name: string; placedAt: string; status: "to_send" | "sent" | "restocked" | "cancelled" | "nothing" | "removed"; waits: string | null; tooOld: boolean; partlySent: boolean; test: boolean; payment: string; cashOnDelivery: boolean;
   currency: string; total: number; outstanding: number; lines: OnlineLine[]; moreLines: boolean };
@@ -31,8 +33,8 @@ const waits: Record<string, string> = { ON_HOLD: "On hold", SCHEDULED: "Schedule
 /** Shopify gives an app the last 60 days of orders. */
 const reachMs = 60 * 86_400_000;
 
-/** items: what is known of each of the shop's items, by its id. stock: item to sellable pieces in this store, without the items no piece was ever recorded of. */
-export function onlineOrder(row: StoredOrder, items: Map<string, ShopItem>, stock: Map<string, number>, now = new Date()): OnlineOrder {
+/** items: what is known of each of the shop's items, by its id. stock: what this store has of each matched item, without the items no piece was ever recorded of. */
+export function onlineOrder(row: StoredOrder, items: Map<string, ShopItem>, stock: Map<string, ShopStock>, now = new Date()): OnlineOrder {
   const outstanding = Number(row.outstanding), left = !row.lines_complete || row.lines.some(line => line.toSend > 0);
   const status = row.cancelled_at ? "cancelled" : row.fulfilment_status === "FULFILLED" ? "sent" : row.fulfilment_status === "RESTOCKED" ? "restocked" : row.gone_at ? "removed" : left ? "to_send" : "nothing";
   const cashOnDelivery = row.payment_methods.some(codMethod) && outstanding > 0 && (status === "to_send" || status === "sent");
@@ -44,9 +46,9 @@ export function onlineOrder(row: StoredOrder, items: Map<string, ShopItem>, stoc
     currency: row.currency, total: Number(row.total), outstanding, moreLines: !row.lines_complete,
     // A line removed from the order in Shopify stays there with a quantity of nothing.
     lines: row.lines.filter(line => line.quantity > 0).map(line => {
-      const known = line.variant ? items.get(line.variant) : undefined, item = known?.item ?? null;
+      const known = line.variant ? items.get(line.variant) : undefined, item = known?.item ?? null, here = item ? stock.get(item) : undefined;
       return { id: line.id, name: [line.title, line.option === "Default Title" ? "" : line.option].filter(Boolean).join(" · "), sku: line.sku ?? "", quantity: line.quantity, toSend: line.toSend, total: Number(line.total),
-        item, matchable: !item && Boolean(known?.onSale), inStock: item ? stock.get(item) ?? null : null };
+        item, matchable: !item && Boolean(known?.onSale), inStock: here?.pieces ?? null, unsure: here?.unsure ?? 0 };
     }),
   };
 }
@@ -57,7 +59,7 @@ export const pieceCount = (order: OnlineOrder) => order.lines.reduce((sum, line)
 export function shortLines(order: OnlineOrder) {
   const need = new Map<string, number>();
   for (const line of order.lines) if (line.item) need.set(line.item, (need.get(line.item) ?? 0) + line.toSend);
-  return order.lines.filter(line => line.item && line.inStock !== null && line.toSend > 0 && need.get(line.item)! > line.inStock);
+  return order.lines.filter(line => line.item && line.inStock !== null && line.toSend > 0 && need.get(line.item)! > line.inStock + line.unsure);
 }
 const ended: Partial<Record<OnlineOrder["status"], string>> = { cancelled: "Cancelled", restocked: "Restocked", removed: "Removed in Shopify", nothing: "Nothing to send" };
 /** The one thing staff should know first about an order in the list. */
@@ -79,7 +81,8 @@ export const shortDetail = (order: OnlineOrder) => [itemsLabel(order), order.too
 export const statusLine = (order: OnlineOrder) => [ended[order.status] ?? (order.status === "sent" ? "Sent" : order.tooOld ? "Check in Shopify" : order.waits ?? (order.partlySent ? "Partly sent" : "To send")), order.payment, order.test && "Test order"].filter(Boolean).join(" · ");
 export function lineDetail(line: OnlineLine) {
   const pieces = count(line.quantity, "pc", "pcs"), sent = line.quantity - line.toSend;
-  return [pieces, sent > 0 && line.toSend > 0 && `${sent} sent`, line.item ? line.inStock === null ? "No stock recorded" : line.inStock ? `${line.inStock} in stock` : "Out of stock" : "Not matched"].filter(Boolean).join(" · ");
+  const stock = !line.item ? "Not matched" : line.inStock === null ? "No stock recorded" : line.inStock ? `${line.inStock} in stock` : line.unsure ? "Size or colour not recorded" : "Out of stock";
+  return [pieces, sent > 0 && line.toSend > 0 && `${sent} sent`, stock].filter(Boolean).join(" · ");
 }
 
 const zone = "Asia/Kolkata", ymd = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(date);

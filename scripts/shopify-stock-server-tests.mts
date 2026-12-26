@@ -7,14 +7,15 @@ delete process.env.THREADFLO_SALES_TEST_DATABASE_URL;
 const { shopifyNext, stockDifferences } = await import("../lib/server/shopify-stock");
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, business = uuid(1), group = uuid(2), store = uuid(3), second = uuid(4), shop = "example-caps.myshopify.com";
-const item = (n: number, title: string, available: number | null, waiting = 0, options = {}) => ({ product: uuid(n), title, options, available, waiting });
+const item = (n: number, title: string, available: number | null, waiting = 0, options = {}, own = {}) => ({ product: uuid(n), title, options, size: null, colour: null, ...own, available, waiting });
 const start = (): Record<string, any> => ({
   provider_connections: [{ business_id: business, provider: "shopify", account_id: shop, granted_scope: ["read_products", "read_orders", "read_inventory"], last_error: null, last_read_summary: { ordersReadAt: "2026-12-24T10:40:00Z", catalogueComplete: true }, access_ciphertext: "SECRET" }],
   company_entities: [{ id: store, business_group_id: group }, { id: second, business_group_id: group }],
   inventory_locations: [{ id: "shop", company_entity_id: store, location_type: "store" }, { id: "godown", company_entity_id: second, location_type: null }, { id: "karigar", company_entity_id: store, location_type: "external_party" }, { id: "elsewhere", company_entity_id: uuid(99), location_type: "store" }],
   channel_stock_authority: [],
-  matches: { readAt: "2026-12-24T10:40:00Z", unmatched: 12, offSale: [], items: [item(10, "Trail Cap", 10, 0, { size: "M", colour: "Olive" }), item(11, "Ridge Cap", 3, 0, { title: "Default Title" }), item(12, "Peak Cap", 4), item(13, "Beanie", 2), item(14, "Scarf", null)] },
-  units: [["shop", 10, 5], ["godown", 10, 3], ["karigar", 10, 9], ["elsewhere", 10, 9], ["shop", 11, 6, { status: "sold" }], ["shop", 12, 4], ["shop", 12, 9, { metadata: { reservation: "x" } }], ["shop", 14, 1]],
+  matches: { readAt: "2026-12-24T10:40:00Z", unmatched: 12, offSale: [], items: [item(10, "Trail Cap", 10, 0, { size: "M", colour: "Olive" }, { colour: "Olive" }), item(11, "Ridge Cap", 3, 0, { title: "Default Title" }), item(12, "Peak Cap", 4), item(13, "Beanie", 2), item(14, "Scarf", null), item(15, "Kurta", 3, 0, { size: "M" })] },
+  // Trail Cap holds M and L, written on each piece. Nobody wrote a size on the kurtas.
+  units: [["shop", 10, 5, { metadata: { pieceSize: "M" } }], ["godown", 10, 3, { metadata: { size: "m" } }], ["shop", 10, 6, { metadata: { pieceSize: "L" } }], ["karigar", 10, 9, { metadata: { pieceSize: "M" } }], ["elsewhere", 10, 9, { metadata: { pieceSize: "M" } }], ["shop", 15, 4], ["shop", 11, 6, { status: "sold" }], ["shop", 12, 4], ["shop", 12, 9, { metadata: { reservation: "x" } }], ["shop", 14, 1]],
 });
 let tables = start(), calls: { path: string; body: any }[] = [], broken = "";
 globalThis.fetch = (async (input: any, init: any = {}) => {
@@ -37,10 +38,10 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
 const actor = (role = "owner") => ({ userId: uuid(5), businessId: business, businessGroupId: group, role, isDemo: false }) as any;
 const reset = (change: (t: any) => void = () => {}) => { tables = start(); calls = []; broken = ""; change(tables); };
 
-test("every store is counted once, without pieces held, sold, with a karigar or in another business", async () => {
+test("every store is counted once, without pieces held, sold, with a karigar, in another business or of another size", async () => {
   reset(); const page = await stockDifferences(actor());
   assert.deepEqual(page.differences.map(row => [row.name, row.threadflo, row.shopify, row.kind, row.by]), [["Ridge Cap", 0, 3, "oversell", 3], ["Trail Cap · Olive / M", 8, 10, "more", 2]]);
-  assert.deepEqual([page.total, page.next, page.agree, page.unmatched, page.noStock, page.notCounted, page.stores, page.shopifyCounts], [2, null, 1, 12, 1, 1, 2, false]);
+  assert.deepEqual([page.total, page.next, page.agree, page.unmatched, page.noStock, page.noSize, page.notCounted, page.stores, page.shopifyCounts], [2, null, 1, 12, 1, 1, 1, 2, false]);
   assert.deepEqual([page.shop.state, page.shop.updatedAt, page.shop.failed, page.shop.complete, page.shop.canMatch], ["ready", "2026-12-24T10:40:00Z", false, true, true]);
   assert.deepEqual(calls.find(call => call.path.endsWith("channel_stock_matches"))!.body, { p_business: business, p_account: shop });
   assert.ok(!JSON.stringify(page).includes("SECRET")); assert.ok(calls.every(call => !/ciphertext|provider_connections\?select=\*/.test(call.path)));
@@ -54,7 +55,7 @@ test("a long list comes a page at a time, and the whole of it is counted", async
 });
 
 test("the Shopify page's numbers, and none that is not known", async () => {
-  reset(); assert.deepEqual(await shopifyNext(actor("admin")), { toSend: 3, toReview: 12, toCheck: 2, matched: 5 });
+  reset(); assert.deepEqual(await shopifyNext(actor("admin")), { toSend: 3, toReview: 12, toCheck: 2, matched: 6 });
   assert.equal(calls.find(call => call.path.endsWith("channel_orders_page"))!.body.p_view, "to_send");
   reset(t => { t.matches.readAt = null; t.provider_connections[0].last_read_summary = null; }); assert.deepEqual(await shopifyNext(actor()), { toSend: null, toReview: null, toCheck: null, matched: 0 });
   reset(t => { t.provider_connections[0].granted_scope = ["read_products", "read_orders"]; }); assert.deepEqual(await shopifyNext(actor()), { toSend: 3, toReview: null, toCheck: null, matched: 0 }, "orders were allowed, stock was not");

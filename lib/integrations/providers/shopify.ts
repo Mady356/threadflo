@@ -15,6 +15,8 @@ const CALLBACK_TTL_MS = 90_000;
 /** After these, reading again cannot help. Only signing in can. */
 const REFUSED = "Shopify no longer accepts this connection. Connect again.", EXPIRED = "Shopify access has expired. Connect again.";
 const DOWN = "Shopify did not answer. Try again in a few minutes.";
+/** Something only Threadflo can put right, so the owner is not sent round in circles. */
+const ours = () => new ProviderError("Shopify is not letting Threadflo read this yet. This is for Threadflo to fix, not you. Please tell us.", "access_denied", 403);
 export const signInEnded = (row: { last_error: string | null }) => row.last_error === REFUSED || row.last_error === EXPIRED;
 type Fetch = typeof fetch;
 
@@ -74,7 +76,7 @@ async function tokenRequest(shop: string, params: Record<string, string | number
   const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; expires_in?: number; refresh_token_expires_in?: number; error?: string };
   // Shopify answers 401 invalid_grant for a sign-in that is over. invalid_client is Threadflo's own key, and a shop that is frozen,
   // locked or busy has other numbers: signing in again would help with none of those.
-  const over = [400, 401, 403].includes(res.status) && body.error !== "invalid_client";
+  const over = [400, 401].includes(res.status) && body.error !== "invalid_client";
   if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, over ? "exchange_refused" : "exchange_failed", 502);
   return body;
 }
@@ -82,13 +84,14 @@ const THROTTLE_WAITS_MS = [2_000, 5_000, 10_000];
 async function admin<T>(shop: string, token: string, query: string, http: Fetch, variables?: Record<string, unknown>, attempt = 0): Promise<T> {
   const res = await http(`https://${shop}/admin/api/${SHOPIFY_VERSION}/graphql.json`, { method: "POST", cache: "no-store",
     headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query, variables }) });
-  if (res.status === 401 || res.status === 403) throw new ProviderError(REFUSED, "reauthorise", 401);
+  if (res.status === 401) throw new ProviderError(REFUSED, "reauthorise", 401);
+  // Shopify answers 403 when the call comes from an internet address that is not on the app's list (shopify/README.md).
+  if (res.status === 403) throw ours();
   const body = (await res.json().catch(() => null)) as { data?: T; errors?: unknown } | null;
   const errors = Array.isArray(body?.errors) ? body.errors as { message?: string; extensions?: { code?: string } }[] : [];
   // Since 10 December 2026 a new Shopify app reads no order until "Protected customer data access" is turned on in its own
-  // settings, although it never asks for a customer. Only Threadflo can do that, so the owner is not sent round in circles.
-  if (errors.some(e => e?.extensions?.code === "ACCESS_DENIED" || /not approved to access/i.test(e?.message ?? "")))
-    throw new ProviderError("Shopify is not letting Threadflo read this yet. This is for Threadflo to fix, not you. Please tell us.", "access_denied", 403);
+  // settings, although it never asks for a customer.
+  if (errors.some(e => e?.extensions?.code === "ACCESS_DENIED" || /not approved to access/i.test(e?.message ?? ""))) throw ours();
   // Shopify limits how fast one shop is read. Reads are safe to repeat, so wait and ask again.
   const throttled = res.status === 429 || errors.some(e => e?.extensions?.code === "THROTTLED");
   if (throttled && attempt < THROTTLE_WAITS_MS.length) {

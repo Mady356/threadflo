@@ -5,8 +5,9 @@ import { itemsForCode } from "@/lib/server/purchase-item-origins";
 import { signInEnded } from "@/lib/integrations/providers/shopify";
 import { shopifyVariantReviewReleased } from "@/lib/integrations/shopify/availability";
 import { shopifyCommerceEnabled } from "@/lib/integrations/shopify/commerce-read";
-import { onlineOrder, orderGid, shopifyOrderUrl, type OnlineDetail, type OnlinePage, type OnlineShop, type ShopItem, type StoredOrder } from "@/lib/threadflo/online-orders";
+import { onlineOrder, orderGid, shopifyOrderUrl, type OnlineDetail, type OnlinePage, type OnlineShop, type ShopItem, type ShopStock, type StoredOrder } from "@/lib/threadflo/online-orders";
 import { saleableUnit } from "@/lib/threadflo/retail-workflow";
+import { pieceFits, type ItemFacts } from "@/lib/threadflo/shop-choice";
 
 /** Reads what the last update stored. Nothing here calls Shopify, records a sale or changes stock. */
 type Db = ReturnType<typeof salesDatabase>;
@@ -34,33 +35,42 @@ async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: OnlineSh
   return { account: row.account_id, shop: { ...shop, state: read.ordersReadAt ? "ready" : "never", updatedAt: read.ordersReadAt ?? null, failed: read.ordersFailed === true, complete: read.ordersComplete !== false } };
 }
 
+/** An item a person matched, and which size and colour the shop sells it as. */
+export type Matched = ItemFacts & { product: string; options: Record<string, string> };
 /** What is known of the shop's items on these orders. Which match still holds is decided in one place, channel_matches. */
 async function shopItems(db: Db, actor: OperationalActor, account: string, variants: string[]) {
-  const items = new Map<string, ShopItem>(), parts = await Promise.all(chunks([...new Set(variants)], 500).map(part => db.rpc("channel_matches", { p_business: actor.businessId, p_account: account, p_variants: part })));
+  const items = new Map<string, ShopItem>(), matched: Matched[] = [], parts = await Promise.all(chunks([...new Set(variants)], 500).map(part => db.rpc("channel_matches", { p_business: actor.businessId, p_account: account, p_variants: part })));
   if (parts.some(part => part.error || !Array.isArray(part.data))) throw unavailable();
-  for (const row of parts.flatMap(part => part.data as { variant: string; product: string | null; on_sale: boolean }[])) items.set(row.variant, { item: row.product, onSale: row.on_sale });
-  return items;
+  for (const row of parts.flatMap(part => part.data as { variant: string; product: string | null; on_sale: boolean; options: Record<string, string>; size: string | null; colour: string | null }[])) {
+    items.set(row.variant, { item: row.product, onSale: row.on_sale });
+    if (row.product) matched.push({ product: row.product, options: row.options, size: row.size, colour: row.colour });
+  }
+  return { items, matched };
 }
 
 /**
- * Sellable pieces of each item in these stores, by the same rule Sell uses. A piece with a karigar or on its way is not in a store.
- * An item Threadflo has never recorded a piece of is left out: nobody has counted it, which is not the same as none.
+ * Sellable pieces of each matched item in these stores, by the same rule Sell uses, and only of the size and colour the shop sells: one
+ * item can hold several. A piece with a karigar or on its way is not in a store. An item Threadflo has never recorded a piece of is
+ * left out: nobody has counted it, which is not the same as none. One item is matched to one of the shop's items at most.
  */
-export async function storeStock(db: Db, actor: OperationalActor, entities: string[], products: string[]) {
-  const stock = new Map<string, number>();
+export async function storeStock(db: Db, actor: OperationalActor, entities: string[], matched: Matched[]) {
+  const stock = new Map<string, ShopStock>(), wanted = new Map(matched.map(item => [item.product, item])), products = [...wanted.keys()];
   if (!products.length) return stock;
   const [places, ...parts] = await Promise.all([db.from("inventory_locations").select("id,location_type").in("company_entity_id", entities),
     ...chunks(products, 2000).map(part => db.rpc("sales_catalogue_stock_summary", { p_group: actor.businessGroupId, p_products: part }))]);
   if (places.error || parts.some(part => part.error || !Array.isArray(part.data))) throw unavailable();
   const here = new Set((places.data as { id: string; location_type: string | null }[]).filter(row => !["external_party", "transit"].includes(row.location_type ?? "")).map(row => row.id));
-  for (const unit of parts.flatMap(part => part.data as { product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]))
-    stock.set(unit.product_id, (stock.get(unit.product_id) ?? 0) + (here.has(unit.location_id) && saleableUnit(unit) ? Number(unit.quantity) : 0));
+  for (const unit of parts.flatMap(part => part.data as { product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[])) {
+    const item = wanted.get(unit.product_id)!, count = stock.get(unit.product_id) ?? { pieces: 0, unsure: 0 }, fits = pieceFits(unit.metadata, item, item.options);
+    stock.set(unit.product_id, count);
+    if (fits === "no" || !here.has(unit.location_id) || !saleableUnit(unit)) continue;
+    count[fits === "yes" ? "pieces" : "unsure"] += Number(unit.quantity);
+  }
   return stock;
 }
 
 async function present(db: Db, actor: OperationalActor, entity: string, account: string, rows: StoredOrder[]) {
-  const items = await shopItems(db, actor, account, rows.flatMap(row => row.lines.flatMap(line => line.variant ?? [])));
-  const stock = await storeStock(db, actor, [entity], [...new Set([...items.values()].flatMap(known => known.item ?? []))]);
+  const { items, matched } = await shopItems(db, actor, account, rows.flatMap(row => row.lines.flatMap(line => line.variant ?? []))), stock = await storeStock(db, actor, [entity], matched);
   return rows.map(row => onlineOrder(row, items, stock));
 }
 

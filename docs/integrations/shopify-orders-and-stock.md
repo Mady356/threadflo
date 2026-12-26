@@ -38,9 +38,13 @@ Reading brings the last 60 days first, then only what changed. A read that runs 
 
 Only items on sale are listed: archived and draft products need no decision. One tap confirms the items whose design, colour, size **and** SKU agree. A SKU alone can suggest an item for a person to look at. Where both sides name a colour or a size and they differ, nothing is suggested, because a SKU typed on the wrong product is common.
 
+One Threadflo item is matched to one Shopify choice, never two (INT-CORE-002). So a shop that sells sizes online needs an item here for each colour and size, and of a cap sold plain and custom only one can be matched to that cap.
+
 ## When a stock difference is shown
 
 Only items a person matched, on sale in Shopify, are compared. Shopify's number is beside every sellable piece in all the business's own stores, by the same rule Sell uses. Pieces with a karigar, on their way, held or damaged are left out.
+
+One item here can hold several sizes, written on each piece. Only pieces of the size and colour the shop sells are counted, on this screen and on an order (`lib/threadflo/shop-choice.ts`, which the online agent uses too). When neither the piece nor the item says its size, nobody can tell: the item is listed as "no size or colour recorded" and not compared.
 
 Shopify takes a piece off its count when it is ordered. Threadflo does when staff record the sale, and nothing says whether they have. So with orders waiting to be sent, any count between the two is right.
 
@@ -57,12 +61,15 @@ An item Threadflo has never recorded a piece of is **not** counted as nought. It
 
 ## Switching it on for a shop
 
-1. **In Shopify's Dev Dashboard**, open Threadflo's app → Settings → Access requests → Protected customer data access → Manage, and turn on the first level (orders). Shopify gives it at once for a custom app. Do not turn on names, phones, e-mail or addresses. Apps made since 10 December 2026 [read no orders without it](https://shopify.dev/changelog/posts/new-custom-apps-must-enable-access-to-protected-customer-data). If it is missing, the Shopify page says "This is for Threadflo to fix".
-2. **Apply** `supabase/migrations/20261224060000_channel_orders_and_stock.sql`. It needs `20261213100000`, `20261214120000`, `20261214140000` and `20261220100000`, which production has.
-3. **Set** `THREADFLO_SHOPIFY_COMMERCE=1` and `THREADFLO_SHOPIFY_VARIANT_REVIEW=1` on the merchant app, and release it.
-4. **The owner connects** in More → Connections → Shopify. The first read starts by itself. A shop connected earlier presses **Read now**.
-5. **Match the products.** Look through the first cards before confirming all of them.
-6. **Compare one day** of orders and ten items with Shopify by hand before the shop relies on it.
+The first two are done once, by a founder, in Shopify's Dev Dashboard. If either is missing, the Shopify page says "This is for Threadflo to fix, not you".
+
+1. **List our internet addresses.** Shopify wants this before a shop outside our own organisation can install the app, and from 1 January 2027 for every app like ours. Steps: [shopify/README.md](../../shopify/README.md).
+2. **Allow the app to read orders.** Open Threadflo's app → Settings → Access requests → Protected customer data access → Manage, and turn on the first level (orders). Shopify gives it at once for a custom app. Do not turn on names, phones, e-mail or addresses. Apps made since 10 December 2026 [read no orders without it](https://shopify.dev/changelog/posts/new-custom-apps-must-enable-access-to-protected-customer-data).
+3. **Apply** `supabase/migrations/20261224060000_channel_orders_and_stock.sql`. It needs `20261213100000`, `20261214120000`, `20261214140000` and `20261220100000`, which production has.
+4. **Set** `THREADFLO_SHOPIFY_COMMERCE=1` and `THREADFLO_SHOPIFY_VARIANT_REVIEW=1` on the merchant app, and release it.
+5. **The owner connects** in More → Connections → Shopify. The first read starts by itself. A shop connected earlier presses **Read now**.
+6. **Match the products.** Look through the first cards before confirming all of them.
+7. **Compare one day** of orders and ten items with Shopify by hand before the shop relies on it.
 
 To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go away and nothing more is read. What was read stays stored: disconnect the shop first to remove it.
 
@@ -72,6 +79,7 @@ To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go
 - One read stops after about 200 seconds. Orders carry on from there next time. Products start again, so a shop with more than about 20,000 items never finishes, and the screens say to tell us.
 - The matching screen loads every item at once. With 5,200 items that is about 3 MB and opens in under two seconds here. Try it before promising it to a shop with more than about 7,000.
 - An order's first 20 items are read. A longer one is marked "more items in Shopify".
+- What a customer asks for on a made-to-order item, such as a name to print or a picture, is not read. Staff open the order in Shopify.
 - Stock is Shopify's total for the shop, not split by location.
 - An order more than 60 days old that was never sent still lowers Shopify's count, so its item can show as "fewer online".
 - A product that is on sale only in another Shopify channel, such as the shop's own till, is compared like the rest.

@@ -152,6 +152,7 @@ try {
   await q("insert into user_profiles(user_id,business_id,full_name,role) values ($1,$2,'Owner','owner')", [owner, A]);
   await q("insert into products(id,sku,title,category,status,business_group_id,metadata) values ($1,'D1','Trail Cap','Headwear','approved_for_sampling',$2,'{}')", [design, group]);
   for (const [i, id] of [olive, rust, slate, sand].entries()) await q("insert into products(id,sku,title,category,status,business_group_id,parent_product_id,metadata) values ($1,$2,$3,'Headwear','approved_for_sampling',$4,$5,'{}')", [id, "C" + i, "Trail Cap " + i, group, design]);
+  await q("update products set color='Olive' where id=$1", [olive]); await q(`update products set color='', metadata='{"size":"M","colour":"Rust"}' where id=$1`, [rust]);
   await db.query("set role service_role");
   const five = [1, 2, 3, 4, 5].map(n => variant(n + 10, n === 3 ? { inventoryItem: { id: "i13", tracked: false } } : {}));
   await readCatalogue(shop({ variants: five }).query, rpc, at(A, T + 20_000));
@@ -166,6 +167,8 @@ try {
   await readOrders(shop({ orders: [sells(31, 2), sells(32, 1, { displayFulfillmentStatus: "PARTIALLY_FULFILLED" }), sells(33, 0, { displayFulfillmentStatus: "FULFILLED" }), sells(34, 3, { cancelledAt: iso(T) }), sells(35, 3, { displayFulfillmentStatus: "RESTOCKED" })] }).query, rpc, { ...at(A, T + 21_000), since: null });
   const both = await matches();
   assert.deepEqual(both.items.map((i: any) => [i.product, i.available, i.waiting]), [[olive, 11, 3], [rust, 12, 0], [slate, null, 0]], "waiting: two and one, not the sent, cancelled or restocked");
+  assert.deepEqual(both.items.map((i: any) => [i.size, i.colour]), [[null, "Olive"], ["M", "Rust"], [null, null]], "what our item says of itself, for counting the right size");
+  assert.deepEqual((await q("select size, colour from channel_matches($1,$2,$3)", [A, account, ["v12"]])), [{ size: "M", colour: "Rust" }]);
   assert.deepEqual([both.items[0].title, both.items[0].options], ["Trail Cap", { colour: "Olive" }]); assert.equal(Date.parse(both.readAt), T + 20_000);
   assert.deepEqual([both.unmatched, await review()], [1, 1], "a refused item is decided");
   // Archived and draft products cannot be bought: not compared, not waiting for a match, and still known to an order that holds one.

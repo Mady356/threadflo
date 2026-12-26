@@ -26,7 +26,7 @@ const none = { pageInfo: { hasNextPage: false }, nodes: [] };
 const money = { shopMoney: { amount: "10.00", currencyCode: "INR" } }, updatedAt = new Date(Date.now() - 60_000).toISOString();
 const order = { id: "o1", name: "#1", createdAt: updatedAt, processedAt: updatedAt, updatedAt, cancelledAt: null, test: false, displayFinancialStatus: "PAID", displayFulfillmentStatus: "UNFULFILLED", currencyCode: "INR",
   paymentGatewayNames: [], currentTotalPriceSet: money, totalOutstandingSet: money, lineItems: none };
-let asked: string[] = [], filters: string[] = [], limitOnce = false, failVariants = false, failOrders = false, signedOut = false, denied = false, renew: number | [number, string] = 200, during: (() => void) | null = null, more = false;
+let asked: string[] = [], filters: string[] = [], limitOnce = false, failVariants = false, failOrders = false, signedOut = false, blocked = false, denied = false, renew: number | [number, string] = 200, during: (() => void) | null = null, more = false;
 const http = (async (url: any, init: any) => {
   if (init.method === "DELETE") return new Response(null, { status: 200 });
   if (String(url).endsWith("/access_token")) { const [code, error] = Array.isArray(renew) ? renew : [renew, "invalid_grant"]; return Response.json(code === 200 ? { access_token: "token", scope: all.join(","), expires_in: 3600 } : { error }, { status: code }); }
@@ -35,6 +35,7 @@ const http = (async (url: any, init: any) => {
   if (limitOnce) { limitOnce = false; return Response.json({ errors: [{ message: "Throttled", extensions: { code: "THROTTLED" } }] }); }
   asked.push(name);
   if (signedOut) return new Response("{}", { status: 401 });
+  if (blocked) return new Response("{}", { status: 403 });
   if (variables?.filter) filters.push(variables.filter);
   // Exactly what Shopify documents for an app without "protected customer data access": a good answer with an error inside.
   if (name === "ThreadfloOrders" && denied) return Response.json({ data: { orders: null }, errors: [{ message: "This app is not approved to access the Order object. See https://shopify.dev/docs/apps/launch/protected-customer-data for more details.", path: ["orders"], extensions: { code: "ACCESS_DENIED" } }] });
@@ -82,7 +83,7 @@ row.access_expires_at = new Date(Date.now() - 1000).toISOString(); await assert.
 // The hourly token has run out and Shopify refuses a new one, because the owner removed the app: only signing in helps.
 row.refresh_ciphertext = seal("refresh"); renew = 401; await assert.rejects(readNow(business, http, save), { code: "reauthorise" }); assert.equal(await needs(), true);
 // Down, busy, frozen or locked, or Threadflo's own key is wrong: signing in again would not help, so it is not asked for.
-for (const answer of [503, 429, 402, 423, [401, "invalid_client"] as [number, string]]) { renew = answer; await assert.rejects(readNow(business, http, save), { code: "read_failed", message: /did not answer/ }, String(answer)); assert.equal(await needs(), false, String(answer)); }
+for (const answer of [503, 429, 402, 403, 423, [401, "invalid_client"] as [number, string]]) { renew = answer; await assert.rejects(readNow(business, http, save), { code: "read_failed", message: /did not answer/ }, String(answer)); assert.equal(await needs(), false, String(answer)); }
 // Another read renewed it a moment ago and Shopify retired the older key: the newer token that is already here is used.
 renew = 401; const stale = { ...row }, get = globalThis.fetch; let first = true;
 globalThis.fetch = (async (input: any, init: any = {}) => { const answer = !init.method || init.method === "GET" ? first ? stale : row : null; if (!answer) return get(input, init); first = false; return Response.json([answer]); }) as typeof fetch;
@@ -95,6 +96,10 @@ row.access_expires_at = null; await readNow(business, http, save); assert.equal(
 denied = true; await assert.rejects(readNow(business, http, save), { code: "access_denied" }); denied = false;
 assert.match(row.last_error, /for Threadflo to fix/); assert.deepEqual([await needs(), row.last_read_summary.ordersFailed], [false, true]);
 await readNow(business, http, save); assert.equal(row.last_error, null);
+
+// The call came from an internet address that is not on the app's list. Also ours: signing in again would fail the same way.
+blocked = true; await assert.rejects(readNow(business, http, save), { code: "access_denied", message: /for Threadflo to fix/ }); blocked = false;
+assert.equal(await needs(), false); await readNow(business, http, save); assert.equal(row.last_error, null);
 
 // Time ran out part way: the next read carries on from the same page. If Shopify will not answer for that page, it goes by time again.
 reset(); connect(all); row.last_read_summary = { ordersUpTo: updatedAt, ordersReadAt: updatedAt, ordersLeft: { since: "2026-12-01T00:00:00.000Z", after: "page-9" } };

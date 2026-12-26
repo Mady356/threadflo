@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildReview, bulkConfirmItems } from "../lib/integrations/shopify/variant-review";
 import type { OnlineShop } from "../lib/threadflo/online-orders";
-import { compareStock, countsLine, differenceLabel, restLine, stockDifference, stockIntro, stockNotice, type StockPair } from "../lib/threadflo/stock-differences";
+import { pieceFits } from "../lib/threadflo/shop-choice";
+import { compareStock, countsLine, differenceLabel, restLine, stockDifference, stockIntro, stockNotice, type StockPage, type StockPair } from "../lib/threadflo/stock-differences";
 
 const now = new Date("2026-12-24T11:00:00Z"); // 4:30 pm in India
-const pair = (threadflo: number | null, shopify: number | null, waiting = 0, name = "Trail Cap · Olive", item = name): StockPair => ({ item, name, threadflo, shopify, waiting });
+const pair = (threadflo: number | null, shopify: number | null, waiting = 0, name = "Trail Cap · Olive", unsure = 0): StockPair => ({ item: name, name, threadflo, unsure, shopify, waiting });
+const rest = (over: Partial<StockPage>) => restLine({ agree: 0, unmatched: 0, noStock: 0, noSize: 0, notCounted: 0, ...over });
 const says = (...counts: [number, number, number?]) => { const found = stockDifference(pair(counts[0], counts[1], counts[2])); return found ? [countsLine(found), differenceLabel(found)] : null; };
 
 test("the approved wording, for the approved example", () => {
@@ -14,7 +16,7 @@ test("the approved wording, for the approved example", () => {
   assert.deepEqual(says(6, 5), ["Threadflo 6 · Shopify 5", "1 fewer online"]);
   assert.deepEqual(says(0, 3), ["Threadflo 0 · Shopify 3", "Can oversell"]);
   assert.equal(stockIntro({ stores: 1, shopifyCounts: false }), "Threadflo counts stock. Check these items, then correct whichever side is wrong.");
-  assert.equal(restLine({ agree: 42, unmatched: 12, noStock: 0, notCounted: 0 }), "42 matched items agree. 12 Shopify items are not matched, so they are not compared.");
+  assert.equal(rest({ agree: 42, unmatched: 12 }), "42 matched items agree. 12 Shopify items are not matched, so they are not compared.");
 });
 
 test("a piece waiting to be sent is not a difference, whether or not its sale is recorded", () => {
@@ -25,6 +27,17 @@ test("a piece waiting to be sent is not a difference, whether or not its sale is
   assert.deepEqual(says(7, 6), ["Threadflo 7 · Shopify 6", "1 fewer online"], "sent, and the sale never recorded");
 });
 
+test("a piece counts only for the size and colour the shop sells: one item can hold several", () => {
+  const holds = { colour: "Olive" }, large = { size: "L", colour: "Olive" }, m = { size: "M", colour: "Olive" };
+  assert.deepEqual([{ pieceSize: "M" }, { size: " m " }, { pieceSize: "L" }, {}, null].map(piece => pieceFits(piece, holds, m)), ["yes", "yes", "no", "unknown", "unknown"], "an item that holds several sizes");
+  assert.deepEqual([{}, { pieceSize: "L" }, { pieceSize: "XL" }].map(piece => pieceFits(piece, large, { size: "Large" })), ["yes", "yes", "no"], "an item that is itself one size, named differently from Shopify");
+  assert.deepEqual([{}, { pieceColour: "Olive" }, { pieceColour: "Rust" }].map(piece => pieceFits(piece, holds, { colour: "Moss" })), ["yes", "yes", "no"], "a colour named differently");
+  assert.equal(pieceFits({}, {}, { colour: "Olive" }), "unknown", "nobody wrote the colour down"); assert.equal(pieceFits({ pieceColour: "Rust" }, {}, { colour: "Olive" }), "no");
+  // Most caps, sarees and dupattas come in one size, whatever the shop calls it.
+  for (const options of [{}, { title: "Default Title" }, { size: "Free Size" }, { size: "one-size" }, { size: "One size fits all" }, { style: "Custom" }]) assert.deepEqual([{}, { pieceSize: "Free size" }, { pieceSize: "M" }].map(piece => pieceFits(piece, {}, options as Record<string, string>)), ["yes", "yes", "yes"], JSON.stringify(options));
+  assert.equal(pieceFits({ pieceSize: "Free size" }, {}, { size: "M" }), "unknown"); assert.equal(pieceFits({ pieceSize: "38" }, {}, { "blouse size": "38" }), "yes");
+});
+
 test("an item a shopper could buy and not get is always shown", () => {
   assert.deepEqual(says(1, 1, 1), ["Threadflo 1 · Shopify 1 · 1 to send", "Can oversell"], "the only piece here is promised and Shopify still sells it");
   assert.equal(says(0, 1, 4)![1], "Can oversell"); assert.equal(says(0, 0), null); assert.equal(says(0, -1, 1), null, "both one short");
@@ -32,12 +45,12 @@ test("an item a shopper could buy and not get is always shown", () => {
 });
 
 test("nothing looks compared that was not, and the costly ones come first", () => {
-  const { differences, agree, noStock, notCounted } = compareStock([pair(6, 5, 0, "B"), pair(8, 10, 0, "C"), pair(3, 3, 0, "D"), pair(null, 3, 0, "E"), pair(4, null, 0, "F"), pair(null, null, 0, "G"), pair(0, 3, 0, "H"), pair(5, 6, 0, "A")]);
-  assert.deepEqual(differences.map(row => row.name), ["H", "C", "A", "B"]); assert.deepEqual([agree, noStock, notCounted], [1, 2, 1], "no stock ever recorded is not nought");
-  assert.equal(restLine({ agree: 1, unmatched: 0, noStock: 0, notCounted: 0 }), "1 matched item agrees."); assert.equal(restLine({ agree: 0, unmatched: 0, noStock: 0, notCounted: 0 }), "");
-  assert.equal(restLine({ agree: 0, unmatched: 1, noStock: 0, notCounted: 0 }), "1 Shopify item is not matched, so it is not compared.");
-  assert.equal(restLine({ agree: 2, unmatched: 12, noStock: 7, notCounted: 3 }), "2 matched items agree. Not compared: 12 not matched, 7 with no stock in Threadflo yet and 3 Shopify does not count.");
-  assert.equal(restLine({ agree: 0, unmatched: 0, noStock: 7, notCounted: 0 }), "Not compared: 7 with no stock in Threadflo yet.");
+  const { differences, agree, noStock, noSize, notCounted } = compareStock([pair(6, 5, 0, "B"), pair(8, 10, 0, "C"), pair(3, 3, 0, "D"), pair(null, 3, 0, "E"), pair(4, null, 0, "F"), pair(null, null, 0, "G"), pair(0, 3, 0, "H"), pair(5, 6, 0, "A"), pair(0, 3, 0, "I", 2)]);
+  assert.deepEqual(differences.map(row => row.name), ["H", "C", "A", "B"]); assert.deepEqual([agree, noStock, noSize, notCounted], [1, 2, 1, 1], "no stock ever recorded is not nought, and nor is a size nobody wrote down"); assert.equal(stockDifference(pair(0, 3, 0, "I", 2)), null);
+  assert.equal(rest({ agree: 1 }), "1 matched item agrees."); assert.equal(rest({}), "");
+  assert.equal(rest({ unmatched: 1 }), "1 Shopify item is not matched, so it is not compared.");
+  assert.equal(rest({ agree: 2, unmatched: 12, noStock: 7, noSize: 4, notCounted: 3 }), "2 matched items agree. Not compared: 12 not matched, 7 with no stock in Threadflo yet, 4 with no size or colour recorded and 3 Shopify does not count.");
+  assert.equal(rest({ noStock: 7 }), "Not compared: 7 with no stock in Threadflo yet.");
   assert.match(stockIntro({ stores: 3, shopifyCounts: true }), /^Shopify counts stock, all your stores together\./);
 });
 

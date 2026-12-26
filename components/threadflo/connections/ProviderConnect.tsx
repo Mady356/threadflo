@@ -44,6 +44,7 @@ const ERRORS: Record<string, string> = {
   oauth_state_invalid: "The sign-in expired or was opened in another browser. Try again.",
   oauth_business_mismatch: "You switched business or user during sign-in. Try again.",
   not_configured: "This sign-in is not switched on in Threadflo yet.",
+  access_denied: "Shopify is not letting Threadflo read this yet. This is for Threadflo to fix, not you. Please tell us.",
 };
 
 const waiting = (n: number | null | undefined, to: string) => n === null || n === undefined ? undefined : `${n || "None"} to ${to}`;

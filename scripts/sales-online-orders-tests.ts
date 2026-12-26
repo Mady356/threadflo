@@ -7,7 +7,7 @@ const now = new Date("2026-12-24T11:00:00Z"); // 4:30 pm in India
 const line = (over: Partial<StoredLine> = {}): StoredLine => ({ id: "l1", title: "Trail Cap", option: "Olive", sku: "CAP-7", variant: "v1", quantity: 1, toSend: 1, total: "749.00", ...over });
 const row = (over: Partial<StoredOrder> = {}): StoredOrder => ({ external_order_id: "gid://shopify/Order/5501042", order_name: "#1042", placed_at: "2026-12-24T08:45:00Z", cancelled_at: null, gone_at: null, is_test: false, financial_status: "PENDING",
   fulfilment_status: "UNFULFILLED", currency: "INR", total: "1498.00", outstanding: "1498.00", payment_methods: ["Cash on Delivery (COD)"], lines: [line(), line({ id: "l2", title: "Ridge Cap", option: "Sand", variant: "v2" })], lines_complete: true, ...over });
-const known = (item: string | null, onSale = true) => ({ item, onSale }), items = new Map([["v1", known("item-1")], ["v2", known(null)]]), both = new Map([["v1", known("item-1")], ["v2", known("item-2")]]), stock = new Map([["item-1", 8], ["item-2", 0]]);
+const known = (item: string | null, onSale = true) => ({ item, onSale }), items = new Map([["v1", known("item-1")], ["v2", known(null)]]), both = new Map([["v1", known("item-1")], ["v2", known("item-2")]]), has = (pieces: number, unsure = 0) => ({ pieces, unsure }), stock = new Map([["item-1", has(8)], ["item-2", has(0)]]);
 const show = (over: Partial<StoredOrder> = {}, matched = both, here = stock) => onlineOrder(row(over), matched, here, now);
 
 test("the approved wording, for the approved example", () => {
@@ -33,6 +33,10 @@ test("stock counts every piece the order needs, and only what is left to send", 
   const uncounted = onlineOrder(row({ lines: [line()] }), both, new Map());
   assert.deepEqual([lineDetail(uncounted.lines[0]), shortLines(uncounted).length, orderNote(uncounted)], ["1 pc · No stock recorded", 0, "Cash on delivery"], "no piece of it was ever recorded: that is not out of stock");
   assert.equal(onlineOrder(row({ lines: [line({ variant: null })] }), both, stock).lines[0].item, null);
+  // Three pieces nobody wrote a size on: perhaps this size, so it is neither in stock nor out of it.
+  const unsized = (here: ReturnType<typeof has>) => { const order = show({ lines: [line({ quantity: 2, toSend: 2 })] }, both, new Map([["item-1", here]])); return [lineDetail(order.lines[0]), orderNote(order)]; };
+  assert.deepEqual(unsized(has(0, 3)), ["2 pcs · Size or colour not recorded", "Cash on delivery"]); assert.deepEqual(unsized(has(1, 3)), ["2 pcs · 1 in stock", "Cash on delivery"]);
+  assert.deepEqual(unsized(has(1, 0)), ["2 pcs · 1 in stock", "1 out of stock"]); assert.deepEqual(unsized(has(0, 1)), ["2 pcs · Size or colour not recorded", "1 out of stock"], "even counting it, there are too few");
 });
 
 test("an order never looks simpler than it is", () => {

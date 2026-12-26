@@ -15,13 +15,13 @@ const start = (): Record<string, any[]> => ({
   channel_orders: [order, { ...order, business_id: uuid(99), external_order_id: "gid://shopify/Order/7" }],
   channel_variant_mappings: [{ ...at, external_variant_id: "v1", decision: "confirmed", product_id: item, decided_fingerprint: "a" }, { ...at, external_variant_id: "v2", decision: "confirmed", product_id: other, decided_fingerprint: "old" },
     { ...at, external_variant_id: "v3", decision: "rejected", product_id: null, decided_fingerprint: "c" }, { ...at, external_variant_id: "v4", decision: "confirmed", product_id: other, decided_fingerprint: "d" }],
-  channel_matches: [{ variant: "v1", product: item, on_sale: true }, { variant: "v2", product: null, on_sale: true }, { variant: "v3", product: null, on_sale: false }],
+  channel_matches: [{ variant: "v1", product: item, on_sale: true, options: { size: "M", colour: "Olive" }, size: null, colour: "Olive" }, { variant: "v2", product: null, on_sale: true, options: {}, size: null, colour: null }, { variant: "v3", product: null, on_sale: false, options: {}, size: null, colour: null }],
   inventory_locations: [{ id: "here", company_entity_id: entity, location_type: "store" }, { id: "back", company_entity_id: entity, location_type: null }, { id: "away", company_entity_id: uuid(4), location_type: "store" },
     { id: "karigar", company_entity_id: entity, location_type: "external_party" }, { id: "moving", company_entity_id: entity, location_type: "transit" }],
   inventory_units: [], item_colour_code_aliases: [], purchase_item_code_map: [], products: [{ id: item, business_group_id: group, sku: "TF-7" }],
 });
 let tables = start(), calls: { path: string; body: any }[] = [], broken = "";
-const unit = (location_id: string, quantity: number, over = {}) => ({ product_id: item, location_id, status: "in_stock", quantity, metadata: {}, ...over });
+const unit = (location_id: string, quantity: number, over: { status?: string; metadata?: object } = {}) => ({ product_id: item, location_id, status: "in_stock", quantity, ...over, metadata: { pieceSize: "M", ...over.metadata } });
 globalThis.fetch = (async (input: any, init: any = {}) => {
   const url = new URL(String(input)), name = url.pathname.split("/").pop()!, body = init.body ? JSON.parse(init.body) : null, json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
   assert.equal(url.port, "59998", "Shopify is never called"); assert.ok(["GET", "POST"].includes(init.method ?? "GET"));
@@ -29,7 +29,7 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
   if (name === broken) return json({ message: "down" }, 500);
   if (name === "channel_matches") { assert.deepEqual([body.p_business, body.p_account], [business, shop]); return json(tables.channel_matches.filter(row => body.p_variants.includes(row.variant))); }
   if (name === "channel_orders_page") return json({ total: 3, orders: [tables.channel_orders[0]] });
-  if (name === "sales_catalogue_stock_summary") return json([unit("here", 5), unit("back", 3), unit("away", 40), unit("karigar", 7), unit("moving", 2), unit("here", 9, { status: "reserved" }), unit("here", 9, { metadata: { reservation: "x" } }), unit("here", 9, { metadata: { condition: "Damaged" } })].filter(u => body.p_products.includes(u.product_id)));
+  if (name === "sales_catalogue_stock_summary") return json([unit("here", 5), unit("back", 3), unit("here", 4, { metadata: { pieceSize: "L" } }), unit("here", 2, { metadata: { pieceSize: null } }), unit("away", 40), unit("karigar", 7), unit("moving", 2), unit("here", 9, { status: "reserved" }), unit("here", 9, { metadata: { reservation: "x" } }), unit("here", 9, { metadata: { condition: "Damaged" } })].filter(u => body.p_products.includes(u.product_id)));
   assert.equal(init.method ?? "GET", "GET", name + " is only read");
   let rows = tables[name]; assert.ok(rows, "unexpected table " + name);
   for (const [key, value] of url.searchParams) {
@@ -47,6 +47,7 @@ test("only a match that still holds is used, and stock is this store's sellable 
   reset();
   const page = await list(), [found] = page.orders;
   assert.deepEqual(found.lines.map(line => [line.item, line.inStock, line.matchable]), [[item, 8, false], [null, null, true], [null, null, false], [null, null, false]], "matched; changed in Shopify; not on sale; not in its product list");
+  assert.deepEqual(found.lines.map(line => line.unsure), [2, 0, 0, 0], "four pieces are another size, and two do not say");
   assert.deepEqual([page.total, page.next, page.shop.state], [3, 1, "ready"]);
   const asked = calls.find(call => call.path.endsWith("channel_orders_page"))!.body;
   assert.deepEqual([asked.p_business, asked.p_account, asked.p_view, asked.p_limit], [business, shop, "to_send", 25]);

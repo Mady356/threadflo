@@ -9,11 +9,11 @@ const { compareStock } = require('../lib/threadflo/stock-differences.ts');
 const expect = base.configure({ timeout: 60000 }), root = process.env.FINAL_TEST_BASE || 'http://localhost:3197', out = process.env.DESIGN_TEST_OUT || '/tmp/online-orders';
 assert(['localhost', '127.0.0.1'].includes(new URL(root).hostname)); mkdirSync(out, { recursive: true });
 const line = (n, title, option, variant, quantity, total) => ({ id: 'l' + n, title, option, sku: 'CAP-' + n, variant, quantity, toSend: quantity, total });
-const ago = hours => new Date(Date.now() - hours * 3600000).toISOString(), items = new Map([['v1', { item: id(10), onSale: true }], ['v2', { item: null, onSale: true }], ['v3', { item: id(12), onSale: true }]]), stock = new Map([[id(10), 8], [id(12), 0]]);
+const ago = hours => new Date(Date.now() - hours * 3600000).toISOString(), items = new Map([['v1', { item: id(10), onSale: true }], ['v2', { item: null, onSale: true }], ['v3', { item: id(12), onSale: true }]]), stock = new Map([[id(10), { pieces: 8, unsure: 0 }], [id(12), { pieces: 0, unsure: 0 }]]);
 const row = (n, placed, over) => ({ external_order_id: 'gid://shopify/Order/' + n, order_name: '#' + n, placed_at: placed, cancelled_at: null, gone_at: null, is_test: false, financial_status: 'PAID', fulfilment_status: 'UNFULFILLED', currency: 'INR', total: 749, outstanding: 0, payment_methods: ['card'], lines_complete: true, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 1, 749)], ...over });
 const rows = [row(1042, ago(1), { financial_status: 'PENDING', payment_methods: ['Cash on Delivery (COD)'], total: 1498, outstanding: 1498, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 1, 749), line(2, 'Ridge Cap', 'Sand', 'v2', 1, 749)] }),
   row(1041, ago(3), {}), row(1039, ago(26), { total: 2247, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 2, 1498), line(3, 'Peak Cap', 'Navy', 'v3', 1, 749)] })];
-const pair = (n, name, threadflo, shopify, waiting = 0) => ({ item: id(n), name, threadflo, shopify, waiting });
+const pair = (n, name, threadflo, shopify, waiting = 0) => ({ item: id(n), name, threadflo, unsure: 0, shopify, waiting });
 const pairs = [pair(10, 'Trail Cap · Olive', 8, 10), pair(11, 'Trail Cap · Rust', 6, 5), pair(12, 'Ridge Cap · Slate', 0, 3), ...Array.from({ length: 42 }, (_, n) => pair(100 + n, 'Cap ' + n, 4, 3, 1))];
 const done = [row(1038, ago(50), { fulfilment_status: 'FULFILLED' }), row(1037, ago(60), { cancelled_at: ago(55) })];
 (async () => {

@@ -140,20 +140,23 @@ $$;
 
 -- One row for each of the shop's items, or for the ones named. product: the Threadflo item a person matched it to, while that match
 -- holds as on the matching screen: Shopify still has the item, nothing that was confirmed has changed, and ours is not archived.
--- decided: matched, or refused as not ours, and nothing has changed since.
+-- decided: matched, or refused as not ours, and nothing has changed since. size and colour: what our item says of itself, because one
+-- item can hold several sizes, written on each piece (lib/threadflo/shop-choice.ts).
 -- Every look-up is a lateral of its own, so each row is found by its whole key. As plain joins, just after a shop's first read, when
 -- Postgres has not counted its new rows yet, 5,000 items took 34 seconds; this way half of one.
 create function public.channel_matches(p_business uuid, p_account text, p_variants text[] default null)
-returns table (variant text, title text, options jsonb, live boolean, on_sale boolean, decided boolean, product uuid, available integer, counted_at timestamptz)
+returns table (variant text, title text, options jsonb, live boolean, on_sale boolean, decided boolean, product uuid, size text, colour text, available integer, counted_at timestamptz)
 language sql stable set search_path = public as $$
   select o.external_variant_id, o.product_title, o.options, o.deleted_at is null, o.deleted_at is null and coalesce(s.on_sale, true),
     coalesce(o.deleted_at is null and m.decided_fingerprint = o.fingerprint and (m.decision = 'rejected' or p.active), false),
-    case when o.deleted_at is null and m.decision = 'confirmed' and m.decided_fingerprint = o.fingerprint and p.active then m.product_id end, s.available, s.observed_at
+    case when o.deleted_at is null and m.decision = 'confirmed' and m.decided_fingerprint = o.fingerprint and p.active then m.product_id end,
+    p.size, p.colour, s.available, s.observed_at
   from channel_variant_observations o
   left join lateral (select x.decision, x.product_id, x.decided_fingerprint from channel_variant_mappings x
     where x.business_id = o.business_id and x.provider = o.provider and x.provider_account_id = o.provider_account_id
       and x.external_variant_id = o.external_variant_id limit 1) m on true
-  left join lateral (select c.status is distinct from 'archived' and d.status is distinct from 'archived' as active
+  left join lateral (select c.status is distinct from 'archived' and d.status is distinct from 'archived' as active,
+      nullif(c.metadata->>'size', '') as size, coalesce(nullif(c.metadata->>'colour', ''), c.color) as colour
     from products c join products d on d.id = c.parent_product_id where c.id = m.product_id limit 1) p on true
   left join lateral (select x.available, x.on_sale, x.observed_at from channel_stock_levels x
     where x.business_id = o.business_id and x.provider = o.provider and x.provider_account_id = o.provider_account_id
@@ -180,7 +183,7 @@ returns jsonb language sql stable set search_path = public as $$
     'unmatched', (select count(*) from seen where on_sale and not decided),
     'offSale', coalesce((select jsonb_agg(variant) from seen where live and not on_sale), '[]'::jsonb),
     'items', coalesce((select jsonb_agg(jsonb_build_object('product', seen.product, 'title', seen.title, 'options', seen.options,
-        'available', seen.available, 'waiting', coalesce((waiting.pieces->>seen.variant)::integer, 0)) order by seen.variant)
+        'size', seen.size, 'colour', seen.colour, 'available', seen.available, 'waiting', coalesce((waiting.pieces->>seen.variant)::integer, 0)) order by seen.variant)
       from seen cross join waiting where seen.product is not null and seen.on_sale and seen.counted_at is not null), '[]'::jsonb))
 $$;
 
