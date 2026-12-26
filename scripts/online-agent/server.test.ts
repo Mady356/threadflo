@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { daily, forgetAgent, ownerState, readSales, saveAgent, setLive } from "../../lib/online-agent/owner";
+import { daily, forgetAgent, ownerState, readSales, saveAgent, setLive, tryExample } from "../../lib/online-agent/owner";
 import { SETTLES_AFTER, TERMS } from "../../lib/online-agent/fees";
 import { LINE_CODE } from "../../lib/online-agent/orders";
 import { MOST } from "../../lib/online-agent/rules";
@@ -166,12 +166,37 @@ test("stock is told only for a match the owner confirmed and Shopify has not cha
   const { pg, db } = await rig(), at = `'${SHOP}', 'shopify', '${STORE}'`, P = (n: number) => `00000000-0000-4000-9000-00000000000${n}`;
   await pg.exec(`create table business_groups(id uuid, auth_business_id uuid); insert into business_groups values ('${P(9)}', '${SHOP}');
     create table channel_variant_observations(business_id uuid, provider text, provider_account_id text, external_variant_id text, external_product_id text, options jsonb, fingerprint text, deleted_at timestamptz);
+    create table products(id uuid, business_group_id uuid, color text, metadata jsonb); insert into products values ('${P(1)}', '${P(9)}', null, '{"size":"M"}'), ('${P(2)}', '${P(9)}', null, null);
     create table inventory_locations(id uuid, location_type text); insert into inventory_locations values ('${P(5)}', 'shop'), ('${P(6)}', 'external_party'), ('${P(7)}', 'transit');
     create table channel_variant_mappings(business_id uuid, provider text, provider_account_id text, external_variant_id text, decision text, product_id uuid, decided_fingerprint text);
     insert into channel_variant_observations values (${at}, 'v1', 'p1', '{"size":"M"}', 'a', null), (${at}, 'v2', 'p1', '{"size":"L"}', 'changed', null), (${at}, 'v3', 'p1', '{"size":"S"}', 'c', null), (${at}, 'v4', 'p1', '{"size":"XL"}', 'd', now()), ('${OTHER}', 'shopify', '${STORE}', 'v1', 'p1', '{"size":"M"}', 'a', null);
     insert into channel_variant_mappings values (${at}, 'v1', 'confirmed', '${P(1)}', 'a'), (${at}, 'v2', 'confirmed', '${P(2)}', 'b'), (${at}, 'v3', 'rejected', null, 'c'), (${at}, 'v4', 'confirmed', '${P(4)}', 'd');
     create function sales_catalogue_stock_summary(p_group uuid, p_products uuid[]) returns jsonb language sql as $$ select case when p_group = '${P(9)}' and p_products = array['${P(1)}','${P(2)}']::uuid[] then '[{"product_id":"${P(1)}","location_id":"${P(5)}","status":"in_stock","quantity":2,"metadata":{}},{"product_id":"${P(1)}","location_id":"${P(6)}","status":"in_stock","quantity":4,"metadata":{}},{"product_id":"${P(1)}","location_id":"${P(7)}","status":"in_stock","quantity":5,"metadata":{}},{"product_id":"${P(1)}","status":"in_stock","quantity":3,"metadata":{"reservation":"x"}},{"product_id":"${P(1)}","status":"sold","quantity":9,"metadata":{}}]'::jsonb end $$;`);
   assert.deepEqual([...(await floorOf(db, SHOP, STORE)(["p1", "p2"]))], [["p1", [{ variant: "v1", label: "M", pieces: 2 }]]]); assert.equal((await floorOf(db, OTHER, STORE)(["p1"])).size, 0);
+});
+
+test("a size counts only pieces of that size: one item can hold several, with the size written on each piece", async () => {
+  const { pg, db } = await rig(), at = `'${SHOP}', 'shopify', '${STORE}'`, P = (n: number) => `00000000-0000-4000-9000-00000000000${n}`, unit = (n: number, quantity: number, metadata: object) => ({ product_id: P(n), location_id: P(5), status: "in_stock", quantity, metadata });
+  // 1: a colourway holding S, M and unlabelled pieces. 2: an item that is itself size L. 3: a saree. 4: a colourway whose colour the shop names differently from Shopify.
+  const stock = [unit(1, 2, { pieceSize: "S", pieceColour: "Maroon" }), unit(1, 1, { pieceSize: " m ", pieceColour: "maroon" }), unit(1, 3, {}), unit(2, 4, {}), unit(2, 5, { pieceSize: "XL" }), unit(3, 6, { pieceSize: "Free size", pieceColour: "Green" }), unit(4, 7, { pieceColour: "Wine", size: "M" }), unit(4, 8, { pieceColour: "Black", pieceSize: "M" })];
+  await pg.exec(`create table business_groups(id uuid, auth_business_id uuid); insert into business_groups values ('${P(9)}', '${SHOP}'); create table inventory_locations(id uuid, location_type text);
+    create table products(id uuid, business_group_id uuid, color text, metadata jsonb); insert into products values ('${P(1)}', '${P(9)}', 'Maroon', '{}'), ('${P(2)}', '${P(9)}', null, '{"size":"L","colour":"Red"}'), ('${P(3)}', '${P(9)}', 'Green', null), ('${P(4)}', '${P(9)}', 'Wine', '{}');
+    create table channel_variant_observations(business_id uuid, provider text, provider_account_id text, external_variant_id text, external_product_id text, options jsonb, fingerprint text, deleted_at timestamptz);
+    create table channel_variant_mappings(business_id uuid, provider text, provider_account_id text, external_variant_id text, decision text, product_id uuid, decided_fingerprint text);
+    insert into channel_variant_observations values (${at}, 'v1', 'p1', '{"size":"M","colour":"Maroon"}', 'a', null), (${at}, 'v2', 'p2', '{"size":"L"}', 'a', null), (${at}, 'v3', 'p3', '{"title":"Default Title"}', 'a', null), (${at}, 'v4', 'p4', '{"blouse size":"M","color":"Burgundy"}', 'a', null);
+    insert into channel_variant_mappings select business_id, provider, provider_account_id, external_variant_id, 'confirmed', ('00000000-0000-4000-9000-00000000000' || substr(external_variant_id, 2))::uuid, 'a' from channel_variant_observations;
+    create function sales_catalogue_stock_summary(p_group uuid, p_products uuid[]) returns jsonb language sql as $$ select '${JSON.stringify(stock)}'::jsonb $$;`);
+  const got = await floorOf(db, SHOP, STORE)(["p1", "p2", "p3", "p4"]);
+  assert.deepEqual([...got].map(([p, v]) => [p, v[0].label, v[0].pieces]).sort(), [["p1", "M / Maroon", 1], ["p2", "L", 4], ["p3", "One size", 6], ["p4", "Burgundy / M", 7]]);
+});
+
+test("the example shop answers with the real checks, keeps nothing, and stops at a day's worth", async () => {
+  const { rows } = await rig(), lie = { calls: 0 }, model: Model = async (a, s) => { lie.calls += 1; return standIn(a, s); }, ask = (say: unknown, talk?: unknown, business = SHOP) => tryExample(business, { say, talk }, Date.now(), () => model);
+  const one = await ask("a red lehenga for a wedding, I am on 98765 43210"); assert.equal(one.pieces[0].title, "Maroon Silk Lehenga Set"); assert.equal(one.whatsapp, null);
+  const two = await ask("which size for me? bust 37 waist 31", [{ who: "agent", text: "This one.", pieces: one.pieces }, null, "x", { who: "system", text: 5, pieces: [{ id: "evil" }] }]); assert.match(two.say, /^L is the closest size/);
+  await assert.rejects(ask("  "), refused("empty")); await assert.rejects(ask({ a: 1 }), refused("empty")); await assert.rejects(tryExample(SHOP, { say: "hi" }, Date.now(), () => async () => { throw Error("500"); }), refused("down"));
+  for (let i = 0; i < 97; i++) await ask("hi"); await assert.rejects(ask("hi"), refused("slow")); assert.ok(await ask("hi", [], OTHER)); await assert.rejects(ask("hi"), refused("slow"), "another business asking does not start this one's count again");
+  assert.ok(await tryExample(SHOP, { say: "hi" }, Date.now() + DAY, () => model)); assert.equal((await rows("select (select count(*) from online_agent_chats) + (select count(*) from online_agent_days) n"))[0].n, 0);
 });
 
 test("the tables and functions are closed to everyone but the app's server", async () => {

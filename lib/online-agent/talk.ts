@@ -139,7 +139,7 @@ export async function reply(ask: { say: string; talk: Line[]; product?: string |
     return { note: "There is no such tool." };
   };
   const tell = async (name: string, args: Record<string, unknown>) => {
-    const got = await run(name, args).catch((e) => { if (e instanceof ShopAway) return { note: "The store could not be read just now. Say so, and set person to true." }; throw e; }), sent = JSON.stringify(got);
+    const got = await run(name, args).catch((e) => { if (e instanceof ShopAway) return { note: e.locked ? "This store is closed with a password, so nothing in it can be looked up. Say so, and that it works once the password is taken off in Shopify, under Online Store, Preferences." : "The store could not be read just now. Say so, and set person to true." }; throw e; }), sent = JSON.stringify(got);
     told.push(sent); return sent;
   };
 
