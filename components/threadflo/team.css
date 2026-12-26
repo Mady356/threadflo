@@ -1,0 +1,18 @@
+.tf-app .tf-team .more-body, .tf-app .tf-setup-screen .more-body { gap: 12px; }
+.tf-app .tf-team .more-footer, .tf-app .tf-setup-screen .more-footer, .tf-app .tf-your-business .more-footer { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border: 0; }
+.tf-app :is(.tf-team, .tf-setup-screen, .tf-your-business) .more-footer .tf-button { width: 100%; min-height: 48px; margin: 0; }
+.tf-app .tf-team > .more-body > .tf-badge { align-self: flex-start; padding: 8px 20px; }
+.tf-app .tf-team > .more-body > .tf-button.tf-danger { width: 100%; min-height: 48px; }
+.tf-team-group { display: flex; flex-direction: column; }
+.tf-app .tf-team-group h2, .tf-app .tf-team-choices legend { font: 600 15px/22px var(--tf-font); color: var(--tf-ink); }
+.tf-team-choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tf-team-choices label { display: flex; align-items: center; gap: 12px; min-height: 61px; padding: 8px 0; border-bottom: 1px solid var(--tf-border); cursor: pointer; }
+.tf-app .tf-team-choices input { appearance: none; flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; border: 2px solid var(--tf-primary); border-radius: 50%; background: var(--tf-card); }
+.tf-app .tf-team-choices input:checked { background: var(--tf-primary); }
+.tf-app .tf-team-choices input:focus-visible { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
+.tf-team-choices label > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tf-team-choices strong { font: 500 14px/20px var(--tf-font); }
+.tf-app .tf-team-choices small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-team-qr { display: grid; place-items: center; padding: 8px; border: 1px solid var(--tf-border); border-radius: 16px; background: #fff; }
+.tf-team-qr svg { width: min(100%, 240px); height: auto; }
+.tf-app .tf-team-centre { text-align: center; }

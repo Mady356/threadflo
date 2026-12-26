@@ -7,6 +7,7 @@ import {
   authCallbackUrl,
   classifySignUpResponse,
 } from "@/lib/auth/onboarding";
+import { googleRedirectUrl } from "@/lib/auth/google";
 import { clearBrowserAuthCookies, createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isTemporaryAuthError, needsOrganizationRecovery, sessionResponseKind, SIGN_OUT_SIGNAL } from "@/lib/auth/session-policy";
@@ -25,6 +26,8 @@ type SignUpInput = {
   businessName: string;
   email: string;
   password: string;
+  /** As typed, in international form. Nobody has checked it. */
+  mobile?: string;
 };
 
 type AuthContextValue = {
@@ -36,6 +39,8 @@ type AuthContextValue = {
   needsRecovery: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (input: SignUpInput) => Promise<AuthResult>;
+  /** Leaves this page for Google. Returns only when that could not start. */
+  signInWithGoogle: (next?: string | null) => Promise<{ error: string }>;
   resendVerification: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -401,6 +406,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               business_name: businessName,
               role: "owner",
               pending_organization: true,
+              ...(input.mobile ? { mobile_number: input.mobile } : {}),
             },
           },
         });
@@ -444,6 +450,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     applyUser(devUser);
     return { ok: true, user: devUser, message: "Development account created locally." };
   }, [applyUser, hasAuthBackend]);
+
+  const signInWithGoogle = useCallback(async (next?: string | null) => {
+    if (!hasAuthBackend) return { error: "Google sign-in is not available in the local preview." };
+    try {
+      const { error } = await createSupabaseBrowserClient().auth.signInWithOAuth({
+        provider: "google",
+        // People share phones in a shop: always let them pick the account.
+        options: { redirectTo: googleRedirectUrl(window.location.origin, next), queryParams: { prompt: "select_account" } },
+      });
+      return { error: error ? "Google sign-in did not start. Try again." : "" };
+    } catch {
+      return { error: "Google sign-in did not start. Check your connection and try again." };
+    }
+  }, [hasAuthBackend]);
 
   const resendVerification = useCallback(async (email: string): Promise<AuthResult> => {
     const normalized = email.trim().toLowerCase();
@@ -489,10 +509,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     backendConfigured,
     signIn,
     signUp,
+    signInWithGoogle,
     resendVerification,
     signOut,
     refreshSession,
-  }), [hasAuthBackend, isDevelopmentFallback, needsRecovery, refreshSession, resendVerification, signIn, signOut, signUp, status, user]);
+  }), [hasAuthBackend, isDevelopmentFallback, needsRecovery, refreshSession, resendVerification, signIn, signInWithGoogle, signOut, signUp, status, user]);
 
   return <AuthContext.Provider value={value}>
     <p className="tf-session-recheck" role="status">Checking your session. Reconnect if you are offline.</p>

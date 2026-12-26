@@ -1,0 +1,27 @@
+.tf-app .tf-start { min-height: 100dvh; display: flex; flex-direction: column; background: var(--tf-card); }
+.tf-start-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: max(28px, env(safe-area-inset-top)) 24px 20px; }
+.tf-app .tf-start-mark { font: 600 15px/22px var(--tf-font); margin-bottom: 16px; }
+.tf-app .tf-start h1 { font: 600 24px/32px var(--tf-font); overflow-wrap: anywhere; }
+.tf-app .tf-start-body > p:not(.tf-start-mark, .tf-start-error), .tf-app .tf-start-note { font: 400 13px/20px var(--tf-font); color: var(--tf-muted); }
+.tf-app .tf-start-lead { font-size: 14px !important; }
+.tf-start-spacer { flex: 1; }
+.tf-start-footer { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); background: var(--tf-card); }
+.tf-app .tf-start-footer .tf-button { width: 100%; min-height: 48px; }
+.tf-app .tf-start-error { font: 400 13px/20px var(--tf-font); color: var(--tf-danger); }
+.tf-start-card { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 16px; background: var(--tf-primary-soft); }
+.tf-start-card strong { font: 500 14px/20px var(--tf-font); }
+.tf-start-card span { font: 400 13px/20px var(--tf-font); color: var(--tf-muted); }
+.tf-start-form { display: flex; flex-direction: column; gap: 14px; }
+.tf-start-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tf-start-field > span, .tf-start-field > small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .tf-start-field :is(input, select) { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--tf-border); border-radius: 12px; background: var(--tf-card); color: var(--tf-ink); font: 400 16px/20px var(--tf-font); }
+.tf-start-mobile { display: grid; grid-template-columns: minmax(104px, 34%) minmax(0, 1fr); gap: 8px; }
+.tf-app .tf-start-mobile select { font-size: 14px; }
+.tf-app .tf-start :is(button, a, input, select):focus-visible { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
+.tf-facts { margin: 0; }
+.tf-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font); }
+.tf-facts dt { flex: none; }
+.tf-facts dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.tf-auth-google { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+.tf-app .tf-auth-google .tf-button { width: 100%; min-height: 48px; }
+.tf-app .tf-start-note a { color: var(--tf-primary-dark); text-decoration: underline; }

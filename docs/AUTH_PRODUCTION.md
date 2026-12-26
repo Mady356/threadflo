@@ -41,6 +41,29 @@ The callback also accepts Supabase's default `code` redirect when the link is op
 
 `POST /api/auth/register` does not create users. `POST /api/auth/activate` does not confirm email.
 
+## Sign in with Google
+
+Off unless `NEXT_PUBLIC_THREADFLO_GOOGLE_SIGN_IN=1` when the app is built. Off, sign-in and sign-up are as described above and Team cannot add people.
+
+Turning it on, in this order:
+
+1. Google Cloud: create an OAuth client of type Web application. Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Scopes: email and profile only. Publish the consent screen: while it is in testing, only listed test accounts can sign in. Google shows the app name and logo only after it has checked them.
+2. Supabase dashboard, Authentication, Providers: enable Google with that client id and secret. The secret is kept there only, never in GitHub, Vercel or this document.
+3. Apply `20261226040000_google_staff_invitations.sql`.
+4. Replace the plain "Continue with Google" button with Google's own (its branding rules require the G mark). One component: `components/auth/GoogleButton.tsx`.
+5. Set the variable and rebuild. Try it on an Android phone and an iPhone, including a link opened from WhatsApp.
+
+How people get in:
+
+- An owner signs in with Google. Google has confirmed the email, so there is no link to wait for. `/auth/recovery` then asks for the business name, their name and a mobile number, creates the business and opens `/more/setup`.
+- An owner or someone with full access adds a person in Team. That makes a link that works once, for 7 days. The server keeps only its hash, so a link cannot be shown again: "New link" replaces it.
+- The person opens the link, signs in with Google, types their mobile number and asks to join. They have no access yet.
+- The owner sees the Google account and the number, and chooses Let in or Not them. Membership, role and first branch access are created together by `decide_staff_request`.
+
+Mobile numbers are kept as typed. Nobody has checked them: never use one to sign someone in, to reset access or to send anything private. They are in `business_memberships.mobile_number` and `business_invitations.requested_phone`, which staff cannot read. Not on `user_profiles`, which every member of a business can read.
+
+Links made with a phone number still need a code sent to that phone.
+
 ## Required environment variables
 
 ```bash

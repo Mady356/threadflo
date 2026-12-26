@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import { HomeHeader } from "./foundation";
-import { Row, Sheet } from "./ui";
+import { ActionLink, Alert, Row, Sheet } from "./ui";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
 import { HelpReport } from "@/components/observability/HelpReport";
 import { InlineConnections } from "./MoreConnections";
+import { useBusinessSetup } from "./useBusinessSetup";
 import "./more.css";
 
 /** Masters and task pickers use the same operational records. */
@@ -15,6 +16,9 @@ export function More() {
   const { signOut } = useAuth();
   const access = useOSAccess(),
     [account, setAccount] = useState(false);
+  // Off, or not an owner: Team stays in the account sheet and nothing else changes.
+  const { allowed: runsTeam, facts } = useBusinessSetup(),
+    asking = facts?.asking || 0;
   const whatsapp = useWorkspaceBootstrap().data?.whatsapp;
   const groups = [
     ...(whatsapp ? [{ title: "WhatsApp", rows: [["Demand", "/whatsapp/demand"], ["People", "/whatsapp/people"], ["Your WhatsApp and parts", "/whatsapp/more"]] }] : []),
@@ -60,6 +64,11 @@ export function More() {
         }
       />
       <div className="tf-more-groups">
+        {asking ? (
+          <Alert title={asking === 1 ? "Someone is asking to join" : `${asking} people are asking to join`}>
+            <ActionLink href="/more/team">Check in Team</ActionLink>
+          </Alert>
+        ) : null}
         {groups.map((group) => (
           <section
             key={group.title}
@@ -81,6 +90,8 @@ export function More() {
           <h2>Settings &amp; connections</h2>
           <div className="tf-list">
             <InlineConnections />
+            {runsTeam ? <Row title="Team" href="/more/team" /> : null}
+            {facts?.setup && !facts.setup.finished_at ? <Row title="Finish setting up" href="/more/setup" /> : null}
             <Row title="Settings" href="/more/settings" />
           </div>
         </section>
@@ -94,7 +105,7 @@ export function More() {
                 <Row title="Audit log" href="/more/audit" />
               </>
             ) : null}
-            <Row title="Team & businesses" href="/more/team" />
+            {runsTeam ? null : <Row title="Team & businesses" href="/more/team" />}
             {access.role === "owner" ? (
               <Row title="Return approvals" href="/more/return-approvals" />
             ) : null}
