@@ -7,6 +7,7 @@ import {createSupabaseAdminClient} from '@/lib/supabase/admin';
 import {AuthError} from '@/lib/server/auth';
 import {seesBuyingPrices} from '@/lib/buying-prices';
 import {detectedPurchaseColour} from '@/lib/threadflo/purchase-colour-read';
+import {photoColour} from '@/lib/threadflo/photo-colour';
 import type {ClothingProfile} from '@/lib/smart-capture/validation';
 
 const headers={'Cache-Control':'private, no-store'},uuid=/^[0-9a-f-]{36}$/i;
@@ -20,7 +21,7 @@ export async function GET(request:Request){
    const {data,error}=await db.from('clothing_profiles').select('id,document').eq('business_id',actor.businessId).eq('user_id',actor.userId).eq('entity_id',entity).eq('target_id',asset.target_id).eq('line_id',asset.line_id).maybeSingle();
    if(error)throw new AuthError('Photo analysis unavailable.',503);
    const colours=data?await purchasePhotoColours(actor,entity,[{profile:data.id,asset:photo}]):{};
-   return NextResponse.json({colour:data?(detectedPurchaseColour(data.document as ClothingProfile,photo)||colours[photo]||''):''},{headers});
+   return NextResponse.json({colour:data?(detectedPurchaseColour(data.document as ClothingProfile,photo)||colours[photo]||''):'',suggestion:data?photoColour(data.document as ClothingProfile,photo):null},{headers});
   }
   if(url.searchParams.get('view')==='parties'){
    const {data,error}=await db.from('external_parties').select('id,name,party_type').eq('business_group_id',actor.businessGroupId).in('party_type',['supplier','manufacturer','designer']).order('name').limit(500);
