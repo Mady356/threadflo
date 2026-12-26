@@ -8,6 +8,7 @@ import {
   type RegistrationKind,
 } from "@/lib/threadflo/business-details";
 import type { ContactGstStatus } from "@/lib/threadflo/contact-gst";
+import { gstinState } from "@/lib/tax/gst";
 import { gstStates } from "@/lib/tax/states";
 import { MoreDisclosure, MoreSelect, MoreSurface } from "./MoreSurface";
 import { Button } from "./ui";
@@ -330,9 +331,11 @@ function ScopedBusinessDetails({
                     <input aria-label="GSTIN"
                       maxLength={15}
                       value={current.gstin}
-                      onChange={(event) =>
-                        patch({ gstin: event.target.value.toUpperCase(), reviewRegistration: "" })
-                      }
+                      onChange={(event) => {
+                        const gstin = event.target.value.toUpperCase(), state = gstinState(gstin);
+                        // The first two digits of a complete GSTIN are its state.
+                        patch({ gstin, reviewRegistration: "", ...(state ? { state } : {}) });
+                      }}
                     />
 
                   </label>

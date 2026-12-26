@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { shortRefs } from "@/lib/threadflo/short-reference";
@@ -29,6 +30,8 @@ export function MoreSurface({
   operationalHeader?: boolean;
   className?: string;
 }) {
+  // Opened from the setup screen: go back to it.
+  if (useSearchParams()?.get("from") === "setup") back = "/more/setup";
   return (
     <section className={`more-screen ${className}`.trim()} data-figma-node={node}>
       {operationalHeader ? (

@@ -1,7 +1,9 @@
 "use client";
+import { fullPieceCode } from "@/lib/scanner/piece-code";
+import { nextZoom, zoomLabel } from "@/lib/scanner/camera-controls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Flashlight, FlashlightOff } from "lucide-react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   lookupLabel,
@@ -222,9 +224,11 @@ function ScannerSession({
     };
   }, []);
   async function lookup(
-    input: string,
+    scanned: string,
     signal: AbortSignal,
   ): Promise<ScanPanel> {
+    // A short label code becomes the piece's permanent code here, once, for every screen that scans.
+    const input = await fullPieceCode(scanned, signal);
     if (resolve) return resolve(input, signal);
     if (onScanValue) {
       const ok = await onScanValue(input, signal);
@@ -421,6 +425,37 @@ function ScannerSession({
         playsInline
         hidden={paused || (state !== "active" && state !== "starting")}
       />
+      {state === "active" && camera.controls.torch && (
+        <button
+          type="button"
+          className="label-camera-control label-camera-torch"
+          aria-label="Torch"
+          aria-pressed={camera.torchOn}
+          title={camera.torchOn ? "Turn torch off" : "Turn torch on"}
+          onClick={() => void camera.toggleTorch()}
+        >
+          {camera.torchOn ? (
+            <Flashlight size={20} aria-hidden="true" />
+          ) : (
+            <FlashlightOff size={20} aria-hidden="true" />
+          )}
+        </button>
+      )}
+      {state === "active" && camera.controls.zoomLevels.length > 1 && (
+        <button
+          type="button"
+          className="label-camera-control label-camera-zoom"
+          aria-label={
+            "Zoom " +
+            zoomLabel(camera.controls, camera.zoom) +
+            ". Change to " +
+            zoomLabel(camera.controls, nextZoom(camera.controls, camera.zoom))
+          }
+          onClick={() => void camera.cycleZoom()}
+        >
+          {zoomLabel(camera.controls, camera.zoom)}
+        </button>
+      )}
       {paused ? (
         <>
           <span>Camera paused</span>

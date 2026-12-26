@@ -15,6 +15,8 @@ const env = {
   THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: url,
   THREADFLO_PRODUCTION_TEST_DATABASE_URL: url,
   INTELLIGENCE_TEST_PROVIDER: "deterministic",
+  // Ask is off by default; these fixture tests ask questions on purpose.
+  INTELLIGENCE_ASK_ENABLED: "1",
   THREADFLO_INTELLIGENCE_TEST_TOKEN: process.env.THREADFLO_INTELLIGENCE_TEST_TOKEN || "intelligence-local-test-only",
   INTELLIGENCE_RUNS_PER_MINUTE: "30",
   PORT: process.env.PORT || "3146",

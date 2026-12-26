@@ -9,10 +9,11 @@ import { hostedDatabase, withHostedLedger } from "./hosted-ledger";
 import { approveChatRequest, chatCaller, chatChallenge, ChatOAuthError, chatClientStored, chatClientUnstoredText, chatStored, chatTokens, chatUnstoredText, denyChatRequest, readChatRequest,
   type ChatCaller } from "./hq-chat-oauth";
 import { answerChat, chatProtocols, type ChatActions, type ChatDeps } from "./hq-chat-tools";
+import { filesConfig, filesMissing, filesStorage } from "./hq-files-storage";
 import { founderLabels, indiaToday } from "./hq-logistics";
 import { slackConfig } from "./hq-slack";
 import { NoteError, notesView, queueNoteJob, slackFounders } from "./hq-slack-notes";
-import { founderLabelFor } from "./hq-todos-view";
+import { configuredFounderLabel, founderLabelFor } from "./hq-todos-view";
 import { noticeFrom } from "./hq-notify";
 import { founderControl, WorkerError } from "./hq-worker";
 import { announce, kickCloud, readableHandoffs, redrawPlan } from "./hq-worker-http";
@@ -132,9 +133,12 @@ export function chatActions(db: Pool, caller: ChatCaller, pin: { repository: str
 
 export function chatDeps(caller: ChatCaller, config: HqChatConfig): ChatDeps {
   const registry = componentRegistry(), db = hostedDatabase(), people = founderLabels();
+  // The storage key stays in hq-files-storage.ts: a tool gets functions that sign and check, never the key.
+  const storage = filesConfig();
   return { db, caller, origin: config.origin, registry,
     ...(caller.runs && { act: chatActions(db, caller, { repository, baseline: registry.revision, components: new Set(registry.components.map(item => item.id)) }) }),
     people, today: indiaToday(), readable: readableHandoffs,
+    files: { storage: storage && filesStorage(storage), missing: filesMissing(), who: founder => configuredFounderLabel(people, founder, process.env.THREADFLO_HQ_FOUNDER_LABELS) },
     rating: (founder, component) => withHostedLedger(false, store => {
       const approved = publishedAssessments(store, { id: founder, founder: true }, registry)[component]?.assessment;
       return approved ? { score: approved.score, next: approved.milestone } : null;

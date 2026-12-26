@@ -40,6 +40,9 @@ import { ManualPurchaseDetails, type ManualInvoiceAttachment } from "./PurchaseP
 import { CapturedPurchaseDetails } from "./CapturedPurchaseDetails";
 import { PurchaseTaxDetails } from "./PurchaseTaxDetails";
 import { PurchaseItemMatch } from "./PurchaseItemMatch";
+import { useBillCheck } from "../checks/use-bill-check";
+import { CheckNotice } from "../checks/CheckViews";
+import { BillCheckPage } from "../checks/BillCheckPage";
 import "./purchase-review.css";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
@@ -115,6 +118,8 @@ export function RetailPurchaseReview({
     [expanded, setExpanded] = useState<string | null>(null),
     [taxConfirmation, setTaxConfirmation] = useState<string | null>(null),
     [newPlaces, setNewPlaces] = useState<Place[]>([]);
+  const [billOpen, setBillOpen] = useState(false);
+  const bill = useBillCheck(doc);
   const places = [...locations, ...newPlaces],
     recorded = Boolean(doc.confirmed) || doc.h.purchase_stage === "received",
     t = calculate(doc, invoiceInterstate(doc)),
@@ -324,6 +329,7 @@ export function RetailPurchaseReview({
           <span>{itemIssues.length} {itemIssues.length === 1 ? "detail needs" : "details need"} checking</span>
           <Button variant="navigation" onClick={() => reviewItem(itemIssues[0].id)}>{itemIssues[0].name} · {!/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(itemIssues[0].hsn || "").trim()) || /HSN/i.test(String(itemIssues[0].ocrUnresolved || "")) ? "HSN" : "Item details"} ›</Button>
         </div> : null}
+        {bill ? <CheckNotice title={bill.title} onOpen={() => setBillOpen(true)}>{bill.message}</CheckNotice> : null}
         <div className="purchase-items-heading">
           <strong>Items · {doc.lines.length}</strong>
           <TertiaryAction onClick={addItem}>
@@ -628,6 +634,8 @@ export function RetailPurchaseReview({
           Save draft
         </Button>
       </PrimaryActionBar>
+      {bill && billOpen ? <BillCheckPage bill={bill} supplier={String(doc.h.supplier_name || "")} invoice={String(doc.h.bill_no || "")}
+        onPhoto={original && (hasOriginal || hasPurchaseSource(doc)) ? original : undefined} onClose={() => setBillOpen(false)} /> : null}
       {originalLine && capturedItem && <CapturedPurchaseDetails key={capturedItem.id} line={capturedItem} source={originalLine}
         update={update} close={() => setCapturedId(null)} />}
       {receiving ? (

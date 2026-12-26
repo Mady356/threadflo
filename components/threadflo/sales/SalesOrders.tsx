@@ -28,6 +28,7 @@ import { SalesCustomer } from "./SalesCustomer";
 import { SalesOrderWorklist } from "./SalesOrderWorklist";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { salesOrderFromCart } from "@/lib/threadflo/sales-order-from-cart";
+import { startFromWhatsapp } from "@/lib/whatsapp/start";
 import { InitialOrderAdvance } from "./InitialOrderAdvance";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import { SalesOrderRevisionFlow } from "./SalesOrderRevisionFlow";
@@ -78,7 +79,8 @@ function SalesOrderEditor({
     boot = useWorkspaceBootstrap(),
     params = useSearchParams();
   const fromVisit = params.get("fromVisit") || "";
-  const key = `threadflo:sales-order:v1:${scope}:${id || (fromVisit ? `cart:${fromVisit}` : "new")}`;
+  const fromWhatsapp = params.get("fromWhatsapp") || "";
+  const key = `threadflo:sales-order:v1:${scope}:${id || (fromVisit ? `cart:${fromVisit}` : fromWhatsapp ? `whatsapp:${fromWhatsapp}` : "new")}`;
   const [editing, setEditing] = useState(!id);
   const [overview, setOverview] = useState<OrderOverview | null>(null);
   const [order, setOrder] = useState<SalesOrder | null>(null),
@@ -184,6 +186,21 @@ function SalesOrderEditor({
             });
           return;
         }
+        // A record approved in WhatsApp starts the order; nothing is saved until this person saves it.
+        if (!cached?.draft && fromWhatsapp) {
+          void startFromWhatsapp(fromWhatsapp, entity, controller.signal)
+            .then((start) => {
+              if (controller.signal.aborted) return;
+              if (start.order) {
+                setOrder(start.order);
+                setReady(true);
+              } else router.replace(start.href);
+            })
+            .catch((e) => {
+              if (!controller.signal.aborted) setError(e.message);
+            });
+          return;
+        }
         setOrder(
           cached?.draft || {
             id: crypto.randomUUID(),
@@ -220,7 +237,7 @@ function SalesOrderEditor({
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [entity, id, key, attempt, fromVisit]);
+  }, [entity, id, key, attempt, fromVisit, fromWhatsapp, router]);
   function change(fn: (draft: SalesOrder) => void) {
     if (!order || pending || busy || order.status !== "open") return;
     const draft = structuredClone(order);
@@ -913,6 +930,10 @@ function SalesOrderEditor({
           </Button>
           {!mixedEditor && (
             <small>
+              {fromWhatsapp &&
+              order.lines.some((line) => line.estimatedRate === 0)
+                ? "No price was read from WhatsApp. Add one, or it is saved as ₹0. "
+                : ""}
               {!order.customer.id
                 ? "Choose a customer before saving a committed Sales Order."
                 : order.lines.some((line) => line.fulfilment === "Source")

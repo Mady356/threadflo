@@ -13,7 +13,7 @@ import { cloudConfig } from "@/lib/living-map/hq-cloud-config";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
 import { chatJobActions } from "@/lib/living-map/hq-chat-oauth";
-import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNoteJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
+import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNewJob, queueNoteJob, retryJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
 import { gmailConnection } from "@/lib/hq-mail/store";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
@@ -80,6 +80,9 @@ export async function GET(req: NextRequest) {
   } catch (error) { return workerFailure(error); }
 }
 
+const noteFailure = (error: unknown) => error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
+  : error.code === "unknown_note" ? 404 : 409) : error;
+
 export async function POST(req: NextRequest) {
   const founder = await requireEngineeringFounder();
   const db = founder && workerDatabase(req);
@@ -117,6 +120,14 @@ export async function POST(req: NextRequest) {
         throw error instanceof SlackError ? new WorkerError(error.code, error.code === "invalid_command" ? 400 : error.code === "unknown_message" ? 404 : 409) : error;
       }
     }
+    // A founder writes a job in HQ itself. It goes through the normal queue: planned first, and nothing is built before its plan is approved.
+    if (body.action === "job_new") {
+      try {
+        const queued = await queueNewJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components: new Set(componentRegistry().components.map(item => item.id)) });
+        kickCloud(db);
+        return workerReply(queued);
+      } catch (error) { throw noteFailure(error); }
+    }
     // A founder edits, files, closes, deletes or queues a note sent from Slack or a chat. Nothing is sent to either. Queueing goes
     // through the normal queue as a prose goal for one item: the Mac plans it, and its approval and the Mac's go-ahead still apply.
     if (["note_edit", "note_delete", "note_queue"].includes(String(body.action))) {
@@ -129,10 +140,7 @@ export async function POST(req: NextRequest) {
         const queued = await queueNoteJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components });
         kickCloud(db);
         return workerReply(queued);
-      } catch (error) {
-        throw error instanceof NoteError ? new WorkerError(error.code, ["invalid_command", "private_text", "item_required"].includes(error.code) ? 400
-          : error.code === "unknown_note" ? 404 : 409) : error;
-      }
+      } catch (error) { throw noteFailure(error); }
     }
     // Today's to-do lists: any founder adds, changes or deletes any to-do on either list. Every text is screened for
     // secrets. A change made on an older copy is refused, so one founder never silently overwrites the other.
@@ -185,6 +193,14 @@ export async function POST(req: NextRequest) {
     if (!(await readable(founder.id, [goal])).length && !(await assessGoals(db, [goal])).length && !(await stewardGoals(db, [goal])).length && !(await partGoals(db, [goal])).length &&
         !(await noteGoals(db, [goal])).length) {
       throw new WorkerError("unknown_goal", 404);
+    }
+    // A stopped job is started again as a new one, by any founder who can read it.
+    if (body.action === "job_retry") {
+      try {
+        const queued = await retryJob(db, founder.id, body, { repository, baseline: componentRegistry().revision, components: new Set(componentRegistry().components.map(item => item.id)) });
+        kickCloud(db);
+        return workerReply(queued);
+      } catch (error) { throw noteFailure(error); }
     }
     if (body.action === "change_pull_request") {
       const label = founderLabelFor(founderLabels(), { id: founder.id, email: founder.email });

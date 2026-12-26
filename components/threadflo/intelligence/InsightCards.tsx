@@ -104,7 +104,7 @@ export function InsightCard({
   );
 }
 /** Compact attention cards on the Ask landing. Deterministic rules only; no model call. */
-export function AttentionCards({ entity, onAsk }: { entity: string; onAsk: (question: string) => void }) {
+export function AttentionCards({ entity, onAsk }: { entity: string; onAsk?: (question: string) => void }) {
   const [insights, setInsights] = useState<Insight[] | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -135,7 +135,7 @@ export function AttentionCards({ entity, onAsk }: { entity: string; onAsk: (ques
       {insights.slice(0, 2).map((i) => (
         <InsightCard key={i.id} compact insight={i} busy={busy} onAsk={onAsk} onState={(id, s) => void state(id, s)} />
       ))}
-      {insights.length > 2 && (
+      {onAsk && insights.length > 2 && (
         <button className="in-pill" onClick={() => onAsk("What should I pay attention to today?")}>
           See all {insights.length}
         </button>

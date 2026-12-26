@@ -12,7 +12,7 @@ export type InboundEvent =
         | { type: "text"; text: string }
         | { type: "interactive"; replyId: string; title: string }
         | { type: "button"; payload: string; text: string }
-        | { type: "media"; mediaType: string; caption: string | null }
+        | { type: "media"; mediaType: string; caption: string | null; mediaId?: string | null; fileName?: string | null }
         | { type: "unsupported"; providerType: string };
       contextMessageId: string | null;
     }

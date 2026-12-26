@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { ResearchError } from "../contract";
-import { readZip } from "./zip";
+import { DEFAULT_ZIP_LIMITS, readZip, type ZipLimits } from "./zip";
 
 /** One positional cell. `raw` is exactly what the file holds; `parsed` is an annotation, never a replacement. */
 export interface Cell { col: number; ref: string; header: string | null; raw: string | null; type: string; parsed?: string | number | boolean | null; formula?: string; warnings?: string[] }
@@ -90,8 +90,8 @@ const textOf = (n: any): string => (n === undefined || n === null ? "" : typeof 
 function decodeRef(ref: string) { const m = /^([A-Z]+)(\d+)$/.exec(ref); if (!m) return null; let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return { col: c - 1, row: Number(m[2]) - 1 }; }
 
 /** XLSX via its XML parts. Formulas are never evaluated, macros and external links are never loaded. */
-export function parseXlsx(buf: Buffer): { sheets: Sheet[]; warnings: string[] } {
-  const zip = readZip(buf);
+export function parseXlsx(buf: Buffer, limits: ZipLimits = DEFAULT_ZIP_LIMITS): { sheets: Sheet[]; warnings: string[] } {
+  const zip = readZip(buf, limits);
   const warnings: string[] = [];
   if (zip.names.some((n) => /vbaProject\.bin$/i.test(n))) warnings.push("workbook contains a macro project; it was not executed or stored separately");
   if (zip.names.some((n) => n.startsWith("xl/externalLinks/"))) warnings.push("workbook has external links; they were not followed");

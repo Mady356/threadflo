@@ -1,24 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
+import { JoinWithGoogle, type JoinPreview } from "@/components/auth/JoinWithGoogle";
+import { StartScreen } from "@/components/auth/StartScreen";
+import { googleSignInOn } from "@/lib/auth/google";
 import { ONBOARDING_COUNTRIES, toE164 } from "@/lib/onboarding/phone";
 import { Alert, Button } from "./ui";
 
-type Preview = {
-  businessName: string;
-  role: string;
-  inviteeName: string;
-  status: string;
-  expiresAt: string;
-  acceptedForViewer: boolean;
-  needsSwitch: boolean;
-};
-
+/** The invitation decides how a person is checked: a code to its phone number, or Google and the owner. */
 export function JoinBusiness({ token }: { token: string }) {
+  const [preview, setPreview] = useState<JoinPreview | null>(null);
+  const [error, setError] = useState(""), [gone, setGone] = useState(false);
+  const load = useCallback(async () => {
+    const response = await fetch(`/api/onboarding/invitations/${encodeURIComponent(token)}`, { cache: "no-store" });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 404) return setGone(true);
+    if (!response.ok) throw new Error(data.error || "Could not open this invitation. Try again.");
+    setPreview(data);
+  }, [token]);
+  const open = useCallback(() => {
+    setError("");
+    void load().catch((reason: Error) => setError(reason.message));
+  }, [load]);
+  useEffect(open, [open]);
+  if (preview?.verify === "google") return <JoinWithGoogle token={token} preview={preview} reload={load} switchedOn={googleSignInOn()} />;
+  if (preview) return <JoinWithPhone token={token} />;
+  if (gone) return <StartScreen title="This link no longer works" footer={<Link className="tf-button" href="/login">Log in</Link>}>
+    <Alert title="A newer link may have been made" tone="watch">Ask the person who sent it for a new one, and check that you opened the whole link.</Alert>
+  </StartScreen>;
+  return <StartScreen title={error ? "This link did not open" : "Opening your invitation…"} footer={error ? <><Button onClick={open}>Try again</Button><Link className="tf-button" href="/login">Log in</Link></> : null}>
+    {error ? <p className="tf-start-error" role="alert">{error}</p> : null}
+  </StartScreen>;
+}
+
+function JoinWithPhone({ token }: { token: string }) {
   const auth = useAuth();
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [preview, setPreview] = useState<JoinPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const countryCode = useRef<HTMLSelectElement>(null);
   const nationalNumber = useRef<HTMLInputElement>(null);

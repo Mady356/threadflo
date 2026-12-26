@@ -1,0 +1,107 @@
+{
+  "schema": "stock-count-result-snapshot-v1",
+  "businessId": "biz-synthetic-shop",
+  "timezone": "Asia/Kolkata",
+  "policy": {
+    "recountAtPieces": 5
+  },
+  "counts": [
+    {
+      "id": "CNT-1",
+      "groupId": "BIN-A1",
+      "itemCode": "LH-BRIDAL-003",
+      "bookQuantity": 5,
+      "countedQuantity": 3,
+      "countedOn": "2026-12-24",
+      "unitValuePaise": 4200000
+    },
+    {
+      "id": "CNT-2",
+      "groupId": "BIN-B1",
+      "itemCode": "KU-COTTON-021",
+      "bookQuantity": 40,
+      "countedQuantity": 37,
+      "countedOn": "2026-12-24",
+      "unitValuePaise": 129900
+    },
+    {
+      "id": "CNT-3",
+      "groupId": "BIN-A2",
+      "itemCode": "SR-SOFT-031",
+      "bookQuantity": 10,
+      "countedQuantity": 12,
+      "countedOn": "2026-12-24",
+      "unitValuePaise": 650000
+    },
+    {
+      "id": "CNT-4",
+      "groupId": "BIN-B2",
+      "itemCode": "DU-PLAIN-050",
+      "bookQuantity": 20,
+      "countedQuantity": 14,
+      "countedOn": "2026-12-24"
+    },
+    {
+      "id": "CNT-5",
+      "groupId": "BIN-A2",
+      "itemCode": "SR-COTTON-080",
+      "bookQuantity": 8,
+      "countedQuantity": 7,
+      "countedOn": "2026-12-24",
+      "unitValuePaise": 180000
+    },
+    {
+      "id": "CNT-6",
+      "groupId": "BIN-A2",
+      "itemCode": "SR-LINEN-044",
+      "bookQuantity": 6,
+      "countedQuantity": null,
+      "countedOn": "2026-12-24"
+    },
+    {
+      "id": "CNT-7",
+      "groupId": "BIN-A2",
+      "itemCode": "SR-GEORGETTE-012",
+      "bookQuantity": 9,
+      "countedQuantity": 9,
+      "countedOn": "2026-12-24"
+    }
+  ],
+  "pendingMovements": [
+    {
+      "id": "MV-1",
+      "itemCode": "SR-SOFT-031",
+      "kind": "unposted_return",
+      "quantity": 1,
+      "on": "2026-12-23"
+    },
+    {
+      "id": "MV-2",
+      "itemCode": "SR-SOFT-031",
+      "kind": "pending_production_receipt",
+      "quantity": 1,
+      "on": "2026-12-22"
+    },
+    {
+      "id": "MV-3",
+      "itemCode": "DU-PLAIN-050",
+      "kind": "open_transfer_out",
+      "quantity": 2,
+      "on": "2026-12-23"
+    },
+    {
+      "id": "MV-4",
+      "itemCode": "SR-COTTON-080",
+      "kind": "unposted_sale",
+      "quantity": 1,
+      "on": "2026-12-25"
+    },
+    {
+      "id": "MV-5",
+      "itemCode": "SR-COTTON-080",
+      "kind": "unposted_return",
+      "quantity": 1,
+      "on": "2026-12-23"
+    }
+  ]
+}

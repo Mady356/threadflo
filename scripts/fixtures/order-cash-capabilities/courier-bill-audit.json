@@ -1,0 +1,58 @@
+{
+ "invoiceReference": "SYN-INV-2612",
+ "courierAccount": "SYN-COURIER-1",
+ "volumetricDivisor": {
+  "cm3PerKg": 5000,
+  "source": "Synthetic rate card SYN-RC-1 (fixture value, not a real courier's)"
+ },
+ "rateCard": {
+  "courierAccount": "SYN-COURIER-1",
+  "source": "Synthetic rate card SYN-RC-1",
+  "slabGrams": 500,
+  "freight": [
+   {
+    "zone": "A",
+    "firstSlabPaise": 4000,
+    "additionalSlabPaise": 3000
+   },
+   {
+    "zone": "B",
+    "firstSlabPaise": 6000,
+    "additionalSlabPaise": 4500
+   },
+   {
+    "zone": "C",
+    "firstSlabPaise": 8000,
+    "additionalSlabPaise": 6000
+   }
+  ],
+  "codFeeBps": 200,
+  "codFeeMinPaise": 3000
+ },
+ "zoneTable": {
+  "courierAccount": "SYN-COURIER-1",
+  "source": "Synthetic zone table SYN-ZT-1",
+  "rules": [
+   {
+    "originPinPrefix": "302",
+    "destinationPinPrefix": "302",
+    "zone": "A"
+   },
+   {
+    "originPinPrefix": "302",
+    "destinationPinPrefix": "3",
+    "zone": "B"
+   },
+   {
+    "originPinPrefix": "302",
+    "destinationPinPrefix": "1",
+    "zone": "C"
+   },
+   {
+    "originPinPrefix": "302",
+    "destinationPinPrefix": "5",
+    "zone": "C"
+   }
+  ]
+ }
+}

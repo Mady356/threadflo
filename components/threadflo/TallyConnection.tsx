@@ -3,6 +3,10 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { bridgeUrl } from "@/lib/bridge/host";
 import type { ErpConnectionView } from "@/lib/bridge/types";
+import type { TallyReasonView } from "@/lib/app-checks/tally-reason";
+import { useCheck } from "@/lib/app-checks/use-check";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import { CheckNotice } from "./checks/CheckViews";
 import { useMoreConnections } from "./MoreConnections";
 import { MoreSurface } from "./MoreSurface";
 import { Button, DirectoryRecord } from "./ui";
@@ -76,6 +80,8 @@ export function TallyConnection({
     paired &&
     !connection.deviceOnline &&
     ["connected", "needs_attention"].includes(connection.status);
+  const entity = useWorkspaceBootstrap().data?.activeEntityId;
+  const reason = useCheck<TallyReasonView>("tally-reason", offline ? entity : undefined, { connection: connection.id }).data;
   const connected = connection.status === "connected" && !offline;
   const disconnected = connection.status === "disconnected";
   const status = offline ? "Unavailable" : connection.statusLabel;
@@ -126,10 +132,14 @@ export function TallyConnection({
             </div>
             {offline ? (
               <>
-                <p className="more-caption">
-                  Open TallyPrime on the paired computer. Bridge reconnects
-                  automatically.
-                </p>
+                {reason ? (
+                  <CheckNotice title={reason.title}>{reason.message}</CheckNotice>
+                ) : (
+                  <p className="more-caption">
+                    Open TallyPrime on the paired computer. Bridge reconnects
+                    automatically.
+                  </p>
+                )}
                 <DirectoryRecord
                   name="Waiting entries"
                   detail="Saved here, sent when Tally opens"

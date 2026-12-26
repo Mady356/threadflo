@@ -46,7 +46,7 @@ function Fixture() {
   };
   return <div className="br-root bd-root">
     <aside className="bd-side"><BridgeBrand /><nav><button>Printers &amp; Queue</button><button aria-current="page">ERP Connections</button></nav>
-      <footer><span><i className="online" />Bridge connected</span><div><small>v0.5.1</small><button>Settings</button></div></footer>
+      <footer><span><i className="online" />Bridge connected</span><div><small>v0.5.2</small><button>Settings</button></div></footer>
     </aside>
     <main className="bd-content"><ZohoScreen model={model} back={sample.top ? undefined : noop} /></main>
   </div>;

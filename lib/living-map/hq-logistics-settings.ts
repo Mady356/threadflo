@@ -1,4 +1,5 @@
 import { cloudFireUrl, cloudToken, githubToken } from "./hq-cloud-config";
+import { filesBucketShape, filesKeyShape, filesUrlShape } from "./hq-files-storage";
 import type { SettingView } from "./hq-logistics-view";
 
 /**
@@ -17,7 +18,7 @@ type Rule = {
   shape: (value: string, env: Env) => boolean;
 };
 
-export const settingGroups = ["Sign-in", "Database", "Mac queue", "Notifications", "Slack", "Slack notes and AI", "Cloud jobs", "ChatGPT"] as const;
+export const settingGroups = ["Sign-in", "Database", "Mac queue", "Notifications", "Slack", "Slack notes and AI", "Cloud jobs", "Files", "Map designs", "ChatGPT"] as const;
 type Group = (typeof settingGroups)[number];
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -64,6 +65,11 @@ export const settingRules: Rule[] = [
   { name: "THREADFLO_HQ_CLOUD_URL", group: "Cloud jobs", need: "feature", purpose: "Where HQ asks Claude to start a cloud session", shape: value => cloudFireUrl.test(value) },
   { name: "THREADFLO_HQ_CLOUD_TOKEN", group: "Cloud jobs", need: "feature", purpose: "The key for exactly that task in Claude", shape: value => cloudToken.test(value) },
   { name: "THREADFLO_MAP_GITHUB_TOKEN", group: "Cloud jobs", need: "feature", purpose: "Reads pull requests on GitHub, to check cloud jobs and show them on the map", shape: value => githubToken.test(value) },
+  { name: "THREADFLO_HQ_FILES_URL", group: "Files", need: "feature", purpose: "The Supabase project that keeps HQ's files", shape: filesUrlShape },
+  { name: "THREADFLO_HQ_FILES_KEY", group: "Files", need: "feature", purpose: "The server-side key for that file storage", shape: filesKeyShape },
+  { name: "THREADFLO_HQ_FILES_BUCKET", group: "Files", need: "optional", purpose: "The private bucket's name; hq-files when empty", shape: filesBucketShape },
+  { name: "NEXT_PUBLIC_THREADFLO_HQ_FIGMA_CLIENT_ID", group: "Map designs", need: "optional", purpose: "Lets an item’s page follow the screen you click to in its Figma prototype. Not a secret",
+    shape: value => /^[A-Za-z0-9_-]{8,64}$/.test(value) },
   { name: "THREADFLO_HQ_CHATGPT_CLIENT_ID", group: "ChatGPT", need: "feature", purpose: "The ChatGPT connector's client", shape: any },
   { name: "THREADFLO_HQ_CHATGPT_OWNER_ID", group: "ChatGPT", need: "feature", purpose: "The founder who approves the connector", shape: value => uuid.test(value) },
   { name: "THREADFLO_HQ_CHATGPT_CALLBACK", group: "ChatGPT", need: "feature", purpose: "The connector's return address", shape: value => /^https:\/\/\S+$/.test(value) },

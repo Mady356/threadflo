@@ -12,12 +12,15 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const readline = require("node:readline");
 const { validateRequest, allowedExternalLink } = require("./policy.cjs");
+const { startupState, setStartup, applyStartupDefault } = require("./startup.cjs");
+const { restartPolicy } = require("./restart.cjs");
 let window,
   tray,
   engine,
   quitting = false,
   serial = 0;
 const pending = new Map();
+const restarts = restartPolicy();
 const page = pathToFileURL(path.join(__dirname, "dist/index.html")).href;
 const started = performance.now();
 // Test profiles are accepted only by the development executable, never by IPC.
@@ -36,12 +39,14 @@ function startEngine() {
           (process.platform === "win32" ? ".exe" : ""),
       );
   // Fixed executable and arguments. No renderer-controlled executable, path or shell.
-  engine = spawn(binary, ["--desktop-engine", app.getPath("userData")], {
+  const child = spawn(binary, ["--desktop-engine", app.getPath("userData")], {
     stdio: ["pipe", "pipe", "pipe"],
     windowsHide: true,
     shell: false,
   });
-  readline.createInterface({ input: engine.stdout }).on("line", (line) => {
+  engine = child;
+  restarts.started();
+  readline.createInterface({ input: child.stdout }).on("line", (line) => {
     if (line.length > 2_500_000) return;
     try {
       const reply = JSON.parse(line),
@@ -57,23 +62,32 @@ function startEngine() {
     }
   });
   const stopped = () => {
+    // "error" and "exit" can both arrive for one process; act once.
+    if (engine !== child) return;
     for (const waiter of pending.values()) {
       clearTimeout(waiter.timer);
-      waiter.reject(Error("Background engine unavailable. Restart Bridge."));
+      waiter.reject(Error("Bridge stopped and is starting again. Try again in a moment."));
     }
     pending.clear();
     engine = null;
+    // Same recovery as reopening Bridge: the engine reads its own journal and
+    // never resends work whose outcome is uncertain.
+    if (!quitting)
+      setTimeout(() => {
+        if (!quitting && !engine) startEngine();
+      }, restarts.nextDelay());
   };
-  engine.on("error", stopped);
-  engine.on("exit", stopped);
-  engine.stderr.on("data", () => {}); // Native logs remain in the local engine log directory.
+  child.on("error", stopped);
+  child.on("exit", stopped);
+  child.stdin.on("error", () => {}); // A write racing the exit is reported by stopped().
+  child.stderr.on("data", () => {}); // Native logs remain in the local engine log directory.
 }
 function request(method, input) {
   validateRequest(method, input);
   if (!engine?.stdin.writable)
     return Promise.reject(
       Error(
-        "Native engine is not installed or running. Build the Rust engine first.",
+        "Bridge stopped and is starting again. Try again in a moment.",
       ),
     );
   if (pending.size >= 16)
@@ -91,6 +105,32 @@ function request(method, input) {
     pending.set(id, { resolve, reject, timer });
     engine.stdin.write(JSON.stringify({ id, method, input }) + "\n");
   });
+}
+function drawTray() {
+  const startup = startupState(app);
+  tray?.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: "Open Threadflo Bridge", click: show },
+      {
+        label: "Start with Windows",
+        type: "checkbox",
+        checked: startup.enabled,
+        enabled: startup.available,
+        click: (item) => {
+          setStartup(app, item.checked);
+          drawTray();
+        },
+      },
+      { type: "separator" },
+      {
+        label: "Quit Bridge",
+        click: () => {
+          quitting = true;
+          app.quit();
+        },
+      },
+    ]),
+  );
 }
 function show() {
   window?.show();
@@ -132,14 +172,31 @@ else {
     window.webContents.session.setPermissionRequestHandler(
       (_web, _permission, callback) => callback(false),
     );
-    ipcMain.handle("bridge:request", async (event, method, input) => {
+    const trusted = (event) => {
       if (
         event.sender !== window.webContents ||
         event.senderFrame !== window.webContents.mainFrame ||
         event.senderFrame.url !== page
       )
         throw Error("Untrusted renderer");
+    };
+    ipcMain.handle("bridge:startup", (event, enabled) => {
+      trusted(event);
+      if (enabled === undefined) return startupState(app);
+      const state = setStartup(app, enabled);
+      drawTray();
+      return state;
+    });
+    ipcMain.handle("bridge:request", async (event, method, input) => {
+      trusted(event);
       const result = await request(method, input);
+      if (method === "status" && result?.paired) {
+        try {
+          if (applyStartupDefault(app)) drawTray();
+        } catch {
+          /* Windows refused the login item; Settings still shows it as off. */
+        }
+      }
       return method === "status"
         ? { ...result, desktopVersion: app.getVersion() }
         : result;
@@ -165,30 +222,7 @@ else {
     );
     tray = new Tray(icon.resize({ width: 20, height: 20 }));
     tray.setToolTip("Threadflo Bridge");
-    tray.setContextMenu(
-      Menu.buildFromTemplate([
-        { label: "Open Threadflo Bridge", click: show },
-        {
-          label: "Launch at Windows login",
-          type: "checkbox",
-          checked: app.getLoginItemSettings().openAtLogin,
-          enabled: process.platform === "win32",
-          click: (item) =>
-            app.setLoginItemSettings({
-              openAtLogin: item.checked,
-              args: ["--background"],
-            }),
-        },
-        { type: "separator" },
-        {
-          label: "Quit Bridge",
-          click: () => {
-            quitting = true;
-            app.quit();
-          },
-        },
-      ]),
-    );
+    drawTray();
     tray.on("double-click", show);
     window.loadFile(path.join(__dirname, "dist/index.html"));
     void require("./updates.cjs")

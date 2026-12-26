@@ -120,8 +120,8 @@ export function DelhiveryConnection() {
     return surface("3056:894", <ActionLink href="/more/integrations">Back to connections</ActionLink>, <>
       <Notice tone="attention" title="Connect the app you book in">A Delhivery token only covers shipments booked in its own account. Shipments you book in another app belong to that app’s account.</Notice>
       <Heading>Your options</Heading>
-      <RecordRow title="Shiprocket" detail="Shipments and their status" value="Connect" href="/more/integrations/shiprocket" />
-      <RecordRow title="I also use Delhivery One" detail="Connect those shipments only" value="Continue" onClick={() => go("copy")} />
+      <RecordRow title="Shiprocket" detail="Shipment count and latest status" value="Connect" href="/more/integrations/shiprocket" />
+      <RecordRow title="I also use Delhivery One" detail="Track one waybill from that account" value="Continue" onClick={() => go("copy")} />
     </>, () => go("account", true));
   if (step === "copy")
     return surface("3056:589", copied, <>
@@ -167,6 +167,6 @@ export function DelhiveryConnection() {
     <Heading>Keep these ready</Heading>
     <Value label="Delhivery One" value="Login that opens Settings" />
     <Value label="Recent waybill" value="From a shipment you booked" />
-    <Notice title="No shipment is changed">Threadflo only reads tracking. It never books, changes or cancels a shipment.</Notice>
+    <Notice title="No shipment is changed">Threadflo reads tracking for one waybill you give it. It never books, changes or cancels a shipment.</Notice>
   </>, connection ? () => go(null, true) : undefined);
 }

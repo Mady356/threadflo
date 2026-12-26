@@ -20,6 +20,8 @@ import { previewDelivery } from "../lib/intelligence/workspace";
 import { resolvePeriod, reportDefinition } from "../lib/intelligence/reports";
 import type { OperationalActor } from "../lib/server/operational/authz";
 import type { VoucherDocument } from "../lib/threadflo/voucher-config";
+// Ask is off by default; this suite asks questions on purpose.
+process.env.INTELLIGENCE_ASK_ENABLED = "1";
 const id = (n: number) =>
   `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const actor: OperationalActor = {

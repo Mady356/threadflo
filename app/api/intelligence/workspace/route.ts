@@ -32,6 +32,7 @@ import {
 import { validateReport, purchaseTotals } from "@/lib/intelligence/workspace";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { intelligenceRecord, intelligenceRecords, type RecordKind } from "@/lib/server/intelligence-records";
+import { askRefusal } from "@/lib/intelligence/ask-switch";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -382,6 +383,10 @@ async function handlePOST(request: Request) {
     const actor = await intelligenceActor();
     const body = await (await boundedBody(request, 100000)).json();
     const action = body.action;
+    // Ask is off unless INTELLIGENCE_ASK_ENABLED=1. Refused here, before any model call or saved row.
+    // Reports and the checks from recorded data are not Ask and carry on.
+    const refused = askRefusal(action);
+    if (refused) return json(refused.body, refused.status);
     if (action === "report")
       return json({
         report: await executeReport(actor, body.entity, body.definition),

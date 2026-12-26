@@ -6,7 +6,7 @@ import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { manifestoFor } from "@/lib/living-map/manifesto";
 import { sinceLastVisit, type Update } from "@/lib/living-map/today";
-import { attentionItems, foldedSummary, macRows, recentDecisions, runningCards, runningCount, type AttentionItem, type MacRow, type RunningCard,
+import { attentionItems, macLine, macRows, recentDecisions, reviewCards, runningCards, runningCount, todayParts, type AttentionItem, type MacRow, type RunningCard,
   type TodayContext } from "@/lib/living-map/hq-today";
 import { isChatNote, readNotesView, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { dueChoices, dueText, editedBy, isOverdue, listCount, personName, positionBetween, readTodosView, sourceText, todoChangesSince,
@@ -22,10 +22,10 @@ import styles from "./today.module.css";
 import work from "./hq-work.module.css";
 
 /**
- * Today v2 (Figma page 13, frames 92–96; docs/architecture/hq-today.md): what needs a founder, what runs on the Macs,
- * one to-do list per founder, recent decisions and what changed since the last visit. Everything comes from the one
- * founder API read the workspace makes for the whole page. Nothing here starts or changes anything by itself: every
- * attention row opens the place where a founder decides.
+ * Today v3 (Figma page 13, frame 110; docs/architecture/hq-today.md): a calm page of to-dos and active work. On top,
+ * only what waits on a founder before work can go on. Decisions and what changed since the last visit open from the
+ * foot of the page. Everything comes from the one founder API read the workspace makes for the whole page. Nothing here
+ * starts or changes a job by itself: every row opens the place where a founder decides.
  */
 
 const clock = (value: string) => new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -56,80 +56,69 @@ export function Today({ snapshot, reviews, queue }: { reviews: Reviews; snapshot
   const data = queue.status === "ready" ? queue.data : null;
   const now = Date.now();
   const ctx = context(snapshot, now);
-  const attention = data ? attentionItems(data, ctx) : [];
-  const running = data ? runningCards(data, ctx) : [];
-  const macs = data ? macRows(data.devices, data.jobs, now) : [];
+  const parts = todayParts(data ? attentionItems(data, ctx) : []);
   const todos = readTodosView(data?.todos);
   const notes = data ? readNotesView(data.notes) : null;
   const updates = today ? sinceLastVisit(today.entries, reviews.feed, visible, today.since) : [];
+  const decisions = notes?.state === "ready" ? recentDecisions(notes.notes, now) : [];
+  const extra = today ? [...finishedSince(data?.jobs ?? [], today.since, ctx), ...todoRows(todos, today.since)] : [];
+  const [panel, setPanel] = useState<"decisions" | "since" | null>(null);
+  const toggle = (name: "decisions" | "since") => setPanel(value => value === name ? null : name);
   return <div className={`${styles.surface} ${work.hq}`}>
     <header className={styles.head}>
       <div><h1>Today</h1>
-        <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}.
-          {today && (today.since ? " You were last here " + visitTime(today.since) + "." : " This is your first visit.")}</p></div>
-      {founder && <div className={styles.headActions}>
-        {data?.whatsapp && <Link className={work.btn} href="/internal/communication-pilot" prefetch={false}><Glyph name="message-circle" />WhatsApp</Link>}
-        <Link className={work.btn} data-primary href={workUrl} prefetch={false}><Glyph name="plus" />New work</Link>
-      </div>}
+        <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></div>
     </header>
     {!founder ? <>
-      <p role="status" className={styles.quietText}>Sign in as a founder to see what needs attention, what is running and the to-do lists.</p>
+      <p role="status" className={styles.quietText}>Sign in as a founder to see the to-do lists and the active work.</p>
       {today ? <Since rows={updates} reviews={reviews} since={today.since} extra={[]} /> : <RepositoryChanges reviews={reviews} visible={visible} />}
     </> : <>
-      <div className={styles.pair} data-wide>
-        <Attention items={attention} queue={queue} snapshot={snapshot} notes={notes?.notes ?? []} founders={notes?.founders ?? []} />
-        <Running cards={running} macs={macs} queue={queue} />
+      <Waiting items={parts.waiting} queue={queue} snapshot={snapshot} notes={notes?.notes ?? []} founders={notes?.founders ?? []} />
+      <div className={styles.columns}>
+        <Todos view={todos} queue={queue} jobs={data?.jobs ?? []} snapshot={snapshot} since={today?.since ?? null} />
+        <Active cards={data ? runningCards(data, ctx) : []} review={data ? reviewCards(data, ctx) : []} stopped={parts.stopped} tokens={parts.tokens}
+          macs={data ? macRows(data.devices, data.jobs, now) : []} cloud={Boolean(data?.cloud)} queue={queue} />
       </div>
-      <Todos view={todos} queue={queue} jobs={data?.jobs ?? []} snapshot={snapshot} since={today?.since ?? null} />
-      <div className={styles.pair}>
-        <Decisions notes={notes?.state === "ready" ? recentDecisions(notes.notes, now) : []} ctx={ctx} ready={notes?.state === "ready"} />
-        {today ? <Since rows={updates} reviews={reviews} since={today.since}
-          extra={[...finishedSince(data?.jobs ?? [], today.since, ctx), ...todoRows(todos, today.since)]} />
-          : <RepositoryChanges reviews={reviews} visible={visible} />}
-      </div>
+      <nav className={styles.foot} aria-label="More on Today">
+        <button type="button" aria-expanded={panel === "decisions"} onClick={() => toggle("decisions")}><Glyph name="flag" />Recent decisions
+          <small>{decisions.length ? decisions.length + " in 14 days" : "none in 14 days"}</small><Glyph name="chevron-down" /></button>
+        <button type="button" aria-expanded={panel === "since"} onClick={() => toggle("since")}><Glyph name="history" />{today ? "Since you were last here" : "Changes on GitHub"}
+          {today && <small>{!(updates.length + extra.length) ? "nothing new" : updates.length + extra.length === 1 ? "1 update" : updates.length + extra.length + " updates"}{today.since ? " since " + visitTime(today.since) : ""}</small>}<Glyph name="chevron-down" /></button>
+        {data?.whatsapp && <Link href="/internal/communication-pilot" prefetch={false}><Glyph name="message-circle" />WhatsApp chats<Glyph name="chevron-right" /></Link>}
+      </nav>
+      {panel === "decisions" && <Decisions notes={decisions} ctx={ctx} ready={notes?.state === "ready"} />}
+      {panel === "since" && (today ? <Since rows={updates} reviews={reviews} since={today.since} extra={extra} /> : <RepositoryChanges reviews={reviews} visible={visible} />)}
     </>}
   </div>;
 }
 
-// ------------------------------------------------------------------ Needs attention
+// ------------------------------------------------------------------ Waiting on you
 
-const shown = 5;
-function Attention({ items, queue, snapshot, notes, founders }: { items: AttentionItem[]; queue: Queue; snapshot: MapSnapshot; notes: NoteView[]; founders: string[] }) {
+const shown = 3;
+/** Plans to approve, open questions, stalled jobs and chats to answer. Nothing else, and nothing at all when none waits. */
+function Waiting({ items, queue, snapshot, notes, founders }: { items: AttentionItem[]; queue: Queue; snapshot: MapSnapshot; notes: NoteView[]; founders: string[] }) {
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  if (queue.status === "loading") return <p role="status" className={styles.quietText}>Checking what waits for you…</p>;
+  if (queue.status === "unset") return <Quiet icon="laptop" title="The Mac queue isn’t set up on this HQ yet.">Today reads jobs, notes and to-dos through it. The rest of HQ works as usual.</Quiet>;
+  if (queue.status === "failed") return <div role="status" className={styles.quietText}>Couldn’t load Today. <button type="button" className={work.btn} onClick={queue.reload}>Retry</button></div>;
+  if (!items.length) return null;
   const rows = more ? items : items.slice(0, shown);
-  const rest = items.slice(shown);
-  return <section className={styles.section} aria-labelledby="today-attention">
-    <h2 id="today-attention">Needs attention{items.length > 0 && <span className={styles.count} data-tone="warn">{items.length}</span>}</h2>
-    {queue.status === "loading" ? <p role="status" className={styles.sub}>Checking what waits for you…</p>
-      : queue.status === "unset" ? <Quiet icon="laptop" title="The Mac queue isn’t set up on this HQ yet.">
-        Needs attention reads the queue, notes and Logistics through it. The rest of HQ works as usual.</Quiet>
-      : queue.status === "failed" ? <div role="status"><p className={styles.sub}>Couldn’t load what needs attention.</p>
-        <button type="button" className={work.btn} onClick={queue.reload}>Retry</button></div>
-      : !items.length ? <Quiet icon="circle-check" tone="ok" title="Nothing needs you right now">
-        Plans to approve, open questions, stopped jobs and renewals will show up here as they come in.</Quiet>
-      : <>
-        <p className={styles.sub}>Waiting on one of you. Most urgent first.</p>
-        <ul className={styles.list}>{rows.map(item => {
-          const note = item.note ? notes.find(entry => entry.id === item.note) : undefined;
-          return <li key={item.key} className={styles.attention} data-kind={item.kind} data-tone={item.tone}>
-            <span className={styles.tile} data-tone={item.tone}><Glyph name={item.icon} /></span>
-            <span className={styles.text}>
-              <small data-tone={item.tone}>{item.eyebrow}</small>
-              <strong>{item.title}</strong>
-              <small>{item.detail}</small>
-            </span>
-            {item.href ? <Link className={work.btn} href={item.href} prefetch={false}>{item.action}</Link>
-              : <button type="button" className={work.btn} aria-expanded={open === item.key} disabled={!note}
-                onClick={() => setOpen(value => value === item.key ? null : item.key)}>{item.action}</button>}
-            {open === item.key && note && <div className={styles.inline}>
-              <Note note={note} snapshot={snapshot} queue={queue} where founders={founders} />
-            </div>}
-          </li>;
-        })}</ul>
-        {rest.length > 0 && <button type="button" className={styles.fold} aria-expanded={more} onClick={() => setMore(value => !value)}>
-          <Glyph name="chevron-down" />{more ? "Show the five most urgent" : foldedSummary(rest)}</button>}
-      </>}
+  return <section className={styles.waiting} aria-labelledby="today-waiting">
+    <h2 id="today-waiting">Waiting on you</h2>
+    <ul>{rows.map((item, index) => {
+      const note = item.note ? notes.find(entry => entry.id === item.note) : undefined;
+      return <li key={item.key} className={styles.attention} data-kind={item.kind}>
+        <Glyph name={item.icon} />
+        <span className={styles.text}><strong>{item.title}</strong><small>{item.eyebrow} · {item.detail}</small></span>
+        {item.href ? <Link className={work.btn} data-primary={index === 0 || undefined} href={item.href} prefetch={false}>{item.action}</Link>
+          : <button type="button" className={work.btn} data-primary={index === 0 || undefined} aria-expanded={open === item.key} disabled={!note}
+            onClick={() => setOpen(value => value === item.key ? null : item.key)}>{item.action}</button>}
+        {open === item.key && note && <div className={styles.inline}><Note note={note} snapshot={snapshot} queue={queue} where founders={founders} /></div>}
+      </li>;
+    })}</ul>
+    {items.length > shown && <button type="button" className={styles.fold} aria-expanded={more} onClick={() => setMore(value => !value)}>
+      <Glyph name="chevron-down" />{more ? "Show fewer" : items.length - shown + " more"}</button>}
   </section>;
 }
 
@@ -141,48 +130,38 @@ function Quiet({ icon, title, children, tone, action }: { icon: string; title: s
   </div>;
 }
 
-// ------------------------------------------------------------------ Running now
+// ------------------------------------------------------------------ Active work
 
-const phases = ["Plan", "Build", "Review", "Done"];
-function Running({ cards, macs, queue }: { cards: RunningCard[]; macs: MacRow[]; queue: Queue }) {
-  const online = macs.filter(mac => mac.state !== "offline");
-  const free = online.filter(mac => mac.state === "free");
-  const idle = !macs.length ? "No Mac is enrolled yet." : !online.length ? "No Mac is online right now."
-    : free.length === online.length ? (online.length === 1 ? online[0].name + " is online and free." : online.length === 2 ? "Both Macs are online and free." : "All " + online.length + " Macs are online and free.")
-      : free.length + " of " + online.length + " Macs online are free.";
-  return <section className={styles.section} aria-labelledby="today-running">
-    <h2 id="today-running">Running now{cards.length > 0 && <small>{runningCount(cards)}</small>}</h2>
+/** One line per job: running, waiting for a Mac, or finished with a draft pull request to review. Stopped jobs fold into one line. */
+function Active({ cards, review, stopped, tokens, macs, cloud, queue }: { cards: RunningCard[]; review: RunningCard[]; stopped: AttentionItem[]; tokens: AttentionItem[];
+  macs: MacRow[]; cloud: boolean; queue: Queue }) {
+  const [open, setOpen] = useState(false);
+  const rows = [...cards, ...review];
+  return <section className={styles.section} aria-labelledby="today-active">
+    <h2 id="today-active">Active work{cards.length > 0 && <small>{runningCount(cards)} running</small>}</h2>
     {queue.status !== "ready" ? <p className={styles.sub}>{queue.status === "loading" ? "Checking the Macs…" : "Nothing to show: the Mac queue isn’t readable here."}</p> : <>
-      {!cards.length ? <Quiet icon="laptop" title="Nothing is running" action={<Link className={work.btn} href={workUrl} prefetch={false}><Glyph name="play" />New work</Link>}>
-        {idle}</Quiet>
-        : <div className={styles.cards}>{cards.map(card => <RunningJob key={card.goal} card={card} />)}</div>}
-      {macs.length > 0 && <ul className={styles.macs} aria-label="Macs">{macs.map(mac => <li key={mac.id} data-state={mac.state}>
-        <Glyph name="laptop" /><span><strong>{mac.name}</strong><small>{mac.detail}</small></span>
-        <em data-tone={mac.state === "busy" ? "accent" : mac.state === "free" ? "ok" : "quiet"}>{mac.state === "busy" ? "Busy" : mac.state === "free" ? "Free" : "Offline"}</em>
-      </li>)}</ul>}
+      {!rows.length ? <p className={styles.sub}>Nothing is running.</p>
+        : <ul className={styles.list}>{rows.map(card => <li key={card.goal}>
+          <Link className={styles.job} href={jobUrl(card.goal)} prefetch={false} aria-label={card.title + " · " + card.tag}>
+            <i data-tone={card.tone} />
+            <span className={styles.text}><strong>{card.title}</strong><small>{[card.line, card.line.includes(card.mac) ? "" : card.mac, card.elapsed].filter(Boolean).join(" · ")}</small></span>
+            <em className={styles.chip} data-tone={card.tone}>{card.tag}</em>
+            <Glyph name="chevron-right" />
+          </Link></li>)}</ul>}
+      {tokens.map(item => <p key={item.key} className={styles.stopped} data-plain><Glyph name="wallet" /><span>{item.title}</span>
+        {item.href && <Link href={item.href} prefetch={false}>Open job</Link>}</p>)}
+      {stopped.length > 0 && <>
+        <button type="button" className={styles.stopped} aria-expanded={open} onClick={() => setOpen(value => !value)}>
+          <Glyph name="triangle-alert" /><span>{stopped.length === 1 ? "1 job stopped" : stopped.length + " jobs stopped"} in the last three days</span><b>{open ? "Hide" : "Show"}</b></button>
+        {open && <ul className={styles.list}>{stopped.map(item => <li key={item.key}>
+          <Link className={styles.job} data-quiet href={item.href ?? workUrl} prefetch={false}>
+            <i data-tone="warn" /><span className={styles.text}><strong>{item.title}</strong><small>{item.detail}</small></span><Glyph name="chevron-right" />
+          </Link></li>)}</ul>}
+      </>}
+      {(macs.length > 0 || cloud) && <p className={styles.sub}>{[macLine(macs), cloud ? "Cloud is on" : ""].filter(Boolean).join(" · ")}</p>}
+      <Link className={styles.all} href={workUrl} prefetch={false}>All work<Glyph name="arrow-right" /></Link>
     </>}
   </section>;
-}
-
-function RunningJob({ card }: { card: RunningCard }) {
-  return <article className={styles.card} data-tone={card.tone} aria-label={card.title}>
-    <div className={styles.cardHead}>
-      <span className={styles.tile} data-tone={card.tone === "warn" ? "warn" : card.readOnly ? "quiet" : "accent"}><Glyph name={card.icon} /></span>
-      <span className={styles.text}><small>{card.eyebrow}</small><strong>{card.title}</strong></span>
-      <em className={styles.chip} data-tone={card.tone}>{card.tag}</em>
-    </div>
-    {card.phase !== null ? <ol className={styles.phases} aria-label={"Step: " + phases[card.phase]}>{phases.map((name, index) =>
-      <li key={name} data-phase={index < card.phase! ? "done" : index === card.phase ? (card.tone === "warn" ? "waiting" : "current") : "later"}>
-        <i />{name}</li>)}</ol>
-      : card.fraction !== null ? <div className={styles.bar} data-tone={card.tone}><i style={{ width: Math.round(card.fraction * 100) + "%" }} /></div> : null}
-    <p className={styles.line}>{card.line}</p>
-    <footer className={styles.cardFoot}>
-      <span><Glyph name="clock-3" /><b>{card.elapsed}</b></span>
-      <span><Glyph name="laptop" />{card.mac}</span>
-      {card.agent && <span><Glyph name="bot" />{card.agent}</span>}
-      <Link href={jobUrl(card.goal)} prefetch={false}>Open<Glyph name="chevron-right" /></Link>
-    </footer>
-  </article>;
 }
 
 // ------------------------------------------------------------------ To-dos
@@ -197,19 +176,29 @@ function Todos({ view, queue, jobs, snapshot, since }: { view: TodosView | null;
     queue.reload();
     return result.ok;
   }
+  const [mine, ...others] = lists;
+  const yours = Boolean(mine && view?.viewer.label === mine.owner);
   return <section className={styles.section} aria-labelledby="today-todos">
-    <h2 id="today-todos">To-dos<small>Either of you can add to, edit or move items in both lists</small></h2>
+    <h2 id="today-todos">{!mine ? "To-dos" : yours ? "Your to-dos" : personName(mine.owner) + "’s to-dos"}{mine && <small>{listCount(mine)}</small>}</h2>
     {!view ? <p className={styles.sub}>{queue.status === "loading" ? "Loading the lists…" : "The to-do lists need the Mac queue's founder API, which isn’t readable here."}</p>
       : view.state !== "ready" ? <Quiet icon="list-checks" title="Not set up yet">
         {view.state === "unstored" ? "To-dos need one more table in HQ’s database (migration 008). Until then, to-dos sent from Slack stay on each item’s Notes from Slack."
           : "HQ can’t reach its database right now. The lists come back when it can."}</Quiet>
       : <>
         {problem && <p className={work.notice} data-tone="warn" role="status">{problem}</p>}
-        <div className={styles.lists}>{lists.map(list => <TodoListCard key={list.owner} list={list} view={view} jobs={jobs} snapshot={snapshot} since={since}
-          drag={drag} setDrag={setDrag} send={send} />)}</div>
+        {mine && <TodoListCard list={mine} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} />}
+        {others.map(list => <details key={list.owner} className={styles.other}>
+          <summary><span className={styles.avatar}>{personName(list.owner)[0]}</span>
+            <span><strong>{personName(list.owner)}’s to-dos</strong><small>{listCount(list)}{dueToday(list, view.today)}</small></span><Glyph name="chevron-down" /></summary>
+          <TodoListCard list={list} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} />
+        </details>)}
       </>}
   </section>;
 }
+const isToday = (todo: TodoView, today: string) => Boolean(todo.due && todo.due <= today);
+const dueToday = (list: TodoList, today: string) => { const count = list.open.filter(todo => todo.due === today).length; return count ? " · " + count + " due today" : ""; };
+/** How many to-dos without a date for today show before "n more". */
+const nextShown = 5;
 
 type Send = (body: Record<string, unknown>) => Promise<boolean>;
 function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send }: { list: TodoList; view: TodosView; jobs: WorkerJobView[]; snapshot: MapSnapshot;
@@ -229,24 +218,26 @@ function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send }
     const position = positionBetween(rows[index - 1]?.position ?? null, rows[index]?.position ?? null);
     await send({ action: "todo_edit", id: moving.id, since: moving.updatedAt, fields: { position, ...(moving.owner !== list.owner && { owner: list.owner }) } });
   }
+  const [all, setAll] = useState(false);
+  const first = list.open.filter(todo => isToday(todo, view.today)), later = list.open.filter(todo => !isToday(todo, view.today));
+  const rows = (todos: TodoView[]) => <ul className={styles.list}>{todos.map(todo => <TodoRow key={todo.id} todo={todo} view={view} jobs={jobs} snapshot={snapshot} since={since} send={send}
+    dragging={drag?.id === todo.id} line={target?.id === todo.id ? (target.after ? "after" : "before") : null}
+    onDragStart={() => setDrag(todo)} onDragEnd={() => { setDrag(null); setTarget(null); }}
+    onDragOver={event => { if (!drag) return; event.preventDefault(); event.stopPropagation();
+      const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      setTarget({ id: todo.id, after: event.clientY > box.top + box.height / 2 }); }}
+    onDrop={event => { event.stopPropagation(); void drop(event, todo); }} />)}</ul>;
   return <article className={styles.todoList} aria-label={name + "’s to-dos"} data-owner={list.owner}
     onDragOver={event => { if (drag) { event.preventDefault(); if (!list.open.length) setTarget({ id: null, after: true }); } }}
     onDrop={event => void drop(event, null)}>
-    <header className={styles.listHead}>
-      <span className={styles.avatar}>{name[0]}</span>
-      <span><strong>{name}’s to-dos</strong><small>{listCount(list)}</small></span>
-    </header>
-    <QuickAdd owner={list.owner} people={view.people} today={view.today} send={send} />
+    <QuickAdd owner={list.owner} people={view.people} today={view.today} send={send} mine={view.viewer.label === list.owner} />
     {!list.open.length ? <div className={styles.clear}><strong>All clear for {name}</strong>
-      <small>Add one above, type /hq todo in Slack, or ask a connected chat to add it.</small></div>
-      : <ul className={styles.list}>{list.open.map(todo => <TodoRow key={todo.id} todo={todo} view={view} jobs={jobs} snapshot={snapshot} since={since} send={send}
-        dragging={drag?.id === todo.id} line={target?.id === todo.id ? (target.after ? "after" : "before") : null}
-        onDragStart={() => setDrag(todo)} onDragEnd={() => { setDrag(null); setTarget(null); }}
-        onDragOver={event => { if (!drag) return; event.preventDefault(); event.stopPropagation();
-          const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-          setTarget({ id: todo.id, after: event.clientY > box.top + box.height / 2 }); }}
-        onDrop={event => { event.stopPropagation(); void drop(event, todo); }} />)}</ul>}
-    {drag && <p className={styles.hint}>Drag between lists to reassign. The blue line shows where it lands.</p>}
+      <small>Add one above, type /hq todo in Slack, or ask a connected chat to add it.</small></div> : <>
+      {first.length > 0 && <><h3>Today</h3>{rows(first)}</>}
+      {later.length > 0 && <>{first.length > 0 && <h3>Next</h3>}{rows(all || drag ? later : later.slice(0, nextShown))}</>}
+      {later.length > nextShown && <button type="button" className={styles.fold} aria-expanded={all} onClick={() => setAll(value => !value)}>
+        <Glyph name="chevron-down" />{all ? "Show fewer" : later.length - nextShown + " more"}</button>}
+    </>}
     {list.done.length > 0 && <>
       <button type="button" className={styles.done} aria-expanded={showDone} onClick={() => setShowDone(value => !value)}>
         <Glyph name="circle-check" /><span>{list.done.length} done this week</span><b>{showDone ? "Hide" : "Show"}<Glyph name="chevron-down" /></b>
@@ -287,7 +278,7 @@ function DuePicker({ value, today, onChange }: { value: string | null; today: st
   </label>;
 }
 
-function QuickAdd({ owner, people, today, send }: { owner: string; people: string[]; today: string; send: Send }) {
+function QuickAdd({ owner, people, today, send, mine }: { owner: string; people: string[]; today: string; send: Send; mine?: boolean }) {
   const [text, setText] = useState("");
   const [who, setWho] = useState(owner);
   const [due, setDue] = useState<string | null>(null);
@@ -302,11 +293,13 @@ function QuickAdd({ owner, people, today, send }: { owner: string; people: strin
     if (ok) { setText(""); setDue(null); setWho(owner); }
   }}>
     <Glyph name="plus" />
-    <input aria-label={"Add a to-do for " + personName(owner)} placeholder={"Add a to-do for " + personName(owner) + "…"} value={text} maxLength={200}
+    <input aria-label={"Add a to-do for " + personName(owner)} placeholder={mine ? "Add a to-do…" : "Add a to-do for " + personName(owner) + "…"} value={text} maxLength={200}
       type={problem ? "password" : "text"} onChange={event => setText(event.target.value)} aria-invalid={Boolean(problem)} />
-    <OwnerPicker value={who} people={people} onChange={setWho} />
-    <DuePicker value={due} today={today} onChange={setDue} />
-    {text.trim() && <button type="submit" className={work.btn} data-primary disabled={busy || Boolean(problem)}>Add</button>}
+    {text.trim() && <>
+      <OwnerPicker value={who} people={people} onChange={setWho} />
+      <DuePicker value={due} today={today} onChange={setDue} />
+      <button type="submit" className={work.btn} data-primary disabled={busy || Boolean(problem)}>Add</button>
+    </>}
     {problem && <p className={styles.problem} role="alert">{problem}</p>}
   </form>;
 }
@@ -365,12 +358,12 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDr
       {problem && <p className={styles.problem} role="alert">{problem}</p>}
     </form> : <span className={styles.text}>
       <strong>{todo.text}</strong>
-      <small className={styles.meta}>{source}<i>·</i>
-        {done ? <span>{dueLabel}</span> : overdue || todo.due === view.today ? <em className={styles.chip} data-tone={overdue ? "warn" : "accent"}>{dueLabel}</em> : <span>{dueLabel}</span>}</small>
+      {(todo.source === "job" || todo.source === "slack" || done) && <small className={styles.meta}>{source}{done && <><i>·</i><span>{dueLabel}</span></>}</small>}
       {edited && <small className={styles.edited}><Glyph name="pencil" />{edited.text} · {when(todo.updatedAt)}</small>}
     </span>}
     {!editing && <span className={styles.rowEnd}>
-      <span className={styles.avatar} title={personName(todo.owner)}>{personName(todo.owner)[0]}</span>
+      {!done && todo.due && (overdue || todo.due === view.today ? <em className={styles.chip} data-tone={overdue ? "warn" : "accent"}>{dueLabel.replace(" · was due ", " · ")}</em>
+        : <small className={styles.muted}>{dueLabel.replace(/^Due /, "")}</small>)}
       <button type="button" className={styles.more} aria-label={"More for: " + todo.text} aria-expanded={menu} onClick={() => setMenu(value => !value)}><Glyph name="ellipsis" /></button>
       {menu && <div className={styles.menu} role="menu">
         <button type="button" role="menuitem" onClick={() => { setMenu(false); setEditing(true); }}><Glyph name="pencil" />Edit</button>

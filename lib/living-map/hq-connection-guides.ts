@@ -30,14 +30,14 @@ export const gmailSteps = {
     { text: "Open Google Apps Script. Check that the picture at the top right is the same Google account. Press New project, press the title Untitled project and call it Threadflo HQ.", link: { label: "Open Apps Script", href: "https://script.google.com" } },
     { text: "The file Code.gs is open. Delete everything in it, then paste the script." },
     { text: "Press Project Settings (the gear on the left) and tick “Show ‘appsscript.json’ manifest file in editor”." },
-    { text: "Press Editor (< > on the left), open appsscript.json, delete everything in it and paste the settings. These limit the script to reading." },
+    { text: "Press Editor (< > on the left), open appsscript.json, delete everything in it and paste the settings. These limit the script to reading your mail and sending the replies you press Send on in HQ." },
     { text: "Save with ⌘S on a Mac or Ctrl+S on Windows." },
     { text: "Open Code.gs again. In the bar above it choose start in the list of functions, then press Run." },
   ],
   allow: [
     { text: "Google asks for permission. Press Review permissions and choose the same account." },
     { text: "Google says it hasn’t verified this app. That is expected: the app is the script you just pasted. Press Advanced, then Go to Threadflo HQ (unsafe)." },
-    { text: "Google lists what the script may do: read your Gmail, connect to HQ, and run on a timer. If there are boxes, tick them all. Press Continue or Allow." },
+    { text: "Google lists what the script may do: read your Gmail, send email as you, connect to HQ, and run on a timer. If there are boxes, tick them all. Press Continue or Allow." },
     { text: "Wait for the log under the script to say “Connected to HQ”. If it shows an error, the message says what to do." },
   ],
 } satisfies Record<string, GuideStep[]>;
@@ -50,7 +50,7 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
     check: "This row says Connected, and your labelled conversations are on the Gmail page within a few minutes.",
     stop: "Remove the label from a conversation: HQ deletes it within about 20 minutes. To stop completely, press Disconnect on the Gmail page, which deletes that mailbox’s emails from HQ, then delete the project at script.google.com.",
     know: ["Google’s permission covers reading the whole mailbox. The script reads only the label, and you can read every line of it.", "The label brings in the whole conversation, including later replies. Both founders can read it in HQ.",
-      "HQ never sends, changes or deletes an email, and keeps attachment names only."],
+      "HQ never changes or deletes an email, and keeps attachment names only.", "The script sends an email only when you press Send on a reply in Sales: from this mailbox, as a reply in that conversation. A script made before 25 December 2026 can only read; make a new one to send."],
   },
   wispr: {
     who: "Each founder", time: "About 5 minutes",

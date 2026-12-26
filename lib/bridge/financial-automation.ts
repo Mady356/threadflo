@@ -1,3 +1,4 @@
+import { gatedOutbox, OPEN_GATE, type AutomationGate } from "./review-gate";
 import { isDeepStrictEqual } from "node:util";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getBridgeStore } from "./store";
@@ -453,18 +454,20 @@ export async function pumpFinancial(
   ctx: BridgeContext,
   c: ErpConnectionRow,
   db = createSupabaseAdminClient(),
+  gate: AutomationGate = OPEN_GATE,
 ) {
   const s = getBridgeStore(),
     scope = connectionScope(c);
-  const rows = await s.select<Outbox>(
+  const rows = await gatedOutbox<Outbox>(
+    s,
     "bridge_financial_outbox",
     {
       business_id: ctx.businessId,
       connection_id: c.id,
       connection_scope: scope,
-      status: ["pending", "checking"],
     },
-    { limit: 5, order: [{ column: "created_at" }] },
+    gate,
+    { limit: 5, pending: ["pending"], inFlight: ["checking"] },
   );
   for (const row of rows) {
     const guard = {
