@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { releasedBranches } from "@/lib/app-checks/release";
+import { picksOn } from "@/lib/picks/release";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { whatsappOn } from "@/lib/whatsapp/release";
 import { instrumentRoute } from "@/lib/server/performance";
@@ -84,7 +85,7 @@ async function handleGET(request: Request) {
       locations,
       activeEntityId: entities[0].id,
       // Server-side switches the browser needs to know about. See lib/intelligence/ask-switch.ts.
-      flags: workspaceFlags(),
+      flags: { ...workspaceFlags(), ...(picksOn(actor.businessId) ? { picks: true } : {}) },
       ...(checksOn.length ? { checksOn } : {}),
       ...(whatsapp ? { whatsapp } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });

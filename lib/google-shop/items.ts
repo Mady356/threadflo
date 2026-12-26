@@ -40,13 +40,13 @@ export const mainAsset = (record: Row | null) => (record && Array.isArray(record
  * The main photo, checked the way the item page checks it: stored, of this very item, not asked to be removed.
  * `bound` says a photo taken before the item existed was later tied to it.
  */
-export function photoOf(record: Row | null, asset: Row | undefined, scope: { business: string; entity: string; product: string }, bound: (asset: Row) => boolean): Photo | Extract<Why, "photo" | "small"> {
+export function photoOf(record: Row | null, asset: Row | undefined, scope: { business: string; entity: string; product: string }, bound: (asset: Row) => boolean, smallest = SMALLEST): Photo | Extract<Why, "photo" | "small"> {
   if (!record || !asset) return "photo";
   const mine = asset.business_id === scope.business && asset.entity_id === scope.entity && asset.line_id === record.line_id && asset.mode === "product" && asset.status === "stored" && !asset.removal_requested_at && (asset.target_type === "product" ? asset.target_id === scope.product : asset.target_type === "draft" && bound(asset));
   if (!mine) return "photo";
   const files = [...(Array.isArray(asset.derivatives) ? asset.derivatives.filter((d: Row) => d?.purpose === "analysis").map((d: Row) => d.file) : []), { ...asset.original, storage_key: asset.original_path }].filter((f) => OPENS.test(f?.mime_type) && text(f.storage_key).startsWith(`business/${scope.business}/capture/${asset.id}/`));
   // An iPhone original no browser opens, with no copy that does, needs taking again.
   if (!files.length) return "photo";
-  const large = files.find((f) => Math.min(Number(f.width_px) || Infinity, Number(f.height_px) || Infinity) >= SMALLEST);
+  const large = files.find((f) => Math.min(Number(f.width_px) || Infinity, Number(f.height_px) || Infinity) >= smallest);
   return large ? { asset: asset.id, profile: record.id, path: large.storage_key, version: createHash("sha256").update(large.storage_key).digest("hex").slice(0, 8) } : "small";
 }

@@ -3,6 +3,7 @@ import { retailVisitEvent, setReaction } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { useCallback, useState, useMemo, type ReactNode } from "react";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
+import { Heart } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
@@ -11,6 +12,7 @@ import { CatalogueFilters } from "./CatalogueFilters";
 import { clearCatalogueFacets } from "@/lib/threadflo/catalogue-filters";
 import { useSalesWorkspace } from "./useSalesCatalogue";
 import "./catalogue.css";
+import "./picks.css";
 export function SalesCatalogue({
   catalogue,
   ready,
@@ -21,7 +23,7 @@ export function SalesCatalogue({
   details,
   filters,
   request,
-  saveForCustomer,
+  hearts,
   customerControl,
   scan,
 }: {
@@ -35,7 +37,8 @@ export function SalesCatalogue({
   details: (item: CatalogueItem) => void;
   filters: () => void;
   request: () => void;
-  saveForCustomer?: (id: string) => void;
+  /** Pieces can be marked as liked, to send as picks. */
+  hearts?: boolean;
   customerControl?: ReactNode;
   scan: () => void;
 }) {
@@ -210,6 +213,23 @@ export function SalesCatalogue({
                     <span className="wf-variant-badge">
                       {[...new Set(variant)].join(" / ").replaceAll(' · ',' / ')}
                     </span>
+                  ) : null}
+                  {hearts ? (
+                    <button
+                      type="button"
+                      className="pk-heart"
+                      disabled={!ready}
+                      aria-pressed={visit.reactions[item.product.id] === "like"}
+                      aria-label={`Customer likes ${item.product.title}`}
+                      onClick={() =>
+                        update((v) => {
+                          setReaction(v, item.product.id, "like");
+                          retailVisitEvent(v, v.reactions[item.product.id] === "like" ? "saved" : "unsaved", item.product.id);
+                        })
+                      }
+                    >
+                      <span><Heart size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+                    </button>
                   ) : null}
                 </div>
                 <button
