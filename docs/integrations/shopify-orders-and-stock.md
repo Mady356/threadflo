@@ -70,6 +70,7 @@ To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go
 
 - Someone presses **Read again now**. Nothing is read on a schedule.
 - One read stops after about 200 seconds. Orders carry on from there next time. Products start again, so a shop with more than about 20,000 items never finishes, and the screens say to tell us.
+- The matching screen loads every item at once. With 5,200 items that is about 3 MB and opens in under two seconds here. Try it before promising it to a shop with more than about 7,000.
 - An order's first 20 items are read. A longer one is marked "more items in Shopify".
 - Stock is Shopify's total for the shop, not split by location.
 - An order more than 60 days old that was never sent still lowers Shopify's count, so its item can show as "fewer online".
