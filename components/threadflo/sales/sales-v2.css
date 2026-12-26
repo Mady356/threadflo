@@ -3422,3 +3422,7 @@
 
 /* "Open or print PDF" sits inside the document card, in the link colour (Figma 02.16, 04.11, 05.06). */
 .tf-app :is(.sales-return-document,.invoice-receipt-summary) article .tf-inline-add-action { min-height:24px; padding:0; color:var(--tf-action-text); text-decoration:none; }
+
+/* "Remove piece" on return and exchange uses the link colour (Figma 04.02, 04.14). */
+.tf-app .exchange-remove-piece,
+.tf-app .sold-return-remove { color: var(--tf-link); }
