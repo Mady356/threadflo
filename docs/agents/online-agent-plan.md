@@ -60,13 +60,15 @@ Never tried: a real Shopify store, the real AI, a real order. The tests use a ma
 5. **One pilot shop, free, for a month.** 52degree already has a Shopify store. Count: chats, pieces put in the bag, pieces kept, wrong answers, and whether size returns fell.
 6. **Then the public Shopify app**, its review, and billing.
 
-## Decisions needed
+## Decided by Maadhavan, 26 December 2026
 
-1. **Is a direct customer bot allowed now?** On 6 December we put it off (INT-AGT-006). This plan reverses that, for shops that ask for it.
-2. **Fee and limit** (Advik, DEC-009). Suggested: run the pilot free, then decide from its real numbers.
-3. **May it say when a piece leaves the shop?** Delivery promises were put off on 4 December (INT-EXP-002, INT-AGT-003). It says "leaves by", never "arrives by", and only when the owner has typed the days.
-4. **Who pays for the AI in the pilot, and up to how much.** The branch stops each shop at $1 (about ₹93) a day.
-5. **The public Shopify app:** start it now or after the pilot. Suggested: after, unless a second shop asks.
+1. **A bot may talk to customers, if it is accurate.** So the real AI is measured before any shopper meets it.
+2. **About 2%.** The exact price is set after the pilot.
+3. **It says when a piece leaves only after the owner allows it.** That is a switch in Settings, off to begin with.
+4. **Threadflo pays for the AI in the pilot.** The cost follows use, about ₹0.08 a chat. ₹93 a day for one shop is only the most it may reach.
+5. **It lives under the Shopify connection, off until the owner turns it on.** Until then the owner sees a small example of how it works.
+
+Still open: Advik's view on 1 to 3, and when to start the public Shopify app (suggested: after the pilot).
 
 Still kept: nothing changes a merchant's store without the merchant (INT-EXP-002), one Shopify size matches one Threadflo item (INT-CORE-002), and an online order never changes stock by itself (INT-CORE-001).
 

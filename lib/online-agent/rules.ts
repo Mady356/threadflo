@@ -11,6 +11,8 @@ export type Settings = {
   name: string;
   /** Digits with the country code. Blank: the shop gives no number, so "Talk to a person" is not offered. */
   whatsapp: string;
+  /** The owner allows the agent to say when a piece leaves the shop. Off until they switch it on. */
+  sayWhen: boolean;
   /** Days until a piece that is in the shop leaves it. Blank: nothing is promised. */
   readyDays: number | null;
   /** The pieces this shop makes after an order, by words in their names ("lehenga, sherwani"), and the days until one leaves. */
@@ -18,7 +20,7 @@ export type Settings = {
   madeDays: number | null;
   charts: Chart[];
 };
-export const EMPTY: Settings = { name: "", whatsapp: "", readyDays: null, madeFor: "", madeDays: null, charts: [] };
+export const EMPTY: Settings = { name: "", whatsapp: "", sayWhen: false, readyDays: null, madeFor: "", madeDays: null, charts: [] };
 
 /** One line of a chat, as stored. `pieces` are the ones shown under the agent's words. */
 export type Line = { who: "shopper" | "agent"; text: string; at: string; pieces?: { id: string; title: string; price: string }[] };
@@ -87,7 +89,9 @@ export function settingsOf(value: unknown): Settings {
   if (!name) throw new NotRight("Give the agent a name shoppers will see.");
   const charts = (Array.isArray(v.charts) ? v.charts : []).slice(0, 12).map(chartOf), madeFor = text(v.madeFor, 120), madeDays = days(v.madeDays, "Pieces made to order");
   if (madeDays !== null && !madeFor) throw new NotRight("Say which pieces you make after an order, like lehenga or sherwani.");
-  return { name, whatsapp: phoneOf(v.whatsapp), readyDays: days(v.readyDays, "Ready pieces"), madeFor, madeDays, charts };
+  const sayWhen = v.sayWhen === true, readyDays = days(v.readyDays, "Ready pieces");
+  if (sayWhen && readyDays === null && madeDays === null) throw new NotRight("Type how many days a piece takes to leave the shop, or switch that off.");
+  return { name, whatsapp: phoneOf(v.whatsapp), sayWhen, readyDays, madeFor, madeDays, charts };
 }
 
 /** Whether one of the owner's words ("kurta, suit") is in a piece's name. */

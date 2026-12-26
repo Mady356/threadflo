@@ -9,7 +9,7 @@ import type { Floor, Model, OnFloor } from "./talk";
 
 export const SAMPLE_SHOP = "Kesar Lane";
 const chart: Chart = { name: "Women’s sizes", words: "kurta, lehenga", rows: [{ size: "S", bust: 34, waist: 28, hip: 36 }, { size: "M", bust: 36, waist: 30, hip: 38 }, { size: "L", bust: 38, waist: 32, hip: 40 }, { size: "XL", bust: 40, waist: 34, hip: 42 }] };
-export const SAMPLE_SETTINGS: Settings = { name: "Kesar Lane assistant", whatsapp: "919800000001", readyDays: 2, madeFor: "lehenga, chikankari", madeDays: 18, charts: [chart] };
+export const SAMPLE_SETTINGS: Settings = { name: "Kesar Lane assistant", whatsapp: "919800000001", sayWhen: true, readyDays: 2, madeFor: "lehenga, chikankari", madeDays: 18, charts: [chart] };
 
 /** size: [can be bought online, pieces in the shop]. Null pieces: the owner has not matched it. */
 type Stock = Record<string, [boolean, number | null]>;

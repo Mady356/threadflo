@@ -16,3 +16,5 @@
 /* The chat fills what is left under the title, so it scrolls on its own like it does on the store. */
 .oa:has(.oa-try) > .more-body { padding: 0; overflow: hidden; }
 .oa-try { flex: 1; min-height: 480px; height: calc(100dvh - 160px - var(--tf-nav-offset, 0px)); }
+.oa-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 500 15px/20px var(--tf-font); color: var(--tf-ink); }
+.oa-check input { flex: none; width: 22px; height: 22px; accent-color: var(--tf-primary-dark); }

@@ -89,7 +89,8 @@ const SAFE = {
 const digits = (t: string): string[] => plainDigits(t).match(/\d+(?:\.\d+)?/g) ?? [];
 
 export async function reply(ask: { say: string; talk: Line[]; product?: string | null; shopName: string; settings: Settings; now: number }, { model, shop, floor }: { model: Model; shop: Shop; floor: Floor }, signal?: AbortSignal): Promise<Reply> {
-  const { settings, now } = ask, madeDays = (title: string) => (settings.madeDays !== null && isFor(title, settings.madeFor) ? settings.madeDays : null), theirs = ask.talk.filter((l) => l.who === "shopper").map((l) => l.text), own = languageOf(ask.say), language = own === "en" ? languageOf(theirs.slice(-3).join(" ")) : own, seen: { id: string; title: string; piece?: Piece; floor?: OnFloor[]; pick?: string }[] = [], told: string[] = [];
+  // No date and no "made after you order" until the owner has allowed it.
+  const { now } = ask, settings: Settings = ask.settings.sayWhen ? ask.settings : { ...ask.settings, readyDays: null, madeDays: null }, madeDays = (title: string) => (settings.madeDays !== null && isFor(title, settings.madeFor) ? settings.madeDays : null), theirs = ask.talk.filter((l) => l.who === "shopper").map((l) => l.text), own = languageOf(ask.say), language = own === "en" ? languageOf(theirs.slice(-3).join(" ")) : own, seen: { id: string; title: string; piece?: Piece; floor?: OnFloor[]; pick?: string }[] = [], told: string[] = [];
   let cost = 0, corrected = false;
   const asked = [...theirs, ask.say].join("\n"), system = systemFor(settings, ask.shopName);
   const alias = (id: string, title: string) => { let i = seen.findIndex((s) => s.id === id); if (i < 0) i = seen.push({ id, title }) - 1; return `p${i + 1}`; };

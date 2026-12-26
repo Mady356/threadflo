@@ -54,11 +54,22 @@ function Start({ state, go, back }: Props) {
   return <Frame title="Online agent" back={back} footer={<Button variant="primary" disabled={!state.connected} onClick={() => go("settings")}>Set it up</Button>}>
     {state.connected ? null : <Notice tone="attention" title="Connect Shopify first">The agent answers from your own store, so Threadflo needs to be able to read it.</Notice>}
     <Heading>An assistant on your online store</Heading>
-    <p className="cx-status">Shoppers ask about a piece, their size or when it leaves. It answers from your Shopify store and your stock in Threadflo, in English, Hindi or Hinglish, and shows pieces they can put in the bag.</p>
+    <p className="cx-status">Shoppers ask about a piece, their size or when it leaves. It answers from your Shopify store and your stock in Threadflo, in English, Hindi or Hinglish, and shows pieces they can put in the bag. It stays off until you turn it on.</p>
+    <Demo />
     <Notice title="It never does these">It does not change your store, give a discount, take payment or message anyone first. When it is not sure, it sends the shopper to you.</Notice>
     <Notice title="What is read and kept">Threadflo reads your orders to find pieces sold from the chat, without any customer’s details. What shoppers write is answered by OpenAI, which is asked not to keep it. You can read the chats for 30 days, then they are deleted.</Notice>
     <Fee state={state} />
   </Frame>;
+}
+/** Shown until the owner turns the agent on. Written by hand, so it promises nothing the real one may not say. */
+function Demo() {
+  const lines: [who: "Shopper" | "Agent", text: string, under?: string][] = [
+    ["Shopper", "Shaadi ke liye lal lehenga chahiye"], ["Agent", "Yeh aapke liye sahi rahega.", "Maroon Silk Lehenga Set · ₹12,500 · sizes and Add to bag"],
+    ["Shopper", "Which size for me? Bust 37, waist 31"], ["Agent", "L is the closest size on the shop’s chart for your measurements."],
+    ["Shopper", "Thoda discount milega?"], ["Agent", "Discount main nahi de sakta. Shop se pooch sakte hain.", "Message the shop on WhatsApp"],
+  ];
+  return <section aria-label="An example"><Heading>How it will work</Heading><p className="cx-status">An example from a made-up shop. Yours answers from your own store.</p>
+    <div className="oa-talk">{lines.map(([who, text, under], i) => <div key={i} className={who === "Shopper" ? "oa-them" : ""}><small>{who}</small><p>{text}</p>{under ? <span>{under}</span> : null}</div>)}</div></section>;
 }
 
 function Home({ state, go, back, act }: Props) {
@@ -79,22 +90,26 @@ function Home({ state, go, back, act }: Props) {
     <section aria-label="Manage"><Heading>Manage</Heading>
       <NavRow title="What it said" status={state.talks.length ? some(state.talks.length, "chat") : "None yet"} onClick={() => go("chats")} /><NavRow title="Size charts" status={state.settings.charts.length ? String(state.settings.charts.length) : "None yet"} onClick={() => go("sizes")} /><NavRow title="Settings" onClick={() => go("settings")} />
       {state.live && !state.seen ? null : <NavRow title="Put it on my store" onClick={() => go("store")} />}</section>
+    {state.live ? null : <Demo />}
   </Frame>;
 }
 
 function SettingsForm({ state, back, act, go }: Props) {
-  const s = state.settings, { busy, error, run } = useAct(act), [f, setF] = useState({ name: s.name, whatsapp: s.whatsapp ? `+${s.whatsapp}` : "", readyDays: s.readyDays === null ? "" : String(s.readyDays), madeFor: s.madeFor, madeDays: s.madeDays === null ? "" : String(s.madeDays), limit: String(state.terms.month / 100) });
+  const s = state.settings, { busy, error, run } = useAct(act), [f, setF] = useState({ name: s.name, whatsapp: s.whatsapp ? `+${s.whatsapp}` : "", readyDays: s.readyDays === null ? "" : String(s.readyDays), madeFor: s.madeFor, madeDays: s.madeDays === null ? "" : String(s.madeDays), limit: String(state.terms.month / 100) }), [sayWhen, setSayWhen] = useState(s.sayWhen === true);
   const field = (key: keyof typeof f, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => <input value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} {...props} />;
-  const save = () => run({ do: "save", settings: { ...f, charts: s.charts }, limit: Number(f.limit.replace(/[^\d.]/g, "")) }, () => (state.set ? back() : go("", true)));
+  const save = () => run({ do: "save", settings: { ...f, sayWhen, charts: s.charts }, limit: Number(f.limit.replace(/[^\d.]/g, "")) }, () => (state.set ? back() : go("", true)));
   return <Frame title="Settings" back={back} error={error} footer={<Button variant="primary" loading={busy} onClick={save}>Save</Button>}>
     <ConnectField label="Name shoppers see">{field("name", { maxLength: 40 })}</ConnectField>
     <ConnectField label="Your WhatsApp number">{field("whatsapp", { inputMode: "tel", placeholder: "+91 98000 00000", autoComplete: "off" })}</ConnectField>
     <p className="cx-status">When the agent is not sure, the shopper can message you there. Leave it blank to offer no number.</p>
     <Heading>When a piece leaves the shop</Heading>
-    <ConnectField label="In the shop: leaves within how many days">{field("readyDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
-    <ConnectField label="Pieces you make after an order, by words in the name">{field("madeFor", { maxLength: 120, placeholder: "lehenga, sherwani" })}</ConnectField>
-    <ConnectField label="Those leave within how many days">{field("madeDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
-    <p className="cx-status">It says this only for pieces you have matched to Threadflo, because only those have a real stock count.</p>
+    <label className="oa-check"><input type="checkbox" checked={sayWhen} onChange={(e) => setSayWhen(e.target.checked)} /><span>Let it tell shoppers when a piece leaves</span></label>
+    {sayWhen ? <>
+      <ConnectField label="In the shop: leaves within how many days">{field("readyDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
+      <ConnectField label="Pieces you make after an order, by words in the name">{field("madeFor", { maxLength: 120, placeholder: "lehenga, sherwani" })}</ConnectField>
+      <ConnectField label="Those leave within how many days">{field("madeDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
+      <p className="cx-status">It says this only for pieces you have matched to Threadflo, because only those have a real stock count. It never says when a piece will arrive.</p>
+    </> : <p className="cx-status">Off: it gives no date, and sends the shopper to you when asked.</p>}
     <Heading>Fee</Heading>
     <ConnectField label="Most you would pay in a month, in rupees">{field("limit", { inputMode: "numeric" })}</ConnectField>
     <Fee state={state} />
