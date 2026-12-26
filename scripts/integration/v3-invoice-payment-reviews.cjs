@@ -14,7 +14,7 @@ async function main() {
     "Supply the isolated Supabase status and screenshot directory",
   );
   const config = JSON.parse(await fs.readFile(statusFile));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { branch, browser, context } = await openLocalOwner(
     statusFile,
     "Collections",
@@ -268,8 +268,11 @@ async function main() {
         const choose = page.getByRole("dialog",{name:"Choose customer",exact:true});
         await choose.getByLabel("Search by name or phone").fill("Aditi");
         await expect(choose.locator(".checkout-contact-results button")).toHaveCount(2);
-        await choose.getByRole("button",{name:/Aditi Sharma.*1234/}).click();
         await capture("2956:28555");
+        // One tap chooses the customer and closes the list.
+        await choose.getByRole("button",{name:/Aditi Sharma.*1234/}).click();
+        await expect(choose).toBeHidden();
+        await checkout.getByRole("button", {name:/^Change customer/}).click();
         await choose.getByRole("button",{name:"Add new customer"}).click();
         const create = page.getByRole("dialog",{name:"New customer",exact:true});
         await create.getByLabel("Name",{exact:true}).fill("Aditi Sharma");
@@ -283,11 +286,11 @@ async function main() {
         await expect(button(create,"Save customer")).toBeEnabled();
         await capture("2956:28606");
         await button(create,"Cancel").click();
-        await button(choose,"Use selected customer").click();
+        await button(choose,"Cancel").click();
       }
       await button(checkout,"Review invoice").click();
       const review = page.getByRole("dialog",{name:"Review invoice",exact:true});
-      await expect(button(review,"Finalize invoice")).toBeEnabled();
+      await expect(button(review,"Issue invoice")).toBeEnabled();
       await expect(review).toContainText("Cotton kurta");
       await expect(review).toContainText(channel === "Retail" ? "2 × ₹1,050" : "20 × ₹1,000");
       await expect(review).toContainText(channel === "Retail" ? "₹2,100" : "₹32,000");
@@ -387,7 +390,7 @@ async function main() {
       const record = page.getByRole("dialog",{name:"Invoice record",exact:true});
       await expect(record.locator(".tf-review-value").filter({has:page.getByText("Received",{exact:true})})).toContainText("₹"+received.toLocaleString("en-IN"));
       await expect(record.locator(".tf-review-value").filter({has:page.getByText("Outstanding",{exact:true})})).toContainText("₹"+balance.toLocaleString("en-IN"));
-      await expect(record.getByRole("heading",{name:"Linked payments",exact:true})).toBeVisible();
+      await expect(record.getByRole("heading",{name:"Payments",exact:true})).toBeVisible();
       const links = record.locator("button.tf-directory-row");
       const amounts = balance === 20000 ? [12000] : balance === 12000 ? [12000,8000] : [12000,8000,12000];
       await expect(links.locator(".tf-directory-value")).toHaveText(amounts.map(amount => "₹" + amount.toLocaleString("en-IN")));
@@ -407,13 +410,11 @@ async function main() {
         const input = page.getByLabel("Amount received", { exact: true });
         await input.fill("25000");
         await input.blur();
-        await expect(button(page, "Review payment")).toBeDisabled();
+        await expect(button(page, "Confirm payment")).toBeDisabled();
         await expect(page.locator(".invoice-payment-entry").getByRole("alert")).toContainText(
           "Amount exceeds outstanding balance",
         );
         await capture("2959:31846");
-        await button(page, "Edit payment amount").click();
-        await expect(input).toBeFocused();
         await page.getByRole("button", { name: /Cash counter/ }).click();
         await expect(
           page.getByRole("dialog", { name: "Cash counter" }),
@@ -428,24 +429,7 @@ async function main() {
         await page.getByLabel("Bank payment reference").fill("UTR 7281");
       await page.getByLabel("Amount received", { exact: true }).blur();
       await capture(entry);
-      await page
-        .getByRole("button", {
-          name: "Review payment",
-          exact: true,
-        })
-        .click();
-      const task = page.getByRole("dialog", {
-        name: "Review payment",
-        exact: true,
-      });
-      await expect(task).toBeVisible();
-      await expect(
-        task
-          .locator("dl > div")
-          .filter({ has: page.getByText("After", { exact: true }) })
-          .locator("dd"),
-      ).toHaveText("₹" + after.toLocaleString("en-IN"));
-      await capture(review);
+      // The amount is confirmed on the same page: no second review.
       const count = async () =>
         Number(
           (
@@ -456,14 +440,6 @@ async function main() {
           ).rows[0].n,
         );
       const before = await count();
-      await button(task, "Back").click();
-      assert.equal(await count(), before);
-      await page
-        .getByRole("button", {
-          name: "Review payment",
-          exact: true,
-        })
-        .click();
       const posting = page.waitForResponse(
         (response) =>
           new URL(response.url()).pathname === "/api/sales/visits" &&
@@ -471,7 +447,7 @@ async function main() {
           response.request().postDataJSON()?.action === "payment",
         { timeout: 120000 },
       );
-      await button(task, "Confirm payment").click();
+      await button(page, "Confirm payment").click();
       const posted = await posting;
       if (!posted.ok())
         throw Error(

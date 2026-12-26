@@ -16,8 +16,6 @@ import {
   collectionToday,
 } from "@/lib/threadflo/sales-collection";
 import { Button, TaskHeader, Sheet, money } from "../ui";
-import { PrimaryActionBar } from "../foundation";
-import { ProductionFlow } from "../production/ProductionFlow";
 
 const methods = ["Cash", "UPI", "Bank transfer", "Card"] as const;
 const methodLabel = (mode: string) =>
@@ -68,7 +66,7 @@ function ReceivedAmount({
   );
 }
 
-/** I07/I08/I09: draft -> explicit review -> authoritative linked receipt. */
+/** I07/I08/I09: draft -> confirm -> authoritative linked receipt. The customer-account sheet keeps its confirm sheet. */
 export function RecordInvoicePayment({
   record,
   scope,
@@ -322,92 +320,6 @@ export function RecordInvoicePayment({
         ) : null}
       </div>
     ) : null;
-  if (review && allocation && !collection && !accountContext) {
-    const leaveReview = () => {
-      if (!locked) setReview(false);
-    };
-    return (
-      <ProductionFlow
-        label="Review payment"
-        locked={locked}
-        onClose={leaveReview}
-        className="invoice-payment-review"
-      >
-        <TaskHeader
-          title="Review payment"
-          context={`${reference} · ${customer}`}
-          backLabel="Back to payment entry"
-          onBack={leaveReview}
-          disabled={locked}
-        />
-        <div
-          className="invoice-payment-review-body"
-          data-figma-node={finalPayment ? "2959:31644" : "2959:31393"}
-        >
-          <dl>
-            <div>
-              <dt>Received</dt>
-              <dd>{money(allocation.amount)}</dd>
-            </div>
-            <div>
-              <dt>Method</dt>
-              <dd>
-                {payments
-                  .map((payment) => methodLabel(payment.mode))
-                  .join(" + ")}
-              </dd>
-            </div>
-            <div>
-              <dt>Date</dt>
-              <dd>{invoiceDate(date)}</dd>
-            </div>
-            {payments.map((payment) => (
-              <div key={payment.id}>
-                <dt>
-                  {payments.length > 1
-                    ? `${methodLabel(payment.mode)} · ${money(payment.amount)}`
-                    : "Reference / counter"}
-                </dt>
-                <dd>
-                  {payment.reference ||
-                    (payment.mode === "Cash" ? location : "") ||
-                    "Not provided"}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <h2>Balance</h2>
-          <dl>
-            <div>
-              <dt>Before</dt>
-              <dd>{money(due)}</dd>
-            </div>
-            <div>
-              <dt>After</dt>
-              <dd>{money(allocation.remaining)}</dd>
-            </div>
-          </dl>
-          <p>
-            Records actual funds received as a linked receipt. Does not reissue
-            the invoice or move stock.
-          </p>
-          {recovery}
-        </div>
-        <PrimaryActionBar flow>
-          <Button
-            variant="primary"
-            disabled={locked}
-            onClick={() => void confirm()}
-          >
-            {locked ? "Recording…" : "Confirm payment"}
-          </Button>
-          <Button disabled={locked} onClick={leaveReview}>
-            Back
-          </Button>
-        </PrimaryActionBar>
-      </ProductionFlow>
-    );
-  }
   return (
     <section
       className={`sales-v2-collection-task${!accountContext && !collection ? " invoice-payment-entry" : ""}`}
@@ -454,7 +366,7 @@ export function RecordInvoicePayment({
               />
             </div>
             <h2>Payment recorded</h2>
-            <p>A linked receipt has been created for this collection.</p>
+            <p>A payment receipt was created.</p>
             <section className="sales-v2-collection-receipt-summary">
               <div>
                 <strong>{collection.reference}</strong>
@@ -731,18 +643,7 @@ export function RecordInvoicePayment({
                 </dl>
                 {overpayment && (
                   <p role="alert" className="invoice-payment-warning">
-                    Amount exceeds outstanding balance{" "}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const field =
-                          amountInputs.current?.querySelector("input");
-                        field?.focus();
-                        field?.select();
-                      }}
-                    >
-                      Edit payment amount
-                    </button>
+                    Amount exceeds outstanding balance.
                   </p>
                 )}
               </>
@@ -758,19 +659,19 @@ export function RecordInvoicePayment({
                 </strong>
                 <p>
                   {overpayment
-                    ? "Amount is larger than outstanding balance. No new tax invoice or stock movement."
+                    ? "The amount is more than what is outstanding."
                     : firstCreditPayment
-                      ? "Full-credit invoice: first payment later. No new tax invoice or stock movement."
+                      ? "This is the first payment on this invoice."
                       : payments.every((p) => p.mode === "Cash")
-                        ? "Cash counted at counter; collector confirms possession. No new tax invoice or stock movement."
-                        : "Confirm funds actually received. Bank/UPI/Card is staff-recorded, not provider-verified. No stock movement."}
+                        ? "Count the cash before you confirm."
+                        : "Confirm only after the money has reached you."}
                 </p>
               </aside>
             )}
             {payments.length < 4 ? (
               <button
                 type="button"
-                className="sv-text-link sales-v2-collection-split"
+                className="tf-inline-add-action sales-v2-collection-split"
                 disabled={locked}
                 onClick={() => {
                   const mode = methods.find(
@@ -783,7 +684,7 @@ export function RecordInvoicePayment({
                     ]);
                 }}
               >
-                Split payment
+                + Add payment method
               </button>
             ) : null}
             {payments.some((p) => p.amount > 0) &&
@@ -826,15 +727,17 @@ export function RecordInvoicePayment({
                     );
                   input?.focus();
                   input?.select();
+                } else if (!accountContext) {
+                  // The entry page already shows what is left after this payment, so it confirms directly.
+                  void confirm();
                 } else {
-                  if (accountContext && sourceScroll.current)
-                    sourceScroll.current.scrollTop = 0;
+                  if (sourceScroll.current) sourceScroll.current.scrollTop = 0;
                   setReview(true);
                 }
               }}
             >
               {!accountContext
-                ? "Review payment"
+                ? locked ? "Recording…" : "Confirm payment"
                 : overpayment
                   ? "Edit payment amount"
                   : firstCreditPayment
@@ -854,7 +757,7 @@ export function RecordInvoicePayment({
                       ? "Full-credit invoice remains unchanged."
                       : finalPayment
                         ? "Final balance will be ₹0 when received."
-                        : "No receipt until payment is confirmed."}
+                        : "No payment receipt is created until money is received."}
               </small>
             )}
           </footer>

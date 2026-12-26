@@ -137,6 +137,7 @@ export function SalesReturnDocumentView({
             {record.notes.map((note, i) => (
               <small key={i}>{note}</small>
             ))}
+            <a className="tf-inline-add-action" href={endpoint + (endpoint.includes("?") ? "&" : "?") + "format=pdf"} target="_blank" rel="noreferrer">Open or print PDF ›</a>
           </article>
         ) : error ? (
           <>
@@ -144,7 +145,7 @@ export function SalesReturnDocumentView({
             <Button onClick={() => setAttempt((a) => a + 1)}>Retry</Button>
           </>
         ) : (
-          <p role="status">Opening original document…</p>
+          <p role="status">Opening…</p>
         )}
         {record && goodsDetails}
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import {
   invoiceDate,
@@ -86,7 +87,7 @@ export function InvoicePreview({
             return (
               <div key={line.id}>
                 <span>
-                  {[line.name, line.variant].filter(Boolean).join(" · ")} ×
+                  {[line.name, variantLabel(line.variant)].filter(Boolean).join(" · ")} ×
                   {quantity}
                 </span>
                 <strong>{amount === undefined ? "—" : money(amount)}</strong>
@@ -234,7 +235,7 @@ function RetailInvoicePreview({
             </strong>
             <b>{amount === undefined ? "—" : money(amount)}</b>
             <small>
-              {String(line.variant || line.code || "")} · {qty} × {rate}
+              {variantLabel(line.variant) || String(line.code || "")} · {qty} × {rate}
             </small>
           </div>
         );

@@ -252,7 +252,7 @@ export function IssuedOrderInvoiceFooter({
           className="tf-button tf-primary"
           href={multiple ? href + "&view=progress" : href}
         >
-          {multiple ? "View linked invoices" : "View Sales Order fulfillment"}
+          {multiple ? "View linked invoices" : "View Sales Order"}
         </Link>
       ) : (
         <Button variant="primary" onClick={share}>

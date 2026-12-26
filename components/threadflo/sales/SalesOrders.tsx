@@ -1,4 +1,6 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -96,9 +98,9 @@ function SalesOrderEditor({
     [attempt, setAttempt] = useState(0);
   const [readyExpanded, setReadyExpanded] = useState(false);
   const [revisionSource, setRevisionSource] = useState<SalesOrder | null>(null);
-  const [revisionStage, setRevisionStage] = useState<
-    "edit" | "review" | "saved"
-  >("edit");
+  const [revisionStage, setRevisionStage] = useState<"edit" | "review">(
+    "edit",
+  );
   const lock = useRef(false),
     alive = useRef(true);
   const [productionImpacts, setProductionImpacts] = useState<
@@ -341,9 +343,10 @@ function SalesOrderEditor({
       if (!alive.current) return;
       setPending(null);
       setOrder(body.order);
-      if (revisionSource && productionImpacts.length) setRevisionStage("saved");
-      else if (revisionSource) {
+      if (revisionSource) {
+        // A saved change goes straight back to the Sales Order.
         setRevisionSource(null);
+        setRevisionStage("edit");
         router.replace(`/sales/orders?id=${body.order.id}`);
       }
       setEditing(false);
@@ -383,6 +386,7 @@ function SalesOrderEditor({
   );
   async function reviewRevision() {
     if (!order || lock.current || pending) return;
+    let direct: SalesOrder["productionImpactReview"] | undefined;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -401,16 +405,30 @@ function SalesOrderEditor({
       const body = await response.json();
       if (!response.ok || !Array.isArray(body.impacts))
         throw Error(
-          body.error || "Could not verify linked work. Nothing saved.",
+          body.error || "Could not check the work for this order. Nothing saved.",
         );
-      setProductionImpacts(body.impacts);
-      setRevisionStage("review");
+      const impacts = body.impacts as OrderProductionImpact[];
+      setProductionImpacts(impacts);
+      // Only work that is already with a karigar needs a second look before saving.
+      if (
+        impacts.some((impact) =>
+          (impact.issues || []).some((issue) => issue.status === "active"),
+        )
+      ) {
+        setRevisionStage("review");
+        return;
+      }
+      direct = {
+        revision: order.revision,
+        allocationIds: impacts.map((impact) => impact.allocationId),
+      };
     } catch (e) {
       if (alive.current) setError((e as Error).message);
     } finally {
       lock.current = false;
       if (alive.current) setBusy(false);
     }
+    if (direct) await submit("save", direct);
   }
   if (order && (params.get("cancel") === "1" || pending?.action === "cancel"))
     return (
@@ -456,10 +474,7 @@ function SalesOrderEditor({
           recover={() => void submit(pending?.action || "save")}
           back={() => {
             if (revisionStage === "review") setRevisionStage("edit");
-            else if (revisionStage === "saved") {
-              setRevisionSource(null);
-              router.replace(`/sales/orders?id=${order.id}`);
-            } else {
+            else {
               setOrder(structuredClone(revisionSource));
               localStorage.removeItem(key);
               setEditing(false);
@@ -512,15 +527,15 @@ function SalesOrderEditor({
       <TaskHeader
         title={
           order?.revision && !editing
-            ? "Order details"
+            ? "Sales Order"
             : fromVisit && !id
               ? "New Sales Order"
-              : "Sales order"
+              : id ? "Sales Order" : "New Sales Order"
         }
         backIcon={mixedEditor ? undefined : "invoice"}
         back={
           params.get("actions") === "1"
-            ? `/sales/orders?id=${id}`
+            ? `/sales/orders/fulfilment?id=${id}&entity=${entity}`
             : "/sales/orders"
         }
       />
@@ -539,6 +554,9 @@ function SalesOrderEditor({
               router.replace(`/sales/orders?id=${order.id}&cancel=1`)
             }
           />
+        ) : overview && !overview.custodyId ? (
+          // One Sales Order page: the saved order opens on the order page itself.
+          <OpenSalesOrder href={`/sales/orders/fulfilment?id=${order.id}&entity=${entity}`} />
         ) : (
           <SalesOrderDetails
             order={order}
@@ -575,7 +593,7 @@ function SalesOrderEditor({
             <>
               {order.revision > 0 ? (
                 <p className="so-caption">
-                  {order.reference} · revision {order.revision} · {order.status}
+                  {shortRefs(order.reference)} · revision {order.revision} · {order.status}
                 </p>
               ) : null}
               {order.revision > 0 && !editing ? (
@@ -737,7 +755,9 @@ function SalesOrderEditor({
                       detail={[
                         item.colour,
                         item.quantity + (item.quantity === 1 ? " pc" : " pcs"),
-                        item.fulfilment,
+                        { Make: "to make", Source: "to buy", Later: "decide later" }[
+                          item.fulfilment as string
+                        ] || item.fulfilment,
                         item.code,
                       ]
                         .filter(Boolean)
@@ -793,7 +813,7 @@ function SalesOrderEditor({
                     disabled={locked || !location}
                     onClick={() => setSheet("catalogue")}
                   >
-                    ＋ From catalogue
+                    + Catalogue
                   </button>
                   <button
                     disabled={locked}
@@ -815,7 +835,13 @@ function SalesOrderEditor({
                       })
                     }
                   >
-                    ＋ Custom item
+                    + Custom
+                  </button>
+                  <button
+                    disabled={locked}
+                    onClick={() => router.push("/sales/services?new=1")}
+                  >
+                    + Alteration
                   </button>
                 </div>
               ) : null}
@@ -834,7 +860,7 @@ function SalesOrderEditor({
                     onClick={() => setSheet("advance")}
                   />
                   <div className="so-mixed-quote">
-                    <span>Order quote</span>
+                    <span>Order total</span>
                     <span>{money(total)}</span>
                   </div>
                 </>
@@ -860,7 +886,7 @@ function SalesOrderEditor({
                     router.replace(`/sales/orders?id=${order.id}&cancel=1`)
                   }
                 >
-                  Cancel remaining demand
+                  Cancel these items
                 </Button>
               ) : null}
               {history.length ? (
@@ -899,7 +925,7 @@ function SalesOrderEditor({
             {busy
               ? "Saving…"
               : order.customer.id
-                ? "Save sales order"
+                ? "Save Sales Order"
                 : "Choose customer"}
           </Button>
           {!mixedEditor && (
@@ -948,7 +974,7 @@ function SalesOrderEditor({
         />
       ) : null}
       {sheet === "catalogue" ? (
-        <Sheet title="From catalogue" onClose={() => setSheet(null)}>
+        <Sheet title="Catalogue" onClose={() => setSheet(null)}>
           <OrderCatalogue
             entity={entity}
             location={location}
@@ -1038,7 +1064,7 @@ function SalesOrderEditor({
               </select>
             </label>
             <label>
-              Estimated rate
+              Price
               <input
                 type="number"
                 min="0"
@@ -1051,7 +1077,7 @@ function SalesOrderEditor({
             </label>
             {line.kind === "custom" ? (
               <label>
-                Fulfilment
+                How will you get it?
                 <select
                   aria-label="Fulfilment"
                   value={line.fulfilment}
@@ -1064,7 +1090,7 @@ function SalesOrderEditor({
                   }
                 >
                   {["Make", "Source", "Later"].map((option) => (
-                    <option key={option}>{option}</option>
+                    <option key={option} value={option}>{{ Make: "Make it", Source: "Buy it", Later: "Decide later" }[option]}</option>
                   ))}
                 </select>
               </label>
@@ -1106,7 +1132,7 @@ function SalesOrderEditor({
       ) : null}
       {reviewImpact && order ? (
         <Sheet
-          title="Review Production impact"
+          title="Change order"
           paused={busy}
           onClose={() => setReviewImpact(false)}
         >
@@ -1139,7 +1165,7 @@ function SalesOrderEditor({
               })
             }
           >
-            Save revision for Production review
+            Save change
           </Button>
         </Sheet>
       ) : null}
@@ -1210,7 +1236,7 @@ function OrderCatalogue({
         >
           <strong>{item.line.name}</strong>
           <small>
-            {item.line.code} · {item.line.variant}
+            {item.line.code} · {variantLabel(item.line.variant)}
           </small>
           <span>{money(item.line.rate)}</span>
         </button>
@@ -1223,4 +1249,12 @@ function OrderCatalogue({
       ) : null}
     </div>
   );
+}
+
+function OpenSalesOrder({ href }: { href: string }) {
+  const router = useRouter();
+  useEffect(() => {
+    router.replace(href);
+  }, [router, href]);
+  return <p role="status">Opening the Sales Order…</p>;
 }

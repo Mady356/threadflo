@@ -26,17 +26,13 @@ export function goodsAdjustmentDocument(
 
   const money = (amount: number) => "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   let settlement: [string, string];
-  let note: string;
   if (entry.balanceReduction === entry.amount && typeof entry.balanceAfter === "number" &&
       Number.isFinite(entry.balanceAfter) && entry.balanceAfter >= 0) {
     settlement = ["Outstanding", money(entry.balanceAfter)];
-    note = "No cash refund or stock change.";
   } else if (entry.balanceReduction === 0 && entry.settlement === "Store credit") {
     settlement = ["Store credit issued", money(entry.amount)];
-    note = "No stock movement or cash payout.";
   } else if (entry.balanceReduction === 0 && entry.settlement === "Refund later") {
     settlement = ["Refund due", money(entry.amount)];
-    note = "Original invoice stays as issued. Stock is unchanged.";
   } else {
     return null;
   }
@@ -54,6 +50,6 @@ export function goodsAdjustmentDocument(
       ["Reduction", money(entry.amount)],
       settlement,
     ],
-    notes: [entry.reason.replace(/[.\s]+$/, "") + ". " + note],
+    notes: ["Reason: " + entry.reason.replace(/[.\s]+$/, "") + "."],
   };
 }

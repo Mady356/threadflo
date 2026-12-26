@@ -149,10 +149,10 @@ export function DirectDemandPlan({
             name={details.remaining ? row.line.name : row.order.reference + " · Custom line"}
             detail={[
               details.remaining ? row.order.reference : row.line.code,
-              (details.remaining && row.line.quantity === 2 ? "two" : row.line.quantity) +
+              row.line.quantity +
                 (row.line.quantity === 1
-                  ? " unplanned piece"
-                  : " unplanned pieces"),
+                  ? " piece to plan"
+                  : " pieces to plan"),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -225,7 +225,7 @@ export function DirectDemandPlan({
             onClick={() => setSheet("evidence")}
           />
           <p className="source-mixed-note">
-            {details.remaining ? "Only custom pieces are planned; ready-made lines are excluded." : "Ready-made lines remain excluded. Planning does not move stock."}
+            {details.remaining ? "Only the custom pieces go to Production." : "Ready-made lines remain excluded. Planning does not move stock."}
           </p>
           <details className="demand-order-options">
             <summary>Planning options</summary>

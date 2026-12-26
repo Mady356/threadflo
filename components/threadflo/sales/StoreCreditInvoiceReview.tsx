@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -166,7 +167,7 @@ export function StoreCreditInvoiceReview({
               ? "Issuing invoice…"
               : checking
                 ? "Checking credit…"
-                : "Finalize invoice"}
+                : "Issue invoice"}
           </Button>
           <Button disabled={busy || checking} onClick={onClose}>
             Back
@@ -183,7 +184,7 @@ export function StoreCreditInvoiceReview({
             line.requestedSize || line.pieceSize,
           ]
             .filter(Boolean)
-            .join(" / ") || line.variant;
+            .join(" / ") || variantLabel(line.variant);
         const amount = lines.reduce(
           (sum, line) =>
             sum +
@@ -241,7 +242,7 @@ export function StoreCreditInvoiceReview({
       </div>
       <p className="production-caption">
         {applied > 0
-          ? "Credit balance changes only when invoice is issued."
+          ? "Store credit is used when the invoice is issued."
           : customer + "’s store credit remains available."}
       </p>
       {error && <p role="alert">{error}</p>}

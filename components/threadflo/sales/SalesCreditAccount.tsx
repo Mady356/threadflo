@@ -203,7 +203,7 @@ function CreditAccountForScope({
       />
       <div className="tf-credit-account-scroll">
         {loading ? (
-          <p role="status">Opening the original customer account…</p>
+          <p role="status">Opening the customer account…</p>
         ) : null}
         {error ? (
           <div className="tf-credit-notice" role="alert">

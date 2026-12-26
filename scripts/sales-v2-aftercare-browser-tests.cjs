@@ -352,24 +352,18 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Choose received item", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Choose an item", exact: true }),
+      page.getByRole("heading", { name: "Choose received item", exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: /EX-LH48 · Maroon lehenga/ })
-      .click();
-    await shot("source-received-picker-390");
-    await page
-      .getByRole("button", { name: "Use EX-LH48", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^EX-LH48/ }).click();
+    // "Use this item" saves the match directly; there is no separate confirm page.
     await expect(
-      page.getByRole("heading", { name: "Confirm actual item", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText("REF-LH12", { exact: true })).toBeVisible();
-    await shot("source-reference-actual-390");
+      page.getByRole("button", { name: "Use this item", exact: true }),
+    ).toBeEnabled();
+    await shot("source-received-picker-390");
     assert.equal(
       writes.length,
       0,
-      "Reference review alone never reserves or invoices",
+      "Choosing an item alone never reserves or invoices",
     );
     pagedCandidates = true;
     await page.goto(
@@ -378,7 +372,7 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Choose received item", exact: true })
       .click();
-    await expect(page.locator(".sales-v2-source-option")).toHaveCount(100);
+    await expect(page.locator(".source-mixed-option")).toHaveCount(100);
     await page
       .getByRole("button", { name: "Show more received items", exact: true })
       .click();
@@ -390,18 +384,16 @@ mkdirSync(out, { recursive: true });
       .getByRole("alert")
       .getByRole("button", { name: "Retry", exact: true })
       .click();
-    await expect(page.locator(".sales-v2-source-option")).toHaveCount(101);
-    await page
-      .getByLabel("Search Item Master", { exact: true })
-      .fill("EX-LH48");
-    await expect(page.locator(".sales-v2-source-option")).toHaveCount(1);
+    await expect(page.locator(".source-mixed-option")).toHaveCount(101);
+    await page.getByPlaceholder("Search or scan received item").fill("EX-LH48");
+    await expect(page.locator(".source-mixed-option")).toHaveCount(1);
     assert(
       candidateReads.some((r) => r.query === "EX-LH48" && !r.after),
       "Search is server-side across received stock, not the loaded page",
     );
     await shot("source-remote-search-390");
     await page
-      .getByLabel("Search Item Master", { exact: true })
+      .getByPlaceholder("Search or scan received item")
       .fill("nothing matched");
     await expect(
       page.getByText("No matching received items.", { exact: true }),
@@ -438,7 +430,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm work received", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     await shot("custody-work-ready-390");
     await page
@@ -467,13 +459,13 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     await shot("service-checkout-received-390");
     await page
-      .getByRole("button", { name: "Review service invoice", exact: true })
+      .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Review invoice", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+      page.getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeEnabled();
     const reviewBox = await page
       .getByRole("dialog", { name: "Review invoice", exact: true })
@@ -574,7 +566,7 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Record garment handover", exact: true })
       .click();
-    const handover = page.getByRole("dialog", { name: "Record handover", exact: true });
+    const handover = page.getByRole("dialog", { name: "Hand over", exact: true });
     await expect(handover).toContainText("Customer-owned · work complete · 1 piece");
     assert.equal(
       custody.custody.stage,
@@ -583,7 +575,7 @@ mkdirSync(out, { recursive: true });
     );
     await handover.getByRole("button", { name: "Confirm handover", exact: true }).click();
     await expect(
-      page.getByRole("dialog", {name:"Order details",exact:true}).getByText("Handed over · complete",{exact:true}),
+      page.getByRole("dialog", {name:"Sales Order",exact:true}).getByText("Handed over · complete",{exact:true}),
     ).toBeVisible();
     assert.equal(
       writes.filter(
@@ -601,18 +593,15 @@ mkdirSync(out, { recursive: true });
     await page.getByRole("button", { name: /Choose customer/ }).click();
     await page.getByRole("button", { name: /Meera Shah/ }).click();
     await page
-      .getByRole("button", { name: "Use this customer", exact: true })
-      .click();
-    await page
       .getByLabel("Garment", { exact: true })
       .fill("Blue silk blouse · 1 piece");
     await page.getByLabel("Work", { exact: true }).fill("Shorten sleeves");
-    await page.getByLabel("Quoted service", { exact: true }).fill("1200");
+    await page.getByLabel("Service charge", { exact: true }).fill("1200");
     await page
       .getByRole("heading", { name: "Alteration intake", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Receive & save service", exact: true }),
+      page.getByRole("button", { name: "Take in garment", exact: true }),
     ).toBeEnabled();
     await expect(
       page.getByRole("button", { name: "Garment photo Add photo", exact: true }),
@@ -624,7 +613,7 @@ mkdirSync(out, { recursive: true });
       "Native custody task never hides its action behind bottom tabs",
     );
     const receive = page.getByRole("button", {
-      name: "Receive & save service",
+      name: "Take in garment",
       exact: true,
     });
     assert(

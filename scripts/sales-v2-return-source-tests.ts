@@ -82,7 +82,7 @@ assert.equal(
 );
 assert.equal(
   returnSourcePresentation(document, ledger).summary,
-  "Saleable · Main Godown · ₹1,050 refund due",
+  "Good to sell · Main Godown · ₹1,050 refund due",
 );
 assert.equal(
   returnSourcePresentation(document, null).summary,
@@ -103,7 +103,7 @@ const held = {
 };
 assert.equal(
   returnSourcePresentation(held, ledger).summary,
-  "Not saleable · QC hold · ₹1,050 refund due",
+  "Not fit to sell · kept aside · ₹1,050 refund due",
 );
 const unwornHeld = {
   ...held,
@@ -114,7 +114,7 @@ const unwornHeld = {
 };
 assert.equal(
   returnSourcePresentation(unwornHeld, ledger).summary,
-  "QC hold · ₹1,050 refund due",
+  "Kept aside · not for sale · ₹1,050 refund due",
 );
 for (const method of ["Cash", "UPI", "Bank transfer"] as const) {
   const paid: RefundState = {

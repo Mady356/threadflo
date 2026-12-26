@@ -320,10 +320,10 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     );
     await shot("retained-editor-390");
     await page
-      .getByRole("button", { name: "Review correction", exact: true })
+      .getByRole("button", { name: "Confirm correction", exact: true })
       .click();
     const review = page.getByRole("dialog", {
-      name: "Review correction",
+      name: "Confirm correction",
       exact: true,
     });
     await expect(review).toContainText("2 kept pieces");
@@ -412,7 +412,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
         exact: true,
       })
       .fill("2");
-    await page.getByRole("button", { name: "Saleable", exact: true }).click();
+    await page.getByRole("button", { name: "Good to sell", exact: true }).click();
     await expect(
       page.getByText(
         "These units have already been credited. Their physical return creates no new refund or credit.",
@@ -421,10 +421,10 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     ).toBeVisible();
     await shot("zero-value-physical-return-390");
     await page
-      .getByRole("button", { name: "Review return", exact: true })
+      .getByRole("button", { name: "Confirm return", exact: true })
       .click();
     const returnReview = page.getByRole("dialog", {
-      name: "Review return",
+      name: "Confirm return",
       exact: true,
     });
     await expect(returnReview).toContainText(

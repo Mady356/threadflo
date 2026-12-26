@@ -17,7 +17,7 @@ export function SalesSaleGuard({ visit, location, resumeName, busy, error, confi
     customer = String(visit.document.h.customer_name || "Walk-in");
   return <div className="sales-v2-sale-guard" data-figma-node={resumeName ? "2445:6643" : "2440:7809"}>
     <Sheet title={resumeName ? `Resume ${resumeName}’s draft?` : "Start a new sale?"} onClose={close} paused={busy} initialFocus="container" headerAction={<span aria-hidden="true" />}>
-      <p className="sales-v2-guard-copy">{resumeName ? `You have a ${customer} sale with ${count} ${count === 1 ? "piece" : "pieces"} in progress. Save it as a draft before resuming ${resumeName}’s sale.` : `Your current sale has ${count} ${count === 1 ? "piece" : "pieces"}. Save it as a draft before starting a new transaction.`}</p>
+      <p className="sales-v2-guard-copy">{resumeName ? `You have a ${customer} sale with ${count} ${count === 1 ? "piece" : "pieces"} in progress. Save it as a draft before resuming ${resumeName}’s sale.` : `Your current sale has ${count} ${count === 1 ? "piece" : "pieces"}. Save it as a draft before starting a new sale.`}</p>
       <div className="sales-v2-guard-summary"><span>Current sale · {customer}</span><small>{count} pcs · {money(visitTotals(visit).net)} · {location || "Godown not set"}</small></div>
       {error ? <p role="alert">{error}</p> : null}
       <Button variant="primary" loading={busy} onClick={confirm}>{resumeName ? "Save current & resume draft" : "Save draft & start new sale"}</Button>

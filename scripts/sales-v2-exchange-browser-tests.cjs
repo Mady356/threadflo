@@ -636,13 +636,6 @@ function activeRecord(visit, revision = visit.revision) {
           );
       }
       if (name === "X08") assert.equal(measurements[name].sheet.height, 394);
-      if (["X10", "X11", "X16", "X21", "X22"].includes(name)) {
-        const review = page.getByRole("dialog", { name: "Review exchange" });
-        await expect(review.getByRole("heading", { name: "Original piece returned" })).toBeVisible();
-        await expect(review.getByRole("heading", { name: "Replacement" })).toBeVisible();
-        await expect(review.getByRole("button", { name: "Back to exchange" })).toBeInViewport();
-        assert.equal(Math.round((await review.boundingBox()).height), await page.evaluate(() => innerHeight));
-      }
       console.log("Captured", name);
       fs.writeFileSync(
         `${out}/measurements.json`,
@@ -692,13 +685,11 @@ function activeRecord(visit, revision = visit.revision) {
       if (seed)
         await expect(page.locator(".tf-exchange-selected")).toHaveCount(1);
     }
+    // The exchange is confirmed on the same page: there is no review page.
     async function review() {
-      await page
-        .getByRole("button", { name: "Review exchange", exact: true })
-        .click();
       await expect(
-        page.getByRole("button", { name: "Confirm exchange" }),
-      ).toBeVisible();
+        page.getByRole("button", { name: "Confirm exchange", exact: true }),
+      ).toBeEnabled();
     }
     async function confirm(result, newInvoice) {
       await page.getByRole("button", { name: "Confirm exchange" }).click();
@@ -726,13 +717,13 @@ function activeRecord(visit, revision = visit.revision) {
       await capture("X02");
       await page.getByRole("button", { name: "+ Add to exchange" }).click();
       await capture("X03");
-      await page.getByRole("button", { name: "Saleable", exact: true }).click();
+      await page.getByRole("button", { name: "Good to sell", exact: true }).click();
       await capture("X04");
       await page
         .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
       await expect(page.locator(".tf-exchange-piece-row")).toHaveCount(2);
-      const useReplacement = page.getByRole("button", { name: "Use replacement", exact: true });
+      const useReplacement = page.getByRole("button", { name: "Choose this piece", exact: true });
       await expect(useReplacement).toBeDisabled();
       const firstReplacement = page.getByRole("button", { name: /^Cotton kurta/ });
       await firstReplacement.click();
@@ -818,12 +809,12 @@ function activeRecord(visit, revision = visit.revision) {
       await page
         .getByRole("button", { name: /^Cotton kurta/ })
         .click();
-      await page.getByRole("button", { name: "Use replacement" }).click();
+      await page.getByRole("button", { name: "Choose this piece" }).click();
       await expect(page.locator('.tf-exchange [role="alert"]')).toContainText(
         "approved tax",
       );
       await expect(
-        page.getByRole("button", { name: "Review exchange", exact: true }),
+        page.getByRole("button", { name: "Confirm exchange", exact: true }),
       ).toBeDisabled();
       await capture("picker-unreviewed-tax-blocked");
       // Changed revision, cumulative caps, zero-price/low-value residual and scopes fail closed.
@@ -842,7 +833,7 @@ function activeRecord(visit, revision = visit.revision) {
         "explicit residual",
       );
       await expect(
-        page.getByRole("button", { name: "Review exchange", exact: true }),
+        page.getByRole("button", { name: "Confirm exchange", exact: true }),
       ).toBeDisabled();
       await capture("lower-value-explicit-resolution-blocked");
       await open(makeVisit({ replacement: true }));
@@ -964,7 +955,7 @@ function activeRecord(visit, revision = visit.revision) {
     await page.goto(
       `${base}/sales/sales-returns?visit=${originalId}&mode=exchange`,
     );
-    await expect(page.getByText("Loading original invoice…")).toBeVisible();
+    await expect(page.getByText("Loading invoice…")).toBeVisible();
     await capture("source-loading");
     readMode = "ok";
     for (const resolve of delayed.splice(0)) resolve();
@@ -981,7 +972,7 @@ function activeRecord(visit, revision = visit.revision) {
     );
     await capture("source-read-error");
     readMode = "ok";
-    await page.getByRole("button", { name: "Reload original invoice" }).click();
+    await page.getByRole("button", { name: "Reload invoice" }).click();
     await expect(
       page.getByText("Items on invoice", { exact: true }),
     ).toBeVisible();
@@ -1014,14 +1005,14 @@ function activeRecord(visit, revision = visit.revision) {
     ).toBeVisible();
     await page.getByRole("button", { name: "+ Add to exchange" }).click();
     await page
-      .getByRole("button", { name: "Not saleable", exact: true })
+      .getByRole("button", { name: "Not fit to sell", exact: true })
       .click();
     await expect(
-      page.getByText("QC hold · Main Godown", { exact: true }),
+      page.getByText("Kept aside · Main Godown", { exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Saleable", exact: true }).click();
+    await page.getByRole("button", { name: "Good to sell", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Saleable", exact: true }),
+      page.getByRole("button", { name: "Good to sell", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await page
       .getByRole("button", { name: "Choose replacement", exact: true })
@@ -1046,13 +1037,13 @@ function activeRecord(visit, revision = visit.revision) {
     });
     await expect(scanner).toBeVisible();
     await scanner.getByRole("textbox").fill("NOT-A-LABEL");
-    await scanner.getByRole("button", { name: "Open", exact: true }).click();
-    await expect(scanner.getByRole("status")).toContainText("not available");
+    await scanner.getByRole("button", { name: "Find", exact: true }).click();
+    await expect(scanner).toContainText("unavailable for this exchange");
     await capture("scanner-invalid-label-preserves-return");
     await scanner.getByRole("button", { name: "Close scanner" }).click();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Saleable", exact: true }),
+      page.getByRole("button", { name: "Good to sell", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await capture("picker-back-preserves-return-condition");
     const noPrice = makeVisit({ replacement: true });

@@ -296,7 +296,7 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible({timeout: 90000});
     await page.getByLabel("Amount received", { exact: true }).fill("300");
     await page
-      .getByRole("button", { name: "Split payment", exact: true })
+      .getByRole("button", { name: "+ Add payment method", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Bank", exact: true })
@@ -307,7 +307,7 @@ mkdirSync(out, { recursive: true });
       .getByLabel("Bank payment reference")
       .fill("FICTIONAL-LOCAL-BANK-300");
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await page.screenshot({ path: `${out}/split-review-390.png` });
     assert.equal(commands.length, 0);
@@ -380,7 +380,7 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Bank payment reference").blur();
     await page.screenshot({ path: `${out}/final-bank-entry-390.png` });
     await page
-      .getByRole("button", { name: "Review payment", exact: true })
+      .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await page.screenshot({ path: `${out}/final-bank-review-390.png` });
     await page

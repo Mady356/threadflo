@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -498,7 +499,7 @@ export function CustomerLinkedAccount({
         <DirectoryRecord name={document.reference} value={money(document.amount)}
           detail={["Settled return", [line.quantity, line.name || line.code || line.unit].filter(Boolean).join(" ")].join(" · ")}
           href={`/sales/return-documents/${invoice.invoice_id}/${document.event_id}?${new URLSearchParams({ accountReturn: accountPath })}`} />
-        <DirectoryRecord name={invoice.reference} detail="Original invoice · paid" value={money(invoice.amount)}
+        <DirectoryRecord name={invoice.reference} detail="Invoice · paid" value={money(invoice.amount)}
           href={salesAccountInvoiceHref(invoice.invoice_id, customer, entity) || activity(invoice).href} />
         <Link className="checkout-note" href={accountPath + "&view=history"}>Full account history</Link>
       </FullScreenTask>
@@ -602,7 +603,7 @@ export function CustomerLinkedAccount({
           );
         })}
         {pagination}
-        <small>Balances derive from linked records.</small>
+        
       </FullScreenTask>
     );
   }
@@ -766,9 +767,9 @@ export function CustomerLinkedAccount({
                       key={row.key}
                       href={`/sales/corrections?${new URLSearchParams({ visit: row.invoice_id, adjustment: row.source_id })}`}
                     >
-                      <strong>{row.reference} · Price correction</strong>
+                      <strong>{shortRefs(row.reference)} · Price correction</strong>
                       <b>−{money(row.amount)}</b>
-                      <span>Recorded separately from original invoice</span>
+                      <span>Recorded separately from the invoice</span>
                     </Link>
                   ))}
                 </>

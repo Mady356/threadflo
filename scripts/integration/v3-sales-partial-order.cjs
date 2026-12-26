@@ -240,11 +240,12 @@ async function main() {
       await expect(select).toBeVisible();
       assert.equal((await (await context.request.get(stateURL)).json()).preference,"partial");
       await capture("2960:32199", select);
-      await select.click();
+      // The piece list now opens from checkout with "Choose pieces" (choose=1).
+      await page.goto(overviewURL + "&choose=1");
       const exact = page.locator(".sales-v2-piece-task .sales-v2-exact-selection");
       await expect(exact).toHaveCount(3);
       for (const piece of pieces) await expect(exact.filter({hasText:piece.stockBarcode})).toHaveAttribute("aria-pressed","true");
-      await capture("2960:32251",page.getByRole("heading",{name:"3 eligible pieces"}));
+      await capture("2960:32251",page.getByRole("heading",{name:"3 ready pieces"}));
       await page.getByRole("button",{name:"Back",exact:true}).click();
     } else await post("/api/sales/fulfilment", {
       entity: branch,
@@ -342,7 +343,7 @@ async function main() {
       document.getByText("Example Studio", { exact: true }),
     ).toBeVisible();
     await expect(
-      document.getByText(order.reference, { exact: true }),
+      document.getByText("SO-" + order.reference.slice(-6), { exact: true }),
     ).toBeVisible();
     for (const [label, value] of [
       ["Ready-made pieces", "₹2,730"],
@@ -357,7 +358,7 @@ async function main() {
           .locator("dd"),
       ).toHaveText(value);
     }
-    await capture("2960:32404", document.getByText("Handover pending."));
+    await capture("2960:32404", document.getByText("The customer will collect the pieces later."));
     await document
       .getByRole("button", { name: "Share invoice", exact: true })
       .click();
@@ -379,7 +380,7 @@ async function main() {
     );
     if (reviewFulfilment) {
       await page.goto(overviewURL);
-      await page.getByRole("link",{name:"Record handover of 3"}).click();
+      await page.getByRole("link",{name:"Hand over 3 pieces"}).click();
       const handover=page.locator(".sales-v2-physical-handover");
       await expect(handover.locator(".sales-v2-exact-selection")).toHaveCount(3);
       for (const piece of pieces) await expect(handover.getByRole("button",{name:new RegExp(piece.stockBarcode)})).toHaveAttribute("aria-pressed","true");

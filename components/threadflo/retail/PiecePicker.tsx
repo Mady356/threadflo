@@ -208,7 +208,7 @@ export function PiecePicker({
                 disabled={loading || Boolean(error)}
                 onClick={() => void loadMore()}
               >
-                Load more eligible pieces
+                Load more pieces
               </Button>
             ) : more ? (
               <p className="retail-muted">

@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import Link from "next/link";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
@@ -173,12 +174,12 @@ export function IssuedServiceDocument({record, values, issuer, onDone, onPreview
     node="2959:32985" serviceOnly onBack={onDone} onPreview={onPreview}>
     <dl>
       <div><dt>Customer</dt><dd>{String(h.customer_name || "Customer")}</dd></div>
-      {h.custody_reference && <div><dt>Sales Order</dt><dd>{String(h.custody_reference)}</dd></div>}
+      {h.custody_reference && <div><dt>Sales Order</dt><dd>{shortRefs(String(h.custody_reference))}</dd></div>}
       <div><dt>{values.line.name}</dt><dd>{money(record.total)}</dd></div>
       {values.payments.filter(p => p.amount > 0).map(p =>
         <div key={p.id}><dt>{receiptMethodLabel(p.mode)} received</dt><dd>{money(p.amount)}</dd></div>)}
       <div className="invoice-receipt-total"><dt>Outstanding</dt><dd>{money(values.due)}</dd></div>
     </dl>
-    <small>Customer-owned garment is not merchandise sold.</small>
+    <small>Service only. The garment belongs to the customer.</small>
   </SalesInvoicePaper>;
 }

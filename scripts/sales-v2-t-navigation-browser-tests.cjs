@@ -233,6 +233,17 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
           locations,
           activeEntityId: entity,
         });
+      if (u.pathname === "/api/sales/fulfilment") {
+        // The one Sales Order page reads the order through the fulfilment projection.
+        const shown = order.id === u.searchParams.get("id") ? order : baseOrder;
+        if (u.searchParams.get("view") === "progress")
+          return json({ version: 1, snapshot: "b".repeat(32), order: shown, total: 0, quantity: 0, handed: 0, returned: 0, containsUnrelatedItems: false, next: null, invoices: [] });
+        return json({
+          version: 1, sourceProjectionVersion: 1, handoverCount: 0, order: shown, preference: "together", revision: 1,
+          pieces: [], hasMore: false, reservations: [], invoices: [], advances: [], advanceUsage: [],
+          overview: { version: 1, plans: [], reserved: 0, advanceReceived: 3000, impacts: [], workState: { unplanned: 1 } },
+        });
+      }
       if (u.pathname === "/api/sales/orders") {
         if (req.method() === "POST") {
           const b = req.postDataJSON();
@@ -549,8 +560,9 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
     await expect(
       page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
-    const progress = page.locator(".source-mixed-value").filter({has:page.getByText("Custom pieces planned",{exact:true})});
-    await expect(progress.getByText("0 of 1",{exact:true})).toBeVisible();
+    await expect(
+      page.locator(".sales-v2-fulfilment-line").filter({ hasText: "Custom lehenga" }).locator("small"),
+    ).toHaveText("1 to make · not planned yet");
     await shot(
       "T06",
       "Open actual SO2048 from worklist; existing unplanned Make demand and correct Production source-order link.",
@@ -572,6 +584,8 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
       "T07",
       "Open actual Saved drafts entry; two retained draft sources, real label/count/time/amount and independent rename/resume controls.",
     );
+    // Rename is a heading action: turn it on, then choose the draft.
+    await page.getByRole("button", { name: "Rename", exact: true }).click();
     await page
       .getByRole("button", { name: "Rename Meera Textiles", exact: true })
       .click();
@@ -581,7 +595,7 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     assert.equal(writes.length, 0);
     const resume = page.getByRole("button", {
-      name: "Resume Meera Textiles",
+      name: "Open Meera Textiles",
       exact: true,
     });
     await resume.click();
@@ -646,24 +660,21 @@ visits.get(id(1702)).document.document.h.draft_name = "Walk-in · Sale 03";
       .getByLabel("Search by name or phone", { exact: true })
       .fill("Aditi");
     await expect(page.locator(".sv-customer-results button")).toHaveCount(2);
-    await page.locator(".sv-customer-results button").first().click();
     await shot(
       "T26",
-      "Search actual named customer, select first of two phone-distinguished matches; selection remains staged until Use this customer.",
+      "Search actual named customer; two phone-distinguished matches. One tap chooses the customer.",
     );
-    await page
-      .getByRole("button", { name: "Use this customer", exact: true })
-      .click();
+    await page.locator(".sv-customer-results button").first().click();
     await expect(page.locator(".so-customer")).toContainText("Aditi Sharma");
     await shot(
       "T27",
       "Commit selected customer to local SO draft; retain exact2ready pcs/₹2100; no SO/receipt/stock write before Save.",
     );
     await page
-      .getByRole("button", { name: "Save sales order", exact: true })
+      .getByRole("button", { name: "Save Sales Order", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
     assert.equal(
       writes.filter((w) => w.path === "/api/sales/orders").length,

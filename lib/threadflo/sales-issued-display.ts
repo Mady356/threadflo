@@ -402,13 +402,13 @@ export function orderInvoiceDocumentValues(
     funding,
     handover:
       row.handed === 0
-        ? "Handover pending."
+        ? "The customer will collect the pieces later."
         : row.handed === row.quantity
-          ? "Handed over."
+          ? "Handed over to " + String(h.customer_name || source.order.customer.name) + "."
           : row.handed +
             " handed over · " +
             (row.quantity - row.handed) +
-            " awaiting handover.",
+            " still to collect.",
     custom: Boolean(row.custom),
   };
 }

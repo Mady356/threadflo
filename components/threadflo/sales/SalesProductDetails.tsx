@@ -67,6 +67,6 @@ export function SalesProductDetails({item,variants,location,locationName,visit,b
    {error?<p role="alert">{error}<Button onClick={retry}>Retry variants</Button></p>:null}
    {unknownPrice?<p role="status">{canReviewPrice?"Price pending. Add it to the retained cart, then select its exact stock and set an invoice price before issuing. Item Master prices will not change.":"Selling price is not set. Have an authorised manager review this item before adding it."}</p>:!current.stock.here?<p role="status">{current.stock.label}. The selling location has not changed.</p>:null}
   </div>
-  <footer className="sales-v2-product-footer"><Button variant="primary" disabled={busy||!selected||unknownPrice&&!canReviewPrice||current.stock.here<quantity} onClick={()=>{if(selected&&use(selected.item))close();}}>{unknownPrice?(canReviewPrice?"Add to cart · price pending":"Price not set"):`Use ${quantity} in cart`}</Button></footer>
+  <footer className="sales-v2-product-footer"><Button variant="primary" disabled={busy||!selected||unknownPrice&&!canReviewPrice||current.stock.here<quantity} onClick={()=>{if(selected&&use(selected.item))close();}}>{unknownPrice?(canReviewPrice?"Add to cart · price pending":"Price not set"):`Add to cart · ${quantity} pcs`}</Button></footer>
  </section>,host);
 }

@@ -40,11 +40,12 @@ exports.verify = async function ({
   assert.equal(before.receipts, 0);
   await page.goto(base + "/sales/orders?id=" + orderId + "&actions=1");
   await page.getByRole("button", { name: /Change instructions/i }).click();
-  const instruction = page.getByLabel("New instruction", { exact: true });
+  const instruction = page.getByLabel("New instructions", { exact: true });
   await instruction.fill("3/4 sleeves");
-  await button(page, "Review work impact").click();
+  // The work is already with a karigar, so "Save change" first shows what is affected.
+  await button(page, "Save change").click();
   await expect(
-    page.getByRole("heading", { name: "Review changes", exact: true }),
+    page.getByRole("heading", { name: "Change order", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".sales-v2-order-revision")).toContainText(
     issued.reference,
@@ -52,7 +53,7 @@ exports.verify = async function ({
   await expect(page.locator(".sales-v2-order-revision")).toContainText(
     "3/4 sleeves",
   );
-  const save = button(page, "Save revision & flag work");
+  const save = button(page, "Save change");
   const issueLink = page.getByRole("link", {
     name: new RegExp(issued.reference),
   });
@@ -70,10 +71,14 @@ exports.verify = async function ({
   await capture("2957:28805", save);
   await button(page, "Back to edit").click();
   await expect(instruction).toHaveValue("3/4 sleeves");
-  await button(page, "Review work impact").click();
-  await save.click();
+  await button(page, "Save change").click();
   await expect(
-    page.getByRole("heading", { name: "Revision saved", exact: true }),
+    page.getByRole("heading", { name: "Change order", exact: true }),
+  ).toBeVisible();
+  await save.click();
+  // A saved change goes straight back to the Sales Order.
+  await expect(
+    page.getByRole("heading", { name: "Sales Order", exact: true }),
   ).toBeVisible();
   const changed = (
     await db.query(

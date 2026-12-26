@@ -88,7 +88,7 @@ async function main() {
     for (const row of references) {
       const link = orders.filter({hasText:row.reference});
       await expect(link).toHaveAttribute("href","/sales/orders?id="+row.id);
-      await expect(link).toContainText("unplanned");
+      await expect(link).toContainText("to plan");
     }
     await capture("2956:27244");
     await page.getByRole("button",{name:"Filter Sales Orders",exact:true}).click();

@@ -169,7 +169,7 @@ export async function readSalesReturnRecord(
           ...methods
             .filter((m) => m.reference)
             .map((m) => "Reference " + m.reference),
-          "Linked payout. Original return and stock records remain unchanged.",
+          "The return and the stock are not changed by this payout.",
         ],
       } satisfies SalesReturnRecord,
     };
@@ -190,10 +190,10 @@ export async function readSalesReturnRecord(
     ]);
     const condition =
       line.disposition === "Back to sale"
-        ? "Saleable"
+        ? "Good to sell"
         : ["Worn", "Damaged", "Repair"].includes(line.condition)
-          ? "Not saleable"
-          : "QC hold";
+          ? "Not fit to sell"
+          : "Kept aside";
     rows.push(["Condition", condition]);
   }
   rows.push(["Received at", snapshot.location || "Location unavailable"]);
@@ -204,8 +204,8 @@ export async function readSalesReturnRecord(
   if (held.length) {
     notes.push(
       held.length === 1 && held[0].quantity === 1
-        ? "QC hold: this piece is not available for sale."
-        : "QC hold: held pieces are not available for sale.",
+        ? "Kept aside. This piece is not for sale."
+        : "Kept aside. These pieces are not for sale.",
     );
   }
   if (document.outcome === "Refund") {
@@ -227,7 +227,7 @@ export async function readSalesReturnRecord(
       }
       if (refund.payable.remaining > 0) {
         rows.push(["Refund due", money(refund.payable.remaining)]);
-        if (!notes.length) notes.push("Refund payout can be recorded later.");
+        if (!notes.length) notes.push("Record the refund when it is paid.");
       }
     } else if (document.amount === 0) {
       rows.push(["Return value", money(0)]);
@@ -254,10 +254,10 @@ export async function readSalesReturnRecord(
     if (verified) {
       if (Number(issued.amount) !== Number(document.amount)) rows.push(["Return value", money(document.amount)]);
       rows.push(["Credit issued · " + issued.reference, money(Number(issued.amount))]);
-      notes.push("Store credit belongs to this customer. No cash refund.");
+      notes.push("Store credit can only be used by this customer.");
     } else {
       rows.push(["Return value", money(document.amount)]);
-      notes.push("The original store credit details are unavailable. Check the linked customer account.");
+      notes.push("The store credit details could not be loaded. Check the customer account.");
     }
   } else rows.push([document.outcome, money(document.amount)]);
   const record: SalesReturnRecord = {

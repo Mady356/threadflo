@@ -231,8 +231,10 @@ export function DemandPlanning({
       sources[0].id === initialOrder,
     remainingPlan = fulfilmentEdit && directEdit && ["pc", "pcs"].includes(unit) &&
       Boolean(fulfilmentSource?.state.order.lines.some(line => line.kind === "ready" && line.invoiced > 0)),
-    fulfilmentMode = fulfilmentEdit && !remainingPlan,
-    orderPlan = remainingPlan || (directEdit && orderEntry && sources[0]?.id === initialOrder && ["pc", "pcs"].includes(unit)),
+    // One custom item from a Sales Order uses the approved Production Order page,
+    // whichever page it was opened from.
+    orderPlan = remainingPlan || (directEdit && (orderEntry || fulfilmentEntry) && sources[0]?.id === initialOrder && ["pc", "pcs"].includes(unit)),
+    fulfilmentMode = fulfilmentEdit && !orderPlan,
     fulfilmentHref = `/sales/orders/fulfilment?id=${initialOrder}&entity=${entity}`;
   useEffect(() => {
     if (!open || !fulfilmentEntry || !requestedSource) return;
@@ -478,7 +480,7 @@ export function DemandPlanning({
         setSheet(null);
         onCreated();
         if (
-          fulfilmentEntry && !remainingPlan &&
+          fulfilmentEntry && !orderPlan &&
           initialOrder &&
           body.planLines.every((row) => row.orderId === initialOrder)
         )
@@ -531,7 +533,7 @@ export function DemandPlanning({
   const allocations = created?.sourceAllocations || [];
   const sourceRefs = [...new Set(allocations.map(row => row.reference))];
   const batch = sourceRefs.length > 1;
-  const singleSalesSource = confirmed && orderEntry && !batch && initialOrder &&
+  const singleSalesSource = confirmed && (orderEntry || fulfilmentEntry) && !batch && initialOrder &&
     (created.sourceOrderId === initialOrder || allocations.some(row => row.orderId === initialOrder))
     ? sourceRefs[0] || created.sourceReference : undefined;
   function openCreatedOrder() {

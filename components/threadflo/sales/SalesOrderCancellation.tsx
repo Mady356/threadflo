@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useState } from "react";
 import type { SalesOrder } from "@/lib/threadflo/sales-order";
 import {
@@ -111,10 +112,10 @@ export function SalesOrderCancellation({
       <FullScreenTask title="Cancel order items" context={order.reference + " · " + order.customer.name}
         onBack={back} node="2957:28847" locked={locked} className="checkout-native-task cancel-outstanding-order"
         footer={<>
-          <Button variant="primary" onClick={confirm} disabled={locked || !allSelected}>Record cancellation</Button>
+          <Button variant="primary" onClick={confirm} disabled={locked || !allSelected}>Cancel these items</Button>
           <Button onClick={back} disabled={locked}>Keep order open</Button>
         </>}>
-        <div className="tf-review-value"><span>Already invoiced</span><span>{issuedCount} pcs · unaffected</span></div>
+        <div className="tf-review-value"><span>Already invoiced</span><span>{issuedCount} pcs · not changed</span></div>
         <h2>Cancel remaining</h2>
         {[...outstanding].sort((a,b) => Number(b.kind === "custom") - Number(a.kind === "custom")).map(line => {
           const quantity = line.quantity - line.invoiced - line.cancelled;
@@ -125,17 +126,17 @@ export function SalesOrderCancellation({
             onClick={() => setOmitted(current => current.includes(line.id) ? current.filter(id => id !== line.id) : [...current, line.id])}>
             <span className="cancel-selection-mark" aria-hidden="true"/>
             <RecordIdentity name={outstanding.filter(row => row.kind === line.kind).length === 1 ? name : line.name}
-              detail={quantity + (quantity === 1 ? " piece" : " pieces") + (reference ? " · linked " + reference : " · unfulfilled")}/>
+              detail={quantity + (quantity === 1 ? " piece" : " pieces") + (reference ? " · " + reference : " · not delivered")}/>
             <span className="tf-directory-value">{quantity} {quantity === 1 ? "pc" : "pcs"}</span>
           </button>;
         })}
-        {plans.length === 1 ? <DirectoryRecord name="Linked Production" detail="Active work needs review" href={detail}/> :
+        {plans.length === 1 ? <DirectoryRecord name="Production" detail="Work is with a karigar" href={detail}/> :
           plans.map(plan => <DirectoryRecord key={plan.productionOrderId} name={plan.reference || "Linked Production"}
-            detail={plan.issued ? "Active work needs review" : "Planned work"} href={"/production?" +
+            detail={plan.issued ? "Work is with a karigar" : "Planned work"} href={"/production?" +
               new URLSearchParams({section:"orders",entity:order.entity,order:plan.productionOrderId!})}/>)}
-        {review.advanceRemaining > 0 && <DirectoryRecord name="Unapplied advance" detail={advance + " · choose handling"}
+        {review.advanceRemaining > 0 && <DirectoryRecord name="Advance not yet used" detail={advance + " · refund or move"}
           href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}/>}
-        <p className="source-mixed-note">Only outstanding quantities cancel. Existing sales and work history stay intact.</p>
+        <p className="source-mixed-note">Only items not yet invoiced are cancelled.</p>
         {!allSelected && <p role="status">The order cancellation covers all remaining items. Select each item to continue.</p>}
       </FullScreenTask>
     );
@@ -176,14 +177,14 @@ export function SalesOrderCancellation({
         ) : null}
         <div className="sales-v2-source-context">
           <strong>
-            {order.reference} · {order.customer.name}
+            {shortRefs(order.reference)} · {order.customer.name}
           </strong>
           <small>
             {recorded ? "Open quantities canceled" : "Review cancellation"}
           </small>
         </div>
         {!review && !readError ? (
-          <p role="status">Checking linked work and remaining advance…</p>
+          <p role="status">Checking production work and the advance…</p>
         ) : null}
         {review && !current && !pending ? (
           <p role="alert">
@@ -210,7 +211,7 @@ export function SalesOrderCancellation({
             <div className="sales-v2-source-detail">
               <strong>Already invoiced</strong>
               <small>
-                {cancellationQuantity(order, "invoiced")} · unaffected
+                {cancellationQuantity(order, "invoiced")} · not changed
               </small>
               <span>Not reversible here</span>
             </div>
@@ -237,14 +238,14 @@ export function SalesOrderCancellation({
             variant="navigation"
             href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=advance`}
           >
-            <strong>Unapplied order advance</strong>
+            <strong>Advance not yet used</strong>
             <small>{advance} available</small>
             <span>Refund / retain / credit ›</span>
           </ActionLink>
         ) : (
           <div className="sales-v2-source-detail">
             <strong>
-              {recorded ? "Advance balance" : "Unapplied order advance"}
+              {recorded ? "Advance balance" : "Advance not yet used"}
             </strong>
             <small>
               {review
@@ -264,7 +265,7 @@ export function SalesOrderCancellation({
           <strong>
             {recorded
               ? "Audit history retained"
-              : "Only outstanding quantities cancel"}
+              : "Only items not yet invoiced are cancelled"}
           </strong>
           <p>
             {recorded
@@ -290,7 +291,7 @@ export function SalesOrderCancellation({
               disabled={locked || !canCancel}
               onClick={confirm}
             >
-              {busy ? "Recording cancellation…" : "Record cancellation"}
+              {busy ? "Cancelling…" : "Cancel these items"}
             </Button>
             <Button variant="secondary" disabled={locked} onClick={back}>
               Keep order open

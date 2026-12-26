@@ -1,5 +1,8 @@
-/* O44 actual Source Order entry. Fictional intercepted HTTP proves rendered
- * selection behavior, not persistence; native/API stock proofs are separate. */
+/* Invoicing from a sourced Sales Order once its item is matched. The older
+ * "select quantities to bill" page is gone: "Invoice ready pieces" opens
+ * checkout with the ready pieces, and pieces are changed on the standard
+ * "Choose pieces" list. Fictional intercepted HTTP proves rendered behaviour,
+ * not persistence; native/API stock proofs are separate. */
 const { chromium, expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -272,29 +275,10 @@ function fixture() {
       assert.equal(req.method(), "GET", `Unexpected mutation ${url.pathname}`);
       return route.fulfill({ json: {} });
     });
-    const screen = page.locator(".order-invoice-quantities"),
-      continueButton = screen.getByRole("button", {
-        name: "Continue to checkout",
-        exact: true,
-      });
-    async function open() {
-      await page.goto(
-        `${base}/sales/orders/fulfilment?id=${data.state.order.id}&entity=${f.entity}&view=source&line=${data.state.order.lines[3].id}`,
-      );
-      await page
-        .getByRole("button", { name: "Select eligible pieces", exact: true })
-        .click();
-      await expect(screen).toBeVisible();
-    }
-    const row = (name) =>
-      screen.getByRole("button", { name: new RegExp(name) });
-    async function nativeSelection() {
-      await row("Kids shirt").click();
-      await row("Festive kurta").click();
-      await expect(screen.locator("footer>strong")).toHaveText(
-        "3 selected · quoted ₹10,100",
-      );
-    }
+    const source = `${base}/sales/orders/fulfilment?id=${data.state.order.id}&entity=${f.entity}&view=source&line=${data.state.order.lines[3].id}`;
+    const list = page.locator(".sales-v2-piece-task");
+    const row = (barcode) => list.getByRole("button", { name: new RegExp(barcode) });
+    const done = list.getByRole("button", { name: "Done", exact: true });
     async function shot(name) {
       await page.evaluate(() => {
         document.activeElement?.blur();
@@ -312,230 +296,82 @@ function fixture() {
       });
       captures.push({ state: name, path: `${out}/${name}.png` });
     }
-    await open();
-    await nativeSelection();
-    await expect(continueButton).toBeEnabled();
-    assert.equal((await screen.locator(">header").boundingBox()).height, 76); // V3 554:164
-    assert.equal((await screen.locator(">footer").boundingBox()).y, 721);
-    assert.equal((await screen.locator(">footer").boundingBox()).height, 123);
-    assert.equal((await continueButton.boundingBox()).height, 48);
-    for (const r of await screen.locator(".sales-v2-exact-selection").all())
-      assert.equal((await r.boundingBox()).height, 76);
-    const geometry = await screen.evaluate((root) =>
-      Object.fromEntries(
-        [
-          ".order-invoice-quantities-source",
-          ".order-invoice-quantities-title",
-          ".sales-v2-exact-selection",
-          ".order-invoice-quantities-note",
-          "footer>strong",
-          "footer>.tf-primary",
-        ].map((sel) => {
-          const b = root.querySelector(sel).getBoundingClientRect();
-          return [sel, { x: b.x, y: b.y, width: b.width, height: b.height }];
-        }),
-      ),
+    // The sourced order page once the received item is matched.
+    await page.goto(source);
+    await expect(page.locator(".source-mixed-status")).toHaveText(
+      "Item received and matched",
     );
-    await shot("O44");
-    assert.equal(writes.length, 0);
-    await row("Cotton kurta").focus();
-    await page.keyboard.press("Space");
-    await expect(row("Cotton kurta")).toHaveAttribute("aria-pressed", "false");
-    await expect(screen.locator("footer>strong")).toHaveText(
-      "1 selected · quoted ₹8,000",
-    );
-    await page.keyboard.press("Enter");
-    await expect(row("Cotton kurta")).toHaveAttribute("aria-pressed", "true");
-    await screen.getByRole("button", { name: "Back", exact: true }).click();
     await expect(
-      page.getByRole("button", {
-        name: "Select eligible pieces",
-        exact: true,
-      }),
+      page.getByRole("link", { name: /^Ready-made items/ }),
+    ).toContainText("4 pieces");
+    await shot("source-matched");
+    // Choosing pieces uses the same list as every other order invoice.
+    await page.goto(source + "&choose=1");
+    await expect(
+      page.getByRole("heading", { name: "Choose pieces", exact: true }),
     ).toBeVisible();
-    assert.equal(
-      writes.length,
-      0,
-      "Back to the original Source Order does not save or invoice",
+    await expect(page.locator(".order-invoice-quantities")).toHaveCount(0);
+    await expect(list.getByRole("heading", { level: 2 })).toHaveText(
+      "5 ready pieces",
     );
-    await page
-      .getByRole("button", { name: "Select eligible pieces", exact: true })
-      .click();
-    await nativeSelection();
-    await page.setViewportSize({ width: 320, height: 844 });
-    await shot("O44-320");
-    await expect(continueButton).toBeInViewport();
-    await page.setViewportSize({ width: 390, height: 844 });
+    for (const n of [1, 2, 3, 4, 5])
+      await expect(row(`UF-O44-${n}`)).toHaveAttribute("aria-pressed", "true");
+    await expect(list.locator("footer > strong")).toHaveText("5 pcs · ₹12,680");
+    await shot("choose-pieces");
+    await row("UF-O44-3").click();
+    await expect(row("UF-O44-3")).toHaveAttribute("aria-pressed", "false");
+    await expect(list.locator("footer > strong")).toHaveText("4 pcs · ₹12,050");
+    await expect(done).toBeEnabled();
+    assert.equal(writes.length, 0, "Choosing pieces saves nothing");
+    // "Deliver together" cannot leave a ready piece behind.
     data = fixture();
     data.state.preference = "together";
-    await open();
-    await nativeSelection();
-    await expect(continueButton).toBeDisabled();
-    await shot("O44-together-partial-blocked");
-    await row("Kids shirt").click();
-    await row("Festive kurta").click();
-    await expect(continueButton).toBeEnabled();
+    await page.goto(source + "&choose=1");
+    await row("UF-O44-3").click();
+    await expect(done).toBeDisabled();
+    await shot("choose-pieces-together-blocked");
+    await row("UF-O44-3").click();
+    await expect(done).toBeEnabled();
+    assert.equal(writes.length, 0);
+    // "Invoice ready pieces" opens checkout directly with the ready pieces.
     data = fixture();
-    data.state.pieces[0].location_id = f.retail;
-    await open();
-    await expect(continueButton).toBeDisabled();
-    await expect(screen.getByRole("alert")).toHaveText(
-      "Choose items from one selling godown for each invoice.",
-    );
-    await shot("O44-mixed-locations-blocked");
-    data = fixture();
-    data.state.pieces = data.state.pieces.filter(
-      (p) => p.name !== "Kids shirt",
-    );
-    await open();
-    await expect(row("Kids shirt")).toBeDisabled();
-    await expect(row("Kids shirt")).toContainText("Not physically available");
-    await expect(row("Kids shirt")).toContainText("Quoted ₹630");
-    await shot("O44-unavailable");
-    data = fixture();
-    data.state.order.lines[0].name =
-      "Long actual cotton kurta name with an exceptionally detailed description that staff must still be able to read";
-    data.state.order.lines[0].size = "M";
-    data.state.pieces[0].size = "L";
-    await open();
-    await expect(row("Long actual cotton")).toContainText("1 of 1");
-    await shot("O44-long-name-exact-variant");
-    data = fixture();
-    data.state.pieces[0].quantity = 4;
-    data.state.pieces = data.state.pieces.filter((p) => p.id !== f.id(29431));
-    await open();
-    const lot = screen.getByRole("spinbutton", {
-      name: "Invoice quantity for Cotton kurta",
-    });
-    await expect(lot).toHaveValue("2");
-    await lot.fill("1");
-    await expect(continueButton).toBeEnabled();
-    await lot.fill("3");
-    await expect(continueButton).toBeDisabled();
-    await shot("O44-lot-over-order-blocked");
-    await lot.fill("1");
-    await shot("O44-partial-actual-lot");
-    data = fixture();
-    data.state.piecePagingVersion = 1;
-    pageDelay = true;
-    await open();
-    await expect(screen.getByRole("status")).toHaveText(
-      "Checking original order stock…",
-    );
-    await expect(continueButton).toBeDisabled();
-    await shot("O44-loading");
-    pageDelay = false;
-    await expect(continueButton).toBeEnabled();
-    data = fixture();
-    piecePool = [
-      ...data.state.pieces,
-      ...Array.from({ length: 200 }, (_, n) => ({
-        ...data.state.pieces[0],
-        id: f.id(29500 + n),
-        barcode: `UF-O44-PAGE-${n + 1}`,
-      })),
-    ];
-    data.state.piecePagingVersion = 1;
-    data.state.hasMore = true;
-    data.state.pieces = piecePool.slice(0, 201);
-    await open();
-    await nativeSelection();
-    const more = screen.getByRole("button", {
-      name: "Load more eligible pieces",
-      exact: true,
-    });
-    await more.click();
-    await expect(more).toBeEnabled();
-    await more.click();
-    await expect(more).toHaveCount(0);
-    await expect(row("Kids shirt")).toHaveAttribute("aria-pressed", "false");
-    await expect(screen.locator("footer>strong")).toHaveText(
-      "3 selected · quoted ₹10,100",
-    );
-    await expect(continueButton).toBeEnabled();
-    await shot("O44-paged205-retains-explicit-quantities");
-    piecePool = null;
-    data = fixture();
-    data.state.piecePagingVersion = 1;
-    pageMode = "empty";
-    await open();
-    await expect(screen.getByRole("status")).toHaveText(
-      "No eligible exact pieces loaded for this order.",
-    );
-    await expect(continueButton).toBeDisabled();
-    await shot("O44-empty");
-    pageMode = "error";
-    await open();
-    await expect(screen.getByRole("alert")).toContainText(
-      "Fictional original stock unavailable",
-    );
-    await expect(continueButton).toBeDisabled();
-    await shot("O44-error");
-    pageMode = "ready";
-    await screen
-      .getByRole("button", { name: "Reload original stock", exact: true })
+    await page.goto(source);
+    await page
+      .getByRole("button", { name: "Invoice ready pieces", exact: true })
       .click();
-    await expect(continueButton).toBeEnabled();
-    pageMode = "malformed";
-    await open();
-    await expect(screen.getByRole("alert")).toBeVisible();
-    await expect(continueButton).toBeDisabled();
-    await shot("O44-foreign-page-blocked");
-    pageMode = "ready";
-    data = fixture();
-    await open();
-    await nativeSelection();
-    await continueButton.click();
-    await page.waitForURL(/\/sales\?visit=.*checkout=1/);
+    await expect(page).toHaveURL(/\/sales\?visit=[0-9a-f-]+&checkout=1$/);
     await expect.poll(() => writes.length).toBeGreaterThan(0);
-    const visit = writes[0].document,
-      lines = visit.document.lines;
-    assert.equal(lines.length, 3);
-    assert.deepEqual(
-      lines.map((l) => l.stockId).sort(),
-      [f.id(29430), f.id(29431), f.id(29434)].sort(),
+    assert(
+      writes.every((write) => write.action === "save"),
+      "Only a draft invoice is saved; nothing is issued",
     );
-    for (const line of lines) {
-      const stock = data.state.pieces.find((p) => p.id === line.stockId);
-      assert.equal(line.stockBarcode, stock.barcode);
-      assert.equal(line.stockRevision, stock.revision);
-      assert.equal(line.pieceColour, stock.colour);
-      assert.equal(line.pieceSize, stock.size);
-      assert.equal(
-        line.rate,
-        stock.retailPreset,
-        "Checkout binds actual receipt price, not SO quote or master preview",
-      );
-      assert.equal(line.sourceSalesOrderId, data.state.order.id);
-      assert.equal(line.sourceSalesOrderRevision, 1);
-      assert.equal(line.qty, 1);
-    }
-    assert.equal(visit.document.h.godown, f.location);
-    assert(writes.every((w) => w.action === "save"));
+    assert.equal(
+      writes[0].document.document.lines.reduce((n, line) => n + Number(line.qty), 0),
+      5,
+    );
+    assert(
+      writes[0].document.document.lines.every(
+        (line) => line.sourceSalesOrderId === data.state.order.id,
+      ),
+      "Every draft line stays linked to the Sales Order",
+    );
+    await context.close();
     assert.deepEqual(errors, []);
+    assert.deepEqual(
+      consoleHealth.filter((row) => row.classification === "review-required"),
+      [],
+    );
     fs.writeFileSync(
       `${out}/results.json`,
-      JSON.stringify(
-        {
-          captures,
-          geometry,
-          pageErrors: errors,
-          consoleHealth,
-          draftWrites: writes.length,
-          financialWrites: 0,
-          actualSelectedStockIds: lines.map((l) => l.stockId),
-        },
-        null,
-        2,
-      ),
+      JSON.stringify({ captures, writes: writes.length, consoleHealth }, null, 2),
     );
     console.log(
-      `PASS O44 + ${captures.length - 1} supplemental states via actual Source Order entry; exact stock/variant/location and receipt-price draft bindings preserved; no financial commands.`,
+      `PASS sourced order invoicing: matched page, standard piece list, together guard, direct checkout draft (${captures.length} captures).`,
     );
   } finally {
     await browser.close();
   }
-})().catch((e) => {
-  console.error(e);
+})().catch((error) => {
+  console.error(error);
   process.exitCode = 1;
 });

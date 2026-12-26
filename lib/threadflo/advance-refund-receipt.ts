@@ -23,6 +23,6 @@ export function advanceRefundReceipt(
       ["Method", payout.method === "Bank transfer" ? "Bank" : payout.method],
       ["Refund remaining", money(state.refundDue)],
     ],
-    notes: ["No new tax invoice or stock movement."],
+    notes: [],
   };
 }
