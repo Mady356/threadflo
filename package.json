@@ -120,6 +120,7 @@
     "test:vyapar-import": "node --import tsx --test scripts/vyapar/vyapar.test.ts",
     "online-agent:sample": "node scripts/online-agent/sample-page.mjs",
     "online-agent:score": "node --import tsx scripts/online-agent/score.ts",
+    "test:legal": "node --import tsx --test scripts/legal/legal.test.tsx",
     "test:online-agent": "node --import tsx --test scripts/online-agent/agent.test.ts scripts/online-agent/replies.test.ts scripts/online-agent/server.test.ts scripts/online-agent/route.test.ts",
     "test:online-agent:browser": "node scripts/online-agent/widget.browser.mjs",
     "test:bill-inbox": "node --import tsx --test scripts/bill-inbox.test.ts scripts/bill-draft.test.ts",
