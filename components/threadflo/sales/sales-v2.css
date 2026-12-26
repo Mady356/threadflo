@@ -1397,6 +1397,8 @@
 .tf-app .sales-v2-overview-footer .tf-action-secondary, .tf-app .order-preference-task .tf-action-secondary { background: var(--tf-nav-surface, #e2e7ef); }
 .tf-app .order-fulfilment-group > summary { cursor: pointer; list-style: none; }
 .order-fulfilment-group > summary::-webkit-details-marker { display: none; }
+.tf-app .order-line-request { display: grid; gap: 8px; padding: 10px 0 12px; border-bottom: 1px solid var(--tf-border); }
+.tf-app .order-line-request p { margin: 0; font: var(--tf-type-support); color: var(--tf-muted); }
 .tf-app .order-fulfilment-extra { margin: 12px 0; font: var(--tf-type-support); color: var(--tf-muted); }
 .order-fulfilment-extra > summary { padding: 8px 0; cursor: pointer; }
 .tf-app .sales-v2-overview-footer:has(a:last-child) { min-height: 0; padding: 12px var(--tf-gutter) max(12px,env(safe-area-inset-bottom)); gap: 8px; }

@@ -40,7 +40,9 @@ exports.verify = async function (args) {
     await page.goto(base + "/more/customers/" + customer);
     await page.getByRole("link", { name: /Transactions/ }).click();
     const invoice = page
-      .locator(".tf-directory-list a")
+      .locator(".tf-directory-list")
+      .first() // The closed "All account entries" list below repeats the invoice.
+      .locator("a")
       .filter({ hasText: "Sales invoice" });
     await expect(invoice).toHaveCount(1);
     assert.equal(
@@ -325,7 +327,7 @@ exports.verify = async function (args) {
   await expect(account).toContainText("Refund recorded₹1,050 · UPI");
   const originalReturn = account.getByRole("link", { name: /Settled return/ });
   const originalInvoice = account.getByRole("link", {
-    name: /Original invoice · paid/,
+    name: /Invoice · paid/,
   });
   await expect(originalReturn).toContainText("₹1,050");
   assert.equal(

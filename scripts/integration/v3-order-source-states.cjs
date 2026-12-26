@@ -254,17 +254,14 @@ async function main() {
       await expect(create).toBeVisible();
       await expect(
         page.getByRole("link", { name: /Order advance/ }),
-      ).toContainText("₹3,000 collected");
+      ).toContainText("₹3,000 available");
       await expect(
-        page
-          .locator(".source-mixed-value")
-          .filter({ hasText: "Custom pieces planned" }),
-      ).toHaveText("Custom pieces planned0 of 1");
+        page.locator(".sales-v2-fulfilment-line").filter({ hasText: "Custom lehenga" }),
+      ).toContainText("1 to make · not planned yet");
       await capture("2957:28419", create);
-      await page.getByRole("button", { name: /Custom lehenga/ }).click();
-      const original = page.getByRole("link", {
-        name: "Open reference photo 1",
-      });
+      // The item opens in place: instructions and the customer's reference photo.
+      await page.locator(".sales-v2-fulfilment-line").filter({ hasText: "Custom lehenga" }).click();
+      const original = page.getByRole("link", { name: /Open reference photo 1/ });
       assert.deepEqual(
         await (
           await context.request.get(
@@ -313,7 +310,7 @@ async function main() {
       ).toBeVisible();
       const savedOrder = (await response.json()).order;
       assert(savedOrder.reference);
-      await expect(plan.locator("header")).toContainText("From " + savedOrder.reference);
+      await expect(plan.locator("header")).toContainText("From SO-" + savedOrder.reference.slice(-6));
       await expect(plan.locator(".demand-created-item")).toContainText("1 pc");
       await capture("2957:28754",plan.getByRole("button",{name:/Create Job Issue/i}));
       const allocations = (

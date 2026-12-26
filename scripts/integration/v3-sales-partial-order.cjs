@@ -380,7 +380,7 @@ async function main() {
     );
     if (reviewFulfilment) {
       await page.goto(overviewURL);
-      await page.getByRole("link",{name:"Hand over 3"}).click();
+      await page.getByRole("link",{name:"Hand over 3 pieces"}).click();
       const handover=page.locator(".sales-v2-physical-handover");
       await expect(handover.locator(".sales-v2-exact-selection")).toHaveCount(3);
       for (const piece of pieces) await expect(handover.getByRole("button",{name:new RegExp(piece.stockBarcode)})).toHaveAttribute("aria-pressed","true");

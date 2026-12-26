@@ -1,6 +1,6 @@
 "use client";
 import { shortRefs } from "@/lib/threadflo/short-reference";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
   loadOrderInvoicePage,
   type OrderInvoicePage,
@@ -11,6 +11,7 @@ import {
   fulfilmentOverview,
   fulfilmentQuantityText,
 } from "@/lib/threadflo/sales-fulfilment-overview";
+import { OrderLineRequest } from "./OrderLineRequest";
 import {
   ActionLink,
   Button,
@@ -235,10 +236,13 @@ export function OrderFulfilmentSummary({
                         <span aria-hidden="true">›</span>
                       </summary>
                       {group.lines.map((line) => (
-                        <div key={line.id} className="order-fulfilment-fact">
-                          <span>{line.name}</span>
-                          <strong>{fulfilmentQuantityText([line])}</strong>
-                        </div>
+                        <Fragment key={line.id}>
+                          <div className="order-fulfilment-fact">
+                            <span>{line.name}</span>
+                            <strong>{fulfilmentQuantityText([line])}</strong>
+                          </div>
+                          <OrderLineRequest order={order} line={line} />
+                        </Fragment>
                       ))}
                       {group.lines[0].fulfilment === "Source" &&
                         group.pending > 0 && (
