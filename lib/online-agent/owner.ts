@@ -3,8 +3,11 @@ import { ProviderError } from "@/lib/integrations/providers/store";
 import { shopifyConfig, storeReader } from "@/lib/integrations/providers/shopify";
 import { settle, TERMS, type Bought } from "./fees";
 import { readBought } from "./orders";
-import { dayOf, monthStart, NotRight, settingsOf, storable } from "./rules";
-import { answerShopper, database, Refused } from "./server";
+import { cut, dayOf, monthStart, NotRight, said, settingsOf, storable, type Line } from "./rules";
+import { SAMPLE_SETTINGS, SAMPLE_SHOP, sampleFloor, sampleShop } from "./sample";
+import { answerShopper, database, outside, Refused, type Told } from "./server";
+import { PRODUCT } from "./shop";
+import { reply, type Model } from "./talk";
 import { ownerView, type AgentRow, type ChatRow, type Rows, type SaleRow, type State } from "./view";
 
 type DB = ReturnType<typeof database>;
@@ -58,6 +61,19 @@ export async function tryAgent(business: string, say: string, chat?: string) {
   const agent = await agentOf(database(), business);
   if (!agent) throw new Refused("Save the agent's settings first.", 409, "not_set");
   return answerShopper({ shop: agent.shop, say, chat, host: "", ip: "owner", trial: business });
+}
+const EXAMPLES = 100, tried = new Map<string, number>();
+/**
+ * The owner asking the example shop, which needs no store of their own. The AI and every check are the real ones; the pieces are
+ * made up. Nothing is stored, so the page sends back what was said, and each server counts how many a business asked today.
+ */
+export async function tryExample(business: string, input: { say?: unknown; talk?: unknown }, now = Date.now(), model: () => Model = () => outside().model("online-agent:example")): Promise<Told> {
+  const say = said(input.say), today = dayOf(now), key = `${business} ${today}`, asked = tried.get(key) ?? 0; if (!say) throw new Refused("Type a message first.", 400, "empty");
+  if (asked >= EXAMPLES) throw new Refused("That is enough examples for one day. It works again tomorrow.", 429, "slow");
+  for (const k of tried.keys()) if (!k.endsWith(today)) tried.delete(k); tried.set(key, asked + 1);
+  const talk = (Array.isArray(input.talk) ? input.talk : []).slice(-12).map((l: Partial<Line> | null): Line => ({ who: l?.who === "agent" ? "agent" : "shopper", text: cut(String(l?.text ?? ""), 600), at: new Date(now).toISOString(), pieces: (Array.isArray(l?.pieces) ? l.pieces : []).filter((p) => PRODUCT.test(String(p?.id))).slice(0, 3).map((p) => ({ id: p.id, title: cut(String(p.title), 120), price: cut(String(p.price), 40) })) }));
+  const r = await reply({ say, talk, shopName: SAMPLE_SHOP, settings: SAMPLE_SETTINGS, now }, { model: model(), shop: sampleShop(), floor: sampleFloor }, AbortSignal.timeout(27_000)).catch((e) => { if (e instanceof Refused) throw e; throw new Refused("I could not answer just now. Try again.", 503, "down"); });
+  return { chat: "example", ref: "example", say: r.text, pieces: r.pieces, choices: r.choices, whatsapp: null };
 }
 /** Reads the store's changed orders, then settles what is due. If the reading runs out of time nothing is settled, because a return may be in the part not read. Says whether there was anything to read. */
 export async function readSales(business: string, now = Date.now(), db = database(), read: (business: string) => Promise<Reader> = storeReader, budget = 40_000) {

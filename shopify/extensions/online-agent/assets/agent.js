@@ -111,7 +111,7 @@ form{display:flex;gap:8px;padding:10px 12px 6px;border-top:1px solid #ececec}inp
     const launch = h("button", { class: "launch", type: "button", "aria-expanded": "false" }, icon("chat"), t.ask);
     const panel = h("section", { class: "panel", role: "dialog", "aria-label": o.name, tabindex: -1, hidden: true },
       h("header", {}, h("div", {}, h("strong", {}, o.name), h("small", {}, t.ai)), o.into ? null : h("button", { class: "x", type: "button", "aria-label": t.close, onclick: () => shut() }, icon("x"))), talk,
-      h("form", { onsubmit: (e) => { e.preventDefault(); send(input.value); } }, input, go), h("div", { class: "foot" }, h("span", {}, t.care), wa ? outside(wa, t.person) : null));
+      h("form", { onsubmit: (e) => { e.preventDefault(); send(input.value); } }, input, go), h("div", { class: "foot" }, h("span", {}, o.care || t.care), wa ? outside(wa, t.person) : null));
     input.oninput = () => { go.disabled = busy || !input.value.trim(); };
     function open() {
       panel.hidden = false; launch.hidden = true; launch.setAttribute("aria-expanded", "true");
