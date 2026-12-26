@@ -39,6 +39,12 @@ export async function patchRow(businessId: string, provider: Provider, patch: Pa
   const { error } = await change;
   if (error) throw new ProviderError("Could not update the connection", "storage_error", 500);
 }
+/** Connections nothing has touched since `before`, the one left alone the longest first. Named columns: the row also holds the tokens. */
+export async function quietRows(provider: Provider, before: string) {
+  const { data, error } = await table().select("business_id,granted_scope,last_read_summary,last_error").eq("provider", provider).lt("updated_at", before).order("updated_at").limit(500);
+  if (error) throw new ProviderError("Could not list the connections", "storage_error", 500);
+  return data as Pick<Row, "business_id" | "granted_scope" | "last_read_summary" | "last_error">[];
+}
 export async function deleteRow(businessId: string, provider: Provider) {
   const { error } = await table().delete().eq("business_id", businessId).eq("provider", provider);
   if (error) throw new ProviderError("Could not delete the connection", "storage_error", 500);

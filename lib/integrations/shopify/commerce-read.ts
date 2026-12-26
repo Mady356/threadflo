@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { ProviderError } from "../providers/store";
 import { label } from "../../provider-normalizers/variant-mapping";
+import type { HeldOrder } from "../../threadflo/order-check";
 import type { ObservationInput } from "./variant-review";
 
 export const shopifyCommerceEnabled = () => process.env.THREADFLO_SHOPIFY_COMMERCE === "1";
@@ -70,6 +71,11 @@ export function orderRow(o: OrderNode) {
     linesComplete: !o.lineItems.pageInfo.hasNextPage,
   };
 }
+/** The same order as record_channel_orders would store it, for comparing with what is stored. */
+export const asStored = (o: ReturnType<typeof orderRow>): HeldOrder => ({
+  external_order_id: o.id, order_name: o.name, placed_at: o.placedAt, source_updated_at: o.updatedAt, cancelled_at: o.cancelledAt, gone_at: null, is_test: o.isTest,
+  financial_status: o.financialStatus, fulfilment_status: o.fulfilmentStatus, currency: o.currency, total: o.total, outstanding: o.outstanding, payment_methods: o.paymentMethods, lines: o.lines, lines_complete: o.linesComplete,
+});
 export const variantRow = (v: VariantNode): ObservationInput => ({
   id: v.id, productId: v.product.id, inventoryItemId: v.inventoryItem?.id ?? null, productTitle: v.product.title,
   options: Object.fromEntries(v.selectedOptions.map(o => [label(o.name), o.value])), sku: v.sku,
@@ -99,19 +105,24 @@ export type OrdersLeft = { since: string; after: string };
  * `since` is the newest order change a previous read stored. Orders come oldest change first, so a read that runs out of
  * time keeps what it stored and the next one carries on from the same page. Going back by time instead would read the same
  * orders again for ever after a change to thousands at once. The small overlap covers changes made during a finished read.
+ * `sold`: the shop's items on orders that changed after `productsAt`, when its products were last asked for. One of them may be new.
  */
-export async function readOrders(query: Query, rpc: Rpc, at: { businessId: string; account: string; since: string | null; left?: OrdersLeft | null; deadline: number; now?: number }) {
+export async function readOrders(query: Query, rpc: Rpc, at: { businessId: string; account: string; since: string | null; left?: OrdersLeft | null; productsAt?: string; deadline: number; now?: number }) {
   const now = at.now ?? Date.now(), floor = now - WINDOW_MS, since = at.since ? Date.parse(at.since) - OVERLAP_MS : NaN;
   const observed = new Date(now).toISOString(), shop = { p_business: at.businessId, p_account: at.account };
   const from = at.left?.since ?? new Date(Number.isNaN(since) ? floor : Math.max(floor, since)).toISOString();
+  const sold = new Set<string>();
   let read = 0, upTo = at.since;
   const rest = await eachPage<OrderNode>(async after => (await query<{ orders: Page<OrderNode> }>(ORDERS_QUERY, { after, filter: `updated_at:>='${from}'` })).orders, async nodes => {
     if (!nodes.length) return;
     await rpc("record_channel_orders", { ...shop, p_observed_at: observed, p_orders: nodes.map(orderRow) });
     read += nodes.length;
-    for (const o of nodes) if (!upTo || Date.parse(o.updatedAt) > Date.parse(upTo)) upTo = o.updatedAt;
+    for (const o of nodes) {
+      if (!upTo || Date.parse(o.updatedAt) > Date.parse(upTo)) upTo = o.updatedAt;
+      if (at.productsAt && Date.parse(o.updatedAt) > Date.parse(at.productsAt)) for (const line of o.lineItems.nodes) if (line.variant) sold.add(line.variant.id);
+    }
   }, at.deadline, at.left?.after ?? null);
-  if (rest) return { read, upTo, complete: false, left: rest.next ? { since: from, after: rest.next } : null };
+  if (rest) return { read, upTo, complete: false, left: rest.next ? { since: from, after: rest.next } : null, sold: [...sold] };
   // An order that was deleted sends no change. The unsent ones this read did not bring are asked for by name.
   const quiet = await rpc("channel_orders_to_check", { ...shop, p_before: observed }) as string[] | null;
   for (let i = 0; quiet && i < quiet.length && Date.now() < at.deadline; i += NODES) {
@@ -120,7 +131,15 @@ export async function readOrders(query: Query, rpc: Rpc, at: { businessId: strin
     const there = new Set(nodes.flatMap(node => node?.id ?? []));
     await rpc("record_channel_orders_checked", { ...shop, p_checked_at: observed, p_there: ids.filter(id => there.has(id)), p_gone: ids.filter(id => !there.has(id)) });
   }
-  return { read, upTo, complete: true, left: null };
+  return { read, upTo, complete: true, left: null, sold: [...sold] };
+}
+
+/** Every order placed between two times, as Shopify has it now. Nothing is stored. One that changes while it is read comes twice, and the later copy counts. */
+export async function ordersPlaced(query: Query, from: Date, to: Date, deadline: number) {
+  const found = new Map<string, ReturnType<typeof orderRow>>();
+  const rest = await eachPage<OrderNode>(async after => (await query<{ orders: Page<OrderNode> }>(ORDERS_QUERY, { after, filter: `processed_at:>='${from.toISOString()}' processed_at:<'${to.toISOString()}'` })).orders,
+    async nodes => { for (const node of nodes) found.set(node.id, orderRow(node)); }, deadline);
+  return { orders: [...found.values()], complete: rest === null };
 }
 
 /** Products and stock are published only after every page arrived, so a broken read never makes a product disappear. */
