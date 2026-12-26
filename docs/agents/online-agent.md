@@ -110,6 +110,8 @@ Without these the agent still answers from the store's own catalogue and rules, 
 
 ## Known gaps
 
+- **Plain and personalised cannot both be matched.** When one item is sold on Shopify both plain and personalised, only one of the two can be matched to it, and the chat says nothing about the other being in the shop. If the owner matches the personalised one, the chat would call it ready although it still has to be made. "Made after you order" goes by the piece's name, not by the choice.
+- **The fee needs the hidden code to reach the order.** A shop that uses another company's checkout, like Shiprocket's, has to be tried with one real order first.
 - One piece in the shop can be sold at the counter while a shopper is ordering it.
 - Orders in rupees only. Only the first 25 lines of an order are read.
 - A piece sent more than 37 days after it was ordered never settles, so it brings no fee.

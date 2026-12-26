@@ -19,8 +19,21 @@ It belongs to Threadflo's existing Shopify app, the one whose client id is in `S
 ```sh
 cd shopify
 npx @shopify/cli@latest app config link    # choose the Threadflo app. This copies its present settings into shopify.app.toml
+```
+
+Then add this to `shopify.app.toml`, unless it is already there. It names the one server the block talks to, and WhatsApp, so the shopper gets no "you are leaving" warning:
+
+```toml
+[network_access]
+allowed_sources = ["https://app.threadflo.in"]
+allowed_navigation_hosts = ["wa.me"]
+```
+
+```sh
 npx @shopify/cli@latest app deploy         # publishes the block with those settings
 ```
+
+Since 8 December 2026 Shopify refuses to publish a block without `allowed_sources`, and from 1 January 2027 no store outside our own organisation can install the app without it ([Shopify](https://shopify.dev/docs/apps/build/security/storefront/declare-network-access)). Shopify's dashboard can go on asking for it for up to a day after it is published.
 
 **Link first, always.** A deploy also publishes the settings in `shopify.app.toml`, so a file written by hand could change the app's permissions or sign-in address.
 

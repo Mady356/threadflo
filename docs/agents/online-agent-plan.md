@@ -1,12 +1,12 @@
 # An agent on the shop's own Shopify store: the plan
 
-25 December 2026, for Maadhavan and Advik. Built for review on `claude/shopify-online-agent`. **Off for everyone, not merged, never used by a real shopper.** How it works inside: [online-agent.md](online-agent.md).
+25 December 2026, for Maadhavan and Advik. **Merged on 26 December, off for everyone, never used by a real shopper.** How it works inside: [online-agent.md](online-agent.md).
 
 **How the request was read.** "Online agents that connect to the Shopify screen of the store" is an AI assistant that shoppers use on the merchant's own Shopify store. "Microtransactions" is a small automatic fee each time it helps.
 
 ## In short
 
-- **Shopify already gives every store a free AI chat** ([Inbox](https://apps.shopify.com/inbox), since June 2026). It answers from the catalogue and the shop's policies and can add to the cart. A chat that only does that cannot earn.
+- **Shopify already gives every store a free AI chat** ([Inbox](https://apps.shopify.com/inbox), since June 2026). It answers from the catalogue and the shop's policies and can add to the cart. **Microsoft gives one away too** ([Brand Agents](https://clarity.microsoft.com/blog/what-is-a-brand-agent-guide-for-ecommerce/), free while in beta, [nearly 20,000 stores](https://clarity.microsoft.com/blog/brand-agents-black-friday/) in November 2026), and it steps in by itself when a shopper hesitates. A chat that only does that cannot earn.
 - **Ours has to know what only Threadflo knows:** which size is really in the shop and when it leaves, the shop's own size chart, and what shoppers asked for that the shop did not have.
 - **The fee should follow the sale:** a small share of a piece that a shopper put in the bag from the chat and *kept*. No sale or a return means no fee. Nothing is charged yet. The owner sees what it would have cost.
 
@@ -55,10 +55,11 @@ Never tried: a real Shopify store, the real AI, a real order. The tests use a ma
 
 1. **Both founders agree** to the decisions below.
 2. **Measure the real AI**: one command, about ₹5, no store needed (`npm run online-agent:score`). Then ask the example shop inside the app about 200 real questions in three languages, read by a person. A free Shopify test store does not work: it always has a password page, and the agent cannot read past it.
-3. **Merge the Shopify orders and stock reader (draft #189)** and match the shop's products, with one Threadflo item for each colour and size. Without it the agent works, but cannot say what is in the shop or when it leaves.
+3. **Merge the Shopify orders and stock reader (draft #189)** and match the shop's products, with one Threadflo item for each choice Shopify sells (colour, size). Without it the agent works, but cannot say what is in the shop or when it leaves.
    **Before the shop can install our Shopify app**, Shopify wants a list of the internet addresses we call from. Steps: [shopify/README.md](../../shopify/README.md).
 4. **Run one database migration**, set `THREADFLO_ONLINE_AGENT` to one shop's id, add an OpenAI key of its own and a timer secret, release the merchant app, and publish the theme block from the Shopify app.
-5. **One pilot shop, free, for a month.** 52degree already has a Shopify store. Count: chats, pieces put in the bag, pieces kept, wrong answers, and whether size returns fell.
+5. **One pilot shop, free, for a month.** 52degree already has a Shopify store. Count: chats, pieces put in the bag, pieces kept, and wrong answers.
+   **52degree cannot test the size help.** Its public store sells 48 caps, none with sizes (read on 26 December). That part, and whether size returns fall, needs a second shop that sells sizes.
 6. **Then the public Shopify app**, its review, and billing.
 
 ## Decided by Maadhavan, 26 December 2026
