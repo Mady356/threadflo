@@ -29,3 +29,4 @@
 .purchase-home-open small { color:var(--tf-warning); }
 .ph-empty { margin:0; }
 .tf-app .purchase-home-open + .purchase-draft-heading { border-top:0; padding-top:4px; }
+.tf-app .purchase-home-to-check + .purchase-draft-heading { border-top:0; padding-top:4px; }

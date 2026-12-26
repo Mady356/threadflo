@@ -10,6 +10,8 @@ import {createSupabaseAdminClient} from '@/lib/supabase/admin';
 import {EVIDENCE_BUCKET} from './vision-storage';
 import {sniffedMime} from './invoice-upload';
 import {validateCapture,validateProfile,registry,type CaptureAsset,type ClothingProfile} from '@/lib/smart-capture/validation';
+import {sentToCheck} from '@/lib/threadflo/purchase-to-check';
+import {draftPeople} from './purchase-to-check';
 export const captureDB=()=>createSupabaseAdminClient();
 export function captureCheck<T>(r:{data:T;error:unknown}):NonNullable<T>{if(r.error)throw new AuthError('Capture storage unavailable. Check migration 030 and retry; the original is not replaced.',503);return r.data as NonNullable<T>;}
 export async function captureActor(request:Request){if(request.method!=='GET'&&request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)throw new AuthError('Request not allowed',403);return requireOperationalActor();}
@@ -39,12 +41,14 @@ export async function captureAsset(a:OperationalActor,id:string,readRecordedInvo
   if(linked.data){const profile=captureCheck(await captureDB().from('clothing_profiles').select('document').eq('id',linked.data.profile_id).eq('business_id',a.businessId).maybeSingle());if(profile?.document.assets.some((v:{asset_id:string})=>v.asset_id===row.id)){await captureTarget(a,{entity:linked.data.entity_id,mode:'product',targetType:'product',targetId:linked.data.product_id,lineId:row.line_id});return {...row,target_type:'product',target_id:linked.data.product_id};}}
  }
  await captureTarget(a,{entity:row.entity_id,mode:row.mode,targetType:row.target_type,targetId:row.target_id,lineId:row.line_id});
- if(row.target_type==='draft'&&row.user_id!==a.userId){
+ // A purchase sent to be checked is worked on by its author and the person checking it, so both see its photos.
+ if(row.target_type==='draft'&&row.user_id!==a.userId&&!(await draftPeople(captureDB(),a,row.target_id)).length){
   if(!readRecordedInvoice||row.mode!=='invoice'||row.status!=='stored'||!UUID.test(row.target_id))throw new AuthError('Asset not found.',404);
-  const receipt=captureCheck(await captureDB().from('purchase_invoice_receipts').select('document')
+  const receipt=captureCheck(await captureDB().from('purchase_invoice_receipts').select('document,received_by')
    .eq('business_id',a.businessId).eq('business_group_id',a.businessGroupId).eq('draft_id',row.target_id)
-   .eq('received_by',row.user_id).in('stage',['received','posted']).maybeSingle());
-  const doc=receipt?.document;
+   .in('stage',['received','posted']).maybeSingle());
+  // Saved by the person who photographed the bill, or by whoever checked what that person prepared.
+  const doc=receipt&&(receipt.received_by===row.user_id||sentToCheck(receipt.document))?receipt.document:null;
   let pages:{url?:string}[]=[];
   try{const parsed=JSON.parse(String(doc?.h?.capture_pages||'[]'));if(Array.isArray(parsed))pages=parsed;}catch{/* The canonical source URL may still identify an older single-page receipt. */}
   const path='/api/capture/assets/'+id;
