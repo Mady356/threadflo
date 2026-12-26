@@ -10,7 +10,7 @@ Status: **built, off by default.** Tested on a made-up shop only. Reading only: 
 | Online orders, one order, could not update | Sales → Sales Orders → See all | `3074:1214`, `3074:1339`, `3074:1456` |
 | Stock differences | More → Connections → Shopify → Stock differences | `3074:1577` |
 | Shopify connected, with what is waiting | More → Connections → Shopify | `3074:1686` |
-| Check a day: one day's orders beside Shopify's own | More → Connections → Shopify → Check a day's orders | `3229:6161`, proposed on 26 December, not approved yet |
+| Check a day: one day's orders beside Shopify's own | More → Connections → Shopify → Check a day's orders | `3229:6161`, approved on 26 December |
 
 Staff with Sales access see the orders. Only an owner or admin can connect, read again, match items, compare stock or check a day.
 
