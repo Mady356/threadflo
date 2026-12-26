@@ -84,7 +84,7 @@ export function Work({ snapshot, reviews, queue, job, macs }: { reviews: Reviews
   </div>;
 }
 
-/** One line per job, as on Today: its title, what it is doing, where and for how long, and the step in a tag. */
+/** One line per job: its title, what it is doing, where and for how long, and the step in a tag. */
 function Rows({ id, title, note, rows, empty }: { id: string; title: string; note: string; rows: RunningCard[]; empty?: string }) {
   return <section className={styles.section} aria-labelledby={id}>
     <h2 id={id}>{title}{note && <small>{note}</small>}</h2>

@@ -6,8 +6,7 @@ import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { manifestoFor } from "@/lib/living-map/manifesto";
 import { sinceLastVisit, type Update } from "@/lib/living-map/today";
-import { attentionItems, macLine, macRows, recentDecisions, reviewCards, runningCards, runningCount, todayParts, type AttentionItem, type MacRow, type RunningCard,
-  type TodayContext } from "@/lib/living-map/hq-today";
+import { attentionItems, recentDecisions, todayParts, type AttentionItem, type TodayContext } from "@/lib/living-map/hq-today";
 import { isChatNote, readNotesView, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { dueChoices, dueText, editedBy, isOverdue, listCount, personName, positionBetween, readTodosView, sourceText, todoChangesSince,
   todoLists, todoProblem, todoSecretMessage, type TodoList, type TodosView, type TodoView } from "@/lib/living-map/hq-todos-view";
@@ -17,15 +16,15 @@ import type { MapSnapshot } from "./map-model";
 import { ChangeIcon, RepositoryChanges, type Reviews } from "./github-changes";
 import { command, jobUrl, titleOf, type Queue } from "./hq-work";
 import { Note } from "./hq-slack-notes";
-import { workUrl } from "./journey-model";
 import styles from "./today.module.css";
 import work from "./hq-work.module.css";
 
 /**
- * Today v3 (Figma page 13, frame 110; docs/architecture/hq-today.md): a calm page of to-dos and active work. On top,
+ * Today v4 (Figma page 13, frame 119; docs/architecture/hq-today.md): the founders' to-do lists, side by side. On top,
  * only what waits on a founder before work can go on. Decisions and what changed since the last visit open from the
- * foot of the page. Everything comes from the one founder API read the workspace makes for the whole page. Nothing here
- * starts or changes a job by itself: every row opens the place where a founder decides.
+ * foot of the page. The active work is on Work, and WhatsApp chats to answer are on Sales. Everything comes from the one
+ * founder API read the workspace makes for the whole page. Nothing here starts or changes a job by itself: every row
+ * opens the place where a founder decides.
  */
 
 const clock = (value: string) => new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -70,21 +69,16 @@ export function Today({ snapshot, reviews, queue }: { reviews: Reviews; snapshot
         <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></div>
     </header>
     {!founder ? <>
-      <p role="status" className={styles.quietText}>Sign in as a founder to see the to-do lists and the active work.</p>
+      <p role="status" className={styles.quietText}>Sign in as a founder to see the to-do lists.</p>
       {today ? <Since rows={updates} reviews={reviews} since={today.since} extra={[]} /> : <RepositoryChanges reviews={reviews} visible={visible} />}
     </> : <>
       <Waiting items={parts.waiting} queue={queue} snapshot={snapshot} notes={notes?.notes ?? []} founders={notes?.founders ?? []} />
-      <div className={styles.columns}>
-        <Todos view={todos} queue={queue} jobs={data?.jobs ?? []} snapshot={snapshot} since={today?.since ?? null} />
-        <Active cards={data ? runningCards(data, ctx) : []} review={data ? reviewCards(data, ctx) : []} stopped={parts.stopped} tokens={parts.tokens}
-          macs={data ? macRows(data.devices, data.jobs, now) : []} cloud={Boolean(data?.cloud)} queue={queue} />
-      </div>
+      <Todos view={todos} queue={queue} jobs={data?.jobs ?? []} snapshot={snapshot} since={today?.since ?? null} />
       <nav className={styles.foot} aria-label="More on Today">
         <button type="button" aria-expanded={panel === "decisions"} onClick={() => toggle("decisions")}><Glyph name="flag" />Recent decisions
           <small>{decisions.length ? decisions.length + " in 14 days" : "none in 14 days"}</small><Glyph name="chevron-down" /></button>
         <button type="button" aria-expanded={panel === "since"} onClick={() => toggle("since")}><Glyph name="history" />{today ? "Since you were last here" : "Changes on GitHub"}
           {today && <small>{!(updates.length + extra.length) ? "nothing new" : updates.length + extra.length === 1 ? "1 update" : updates.length + extra.length + " updates"}{today.since ? " since " + visitTime(today.since) : ""}</small>}<Glyph name="chevron-down" /></button>
-        {data?.whatsapp && <Link href="/internal/communication-pilot" prefetch={false}><Glyph name="message-circle" />WhatsApp chats<Glyph name="chevron-right" /></Link>}
       </nav>
       {panel === "decisions" && <Decisions notes={decisions} ctx={ctx} ready={notes?.state === "ready"} />}
       {panel === "since" && (today ? <Since rows={updates} reviews={reviews} since={today.since} extra={extra} /> : <RepositoryChanges reviews={reviews} visible={visible} />)}
@@ -95,7 +89,7 @@ export function Today({ snapshot, reviews, queue }: { reviews: Reviews; snapshot
 // ------------------------------------------------------------------ Waiting on you
 
 const shown = 3;
-/** Plans to approve, open questions, stalled jobs and chats to answer. Nothing else, and nothing at all when none waits. */
+/** Plans to approve, open questions and stalled jobs. Nothing else, and nothing at all when none waits. */
 function Waiting({ items, queue, snapshot, notes, founders }: { items: AttentionItem[]; queue: Queue; snapshot: MapSnapshot; notes: NoteView[]; founders: string[] }) {
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -130,43 +124,11 @@ function Quiet({ icon, title, children, tone, action }: { icon: string; title: s
   </div>;
 }
 
-// ------------------------------------------------------------------ Active work
-
-/** One line per job: running, waiting for a Mac, or finished with a draft pull request to review. Stopped jobs fold into one line. */
-function Active({ cards, review, stopped, tokens, macs, cloud, queue }: { cards: RunningCard[]; review: RunningCard[]; stopped: AttentionItem[]; tokens: AttentionItem[];
-  macs: MacRow[]; cloud: boolean; queue: Queue }) {
-  const [open, setOpen] = useState(false);
-  const rows = [...cards, ...review];
-  return <section className={styles.section} aria-labelledby="today-active">
-    <h2 id="today-active">Active work{cards.length > 0 && <small>{runningCount(cards)} running</small>}</h2>
-    {queue.status !== "ready" ? <p className={styles.sub}>{queue.status === "loading" ? "Checking the Macs…" : "Nothing to show: the Mac queue isn’t readable here."}</p> : <>
-      {!rows.length ? <p className={styles.sub}>Nothing is running.</p>
-        : <ul className={styles.list}>{rows.map(card => <li key={card.goal}>
-          <Link className={styles.job} href={jobUrl(card.goal)} prefetch={false} aria-label={card.title + " · " + card.tag}>
-            <i data-tone={card.tone} />
-            <span className={styles.text}><strong>{card.title}</strong><small>{[card.line, card.line.includes(card.mac) ? "" : card.mac, card.elapsed].filter(Boolean).join(" · ")}</small></span>
-            <em className={styles.chip} data-tone={card.tone}>{card.tag}</em>
-            <Glyph name="chevron-right" />
-          </Link></li>)}</ul>}
-      {tokens.map(item => <p key={item.key} className={styles.stopped} data-plain><Glyph name="wallet" /><span>{item.title}</span>
-        {item.href && <Link href={item.href} prefetch={false}>Open job</Link>}</p>)}
-      {stopped.length > 0 && <>
-        <button type="button" className={styles.stopped} aria-expanded={open} onClick={() => setOpen(value => !value)}>
-          <Glyph name="triangle-alert" /><span>{stopped.length === 1 ? "1 job stopped" : stopped.length + " jobs stopped"} in the last three days</span><b>{open ? "Hide" : "Show"}</b></button>
-        {open && <ul className={styles.list}>{stopped.map(item => <li key={item.key}>
-          <Link className={styles.job} data-quiet href={item.href ?? workUrl} prefetch={false}>
-            <i data-tone="warn" /><span className={styles.text}><strong>{item.title}</strong><small>{item.detail}</small></span><Glyph name="chevron-right" />
-          </Link></li>)}</ul>}
-      </>}
-      {(macs.length > 0 || cloud) && <p className={styles.sub}>{[macLine(macs), cloud ? "Cloud is on" : ""].filter(Boolean).join(" · ")}</p>}
-      <Link className={styles.all} href={workUrl} prefetch={false}>All work<Glyph name="arrow-right" /></Link>
-    </>}
-  </section>;
-}
-
 // ------------------------------------------------------------------ To-dos
 
+/** One open list for each founder, side by side. The signed-in founder's comes first when HQ knows which founder they are. */
 function Todos({ view, queue, jobs, snapshot, since }: { view: TodosView | null; queue: Queue; jobs: WorkerJobView[]; snapshot: MapSnapshot; since: string | null }) {
+  // Shared by every list, so a to-do can be dragged from one founder's list to the other's.
   const [drag, setDrag] = useState<TodoView | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const lists = useMemo(() => view?.state === "ready" ? todoLists(view) : [], [view]);
@@ -176,27 +138,22 @@ function Todos({ view, queue, jobs, snapshot, since }: { view: TodosView | null;
     queue.reload();
     return result.ok;
   }
-  const [mine, ...others] = lists;
-  const yours = Boolean(mine && view?.viewer.label === mine.owner);
-  return <section className={styles.section} aria-labelledby="today-todos">
-    <h2 id="today-todos">{!mine ? "To-dos" : yours ? "Your to-dos" : personName(mine.owner) + "’s to-dos"}{mine && <small>{listCount(mine)}</small>}</h2>
+  if (!view || view.state !== "ready") return <section className={styles.section} aria-labelledby="today-todos">
+    <h2 id="today-todos">To-dos</h2>
     {!view ? <p className={styles.sub}>{queue.status === "loading" ? "Loading the lists…" : "The to-do lists need the Mac queue's founder API, which isn’t readable here."}</p>
-      : view.state !== "ready" ? <Quiet icon="list-checks" title="Not set up yet">
+      : <Quiet icon="list-checks" title="Not set up yet">
         {view.state === "unstored" ? "To-dos need one more table in HQ’s database (migration 008). Until then, to-dos sent from Slack stay on each item’s Notes from Slack."
-          : "HQ can’t reach its database right now. The lists come back when it can."}</Quiet>
-      : <>
-        {problem && <p className={work.notice} data-tone="warn" role="status">{problem}</p>}
-        {mine && <TodoListCard list={mine} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} />}
-        {others.map(list => <details key={list.owner} className={styles.other}>
-          <summary><span className={styles.avatar}>{personName(list.owner)[0]}</span>
-            <span><strong>{personName(list.owner)}’s to-dos</strong><small>{listCount(list)}{dueToday(list, view.today)}</small></span><Glyph name="chevron-down" /></summary>
-          <TodoListCard list={list} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} />
-        </details>)}
-      </>}
+          : "HQ can’t reach its database right now. The lists come back when it can."}</Quiet>}
   </section>;
+  return <>
+    {problem && <p className={work.notice} data-tone="warn" role="status">{problem}</p>}
+    <div id="today-todos" className={styles.columns}>{lists.map(list => <section key={list.owner} className={styles.section} aria-labelledby={"today-todos-" + list.owner}>
+      <h2 id={"today-todos-" + list.owner}>{view.viewer.label === list.owner ? "Your to-dos" : personName(list.owner) + "’s to-dos"}<small>{listCount(list)}</small></h2>
+      <TodoListCard list={list} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} />
+    </section>)}</div>
+  </>;
 }
 const isToday = (todo: TodoView, today: string) => Boolean(todo.due && todo.due <= today);
-const dueToday = (list: TodoList, today: string) => { const count = list.open.filter(todo => todo.due === today).length; return count ? " · " + count + " due today" : ""; };
 /** How many to-dos without a date for today show before "n more". */
 const nextShown = 5;
 

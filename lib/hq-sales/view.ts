@@ -168,6 +168,11 @@ export function sheet(people: Person[], whatsapp: Map<string, Contact>, heads: M
 
 /** Who wrote last and is still unanswered: on one channel, or on whichever was newest. */
 export const waitingOn = (rows: Row[], channel?: Channel) => rows.filter(row => channel ? Boolean(row[channel] && !row[channel]!.ours) : row.waiting);
+/**
+ * The number on a channel's tab. WhatsApp also has the tracked chats that wait (`tracked`), most of them with people who
+ * are not in the sheet. One chat can be in both and nothing says which, so the tab shows the larger number, never the sum.
+ */
+export const tabCount = (rows: Row[], channel: Channel, tracked = 0) => Math.max(waitingOn(rows, channel).length, channel === "whatsapp" ? tracked : 0);
 
 export function headline(rows: Row[]) {
   if (!rows.length) return "Nobody in the sheet yet";

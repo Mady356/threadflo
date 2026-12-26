@@ -35,7 +35,7 @@ export type AttentionItem = {
   note?: string;
 };
 
-/** Order on Today: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
+/** Order: stopped and stuck jobs, then plans and Mac confirmations, then Slack questions, then WhatsApp chats, then Logistics, then unfiled notes and stale ratings. */
 export const attentionOrder: AttentionKind[] = ["stopped", "tokens", "stalled", "plan", "mac", "question", "whatsapp", "renewal", "owner_only", "vault", "setting", "unfiled", "stale"];
 /** A job that failed is shown for three days: the queue has no way to close a failed job. */
 export const stoppedWindowMs = 3 * 86_400_000;
@@ -86,7 +86,7 @@ export const isStalledLong = (job: Pick<WorkerJobView, "state" | "stalledAt" | "
 /** A subscription is out of tokens until its reset time, or for a day when the Mac did not say. */
 const stillExhausted = (event: ExhaustedView, now: number) => event.until ? Date.parse(event.until) > now : now - Date.parse(event.at) < 86_400_000;
 
-/** Everything waiting on a founder, most urgent first. The Today badge and the tab title count all of it. */
+/** Everything waiting on a founder, most urgent first. `todayParts` says which page shows and counts each row. */
 export function attentionItems(data: TodayData, ctx: TodayContext = defaultContext()): AttentionItem[] {
   const { now } = ctx;
   const items: (AttentionItem & { rank: number })[] = [];
@@ -216,21 +216,25 @@ export function attentionItems(data: TodayData, ctx: TodayContext = defaultConte
 }
 
 /**
- * Where each row lives since Today v3 (Figma frame 110). Today shows only what waits on a founder before work can go on;
- * stopped jobs and spent subscriptions sit with Active work; Logistics rows are counted on the Logistics tab. Unfiled
- * notes and out-of-date ratings are not on Today: a to-do note is already on a to-do list, a job draft is on Work,
- * and a rating is on its item.
+ * Where each row lives since Today v4 (Figma frame 119). Today shows only what waits on a founder before work can go on.
+ * Stopped jobs and spent subscriptions are on Work, with the rest of the active work. WhatsApp chats to answer are on
+ * Sales, under its WhatsApp tab (frame 120). Logistics rows are counted on the Logistics tab. Unfiled notes and
+ * out-of-date ratings are not on Today: a to-do note is already on a to-do list, a job draft is on Work, and a rating
+ * is on its item.
  */
-export const waitingKinds: AttentionKind[] = ["stalled", "plan", "question", "whatsapp"];
+export const waitingKinds: AttentionKind[] = ["stalled", "plan", "question"];
+export const salesKinds: AttentionKind[] = ["whatsapp"];
 export const logisticsKinds: AttentionKind[] = ["renewal", "owner_only", "vault", "setting"];
 export function todayParts(items: AttentionItem[]) {
   const of = (...kinds: AttentionKind[]) => items.filter(item => kinds.includes(item.kind));
-  return { waiting: of(...waitingKinds), stopped: of("stopped"), tokens: of("tokens"), logistics: of(...logisticsKinds) };
+  return { waiting: of(...waitingKinds), stopped: of("stopped"), tokens: of("tokens"), sales: of(...salesKinds), logistics: of(...logisticsKinds) };
 }
 const partsOf = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now: number) =>
   todayParts(data ? attentionItems(data, { ...defaultContext(now), revisionOf }) : []);
 /** The number beside Today and in the tab title: what waits on a founder. */
 export const attentionCount = (data: TodayData | null | undefined, revisionOf: TodayContext["revisionOf"], now = Date.now()) => partsOf(data, revisionOf, now).waiting.length;
+/** The number beside Sales: WhatsApp chats that wait for a reply or a follow-up. */
+export const salesCount = (data: TodayData | null | undefined, now = Date.now()) => partsOf(data, () => undefined, now).sales.length;
 /** The number beside Logistics: renewals, accounts and settings to look at. */
 export const logisticsCount = (data: TodayData | null | undefined, now = Date.now()) => partsOf(data, () => undefined, now).logistics.length;
 

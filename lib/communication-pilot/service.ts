@@ -270,13 +270,13 @@ export async function untrackGroup(store: PilotStore, account: PilotAccount, id:
   return store.forgetChat(account.id, id);
 }
 
-// ── HQ Today ───────────────────────────────────────────────────────────────
+// ── HQ Sales ───────────────────────────────────────────────────────────────
 
 
 /**
- * Rows for HQ Today: chats on accounts this founder may see where a reply or a follow-up is due.
+ * Rows for HQ Sales (on Today before 26 December 2026): chats on accounts this founder may see where a reply or a follow-up is due.
  * Built from who wrote when, so no message text leaves the database. Unnamed contacts show a masked number.
- * Null when no account lists this founder, so Today does not link to a page they cannot open.
+ * Null when no account lists this founder, so Sales does not link to a page they cannot open.
  */
 export async function whatsappAttention(store: PilotStore, founderId: string, now: Date, opts: OutreachOptions = {}): Promise<WhatsAppAttention[] | null> {
   const visible = visibleAccounts(await store.accounts(), founderId);

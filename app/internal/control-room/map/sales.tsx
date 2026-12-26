@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { splitQuoted } from "@/lib/hq-mail/view";
-import { closenessLabel, closenessLevels, draftLimit, headline, kitKindLabel, kitKinds, mailSendWhy, outboxLabel, salesMessages, salesTabOf, waitingOn, whatsappSendLink,
+import { closenessLabel, closenessLevels, draftLimit, headline, kitKindLabel, kitKinds, mailSendWhy, outboxLabel, salesMessages, salesTabOf, tabCount, whatsappSendLink,
   type Channel, type ChatView, type KitItem, type Row, type SalesTab, type SalesView } from "@/lib/hq-sales/view";
+import { attentionItems, todayParts, type AttentionItem } from "@/lib/living-map/hq-today";
 import { personName } from "@/lib/living-map/hq-todos-view";
 import { relativeTime } from "@/lib/living-map/hq-work";
-import { Tag } from "./hq-work";
+import { Tag, type Queue } from "./hq-work";
 import { Glyph } from "./journey-icon";
 import { mapRoute } from "@/lib/living-map/component-workspace";
 import type { MapSnapshot } from "./map-model";
@@ -36,11 +37,12 @@ const Close = ({ level }: { level: number | null }) => <div className={styles.cl
 type Editing = { kind: "person"; row: Row | null } | { kind: "kit"; item: KitItem | null; as?: KitItem["kind"] };
 
 /**
- * Sales (Figma page 13, frames 116–118; docs/architecture/hq-sales.md). Overview: what the founders send, and the
+ * Sales (Figma page 13, frames 116–118 and 120; docs/architecture/hq-sales.md). Overview: what the founders send, and the
  * sheet of who they have reached out to. WhatsApp and Gmail: each person's conversation, a reply HQ can suggest when
- * asked, and the founder's own draft. HQ itself sends nothing: Send hands the draft to WhatsApp or Gmail.
+ * asked, and the founder's own draft. HQ itself sends nothing: Send hands the draft to WhatsApp or Gmail. WhatsApp also
+ * lists the tracked chats that wait for a reply, which were on Today before 26 December 2026.
  */
-export function Sales({ snapshot }: { snapshot: MapSnapshot }) {
+export function Sales({ snapshot, queue }: { snapshot: MapSnapshot; queue: Queue }) {
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
   const [state, setState] = useState<{ status: "loading" | "ready" | "failed" | "unset"; view: SalesView | null }>({ status: "loading", view: null });
   const [again, setAgain] = useState(0);
@@ -78,13 +80,15 @@ export function Sales({ snapshot }: { snapshot: MapSnapshot }) {
   if (view.state === "unstored") return plain("Not set up yet.", "Sales needs its tables first. A founder runs supabase/hq/020_sales.sql in the HQ database, then reloads this page.", true);
 
   const saved = () => { setEditing(null); reload(); };
+  // The same rows the top bar counts, from the same read. Null when WhatsApp is off, or no number lists this founder.
+  const tracked = queue.data?.whatsapp ? todayParts(attentionItems(queue.data)).sales : null;
   return shell(<>
     <header className={work.head}>
       <div><h1>Sales</h1><p>{headline(view.people)}</p></div>
       <button type="button" className={work.btn} data-primary onClick={() => { if (tab !== "overview") setTab("overview"); setEditing({ kind: "person", row: null }); }}><Glyph name="plus" />Add a person</button>
     </header>
     <div className={page.tabs} role="tablist" aria-label="Sales">{tabs.map(([id, label, icon]) => {
-      const waiting = id === "overview" ? 0 : waitingOn(view.people, id).length;
+      const waiting = id === "overview" ? 0 : tabCount(view.people, id, tracked?.length);
       return <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{icon && <Glyph name={icon} />}{label}
         {waiting > 0 && <span className={styles.count} aria-label={waiting + " waiting for your reply"}>{waiting}</span>}</button>;
     })}</div>
@@ -92,6 +96,7 @@ export function Sales({ snapshot }: { snapshot: MapSnapshot }) {
       <Kit view={view} editing={editing?.kind === "kit" ? editing : null} edit={setEditing} saved={saved} />
       <Sheet view={view} editing={editing?.kind === "person" ? editing : null} edit={setEditing} saved={saved} open={(row, channel) => { setChosen(row.id); setTab(channel); }} />
     </>}
+    {tab === "whatsapp" && tracked && <WaitingChats items={tracked} />}
     {tab !== "overview" && <Chats key={tab} channel={tab} view={view} chosen={chosen} choose={setChosen} reload={reload} />}
   </>);
 }
@@ -224,6 +229,22 @@ function PersonForm({ view, row, close, saved }: { view: SalesView; row: Row | n
 }
 
 // ------------------------------------------------------------------ WhatsApp and Gmail
+
+const shown = 5;
+/** The tracked chats that wait for a reply or a follow-up, on any number that lists this founder. Each opens the page with every tracked chat. */
+function WaitingChats({ items }: { items: AttentionItem[] }) {
+  const [more, setMore] = useState(false);
+  return <section className={styles.waiting} aria-labelledby="sales-waiting">
+    <header><h2 id="sales-waiting">{items.length ? "Waiting for a reply" : "No tracked chat waits for a reply"}</h2>
+      <Link href="/internal/communication-pilot" prefetch={false}>All WhatsApp chats<Glyph name="arrow-right" /></Link></header>
+    {items.length > 0 && <ul>{(more ? items : items.slice(0, shown)).map((item, index) => <li key={item.key} data-tone={item.tone}>
+      <Glyph name={item.icon} />
+      <div><strong>{item.title}</strong><small>{item.eyebrow.replace(/^WhatsApp · /, "")} · {item.detail}</small></div>
+      {item.href && <Link className={work.btn} data-primary={index === 0 || undefined} href={item.href} prefetch={false}>{item.action}</Link>}
+    </li>)}</ul>}
+    {items.length > shown && <button type="button" className={styles.link} aria-expanded={more} onClick={() => setMore(value => !value)}>{more ? "Show fewer" : items.length - shown + " more"}</button>}
+  </section>;
+}
 
 function Chats({ channel, view, chosen, choose, reload }: { channel: Channel; view: SalesView; chosen: string | null; choose: (id: string) => void; reload: () => void }) {
   const name = channelName[channel];
