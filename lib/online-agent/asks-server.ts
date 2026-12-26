@@ -27,7 +27,7 @@ const within = <T,>(ms: number, work: () => Promise<T>) => new Promise<T>((yes, 
 const gid = (kind: "Product" | "ProductVariant", n: string) => `gid://shopify/${kind}/${n}`, numberOf = (id: string) => /(\d+)$/.exec(id)?.[1] ?? "";
 const SIZES = "query ThreadfloSoldOut($ids: [ID!]!) { nodes(ids: $ids) { ... on ProductVariant { id title availableForSale inventoryQuantity selectedOptions { name } product { id title handle hasOnlyDefaultVariant } } } }";
 type Node = { id?: string; title: string; availableForSale: boolean; inventoryQuantity: number | null; selectedOptions: { name: string }[]; product: { id: string; title: string; handle: string; hasOnlyDefaultVariant: boolean } } | null;
-const AT_ONCE = 50, FRESH = 5 * 60_000, GONE = 86_400_000;
+const AT_ONCE = 50, FRESH = 5 * 60_000, DAY = 86_400_000;
 /** The names, and whether each is on sale again, as the shop's own Shopify has them now. A size this store does not have is left out. */
 async function readSizes(reader: Reader, variants: string[]): Promise<Size[]> {
   const found: Size[] = [];
@@ -76,6 +76,8 @@ export async function askFor(here: Here & { phone: unknown }, at: With = {}) {
 }
 /** Works for as long as the number is kept, whether or not the shop still has this on. */
 export async function takeBack(key: string, db: DB = database()) { const { error } = await db.rpc("sold_out_take_back", { p_key_hash: askHash(key) }); if (error) refuse("down"); }
+/** Whether the number left with this key is still here. Her page asks, so it never says the shop has a number that is gone. */
+export async function stillKept(key: string, db: DB = database()): Promise<boolean> { const { data, error } = await db.rpc("sold_out_kept", { p_key_hash: askHash(key) }); if (error) refuse("down"); return data === true; }
 
 const got = <T,>(r: { data: T | null; error: { code?: string } | null }): T => { if (r.error) throw notThere(r.error) ? new Refused("This is not available yet.", 404, "off") : new Refused("That could not be opened. Try again.", 503, "down"); return r.data as T; };
 const SHOP_ROW = "shop,domains,live,used_at", shopRowOf = async (db: DB, business: string) => got<ShopRow | null>(await db.from("sold_out_shops").select(SHOP_ROW).eq("business_id", business).maybeSingle());
@@ -88,7 +90,8 @@ async function load(business: string, now: number, db: DB, read: Read | null, on
   ]);
   // Connected to another store since: what was asked at the old one is not this store's, and it can be switched on afresh.
   const connection = got<Shop["connection"]>(link), shopRow = connection && kept?.shop === connection.account_id ? kept : null, rows = shopRow ? got<Row[]>(board).filter((r) => !only || only.includes(r.variant)) : [];
-  const due = read ? rows.filter((r) => now - Date.parse(r.readAt) > (r.missing ? GONE : FRESH)) : []; let stale = false;
+  // Nobody waits for a size that was given up or that Shopify no longer has, so once a day is enough for those.
+  const due = read ? rows.filter((r) => now - Date.parse(r.readAt) > (r.missing || r.stopped ? DAY : FRESH)) : []; let stale = false;
   if (read && due.length) try {
     const found = await within(8_000, async () => readSizes(await read(business), due.map((r) => r.variant))), by = new Map(found.map((s) => [s.variant, s]));
     for (const r of due) { const s = by.get(r.variant); if (s) Object.assign(r, s, { missing: false }); else Object.assign(r, { missing: true, onSale: false, pieces: null }); }
@@ -97,6 +100,8 @@ async function load(business: string, now: number, db: DB, read: Read | null, on
   return { rows, shopRow, connection, stale };
 }
 export async function soldOutState(business: string, now = Date.now(), db: DB = database(), read: Read = storeReader): Promise<SoldOut> {
+  // What is too old is deleted here too, so the promise made to a shopper does not hang on the daily run alone.
+  await db.rpc("sold_out_clean", { p_business: business, p_day: dayOf(now) });
   const [shop, today] = await Promise.all([load(business, now, db, read), db.from("sold_out_days").select("asks").match({ business_id: business, day: dayOf(now), who: "" }).maybeSingle()]);
   return soldOutView({ ...shop, clientId: shopifyConfig().clientId, full: (today.data?.asks ?? 0) >= ASK.dayAsks });
 }
@@ -128,7 +133,7 @@ async function matches(db: DB, business: string, shop: string, by: { variants: s
   return decided.filter((d: { external_variant_id: string; decided_fingerprint: string }) => now.get(d.external_variant_id) === d.decided_fingerprint).map((d: { external_variant_id: string; product_id: string }) => ({ variant: numberOf(d.external_variant_id), item: d.product_id }));
 }
 const groupOf = async (db: DB, business: string): Promise<string> => (await db.from("business_groups").select("id").or(`auth_business_id.eq.${business},id.eq.${business}`).maybeSingle()).data?.id ?? business;
-const DAY = 86_400_000, whole = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const whole = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 /** What Threadflo knows about the matched item. Null when nothing is matched: then the page shows only what was asked for. */
 export async function factsFor(business: string, variant: unknown, db: DB = database()): Promise<Facts | null> {
   const v = variantOf(variant), row = await shopRowOf(db, business); if (!row) return null;

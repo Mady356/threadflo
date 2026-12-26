@@ -3,7 +3,8 @@
  * under the shop's button lets her ask for it. Nothing else on the page changes.
  * How often a sold out size is picked, or its page opened, is counted: one number for each size. Nothing that says who it was is sent, and no
  * cookie is set.
- * A phone number is sent only when she types it and presses the button. This browser then keeps a key, so she can take it back.
+ * A phone number is sent only when she types it and presses the button. This browser then keeps a key, so she can take it back, and so the
+ * page can ask whether the number is still kept.
  * Everything from the network is written as plain text, never as HTML.
  */
 (() => {
@@ -86,6 +87,12 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
       document.body.append(top); dialog.showModal(); if (matchMedia("(pointer:fine)").matches && !which) { input.focus(); input.setSelectionRange(24, 24); } else title.focus();
     }
 
+    /** Her number may be gone by now: the shop gave the piece up or disconnected, or she took it back in another browser. Then the page stops saying the shop has it. */
+    const still = async (id) => {
+      const { key } = mine(id) || {}; if (!key) return; const { kept: has } = await post({ key, still: true }).catch(() => ({})); if (has !== false || (mine(id) || {}).key !== key) return;
+      keep(id, null); if (now && now.id === id) draw(`${stopped.has(id) || o.whole ? `${t.no.stopped} ` : ""}${t.gone}`);
+    };
+
     const address = () => new URLSearchParams(location.search).get("variant") || "";
     /** Floating over the page: a bar that slides in, a drawer, a window. The box never goes there. */
     const floats = (e) => { for (; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.position === "fixed" || (s.position === "sticky" && s.top === "auto" && s.bottom !== "auto") || e.matches("dialog,[role=dialog]")) return true; } return false; };
@@ -139,7 +146,7 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
     }
     let waiting = 0; const soon = () => { waiting = waiting || setTimeout(() => { waiting = 0; check(); }, 120); };
     // Themes change the page in their own ways when a size is picked. Whatever they do, the button's words or the form change with it.
-    new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["value", "disabled"] }); document.addEventListener("change", soon); check();
+    new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["value", "disabled"] }); document.addEventListener("change", soon); check(); if (!o.design) for (const id of ours) still(id);
   }
 
   // Shopify's block writes which sizes are sold out, and which are not, next to this script.
@@ -147,8 +154,8 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
     const shop = read("threadflo-agent"), piece = read("threadflo-sold-out"); if (!shop || !piece || !piece.on || window.threadfloSoldOut || !window.HTMLDialogElement) return; window.threadfloSoldOut = true;
     const all = kept(), asked = [...piece.gone.map((v) => v.id), ...piece.on].some((id) => all[id]), design = Boolean(window.Shopify && window.Shopify.designMode); if (!piece.gone.length && !asked) return;
     // Always shown in the theme editor, so the owner sees where it will sit.
-    const card = design ? null : await fetch(`${API}shop-chat?shop=${encodeURIComponent(shop.shop)}`, { credentials: "omit" }).then((r) => r.json()).catch(() => null), on = design ? { stopped: [], whole: [] } : card && card.soldOut, open = Boolean(on) && !on.whole.includes(String(shop.product));
-    if (open || asked) start({ ...shop, ...piece, design, open, stopped: on ? on.stopped : [] });
+    const card = design ? null : await fetch(`${API}shop-chat?shop=${encodeURIComponent(shop.shop)}`, { credentials: "omit" }).then((r) => r.json()).catch(() => null), on = design ? { stopped: [], whole: [] } : card && card.soldOut, whole = Boolean(on) && on.whole.includes(String(shop.product)), open = Boolean(on) && !whole;
+    if (open || asked) start({ ...shop, ...piece, design, open, whole, stopped: on ? on.stopped : [] });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", begin); else begin();
 })();
