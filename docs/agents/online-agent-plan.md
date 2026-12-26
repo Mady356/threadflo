@@ -16,7 +16,7 @@
 | --- | --- |
 | Finds a piece from "shaadi ke liye lal lehenga, 10,000 tak" | One row under Shopify in Connections, no new menu |
 | Says what is in the shop now, what is made after ordering, and when each leaves | Turns it on and off. It also has to be switched on once in Shopify's theme editor |
-| Works out the size from bust, waist and hip on the shop's chart | Reads every chat for 30 days |
+| Works out the size from bust, waist and hip on the shop's chart | Reads the latest 60 chats, for 30 days |
 | Answers from the shop's own delivery, exchange and cash on delivery rules | Sees what was asked for and not found, for Purchase and Production |
 | Shows the piece with its sizes. The shopper presses Add to bag herself | Sees each piece sold from the chat, kept or returned, and the fee |
 | Passes her to the shop's WhatsApp when it is not sure | Sets the most the fee may reach in a month |
@@ -35,7 +35,7 @@ What 1,000 chats in a month would bring. Assumed: 3 kept pieces in every 100 cha
 | 3% | ₹2,250 | ₹70 to ₹200 | about ₹2,050 |
 | 5%, with the ₹100 limit raised | ₹3,750 | ₹70 to ₹200 | about ₹3,550 |
 
-- One chat of six questions costs about ₹0.07 in AI by our own estimate, more in real use. One ₹50 fee pays for hundreds of chats.
+- One chat of six questions costs about ₹0.08 in AI by our own estimate, more in real use. One ₹50 fee pays for hundreds of chats.
 - Others charge far more. Manifest AI asks $0.05 (about ₹4.65) for each AI reply from $500 a month, Verifast $99 to $299 a month. Their buyers are bigger shops. There is room above 2%.
 - 2% of a small shop is small money. The bigger gain may be that the agent works well only for shops that keep their stock in Threadflo.
 
@@ -44,7 +44,8 @@ What 1,000 chats in a month would bring. Assumed: 3 kept pieces in every 100 cha
 ## What is on this branch
 
 - The chat for Shopify pages: one 8 KB script, no cookies, no tracking, nothing sent until the shopper writes.
-- The agent: four things it can look up, and a check that reads every reply before it goes out.
+- The agent: four things it can look up, and two checks on every reply before it goes out.
+- An independent review found 18 problems, among them a fee on a returned piece and a button hidden on Shopify's own theme. All were fixed except one: a determined person can use up a shop's day of AI.
 - The owner's screens, the monthly statement, the limits and the off switches.
 - A made-up shop to try it all: `npm run online-agent:sample -- out.html`.
 
@@ -53,9 +54,9 @@ Never tried: a real Shopify store, the real AI, a real order. The tests use a ma
 ## Before a real shopper sees it
 
 1. **Both founders agree** to the decisions below.
-2. **Try it on a Shopify test store** with the real AI: about 200 real questions in three languages, read by a person. Costs a few rupees of AI credit.
+2. **Measure the real AI**: one command, about ₹5, no store needed (`npm run online-agent:score`). Then try it on a Shopify test store with about 200 real questions in three languages, read by a person.
 3. **Merge the Shopify orders and stock reader (draft #189)** and match the shop's products. Without it the agent works, but cannot say what is in the shop or when it leaves.
-4. **Run one database migration**, set `THREADFLO_ONLINE_AGENT` to one shop's id, release the merchant app, and publish the theme block from the Shopify app.
+4. **Run one database migration**, set `THREADFLO_ONLINE_AGENT` to one shop's id, add an OpenAI key of its own and a timer secret, release the merchant app, and publish the theme block from the Shopify app.
 5. **One pilot shop, free, for a month.** 52degree already has a Shopify store. Count: chats, pieces put in the bag, pieces kept, wrong answers, and whether size returns fell.
 6. **Then the public Shopify app**, its review, and billing.
 

@@ -216,6 +216,7 @@
   "app/api/onboarding/invitations/[token]/route.ts",
   "app/api/onboarding/invitations/route.ts",
   "app/api/onboarding/otp/send/route.ts",
+  "app/api/online-agent/daily/route.ts",
   "app/api/online-agent/route.ts",
   "app/api/operational/migrate-local/route.ts",
   "app/api/operational/mutate/route.ts",
