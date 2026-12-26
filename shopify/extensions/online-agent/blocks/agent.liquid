@@ -1,0 +1,29 @@
+{%- comment -%}
+  Threadflo's online agent. The shop switches it on in its own theme editor, under App embeds. It is off until then.
+  These are facts about the page, not about the shopper: no name, email or customer number is ever written here.
+{%- endcomment -%}
+<script type="application/json" id="threadflo-agent">
+  {
+    "shop": {{ shop.permanent_domain | json }},
+    "root": {{ routes.root_url | append: '/' | replace: '//', '/' | json }},
+    "product": {{ product.id | json }},
+    "language": {{ request.locale.iso_code | json }},
+    "country": {{ localization.country.iso_code | json }},
+    "currency": {{ cart.currency.iso_code | json }},
+    "colour": {{ block.settings.colour | json }},
+    "side": {{ block.settings.side | json }},
+    "lift": {{ block.settings.lift | json }}
+  }
+</script>
+{% schema %}
+{
+  "name": "Online agent",
+  "target": "body",
+  "javascript": "agent.js",
+  "settings": [
+    { "type": "color", "id": "colour", "label": "Button colour", "default": "#1D1D1F" },
+    { "type": "select", "id": "side", "label": "Side of the screen", "default": "right", "options": [{ "value": "right", "label": "Right" }, { "value": "left", "label": "Left" }] },
+    { "type": "range", "id": "lift", "label": "Lift the button", "info": "Raise it if it covers something at the bottom of the page.", "min": 0, "max": 160, "step": 8, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}
