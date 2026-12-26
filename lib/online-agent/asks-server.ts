@@ -5,7 +5,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { shopifyConfig, storeReader } from "@/lib/integrations/providers/shopify";
 import { emptyOrder, type ProductionOrder } from "@/lib/production/orders";
-import { ASK, isBySize, itemLine, named, shopperPhone, soldOutView, tapWords, VARIANT, waitingIn, worthSaying, type Facts, type Row, type ShopRow, type Size, type SoldOut } from "./asks";
+import { ASK, isBySize, itemLine, named, shopperPhone, soldOutView, VARIANT, waitingIn, wanted, worthSaying, type Facts, type Row, type ShopRow, type Size, type SoldOut } from "./asks";
 import { addresses, type Reader } from "./owner";
 import { agentShops } from "./release";
 import { cut, dayOf, NotRight, storable } from "./rules";
@@ -21,12 +21,12 @@ export const askHash = (key: string) => createHash("sha256").update(`sold-out:${
 /** A database that has not had this part's update yet has nothing to say. Everything else that goes wrong is a fault. */
 export const notThere = (error: { code?: string } | null) => ["PGRST202", "PGRST205", "42883", "42P01"].includes(error?.code ?? "");
 
-/** For the store's own pages: it is on here, and the sizes it is not making again. Null when it is off. */
-export async function soldOutCard(shop: string, db: DB = database()): Promise<{ stopped: string[] } | null> {
+/** For the store's own pages: it is on here, and the sizes and whole pieces it is not making again. Null when it is off. */
+export async function soldOutCard(shop: string, db: DB = database()): Promise<{ stopped: string[]; whole: string[] } | null> {
   const on = agentShops(); if (!on.length) return null;
   const { data, error } = await db.rpc("sold_out_card", { p_on: on, p_shop: shop });
   if (error && !notThere(error)) console.error("sold out, card:", error.code ?? "");
-  return data ? { stopped: data.stopped ?? [] } : null;
+  return data ?? null;
 }
 type Here = { shop: string; variant: string; host: string; ip: string };
 const step = async (db: DB, name: string, here: Here, now: number, more: object = {}) => {
@@ -35,8 +35,8 @@ const step = async (db: DB, name: string, here: Here, now: number, more: object 
   if (error) { console.error("sold out:", name, error.code ?? ""); refuse("down"); }
   if (data) refuse(data);
 };
-/** One sold out size was opened or tapped. Only a number goes up. */
-export const tapped = (here: Here, db: DB = database(), now = Date.now()) => step(db, "sold_out_tap", here, now);
+/** One sold out size was picked, or its page was opened with nothing picked. Only a number goes up. */
+export const tapped = (here: Here, open = false, db: DB = database(), now = Date.now()) => step(db, "sold_out_tap", here, now, { p_open: open });
 /** A shopper leaves her number. The key stays in her browser, and is the only way to take the number back. */
 export async function askFor(here: Here & { phone: unknown }, db: DB = database(), now = Date.now()) {
   const phone = shopperPhone(here.phone), key = randomBytes(24).toString("base64url");
@@ -102,8 +102,8 @@ export async function setSoldOut(business: string, live: boolean, db: DB = datab
   got({ data: null, error });
 }
 const variantOf = (value: unknown) => { const v = String(value ?? ""); if (!VARIANT.test(v)) throw new NotRight("That piece could not be found."); return v; };
-/** "Not making it again": its numbers are deleted, and the box is gone from the store's page within a minute or two. */
-export async function giveUp(business: string, variant: unknown, stopped: boolean, db: DB = database()) { got(await db.rpc("sold_out_give_up", { p_business: business, p_variant: variantOf(variant), p_stopped: stopped })); }
+/** "Not making it again", in this size or in any: its numbers are deleted, and the box is gone from the store's page within a minute or two. */
+export async function giveUp(business: string, variant: unknown, stopped: boolean, whole = false, db: DB = database()) { got(await db.rpc("sold_out_give_up", { p_business: business, p_variant: variantOf(variant), p_stopped: stopped, p_whole: whole })); }
 /** The owner opened WhatsApp for this person. Whether they pressed send there, nobody here can know. */
 export async function markMessaged(business: string, id: unknown, db: DB = database()) { if (!/^[0-9a-f-]{36}$/.test(String(id))) throw new NotRight("That could not be found."); got(await db.rpc("sold_out_messaged", { p_business: business, p_id: id })); }
 
@@ -147,8 +147,9 @@ export async function itemAsked(business: string, item: string, now = Date.now()
 export async function planFor(business: string, input: { variant?: unknown; entity?: unknown }, now = Date.now(), db: DB = database(), read: Read = storeReader): Promise<ProductionOrder> {
   const v = variantOf(input.variant), entity = String(input.entity ?? ""); if (!/^[0-9a-f-]{36}$/.test(entity)) throw new NotRight("Choose a branch first.");
   const { rows: [row] } = await load(business, now, db, read, [v]); if (!row?.title) throw new NotRight("That piece could not be found.");
-  const facts = await factsFor(business, v, db), waiting = waitingIn(row), blank = emptyOrder(entity), said = [waiting ? `${waiting} waiting` : "", row.week ? tapWords(row) : ""].filter(Boolean).join(", ");
-  return { ...blank, items: [{ id: crypto.randomUUID(), description: cut(named(row), 500), ...(facts?.entity === entity ? { productId: facts.item } : {}), quantity: Math.max(1, waiting), unit: "pcs", instructions: { text: `Asked for online: ${said || "sold out"}.`, version: 1, attachmentIds: [] } }] };
+  // When nobody said which size, the order names none, and the owner chooses.
+  const facts = await factsFor(business, v, db), waiting = waitingIn(row), { choice, words } = wanted(row), one = facts?.entity === entity && (choice || !row.choice || facts.allSizes), said = [waiting ? `${waiting} waiting` : "", words].filter(Boolean).join(", ");
+  return { ...emptyOrder(entity), items: [{ id: crypto.randomUUID(), description: cut(named({ ...row, choice }), 500), ...(one ? { productId: facts.item } : {}), quantity: Math.max(1, waiting), unit: "pcs", instructions: { text: `Asked for online: ${said || "sold out"}.`, version: 1, attachmentIds: [] } }] };
 }
 /** Shopify was disconnected: every number, count and name goes now. */
 export async function forgetAsks(business: string, db: DB = database()) { const { error } = await db.rpc("sold_out_stop", { p_business: business }); if (error && !notThere(error)) console.error("sold out, disconnect:", error.code ?? ""); }

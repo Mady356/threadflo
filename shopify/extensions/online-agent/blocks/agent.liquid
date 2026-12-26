@@ -31,6 +31,7 @@
         "only": {{ product.has_only_default_variant | json }},
         "options": {{ product.options | json }},
         "left": {{ product.available | json }},
+        "first": {{ product.selected_or_first_available_variant.id | json }},
         "gone": [{{ gone | strip | remove_first: ',' }}]
       }
     </script>

@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     if (body?.back === true) { const key = text(body.key, /^[\w-]{32}$/); if (key) await takeBack(key); return NextResponse.json({ ok: true }, { headers }); }
     const shop = text(body?.shop, SHOP_DOMAIN), variant = text(body?.variant, VARIANT); if (!body || !shop || !variant) throw new Refused("That could not be read.", 400, "bad");
     const here = { shop, variant, host: hostOf(request.headers.get("origin")), ip: visitorOf(request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")) };
-    if (body.tap === true) { await tapped(here); return NextResponse.json({ ok: true }, { headers }); }
+    if (body.tap === true || body.open === true) { await tapped(here, body.tap !== true); return NextResponse.json({ ok: true }, { headers }); }
     return NextResponse.json(await askFor({ ...here, phone: body.phone }), { headers });
   } catch (e) {
     const refused = e instanceof Refused ? e : e instanceof NotRight ? new Refused(e.message, 400, "number") : e instanceof VisionError ? new Refused("That could not be read.", e.status, "bad") : null;

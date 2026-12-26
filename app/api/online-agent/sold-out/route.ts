@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     if (body?.do === "plan") return NextResponse.json({ plan: await planFor(business, body) }, { headers });
     if (body?.do === "messaged") { await markMessaged(business, body.id); return NextResponse.json({ ok: true }, { headers }); }
     if (body?.do === "live") await setSoldOut(business, body.on === true);
-    else if (body?.do === "stop") await giveUp(business, body.variant, body.on === true);
+    else if (body?.do === "stop") await giveUp(business, body.variant, body.on === true, body.whole === true);
     else throw new Refused("That is not possible here.", 400, "bad");
     return NextResponse.json(await soldOutState(business), { headers });
   } catch (e) { return failed(e); }

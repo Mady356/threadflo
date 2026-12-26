@@ -1,7 +1,8 @@
 /*
  * Threadflo's box for a sold out piece, on a shop's own Shopify product pages. When the size a shopper picks is sold out, a small box
  * under the shop's button lets her ask for it. Nothing else on the page changes.
- * How often a sold out size is picked is counted: one number for each size. Nothing that says who picked it is sent, and no cookie is set.
+ * How often a sold out size is picked, or its page opened, is counted: one number for each size. Nothing that says who it was is sent, and no
+ * cookie is set.
  * A phone number is sent only when she types it and presses the button. This browser then keeps a key, so she can take it back.
  * Everything from the network is written as plain text, never as HTML.
  */
@@ -26,7 +27,7 @@ dialog{width:min(100%,420px);max-width:100%;max-height:100%;padding:16px 20px 24
 @media(max-width:560px){dialog{width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:max(24px,env(safe-area-inset-bottom))}}
 form{display:grid;gap:14px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-right:-12px}h2{font-size:20px;line-height:28px;font-weight:600;outline:0}.x{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .piece{display:flex;align-items:center;gap:12px}.piece img{width:52px;height:66px;object-fit:cover;border-radius:3px;background:#f3f3f4}
-label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}label span{display:block;font-size:12px;line-height:16px;color:#5f5f64}input{display:block;width:100%;border:0;outline:0;padding:0;background:none;font-size:16px;line-height:24px}label:focus-within{outline:2px solid #1d1d1f;outline-offset:1px}
+label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}label span{display:block;font-size:12px;line-height:16px;color:#5f5f64}input{display:block;width:100%;border:0;outline:0;padding:0;background:none;font-size:16px;line-height:24px}label:focus-within{outline:2px solid #1d1d1f;outline-offset:1px}input:focus-visible{outline:0}
 [role=alert]{color:#a02616}dialog .quiet{opacity:1;color:#5f5f64}.free{text-align:center;font-size:13px}`;
   const h = (tag, props, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) if (k.startsWith("on")) e[k] = v; else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v); e.append(...kids.filter((k) => k !== null && k !== undefined)); return e; };
   const cross = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "aria-hidden": "true" })) s.setAttribute(k, v); p.setAttribute("d", "M6 6l12 12M18 6L6 18"); s.append(p); return s; };
@@ -37,16 +38,16 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
   const shown = (e) => Boolean(e) && e.getClientRects().length > 0;
 
   function start(o) {
-    const lang = String(o.language || "en").slice(0, 2), t = WORDS[lang] || WORDS.en, gone = new Map(o.gone.map((v) => [String(v.id), v])), stopped = new Set(o.stopped), colour = /^#[0-9a-f]{6}$/i.test(o.colour || "") ? o.colour : "#1d1d1f";
+    const lang = WORDS[String(o.language).slice(0, 2)] ? o.language.slice(0, 2) : "en", t = WORDS[lang], gone = new Map(o.gone.map((v) => [String(v.id), v])), stopped = new Set(o.stopped), colour = /^#[0-9a-f]{6}$/i.test(o.colour || "") ? o.colour : "#1d1d1f";
     // "in XL" reads right, "in Custom" does not, so only sizes and colours are named that way.
     const sized = !o.only && (o.options || []).every((n) => /size|colou?r|shade|length|age|waist|chest|bust|fit|साइज|रंग/i.test(n));
-    const say = (words, v) => (Array.isArray(words) ? words[sized ? 1 : 0] : words).replaceAll("{s}", v ? v.name : "").replaceAll("{shop}", o.name);
+    const say = (words, v) => (Array.isArray(words) ? words[sized ? 1 : 0] : words).replaceAll("{s}", () => (v ? v.name : "")).replaceAll("{shop}", () => o.name);
     const post = async (body) => { const r = await fetch(`${API}shop-ask`, { method: "POST", credentials: "omit", keepalive: true, headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) }), j = await r.json().catch(() => null); if (!r.ok || !j) throw Object.assign(Error(), { code: (j && j.code) || "down" }); return j; };
     const kept = () => { try { const all = JSON.parse(localStorage.getItem(KEPT)) || {}; for (const k of Object.keys(all)) if (!(Date.now() - all[k].at < DAYS * 864e5)) delete all[k]; return all; } catch { return {}; } };
     const keep = (id, key) => { const all = kept(); if (key) all[id] = { key, at: Date.now() }; else delete all[id]; try { localStorage.setItem(KEPT, JSON.stringify(all)); } catch { here[id] = key ? { key } : undefined; } }, here = {};
     const mine = (id) => kept()[id] || here[id];
 
-    let now = null; const counted = new Set(), box = h("section", { class: "box", "aria-live": "polite" }), host = shell(`--c:${colour};--on:${over(colour)};width:100%;flex:1 0 100%;grid-column:1/-1`, box);
+    let now = null, last = null; const counted = new Set(), box = h("section", { class: "box", "aria-live": "polite", lang }), host = shell(`--c:${colour};--on:${over(colour)};width:100%;flex:1 0 100%;grid-column:1/-1`, box);
     function draw(v, note) {
       const id = String(v.id), asked = mine(id);
       box.replaceChildren(...(asked
@@ -75,9 +76,9 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
     function chosen() {
       const spot = document.querySelector("[data-threadflo-sold-out]");
       for (const f of document.querySelectorAll('form[action*="/cart/add"]')) {
-        const id = f.querySelector('[name="id"]'), v = id && String(id.value); if (!v || !gone.has(v)) continue;
-        let at = [...f.querySelectorAll('[name="add"],button[type="submit"],input[type="submit"]')].find(shown); if (!at) continue;
-        while (at.parentElement !== f) at = at.parentElement;
+        const ids = [...f.querySelectorAll('[name="id"]')], id = ids.find((e) => e.checked) || ids[0], v = id && String(id.value); if (!v || !gone.has(v)) continue;
+        let at = [...f.querySelectorAll('[name="add"],button[type="submit"],input[type="submit"]')].find(shown); if (!at && !spot) continue;
+        while (at && at.parentElement !== f) at = at.parentElement;
         return { id: v, under: spot || at };
       }
       // Some themes take the whole form away when nothing is left to buy.
@@ -85,26 +86,29 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
       const asked = new URLSearchParams(location.search).get("variant"), id = gone.has(asked) ? asked : String(o.gone[0].id), under = spot || [...document.querySelectorAll('form[action*="/cart/add"],.product-form,product-form,.product__info-container,.product-single__meta,.product__info,.product-info')].find(shown);
       return under ? { id, under } : null;
     }
+    /** Picking a size says which one was wanted. A page that opens on a sold out size does not, so the two are counted apart. */
     const count = (id) => {
-      const privacy = window.Shopify && window.Shopify.customerPrivacy; if (counted.has(id) || o.design || (privacy && privacy.analyticsProcessingAllowed && privacy.analyticsProcessingAllowed() === false)) return;
-      counted.add(id); post({ shop: o.shop, variant: id, tap: true }).catch(() => {});
+      const act = navigator.userActivation, picked = !o.only && (!act || act.hasBeenActive) && (last !== null || id !== String(o.first)), once = `${picked}${id}`, privacy = window.Shopify && window.Shopify.customerPrivacy;
+      if (counted.has(once) || o.design || (privacy && privacy.analyticsProcessingAllowed && privacy.analyticsProcessingAllowed() === false)) return; counted.add(once);
+      // A browser may prepare a page that nobody ever looks at.
+      const send = () => { post({ shop: o.shop, variant: id, [picked ? "tap" : "open"]: true }).catch(() => {}); }; if (document.visibilityState === "visible") send(); else document.addEventListener("visibilitychange", send, { once: true });
     };
     function check() {
-      const at = chosen(); if (!at || stopped.has(at.id)) { now = null; host.remove(); return; }
-      if (at.id !== now) { now = at.id; draw(gone.get(now)); count(now); }
+      const at = chosen(), id = at ? at.id : ""; if (!id || stopped.has(id)) { now = null; last = id; host.remove(); return; }
+      if (id !== last) { count(id); last = id; } if (id !== now) { now = id; draw(gone.get(id)); }
       if (host.parentNode === null || !host.isConnected || host.parentNode !== at.under.parentNode) { at.under.after(host); const look = getComputedStyle(host.parentElement); box.style.setProperty("--font", look.fontFamily); box.style.setProperty("--ink", look.color); }
     }
-    let waiting = 0; const soon = () => { clearTimeout(waiting); waiting = setTimeout(check, 120); };
+    let waiting = 0; const soon = () => { waiting = waiting || setTimeout(() => { waiting = 0; check(); }, 120); };
     // Themes change the page in their own ways when a size is picked. Whatever they do, the button's words or the form change with it.
     new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["value", "disabled"] }); document.addEventListener("change", soon); check();
   }
 
   // Shopify's block writes what is sold out on this page next to this script. With nothing sold out, nothing is asked of anyone.
   const read = (id) => { try { return JSON.parse(document.getElementById(id).textContent); } catch { return null; } }, begin = async () => {
-    const shop = read("threadflo-agent"), piece = read("threadflo-sold-out"); if (!shop || !piece || !piece.gone.length || window.threadfloSoldOut) return; window.threadfloSoldOut = true;
+    const shop = read("threadflo-agent"), piece = read("threadflo-sold-out"); if (!shop || !piece || !piece.gone.length || window.threadfloSoldOut || !window.HTMLDialogElement) return; window.threadfloSoldOut = true;
     const design = Boolean(window.Shopify && window.Shopify.designMode), card = await fetch(`${API}shop-chat?shop=${encodeURIComponent(shop.shop)}`, { credentials: "omit" }).then((r) => r.json()).catch(() => null);
     // Always shown in the theme editor, so the owner sees where it will sit.
-    if ((card && card.soldOut) || design) start({ ...shop, ...piece, design, stopped: (card && card.soldOut && card.soldOut.stopped) || [] });
+    const on = design ? { stopped: [], whole: [] } : card && card.soldOut; if (on && !on.whole.includes(String(shop.product))) start({ ...shop, ...piece, design, stopped: on.stopped });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", begin); else begin();
 })();

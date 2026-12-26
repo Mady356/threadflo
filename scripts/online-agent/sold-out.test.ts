@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { ASK, factRows, isBySize, itemLine, KEEP_DAYS, madeHere, messageFor, named, shopperPhone, tapWords, type Facts, type Row } from "../../lib/online-agent/asks";
+import { ASK, factRows, isBySize, itemLine, KEEP_DAYS, madeHere, messageFor, named, shopperPhone, wanted, type Facts, type Row } from "../../lib/online-agent/asks";
 import { askFor, askHash, cleanAsks, factsFor, forgetAsks, giveUp, itemAsked, markMessaged, planFor, setSoldOut, soldOutBrief, soldOutCard, soldOutState, takeBack, tapped } from "../../lib/online-agent/asks-server";
 import { NotRight } from "../../lib/online-agent/rules";
 import { Refused } from "../../lib/online-agent/server";
@@ -11,7 +11,7 @@ import { hosted, pgClient } from "./pg-client";
 
 const SHOP = "00000000-0000-4000-8000-000000000001", OTHER = "00000000-0000-4000-8000-000000000002", STORE = "kesar-lane.myshopify.com", HOST = "kesarlane.example", DAY = 86_400_000;
 const ITEM = "10000000-0000-4000-8000-000000000001", XL_ITEM = "10000000-0000-4000-8000-000000000002", BRANCH = "20000000-0000-4000-8000-000000000001";
-/** The parts of the app this reads. They are made by hundreds of earlier migrations; scripts/online-agent/sold-out-full.mts runs those. */
+/** The parts of the app this reads. The real ones come from hundreds of earlier migrations; docs/agents/sold-out-pieces.md says how it was tried on those. */
 const APP = `create table business_groups(id uuid primary key, auth_business_id uuid);
   create table products(id uuid primary key, business_group_id uuid, current_entity_id uuid, parent_product_id uuid, color text, metadata jsonb default '{}');
   create table channel_variant_observations(business_id uuid, provider text, provider_account_id text, external_variant_id text, external_product_id text, options jsonb, fingerprint text, deleted_at timestamptz);
@@ -42,21 +42,26 @@ async function rig({ on = SHOP, live = true } = {}) {
   } });
   if (live) await setSoldOut(SHOP, true, db, read);
   const here = (variant = "11", more: object = {}) => ({ shop: STORE, variant, host: HOST, ip: "203.0.113.7", ...more });
-  const state = (now = Date.now()) => soldOutState(SHOP, now, db, read), tap = async (variant: string, n: number) => { for (let i = 0; i < n; i++) await tapped(here(variant), db); };
+  const state = (now = Date.now()) => soldOutState(SHOP, now, db, read), tap = async (variant: string, n: number, open = false) => { for (let i = 0; i < n; i++) await tapped(here(variant), open, db); };
   const match = async (variant: string, product: string, item: string, options: object = { size: "XL" }) => { await pg.query("insert into channel_variant_observations values ($1,'shopify',$2,$3,$4,$5,'f1',null)", [SHOP, STORE, `gid://shopify/ProductVariant/${variant}`, `gid://shopify/Product/${product}`, options]); await pg.query("insert into channel_variant_mappings values ($1,'shopify',$2,$3,'confirmed',$4,'f1')", [SHOP, STORE, `gid://shopify/ProductVariant/${variant}`, item]); };
   return { pg, db, rows, read, store, shopify, asked, here, state, tap, match };
 }
 const refused = (code: string) => (e: unknown) => e instanceof Refused && e.code === code;
 
-test("the words: sizes, one-way pieces and choices that are not sizes each read right", () => {
-  const row = (o: Partial<Row>): Row => ({ variant: "1", product: "9", handle: "x", title: "Maroon Silk Lehenga Set", choice: "XL", bySize: true, onSale: false, pieces: 0, missing: false, readAt: null, stopped: false, week: 23, asks: [], ...o }), ask = (n: number, done = 0) => Array.from({ length: n }, (_, i) => ({ id: String(i), phone: "919800000001", askedAt: "2026-12-21T06:00:00Z", messagedAt: i < done ? "2026-12-22T06:00:00Z" : null }));
-  assert.equal(itemLine([row({ asks: ask(4) })]), "4 waiting for XL · tapped 23 times this week"); assert.equal(itemLine([row({ asks: ask(4, 1), week: 1 })]), "3 waiting for XL"); assert.equal(itemLine([row({})]), "XL tapped 23 times this week");
-  assert.equal(itemLine([row({ asks: ask(4) }), row({ choice: "S", asks: ask(2), week: 8 })]), "6 waiting for XL and S · tapped 31 times this week"); assert.equal(itemLine([row({ choice: "", asks: ask(1), week: 1200 })]), "1 waiting · opened 1,200 times this week"); assert.equal(itemLine([row({ choice: "" })]), "Opened 23 times this week");
-  // Nothing worth saying: too few, given up on, unknown to Shopify, or never read.
-  for (const quiet of [{ week: 2 }, { stopped: true }, { missing: true }, { title: null }]) assert.equal(itemLine([row(quiet)]), null);
-  assert.equal(itemLine([row({ week: 0, asks: ask(2, 2) })]), null); assert.equal(tapWords(row({ week: 1 })), "tapped once this week");
+test("the words: a size that was picked is named, a page that was only opened names none, and each choice reads right", () => {
+  const row = (o: Partial<Row> = {}): Row => ({ variant: "1", product: "9", handle: "x", title: "Maroon Silk Lehenga Set", choice: "XL", bySize: true, onSale: false, pieces: 0, missing: false, readAt: null, stopped: false, whole: false, week: 23, opens: 0, asks: [], ...o }), ask = (n: number, done = 0) => Array.from({ length: n }, (_, i) => ({ id: String(i), phone: "919800000001", askedAt: "2026-12-21T06:00:00Z", messagedAt: i < done ? "2026-12-22T06:00:00Z" : null })), line = (...o: Partial<Row>[]) => itemLine(o.map(row));
+  assert.equal(line({ asks: ask(4) }), "4 waiting for XL · tapped 23 times this week"); assert.equal(line({ asks: ask(4, 1), week: 1 }), "3 waiting for XL"); assert.equal(line({}), "XL tapped 23 times this week"); assert.equal(line({ asks: ask(4) }, { choice: "S", asks: ask(2), week: 8 }), "6 waiting for XL and S · tapped 31 times this week");
+  // It comes one way only, so its page is opened and nothing is picked.
+  assert.equal(line({ choice: "", asks: ask(1), week: 0, opens: 1200 }), "1 waiting · opened 1,200 times this week"); assert.equal(line({ choice: "", week: 0, opens: 23 }), "Opened 23 times this week");
+  // Every size is sold out, so the page opens on S. That does not mean anybody wanted S.
+  assert.equal(line({ choice: "S", week: 0, opens: 40 }), "Opened 40 times this week"); assert.equal(line({ choice: "S", week: 1, opens: 40 }), "Opened 40 times this week"); assert.equal(line({ choice: "S", week: 0, opens: 40 }, {}), "XL tapped 23 times this week"); assert.equal(line({ choice: "S", week: 0, opens: 40, asks: ask(2) }), "2 waiting for S · opened 40 times this week");
+  // Back on the store: that is what the owner needs to know, for as long as somebody is waiting.
+  assert.equal(line({ asks: ask(4), onSale: true }), "4 waiting for XL · on your store again"); assert.equal(line({ asks: ask(4), onSale: true }, { choice: "S", asks: ask(2) }), "6 waiting for XL and S · XL on your store again");
+  // Nothing worth saying: too few, back with nobody waiting, given up on, unknown to Shopify, or never read.
+  for (const quiet of [{ week: 2 }, { week: 0, opens: 2 }, { onSale: true }, { stopped: true }, { missing: true }, { title: null }, { week: 0, asks: ask(2, 2) }]) assert.equal(line(quiet), null, JSON.stringify(quiet));
+  assert.deepEqual(wanted(row({ week: 1 })), { choice: "XL", words: "tapped once this week" }); assert.deepEqual(wanted(row({ week: 0, asks: ask(1, 1) })), { choice: "XL", words: "" });
   assert.deepEqual([["Size"], ["Colour", "Size"], ["Color"], ["Type"], ["Size", "Finish"], ["Title"], []].map(isBySize), [true, true, true, false, false, false, false]);
-  assert.equal(named({ title: "Pookie Cap", choice: "Custom", bySize: false }), "Pookie Cap (Custom)"); assert.equal(messageFor("Kesar Lane", row({}), true, "https://kesarlane.example/products/x?variant=1"), "Namaste from Kesar Lane. You asked us for the Maroon Silk Lehenga Set in XL. It is here again: https://kesarlane.example/products/x?variant=1");
+  assert.equal(named({ title: "Pookie Cap", choice: "Custom", bySize: false }), "Pookie Cap (Custom)"); assert.equal(messageFor("Kesar Lane", row(), true, "https://kesarlane.example/products/x?variant=1"), "Namaste from Kesar Lane. You asked us for the Maroon Silk Lehenga Set in XL. It is here again: https://kesarlane.example/products/x?variant=1");
   assert.equal(messageFor("Kesar Lane", row({ choice: "" }), false, null), "Namaste from Kesar Lane. You asked us for the Maroon Silk Lehenga Set on our website. ");
 });
 test("only a number WhatsApp could reach is taken, however it is typed", () => {
@@ -65,8 +70,8 @@ test("only a number WhatsApp could reach is taken, however it is typed", () => {
 });
 
 test("a tap is a number and nothing more; a number is kept only when it is typed, and she can take it back", async () => {
-  const { db, rows, here, tap, state } = await rig(); await tap("11", 3);
-  assert.deepEqual((await rows("select variant_id, taps from sold_out_taps")), [{ variant_id: "11", taps: 3 }]); assert.equal((await rows("select count(*)::int n from sold_out_asks"))[0].n, 0);
+  const { db, rows, here, tap, state } = await rig(); await tap("11", 3); await tap("11", 2, true);
+  assert.deepEqual((await rows("select variant_id, taps, opens from sold_out_taps")), [{ variant_id: "11", taps: 3, opens: 2 }]); assert.equal((await rows("select count(*)::int n from sold_out_asks"))[0].n, 0);
   const { key } = await askFor({ ...here(), phone: "98000 00001" }, db); assert.match(key, /^[\w-]{32}$/); const [kept] = await rows("select * from sold_out_asks"); assert.equal(kept.phone, "919800000001"); assert.equal(kept.key_hash, askHash(key));
   // The visitor's address is nowhere, and what she looked at is not tied to her.
   assert.doesNotMatch(JSON.stringify([await rows("select * from sold_out_days"), await rows("select * from sold_out_taps"), await rows("select * from sold_out_pieces")]), /203\.0\.113|9800000001/); assert.ok((await rows("select who from sold_out_days where who <> ''")).every((d) => /^[0-9a-f]{64}$/.test(d.who)));
@@ -82,8 +87,8 @@ test("asking twice keeps her place, and asking again after a message puts her ba
 });
 test("only the store's own address, a live switch and a named business are listened to", async () => {
   const { db, rows, here, read, shopify } = await rig(), ask = (more: object = {}) => askFor({ ...here("11", more), phone: "9800000001" }, db), none = async () => assert.equal((await rows("select count(*)::int n from sold_out_asks"))[0].n, 0);
-  for (const more of [{ host: "evil.example" }, { host: "" }, { shop: "other-shop.myshopify.com" }]) { await assert.rejects(ask(more), refused("off")); await assert.rejects(tapped(here("11", more), db), refused("off")); }
-  assert.deepEqual(await soldOutCard(STORE, db), { stopped: [] }); assert.equal(await soldOutCard("other-shop.myshopify.com", db), null);
+  for (const more of [{ host: "evil.example" }, { host: "" }, { shop: "other-shop.myshopify.com" }]) { await assert.rejects(ask(more), refused("off")); await assert.rejects(tapped(here("11", more), false, db), refused("off")); }
+  assert.deepEqual(await soldOutCard(STORE, db), { stopped: [], whole: [] }); assert.equal(await soldOutCard("other-shop.myshopify.com", db), null);
   await setSoldOut(SHOP, false, db); await assert.rejects(ask(), refused("off")); assert.equal(await soldOutCard(STORE, db), null); await setSoldOut(SHOP, true, db, read);
   process.env.THREADFLO_ONLINE_AGENT = OTHER; await assert.rejects(ask(), refused("off")); process.env.THREADFLO_ONLINE_AGENT = ""; await assert.rejects(ask(), refused("off")); assert.equal(await soldOutCard(STORE, db), null); process.env.THREADFLO_ONLINE_AGENT = SHOP; await none();
   await db.from("provider_connections").update({ account_id: "moved.myshopify.com" }).eq("business_id", SHOP); await assert.rejects(ask(), refused("off")); assert.equal(await soldOutCard(STORE, db), null);
@@ -93,16 +98,16 @@ test("only the store's own address, a live switch and a named business are liste
 test("limits: a visitor, a shop's day, one phone number and invented pieces each stop at their own line", async () => {
   const { pg, db, here, rows } = await rig(), ask = (phone: string, variant = "11", ip = "a") => askFor({ ...here(variant, { ip }), phone }, db); await ask("9800000001");
   await pg.query("update sold_out_days set asks = $1 where who <> ''", [ASK.visitorAsks]); await assert.rejects(ask("9800000002"), refused("slow")); await ask("9800000002", "11", "b");
-  await pg.query("update sold_out_days set taps = $1 where who <> ''", [ASK.visitorTaps]); await assert.rejects(tapped(here("11", { ip: "a" }), db), refused("slow"));
+  await pg.query("update sold_out_days set taps = $1 where who <> ''", [ASK.visitorTaps]); await assert.rejects(tapped(here("11", { ip: "a" }), false, db), refused("slow"));
   for (let i = 0; i < ASK.phoneAsks; i++) await ask("9800000003", String(500 + i), `v${i}`); await assert.rejects(ask("9800000003", "11", "z"), refused("slow")); await ask("9800000003", "500", "y");
   await pg.query("update sold_out_days set asks = $1 where who = ''", [ASK.dayAsks]); await assert.rejects(ask("9800000004", "11", "c"), refused("resting"));
-  await pg.query(`insert into sold_out_pieces(business_id, variant_id) select '${SHOP}', g::text from generate_series(100000, ${100000 + ASK.pieces}) g`); await assert.rejects(tapped(here("777", { ip: "d" }), db), refused("resting")); assert.equal((await rows("select count(*)::int n from sold_out_pieces where variant_id = '777'"))[0].n, 0);
+  await pg.query(`insert into sold_out_pieces(business_id, variant_id) select '${SHOP}', g::text from generate_series(100000, ${100000 + ASK.pieces}) g`); await assert.rejects(tapped(here("777", { ip: "d" }), false, db), refused("resting")); assert.equal((await rows("select count(*)::int n from sold_out_pieces where variant_id = '777'"))[0].n, 0);
 });
 
 test("the owner sees names from their own Shopify, the most waited for first, and numbers that were made up are never shown", async () => {
-  const { db, here, tap, state, asked, store, shopify } = await rig(); for (const [i, v] of [["1", "12"], ["2", "11"], ["3", "11"]]) await askFor({ ...here(v), phone: `980000000${i}` }, db); await tap("21", 5); await tap("31", 4); await tap("12", 1); await tap("404", 9);
+  const { db, here, tap, state, asked, store, shopify } = await rig(); for (const [i, v] of [["1", "12"], ["2", "11"], ["3", "11"]]) await askFor({ ...here(v), phone: `980000000${i}` }, db); await tap("21", 5, true); await tap("31", 4, true); await tap("12", 1); await tap("404", 9);
   const s = await state(); assert.equal(s.live, true); assert.equal(s.seen, true); assert.equal(s.waiting, 3); assert.equal(s.address, HOST); assert.equal(s.stale, false);
-  assert.deepEqual(s.pieces.map((p) => [p.title, p.line, p.waiting]), [["Maroon Silk Lehenga Set", "XL", 2], ["Maroon Silk Lehenga Set", "S · tapped once this week", 1], ["Classic Cap, Navy", "opened 5 times this week", 0], ["Pookie Cap", "Non custom · tapped 4 times this week", 0]]);
+  assert.deepEqual(s.pieces.map((p) => [p.title, p.line, p.waiting]), [["Maroon Silk Lehenga Set", "XL", 2], ["Maroon Silk Lehenga Set", "S · tapped once this week", 1], ["Classic Cap, Navy", "Opened 5 times this week", 0], ["Pookie Cap", "Opened 4 times this week", 0]]); assert.deepEqual(s.pieces.map((p) => p.whole), [false, false, false, true]);
   assert.deepEqual(s.pieces[0].siblings, ["12"]); assert.equal(s.pieces[0].url, "https://kesarlane.example/products/maroon-lehenga?variant=11"); assert.match(decodeURIComponent(s.pieces[0].people[0].href), /^https:\/\/wa\.me\/919800000002\?text=Namaste from Kesar Lane\. You asked us for the Maroon Silk Lehenga Set in XL on our website\. $/); assert.match(decodeURIComponent((await state()).pieces[3].title), /Pookie/);
   // Read once, then left alone for a while. One Shopify did not know is not asked about again today.
   assert.equal(asked.length, 1); await state(Date.now() + 6 * 60_000); assert.equal(asked.length, 2); assert.ok(!asked[1].some((id) => id.endsWith("/404")));
@@ -112,11 +117,14 @@ test("the owner sees names from their own Shopify, the most waited for first, an
   store[11] = { ...store[11], on: true, left: 1 }; const back = (await state(Date.now() + 30 * 60_000)).pieces[0]; assert.equal(back.back, true); assert.equal(back.left, 1); assert.deepEqual(back.people.map((p) => p.ifLeft), [false, true]); assert.match(decodeURIComponent(back.people[0].href), /It is here again: https:\/\/kesarlane\.example\/products\/maroon-lehenga\?variant=11$/);
   store[11] = { ...store[11], left: -3 }; assert.equal((await state(Date.now() + 40 * 60_000)).pieces[0].left, null);
 });
-test("not making it again: the numbers go at once, the page is told, and it can be undone", async () => {
-  const { db, here, state, rows } = await rig(); const { key } = await askFor({ ...here(), phone: "9800000001" }, db); await state();
-  await giveUp(SHOP, "11", true, db); assert.equal((await rows("select count(*)::int n from sold_out_asks"))[0].n, 0); assert.deepEqual(await soldOutCard(STORE, db), { stopped: ["11"] }); await assert.rejects(askFor({ ...here(), phone: "9800000001" }, db), refused("stopped")); await takeBack(key, db);
-  const s = await state(); assert.deepEqual([s.pieces.length, s.stopped.map((p) => p.title), s.waiting], [0, ["Maroon Silk Lehenga Set"], 0]);
-  await giveUp(SHOP, "11", false, db); assert.deepEqual(await soldOutCard(STORE, db), { stopped: [] }); await askFor({ ...here(), phone: "9800000001" }, db); assert.equal((await state()).waiting, 1); await assert.rejects(giveUp(SHOP, "11'; --", true, db), NotRight);
+test("not making it again, in one size or in any: the numbers go at once, the page is told, and it can be undone", async () => {
+  const { db, here, state, rows } = await rig(), numbers = async () => (await rows("select variant_id v from sold_out_asks order by 1")).map((r) => r.v), ask = (variant: string) => askFor({ ...here(variant), phone: "9800000001" }, db), { key } = await ask("11"); await ask("12"); await ask("31"); await state();
+  await giveUp(SHOP, "11", true, false, db); assert.deepEqual(await numbers(), ["12", "31"]); assert.deepEqual(await soldOutCard(STORE, db), { stopped: ["11"], whole: [] }); await assert.rejects(ask("11"), refused("stopped")); await takeBack(key, db);
+  let s = await state(); assert.deepEqual([s.pieces.map((p) => p.variant), s.stopped.map((p) => [p.title, p.line, p.whole]), s.waiting], [["12", "31"], [["Maroon Silk Lehenga Set", "XL", false]], 2]);
+  await giveUp(SHOP, "11", false, false, db); assert.deepEqual(await soldOutCard(STORE, db), { stopped: [], whole: [] }); await ask("11"); assert.equal((await state()).waiting, 3);
+  // The whole piece: every size of it, and no other piece.
+  await giveUp(SHOP, "11", true, true, db); assert.deepEqual(await numbers(), ["31"]); assert.deepEqual(await soldOutCard(STORE, db), { stopped: ["11", "12"], whole: ["900"] }); s = await state(); assert.deepEqual(s.stopped.map((p) => [p.line, p.whole]), [["Every size", true], ["Every size", true]]);
+  await giveUp(SHOP, "12", false, true, db); assert.deepEqual(await soldOutCard(STORE, db), { stopped: [], whole: [] }); await assert.rejects(giveUp(SHOP, "11'; --", true, false, db), NotRight);
 });
 test("a number goes after 60 days, a visitor's hash with its day, and everything when Shopify is disconnected", async () => {
   const { pg, db, here, rows, tap, state } = await rig(), left = async () => (await rows("select (select count(*)::int from sold_out_asks) asks, (select count(*)::int from sold_out_taps) taps, (select count(*)::int from sold_out_pieces) pieces, (select count(*)::int from sold_out_days where who <> '') who, (select live from sold_out_shops) live"))[0];
@@ -140,17 +148,24 @@ test("a matched item: its one line, and what the shop already knows about it", a
   let facts = await factsFor(SHOP, "11", db); assert.deepEqual(facts, { item: XL_ITEM, entity: BRANCH, shop: 0, planned: 0, making: 0, allSizes: false, made: null, bought: null }); assert.deepEqual(factRows(facts), [{ label: "In the shop", value: "0 pcs" }, { label: "With a karigar", value: "0 pcs" }]); assert.equal(madeHere(facts), true);
   await pg.query("insert into inventory_locations values ('30000000-0000-4000-8000-000000000001', 'showroom')"); await pg.query("insert into stock values ($1, '30000000-0000-4000-8000-000000000001', 'in_stock', 3, '{}')", [XL_ITEM]);
   const line = (returned: number, quantity = 10, more: object = {}) => ({ productId: XL_ITEM, quantity, returned, lost: 0, ...more }), job = (workspace: object) => pg.query("insert into production_jobs(business_group_id, company_entity_id, workspace) values ($1, $2, $3)", [SHOP, BRANCH, workspace]);
-  await job({ status: "completed", issueDate: "2026-11-01", completedAt: "2026-11-17T00:00:00Z", outputs: [line(10)] }); await job({ status: "completed", issueDate: "2026-08-01", completedAt: "2026-08-05T00:00:00Z", outputs: [line(7)] }); await job({ status: "active", outputs: [line(2, 6), line(1, 9, { orderItemId: "i1" })] }); await job({ status: "draft", outputs: [line(0, 50)] });
-  await pg.query("insert into plans values ($1, $2), ($3, $4)", [{ items: [{ id: "i1", productId: XL_ITEM }] }, { state: "in_progress", items: [{ itemId: "i1", remaining: 8 }] }, { items: [{ id: "i2", productId: XL_ITEM }, { id: "i3", productId: ITEM }] }, { state: "planned", items: [{ itemId: "i2", remaining: 5 }, { itemId: "i3", remaining: 99 }] }]);
-  facts = await factsFor(SHOP, "11", db); assert.deepEqual(factRows(facts), [{ label: "In the shop", value: "3 pcs" }, { label: "With a karigar", value: "12 pcs" }, { label: "Planned", value: "5 pcs" }, { label: "Last made", value: "10 pcs in 16 days" }]);
+  const order = (id: string, lines: [string, string, number][]) => pg.query("insert into plans values ($1, $2)", [{ id, items: lines.map(([item, productId]) => ({ id: item, productId })) }, { state: "in_progress", items: lines.map(([itemId, , remaining]) => ({ itemId, remaining })) }]);
+  await job({ status: "completed", issueDate: "2026-11-01", completedAt: "2026-11-17T00:00:00Z", outputs: [line(10)] }); await job({ status: "completed", issueDate: "2026-08-01", completedAt: "2026-08-05T00:00:00Z", outputs: [line(7)] }); await job({ status: "draft", outputs: [line(0, 50)] });
+  await job({ status: "completed", mode: "same", issueDate: "2026-12-01", completedAt: "2026-12-02T00:00:00Z", outputs: [line(1, 1)] }); // One piece went out for a repair and came back: that is not how long it takes to make.
+  await job({ status: "active", mode: "same", outputs: [line(2, 6)] }); // 4 out, without an order.
+  // Two lines on one order, and the karigar has the cloth for the first only. An older job names the whole order. One is on paper only.
+  await order("o1", [["i1", XL_ITEM, 8], ["i2", XL_ITEM, 3], ["i3", ITEM, 99]]); await job({ status: "active", receiptWorkflowVersion: 2, orderGroups: [{ id: "g1", orderId: "o1" }], inputs: [{ orderGroupId: "g1", orderItemId: "i1" }], outputs: [line(2, 2, { orderItemId: "i1" })] });
+  await order("o2", [["i4", XL_ITEM, 5]]); await job({ status: "active", orderGroups: [{ id: "g2", orderId: "o2" }], outputs: [line(0, 5, { orderItemId: "i4" })] }); await order("o3", [["i5", XL_ITEM, 20]]); await job({ status: "completed", orderGroups: [{ id: "g3", orderId: "o3" }], outputs: [] });
+  facts = await factsFor(SHOP, "11", db); assert.deepEqual(factRows(facts), [{ label: "In the shop", value: "3 pcs" }, { label: "With a karigar", value: "17 pcs" }, { label: "Planned", value: "23 pcs" }, { label: "Last made", value: "10 pcs in 16 days" }]);
   const plan = await planFor(SHOP, { variant: "11", entity: BRANCH }, Date.now(), db, read); assert.deepEqual(plan.items.map(({ description, productId, quantity, unit, instructions }) => ({ description, productId, quantity, unit, text: instructions.text })), [{ description: "Maroon Silk Lehenga Set in XL", productId: XL_ITEM, quantity: 1, unit: "pcs", text: "Asked for online: 1 waiting, tapped 4 times this week." }]); assert.equal(plan.status, "planned"); assert.equal(plan.entity, BRANCH);
   assert.equal((await planFor(SHOP, { variant: "11", entity: SHOP }, Date.now(), db, read)).items[0].productId, undefined); await assert.rejects(planFor(SHOP, { variant: "999", entity: BRANCH }, Date.now(), db, read), NotRight);
   // Shopify changed the size since the owner matched it: the match is not used until it is looked at again.
   await db.from("channel_variant_observations").update({ fingerprint: "f2" }).eq("provider", "shopify"); assert.equal(await asked(), null); assert.equal(await factsFor(SHOP, "11", db), null); void rows;
 });
 test("a piece that is only ever bought is not offered to be made, and an item that holds every size says so", async () => {
-  const { pg, db, tap, match, state } = await rig(); await tap("11", 3); await state(); await match("11", "900", ITEM); await pg.query("insert into external_parties values ('40000000-0000-4000-8000-000000000001', 'Meera Textiles')"); await pg.query("insert into purchase_entries values ('50000000-0000-4000-8000-000000000001', $1, '40000000-0000-4000-8000-000000000001', 'confirmed', '2026-11-03')", [SHOP]); await pg.query("insert into purchase_line_items values ('50000000-0000-4000-8000-000000000001', $1, 12)", [ITEM]);
+  const { pg, db, tap, match, state, read } = await rig(); await tap("11", 3); await state(); await match("11", "900", ITEM); await pg.query("insert into external_parties values ('40000000-0000-4000-8000-000000000001', 'Meera Textiles')"); await pg.query("insert into purchase_entries values ('50000000-0000-4000-8000-000000000001', $1, '40000000-0000-4000-8000-000000000001', 'confirmed', '2026-11-03')", [SHOP]); await pg.query("insert into purchase_line_items values ('50000000-0000-4000-8000-000000000001', $1, 12)", [ITEM]);
   const facts = await factsFor(SHOP, "11", db) as Facts; assert.equal(madeHere(facts), false); assert.equal(facts.allSizes, true); assert.deepEqual(factRows(facts), [{ label: "In the shop", value: "0 pcs" }, { label: "With a karigar, all sizes", value: "0 pcs" }, { label: "Last bought", value: "12 pcs, Meera Textiles, 3 November" }]);
+  // Its page was opened and nobody said which one they wanted, so the order names none and the owner chooses.
+  await tap("31", 4, true); await state(); await match("31", "960", XL_ITEM, { type: "Non custom" }); const [line] = (await planFor(SHOP, { variant: "31", entity: BRANCH }, Date.now(), db, read)).items; assert.deepEqual([line.description, line.productId, line.quantity, line.instructions.text], ["Pookie Cap", undefined, 1, "Asked for online: opened 4 times this week."]);
 });
 
 test("the public address, end to end: a store's page is heard, and nobody else is", async (t) => {
@@ -161,14 +176,14 @@ test("the public address, end to end: a store's page is heard, and nobody else i
   const send = async (body: unknown, headers: Record<string, string> = {}) => { const r = await POST(new Request("https://app.threadflo.in/api/shop-ask", { method: "POST", headers: { origin: `https://${HOST}`, "x-real-ip": "203.0.113.7", "content-type": "text/plain", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) })); assert.equal(r.headers.get("access-control-allow-origin"), "*"); assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("set-cookie"), null); return [r.status, await r.json()] as const; };
   const card = async () => (await GET(new Request(`https://app.threadflo.in/api/shop-chat?shop=${STORE}`))).json(), count = async () => (await rows("select (select count(*)::int from sold_out_asks) asks, (select coalesce(sum(taps), 0)::int from sold_out_taps) taps"))[0], asking = { shop: STORE, variant: "11", phone: "98000 00001" };
   // This store has no chat, only this, and its page is told so in one answer.
-  assert.deepEqual(await card(), { on: false, soldOut: { stopped: [] } });
+  assert.deepEqual(await card(), { on: false, soldOut: { stopped: [], whole: [] } });
   for (const bad of ["", "not json", "[]", "null", { shop: STORE }, { shop: "evil.example", variant: "11", tap: true }, { shop: STORE, variant: "11; drop table", tap: true }, { shop: STORE, variant: 11, tap: true }, { variant: "11", phone: "9800000001" }]) assert.deepEqual((({ 0: status, 1: { code } }) => [status, code])(await send(bad)), [400, "bad"], JSON.stringify(bad));
   assert.equal((await send("x".repeat(3000)))[0], 413); assert.deepEqual((({ 0: status, 1: { code } }) => [status, code])(await send({ ...asking, phone: "12345" })), [400, "number"]);
   for (const origin of ["https://evil.example", "null", `https://${HOST}.evil.example`]) for (const body of [asking, { ...asking, phone: undefined, tap: true }]) assert.deepEqual((({ 0: status, 1: { code } }) => [status, code])(await send(body, { origin })), [404, "off"], origin);
   assert.deepEqual(await count(), { asks: 0, taps: 0 });
-  assert.deepEqual(await send({ shop: STORE, variant: "11", tap: true }), [200, { ok: true }]); const [status, { key, ...rest }] = await send(asking); assert.equal(status, 200); assert.deepEqual(rest, {}); assert.match(key, /^[\w-]{32}$/); assert.deepEqual(await count(), { asks: 1, taps: 1 });
+  assert.deepEqual(await send({ shop: STORE, variant: "11", tap: true }), [200, { ok: true }]); assert.deepEqual(await send({ shop: STORE, variant: "11", open: true }), [200, { ok: true }]); assert.deepEqual(await rows("select taps, opens from sold_out_taps"), [{ taps: 1, opens: 1 }]); const [status, { key, ...rest }] = await send(asking); assert.equal(status, 200); assert.deepEqual(rest, {}); assert.match(key, /^[\w-]{32}$/); assert.deepEqual(await count(), { asks: 1, taps: 1 });
   // A wrong key is told the same as a right one, so a key cannot be guessed at.
   for (const wrong of ["too short", "x".repeat(32), 7]) assert.deepEqual(await send({ back: true, key: wrong }), [200, { ok: true }]); assert.equal((await count()).asks, 1); assert.deepEqual(await send({ back: true, key }, { origin: "https://anywhere.example" }), [200, { ok: true }]); assert.equal((await count()).asks, 0);
-  await giveUp(SHOP, "11", true, db); assert.deepEqual(await card(), { on: false, soldOut: { stopped: ["11"] } }); assert.deepEqual((({ 0: s, 1: { code } }) => [s, code])(await send(asking)), [409, "stopped"]);
+  await giveUp(SHOP, "11", true, false, db); assert.deepEqual(await card(), { on: false, soldOut: { stopped: ["11"], whole: [] } }); assert.deepEqual((({ 0: s, 1: { code } }) => [s, code])(await send(asking)), [409, "stopped"]);
   await setSoldOut(SHOP, false, db); assert.deepEqual(await card(), { on: false }); assert.deepEqual((({ 0: s, 1: { code } }) => [s, code])(await send(asking)), [404, "off"]);
 });

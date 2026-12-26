@@ -1,6 +1,6 @@
 -- Sold out pieces: a shopper on a shop's own Shopify page asks for one that is sold out. See docs/agents/sold-out-pieces.md.
--- Two things are kept. How often a sold out size was opened or tapped in a day, with nothing about who did it. And the WhatsApp
--- number of a shopper who typed it herself, for one size of one piece, for 60 days at most.
+-- Two things are kept. How often a sold out size was picked, or its page opened, in a day, with nothing about who did it. And the
+-- WhatsApp number of a shopper who typed it herself, for one size of one piece, for 60 days at most.
 -- Only the app's server reads these tables. Additive. Nothing here posts stock, sales, payments or accounting, or messages anyone.
 begin;
 create table public.sold_out_shops (
@@ -24,12 +24,14 @@ create table public.sold_out_pieces (
  missing boolean not null default false,         -- Shopify does not know this number: deleted, or never real
  read_at timestamptz,
  stopped boolean not null default false,         -- the owner is not making it again: shoppers are no longer asked
+ whole boolean not null default false,           -- and not in any other size either
  first_at timestamptz not null default now(),
  primary key (business_id, variant_id)
 );
 create table public.sold_out_taps (
  business_id uuid not null, variant_id text not null, day date not null,
- taps integer not null default 0 check (taps >= 0),
+ taps integer not null default 0 check (taps >= 0),   -- a shopper picked this size
+ opens integer not null default 0 check (opens >= 0), -- the page opened with this size on it, which nobody had picked
  primary key (business_id, variant_id, day),
  foreign key (business_id, variant_id) references public.sold_out_pieces(business_id, variant_id) on delete cascade
 );
@@ -112,10 +114,11 @@ language sql stable security invoker set search_path = '' as $$
  select s.* from public.sold_out_shops s join public.provider_connections c on c.business_id = s.business_id and c.provider = 'shopify' and c.account_id = s.shop
   where s.shop = p_shop and s.live and s.business_id = any(p_on) and p_host = any(s.domains);
 $$;
--- What the store's own pages need before anyone asks: that it is on, and the sizes it is not making again.
+-- What the store's own pages need before anyone asks: that it is on, and the sizes and whole pieces it is not making again.
 create function public.sold_out_card(p_on uuid[], p_shop text) returns jsonb
 language sql stable security invoker set search_path = '' as $$
- select jsonb_build_object('stopped', coalesce((select jsonb_agg(p.variant_id order by p.variant_id) from public.sold_out_pieces p where p.business_id = s.business_id and p.stopped), '[]'::jsonb))
+ select jsonb_build_object('stopped', coalesce((select jsonb_agg(p.variant_id order by p.variant_id) from public.sold_out_pieces p where p.business_id = s.business_id and p.stopped), '[]'::jsonb),
+   'whole', coalesce((select jsonb_agg(distinct p.product_id) from public.sold_out_pieces p where p.business_id = s.business_id and p.whole and p.product_id is not null), '[]'::jsonb))
   from public.sold_out_shops s join public.provider_connections c on c.business_id = s.business_id and c.provider = 'shopify' and c.account_id = s.shop
   where s.shop = p_shop and s.live and s.business_id = any(p_on);
 $$;
@@ -128,8 +131,8 @@ begin
  insert into public.sold_out_pieces(business_id, variant_id) values (p_business, p_variant) on conflict do nothing;
  return true;
 end $$;
--- One sold out size was opened or tapped. A number goes up, and that is all that is written.
-create function public.sold_out_tap(p_on uuid[], p_shop text, p_host text, p_variant text, p_ip text, p_day date, p_most jsonb) returns text
+-- One sold out size was picked, or its page was opened. A number goes up, and that is all that is written.
+create function public.sold_out_tap(p_on uuid[], p_shop text, p_host text, p_variant text, p_open boolean, p_ip text, p_day date, p_most jsonb) returns text
 language plpgsql security invoker set search_path = '' as $$
 declare s public.sold_out_shops; no text;
 begin
@@ -138,8 +141,8 @@ begin
  no := public.sold_out_count(s.business_id, p_day, p_ip, false, p_most);
  if no is not null then return no; end if;
  if not public.sold_out_piece(s.business_id, p_variant, p_most) then return 'resting'; end if;
- insert into public.sold_out_taps as t (business_id, variant_id, day, taps) values (s.business_id, p_variant, p_day, 1)
-  on conflict (business_id, variant_id, day) do update set taps = t.taps + 1;
+ insert into public.sold_out_taps as t (business_id, variant_id, day, taps, opens) values (s.business_id, p_variant, p_day, (not p_open)::integer, p_open::integer)
+  on conflict (business_id, variant_id, day) do update set taps = t.taps + excluded.taps, opens = t.opens + excluded.opens;
  return null;
 end $$;
 -- A shopper left her number for one size. Asking twice keeps her place; asking again after she was messaged puts her back in line.
@@ -169,10 +172,12 @@ create function public.sold_out_messaged(p_business uuid, p_id uuid) returns voi
 language sql security invoker set search_path = '' as $$
  update public.sold_out_asks set messaged_at = now() where business_id = p_business and id = p_id and messaged_at is null;
 $$;
-create function public.sold_out_give_up(p_business uuid, p_variant text, p_stopped boolean) returns void
+create function public.sold_out_give_up(p_business uuid, p_variant text, p_stopped boolean, p_whole boolean) returns void
 language sql security invoker set search_path = '' as $$
- update public.sold_out_pieces set stopped = p_stopped where business_id = p_business and variant_id = p_variant;
- delete from public.sold_out_asks where p_stopped and business_id = p_business and variant_id = p_variant;
+ with these as (select p.variant_id from public.sold_out_pieces p where p.business_id = p_business and (p.variant_id = p_variant
+  or (p_whole and p.product_id = (select product_id from public.sold_out_pieces where business_id = p_business and variant_id = p_variant)))),
+ gone as (delete from public.sold_out_asks a using these t where p_stopped and a.business_id = p_business and a.variant_id = t.variant_id)
+ update public.sold_out_pieces p set stopped = p_stopped, whole = p_stopped and p_whole from these t where p.business_id = p_business and p.variant_id = t.variant_id;
 $$;
 -- Puts down what Shopify said about the sizes it was asked for. One it did not know is marked, and never shown.
 create function public.sold_out_read(p_business uuid, p_asked text[], p_found jsonb) returns void
@@ -185,16 +190,16 @@ $$;
 -- What the owner sees: each size with something to say, the most waited for first, and who is waiting, oldest first.
 create function public.sold_out_board(p_business uuid, p_day date) returns jsonb
 language sql stable security invoker set search_path = '' as $$
- select coalesce(jsonb_agg(board.entry order by board.waiting desc, board.week desc, board.variant_id), '[]'::jsonb) from (
-  select p.variant_id, coalesce(t.week, 0) week, coalesce(a.waiting, 0) waiting,
+ select coalesce(jsonb_agg(board.entry order by board.waiting desc, board.week desc, board.opens desc, board.variant_id), '[]'::jsonb) from (
+  select p.variant_id, coalesce(t.week, 0) week, coalesce(t.opens, 0) opens, coalesce(a.waiting, 0) waiting,
    jsonb_build_object('variant', p.variant_id, 'product', p.product_id, 'handle', p.handle, 'title', p.title, 'choice', p.choice, 'onSale', p.on_sale, 'pieces', p.pieces, 'missing', p.missing,
-    'bySize', p.by_size, 'readAt', p.read_at, 'stopped', p.stopped, 'week', coalesce(t.week, 0), 'asks', coalesce(a.asks, '[]'::jsonb)) as entry
+    'bySize', p.by_size, 'readAt', p.read_at, 'stopped', p.stopped, 'whole', p.whole, 'week', coalesce(t.week, 0), 'opens', coalesce(t.opens, 0), 'asks', coalesce(a.asks, '[]'::jsonb)) as entry
   from public.sold_out_pieces p
-  left join lateral (select sum(taps)::integer week from public.sold_out_taps where business_id = p.business_id and variant_id = p.variant_id and day > p_day - 7) t on true
+  left join lateral (select sum(taps)::integer week, sum(opens)::integer opens from public.sold_out_taps where business_id = p.business_id and variant_id = p.variant_id and day > p_day - 7) t on true
   left join lateral (select count(*) filter (where messaged_at is null)::integer waiting, jsonb_agg(jsonb_build_object('id', id, 'phone', phone, 'askedAt', asked_at, 'messagedAt', messaged_at) order by asked_at, id) asks
    from public.sold_out_asks where business_id = p.business_id and variant_id = p.variant_id) a on true
-  where p.business_id = p_business and (p.stopped or a.asks is not null or (coalesce(t.week, 0) > 0 and not p.missing))
-  order by waiting desc, week desc, p.variant_id limit 200) board;
+  where p.business_id = p_business and (p.stopped or a.asks is not null or (t.week is not null and not p.missing))
+  order by waiting desc, week desc, opens desc, p.variant_id limit 200) board;
 $$;
 -- What Threadflo already knows about the item a size is matched to, so the owner can decide: what is planned, what is with a
 -- karigar, and how the last batch came in. Read only. A shop that makes nothing, or buys nothing, gets a blank for that part.
@@ -204,19 +209,27 @@ declare entity uuid; planned numeric; making numeric; made jsonb; bought jsonb;
 begin
  select current_entity_id into entity from public.products where id = p_product and business_group_id = p_group;
  if entity is null then return null; end if;
- -- Production orders that are not finished: still on paper, or already handed over.
- select coalesce(sum((i.value->>'remaining')::numeric) filter (where o.progress->>'state' = 'planned'), 0), coalesce(sum((i.value->>'remaining')::numeric) filter (where o.progress->>'state' <> 'planned'), 0) into planned, making
-  from public.production_order_progress_page(p_business, p_group, entity, null, p_product::text, 'active', 0) o
-  cross join lateral jsonb_array_elements(o.document->'items') d join lateral jsonb_array_elements(o.progress->'items') i on i.value->>'itemId' = d.value->>'id'
-  where d.value->>'productId' = p_product::text;
- -- Jobs handed over without a production order.
- select making + coalesce(sum(greatest((l.value->>'quantity')::numeric - coalesce((l.value->>'returned')::numeric, 0) - coalesce((l.value->>'lost')::numeric, 0), 0)), 0) into making
-  from public.production_jobs j cross join lateral jsonb_array_elements(coalesce(j.workspace->'outputs', '[]'::jsonb)) l
-  where j.business_group_id = p_group and j.workspace->>'status' = 'active' and l.value->>'productId' = p_product::text and l.value->>'orderItemId' is null;
+ with plans as ( -- what is still to come of this item on the 26 newest production orders that have it
+  select o.document->>'id' as plan, d.value->>'id' as item, (i.value->>'remaining')::numeric as still
+   from public.production_order_progress_page(p_business, p_group, entity, null, p_product::text, 'active', 0) o
+   cross join lateral jsonb_array_elements(o.document->'items') d join lateral jsonb_array_elements(o.progress->'items') i on i.value->>'itemId' = d.value->>'id'
+   where d.value->>'productId' = p_product::text
+ ), jobs as (
+  select j.workspace as w, coalesce(j.workspace->'orderGroups', '[]'::jsonb) as plans from public.production_jobs j where j.business_group_id = p_group and j.workspace->>'status' = 'active'
+ ), handed as ( -- a line of an order is with a karigar when a job that is out has material for that very line. Older jobs name only the order
+  select p.still, exists (select 1 from jobs j cross join lateral jsonb_array_elements(j.plans) g where g.value->>'orderId' = p.plan
+   and (j.w->>'receiptWorkflowVersion' is distinct from '2' or exists (select 1 from jsonb_array_elements(j.w->'inputs') m where m.value->>'orderGroupId' = g.value->>'id' and m.value->>'orderItemId' = p.item))) as is_out from plans p
+ ), direct as ( -- jobs handed over without an order for it
+  select greatest((l.value->>'quantity')::numeric - coalesce((l.value->>'returned')::numeric, 0) - coalesce((l.value->>'lost')::numeric, 0), 0) as still
+   from jobs j cross join lateral jsonb_array_elements(coalesce(j.w->'outputs', '[]'::jsonb)) l
+   where l.value->>'productId' = p_product::text and not exists (select 1 from jsonb_array_elements(j.plans) g join plans p on p.plan = g.value->>'orderId')
+ )
+ select coalesce((select sum(still) from handed where not is_out), 0), coalesce((select sum(still) from handed where is_out), 0) + coalesce((select sum(still) from direct), 0) into planned, making;
+ -- A piece that only went out and came back, for a repair or one more step, was not made then.
  select jsonb_build_object('pieces', b.pieces, 'began', b.began, 'done', b.done) into made from (
   select sum((l.value->>'returned')::numeric) pieces, coalesce(nullif(j.workspace->>'issueDate', ''), j.workspace->>'createdAt') began, coalesce(j.workspace->>'completedAt', j.workspace->>'finalizedAt') done
    from public.production_jobs j cross join lateral jsonb_array_elements(coalesce(j.workspace->'outputs', '[]'::jsonb)) l
-   where j.business_group_id = p_group and j.workspace->>'status' = 'completed' and l.value->>'productId' = p_product::text
+   where j.business_group_id = p_group and j.workspace->>'status' = 'completed' and l.value->>'productId' = p_product::text and (j.workspace->>'mode' is distinct from 'same' or j.workspace->>'receiptMode' = 'grouped')
    group by j.id, j.workspace having sum((l.value->>'returned')::numeric) > 0 order by 3 desc nulls last limit 1) b;
  select jsonb_build_object('pieces', b.pieces, 'day', b.invoice_date, 'supplier', b.name) into bought from (
   select sum(l.quantity) pieces, e.invoice_date, x.name from public.purchase_line_items l join public.purchase_entries e on e.id = l.purchase_entry_id left join public.external_parties x on x.id = e.supplier_id

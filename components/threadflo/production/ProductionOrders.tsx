@@ -334,6 +334,10 @@ export function ProductionOrders({
         setDraft(plan);
         setSelected({});
         setView("form");
+        // This device keeps the plan from here on, so opening the page again must not ask for another.
+        const url = new URL(window.location.href);
+        url.searchParams.delete("makeFor");
+        window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
       })
       .catch((reason) => {
         if (!controller.signal.aborted) setError(reason.message);
