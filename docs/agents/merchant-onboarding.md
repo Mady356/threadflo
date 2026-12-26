@@ -1,6 +1,6 @@
 # New-merchant onboarding agent
 
-**Status: first version for review (INT-AGT-008, build-for-review only). It is not one of the six approved agents (INT-AGT-001–006).** The founder asked for it in chat on 19 Dec 2026. It is a library with tests, synthetic fixtures and an offline CLI. It is off: it has no route, worker, UI or schedule, and it has not run against live or merchant data. This design was **not checked against the owner's Brain** directly; the Brain decisions cited below come from a read-only summary supplied with the brief.
+**Status: first version for review (INT-AGT-008, build-for-review only). It is not one of the six approved agents (INT-AGT-001–006).** The founder asked for it in chat on 19 Dec 2026. It is a library with tests, synthetic fixtures and an offline CLI. It has one entry point, off by default: "Use your own Excel or CSV" on Import / export (see "Activation"). It has no worker or schedule, it still writes nothing, and it has not run against live or merchant data. This design was **not checked against the owner's Brain** directly; the Brain decisions cited below come from a read-only summary supplied with the brief.
 
 ## Purpose
 
@@ -45,11 +45,18 @@ It never writes records, creates accounts, invites staff, connects Tally, Zoho o
 
 ## Activation
 
-Off. Turning it on would need an owner decision that moves INT-AGT-008 from build-for-review to approved, recorded in the Brain under DEC-010 / UPD-01. It would also need:
+One entry point uses the engine: **Use your own Excel or CSV** on More → Settings → Import / export (`lib/server/start-from-files.ts`, `POST /api/workspace/start-from-files`, `components/threadflo/StartFromFile.tsx`). It is off unless the server has `THREADFLO_START_FROM_FILES=1` (the exact value `1`); while off the control is not shown and the route answers 404 without reading anything. See `docs/release/merchant-csv/README.md`, "Starting from the shop's own file".
 
-- an entry point gated by an env flag that must be exactly `1`;
-- reading files with the importer's permission scope (`merchant_csv_scope`);
-- the apply step owned by the existing master-CSV import (`lib/server/master-csv.ts`) and the Bridge shop import (`approveShopImport` / `importShopMaster`). The agent never applies anything itself.
+What that entry point takes from the engine, for one file at a time:
+
+- `mapColumns` for the first guess at which of the shop's columns is which, with its confidence;
+- `buildImportProposal` on a one-file snapshot, re-headed with the person's final column choices, for the review cases (same code twice, same GSTIN twice, one PAN under several registrations, a repeated name with no GSTIN, names that read alike), the party roles and the GSTIN checks.
+
+What it does not take: the engine's cleaned values. The CSV is built from the person's own rows, because the engine redacts phone-shaped text and never reads phone columns. Proposed codes, opening stock, inherited orders and jobs, photos and the checklist are not used. No naming rule and no existing codes are passed in.
+
+The engine still writes nothing and still returns `authorizedActions: []`. The entry point reads the file with the importer's permission scope (`merchant_csv_scope`) and saves nothing; the apply step is the existing master-CSV review and confirm (`lib/server/master-csv.ts`). The Bridge shop import (`approveShopImport` / `importShopMaster`) is not connected to it.
+
+Anything wider (several files at once, orders and jobs, opening stock, photos, proposed codes) would still need an owner decision that moves INT-AGT-008 from build-for-review to approved, recorded in HQ.
 
 ## Limitations and what was not verified
 

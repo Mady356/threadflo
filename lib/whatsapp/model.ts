@@ -12,6 +12,8 @@ export type ItemData = {
   photo?: string; voice?: { file?: string; seconds: number }; heard?: string; check?: string; question?: string;
   /** What Threadflo first wrote, kept when a person corrected it. */
   first?: Field[]; wrong?: true;
+  /** Its draft is waiting in Purchase, which lists its own unfinished purchases. */
+  placed?: true;
 };
 export type ItemRow = { id: string; user_id: string; kind: Kind; status: "open" | "approved" | "done" | "dismissed"; person: string; role: Role | null; phone: string | null; design_id: string | null; due_on: string | null; said_at: string; decided_at: string | null; data: ItemData };
 export type AskRow = { id: string; user_id: string; design_id: string | null; topic: string | null; person_key: string; booked: boolean; asked_at: string; told_at: string | null; person?: string | null; phone?: string | null; words?: string | null; wants?: string | null };
@@ -19,7 +21,8 @@ export type DesignRow = { id: string; name: string; photo: string | null; posted
 export type ChatRow = { id: string; name: string; people: number | null; role: Role | null; phone: string | null; chosen: boolean };
 export type Parts = { purchase: boolean; production: boolean; sales: boolean };
 /** `items` and `chats` are this person's only. `asks` from others carry no person, phone or words. */
-export type Rows = { linked: boolean; people: number; items: ItemRow[]; asks: AskRow[]; designs: DesignRow[]; chats: ChatRow[]; topics: { topic: string; decision: "stock" | "no" }[]; parts: Parts; };
+export type Rows = { linked: boolean; people: number; items: ItemRow[]; asks: AskRow[]; designs: DesignRow[]; chats: ChatRow[]; topics: { topic: string; decision: "stock" | "no" }[]; parts: Parts;
+  /** The parts this person's role lets them make records in, and which of their records already became an order. */ can: Parts; made: string[] };
 export type Me = { id: string; admin: boolean };
 
 export type Item = Omit<ItemRow, "user_id" | "data"> & ItemData;
@@ -29,7 +32,7 @@ export type Topic = { name: string; buyers: number; latest: string; mine: Buyer[
 export type Person = { key: string; name: string; role: Role; phone: string | null; line: string; open: Item[]; promised: Item[]; before: Item[] };
 export type State = {
   linked: boolean; reading: number; inShop: number; admin: boolean; today: string; parts: Parts; chats: ChatRow[];
-  approve: Item[]; answer: Item[]; promised: Item[]; people: Person[]; more: Design[]; topics: Topic[]; quiet: Design[];
+  approve: Item[]; answer: Item[]; promised: Item[]; /** Approved, and still to be finished as a purchase, order or job in a part the shop uses. */ finish: Item[]; people: Person[]; more: Design[]; topics: Topic[]; quiet: Design[];
   /** Every design still shown, so a page stays open after its last buyer is told. */
   designs: Design[]; sees: { orders: number; promises: number; designs: number };
 };
@@ -55,7 +58,9 @@ export const dueText = (due: string, today: string) => { const d = daysApart(due
 export const waitText = (at: string, now: number) => { const d = daysAgo(at, now); return d === 0 ? "Asked today" : `Waiting ${some(d, "day")}`; };
 export const firstName = (name: string) => name.trim().split(/\s+/)[0];
 export const totalOf = (item: { fields?: Field[] }) => item.fields?.find((f) => f.key === "total")?.value ?? null;
-export const isRecord = (kind: Kind) => kind === "purchase" || kind === "order" || kind === "job";
+/** Where each kind of record is finished. */
+export const PART_OF = { purchase: "purchase", order: "sales", job: "production" } as const satisfies Record<string, keyof Parts>;
+export const isRecord = (kind: Kind): kind is keyof typeof PART_OF => kind in PART_OF;
 
 const numberIn = (text: string | null | undefined) => { const m = text?.replaceAll(",", "").match(/\d+(?:\.\d+)?/); return m ? Number(m[0]) : null; };
 /** The total again, when the record has one quantity and one rate. Otherwise the fields as they are. */
@@ -103,12 +108,14 @@ export function look(rows: Rows, me: Me, now: number): State {
   }
   const rank = (p: Person) => (p.open.length ? 0 : p.promised.length ? 1 : 2);
 
-  const week = items.filter((i) => i.said_at >= since);
+  const week = items.filter((i) => i.said_at >= since), made = new Set(rows.made);
+  // A week on Home is enough: after that it was finished somewhere else, or was not needed.
+  const finish = items.filter((i) => i.status === "approved" && isRecord(i.kind) && rows.parts[PART_OF[i.kind]] && rows.can[PART_OF[i.kind]] && !i.placed && !made.has(i.id) && (i.decided_at ?? "") >= since).sort((a, b) => a.decided_at!.localeCompare(b.decided_at!));
   return {
     linked: rows.linked, reading: rows.chats.filter((c) => c.chosen).length, inShop: rows.people, admin: me.admin, today, parts: rows.parts, chats: rows.chats, designs,
     approve: open.filter((i) => isRecord(i.kind)), answer: open.filter((i) => i.kind === "answer"),
     // A promise stays out of sight until its day.
-    promised: promises.filter((i) => !i.due_on || i.due_on <= today),
+    promised: promises.filter((i) => !i.due_on || i.due_on <= today), finish,
     people: [...people.values()].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)),
     more: designs.filter((d) => d.asked > 0).sort((a, b) => b.waiting - a.waiting || b.asked - a.asked),
     topics: [...topics].filter(([name]) => decided.get(name) !== "no").map(([name, list]): Topic => { const l = latest(list); return { name, buyers: l.length, latest: agoText(l[0].asked_at, now), mine: l.filter((a) => a.user_id === me.id).map((a) => buyer(a, now)), staff: throughStaff(list, me.id), planned: decided.get(name) === "stock" }; }).sort((a, b) => b.buyers - a.buyers),

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { Empty, Screen } from "@/components/threadflo/ui";
+import { startFromWhatsapp } from "@/lib/whatsapp/start";
 import type { Action, State } from "@/lib/whatsapp/model";
 import { WhatsApp } from "./WhatsApp";
 
@@ -21,7 +22,8 @@ export function LiveWhatsApp() {
   // A tap answers with the new state. Any read that started before it is dropped.
   const act = async (action: Action) => { const mine = ++turn.current, next = await ask(action); if (mine === turn.current) setState(next); if (action.do === "part") refresh(); return next; };
   const go = (path: string, replace?: boolean) => { moved.current = true; const href = path ? `/whatsapp/${path}` : "/whatsapp"; if (replace) router.replace(href); else router.push(href); };
+  const finish = async (id: string) => { const entity = data?.activeEntityId; if (!entity) throw Error("Choose a branch in More, then try again."); moved.current = true; router.push((await startFromWhatsapp(id, entity)).href); };
   if (!on) return loading && !data ? <div className="tf-loading" role="status">Opening…</div> : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable" /></Screen>;
   if (!state) return error ? <Screen title="WhatsApp" back="/" detail><Empty title={error} /><button type="button" className="tf-button tf-primary" onClick={load}>Try again</button></Screen> : <div className="tf-loading" role="status">Opening…</div>;
-  return <WhatsApp state={state} act={act} path={pathname.replace(/^\/whatsapp\/?/, "")} go={go} settings={Object.values(state.parts).some(Boolean) ? undefined : () => router.push("/more")} back={() => (moved.current ? router.back() : go("", true))} />;
+  return <WhatsApp state={state} act={act} finish={finish} path={pathname.replace(/^\/whatsapp\/?/, "")} go={go} settings={Object.values(state.parts).some(Boolean) ? undefined : () => router.push("/more")} back={() => (moved.current ? router.back() : go("", true))} />;
 }

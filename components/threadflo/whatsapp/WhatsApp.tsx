@@ -2,12 +2,13 @@
 /** The WhatsApp part. Figma page "90 · Proposed", sections A1 to D1. Four screens wait for the link test: typing the code, the first read, "your link has dropped", nothing read yet. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Pencil, Search, X } from "lucide-react";
-import { backText, daysAgo, dueText, firstName, isRecord, totalOf, waitText, waLink, workOut, type Action, type Buyer, type Design, type Item, type Parts, type Person, type Role, type State } from "@/lib/whatsapp/model";
+import { backText, daysAgo, dueText, firstName, isRecord, PART_OF, totalOf, waitText, waLink, workOut, type Action, type Buyer, type Design, type Item, type Parts, type Person, type Role, type State } from "@/lib/whatsapp/model";
 import { Chat, Facts, Initial, Main, Open, Page, Photo, Quiet, Section, Thumb, Voice } from "./parts";
 import "./whatsapp.css";
 
-export type Props = { state: State; act: (action: Action) => Promise<State>; path: string; go: (path: string, replace?: boolean) => void; back: () => void; now?: () => number; /** The rest of the app: settings, people, signing out. */ settings?: () => void };
+export type Props = { state: State; act: (action: Action) => Promise<State>; /** Opens an approved record as a purchase, order or job to finish. */ finish: (id: string) => Promise<void>; path: string; go: (path: string, replace?: boolean) => void; back: () => void; now?: () => number; /** The rest of the app: settings, people, signing out. */ settings?: () => void };
 const WORD: Record<string, string> = { purchase: "purchase", order: "order", job: "job" }, ROLES: [Role, string][] = [["buyer", "Buyers"], ["supplier", "Suppliers"], ["karigar", "Karigars"]], ROLE: Record<Role, string> = { buyer: "Buyer", supplier: "Supplier", karigar: "Karigar" };
+const FINISH = { purchase: "Purchase", sales: "Sales", production: "Production" }, finishIn = (i: Item) => `Finish in ${FINISH[PART_OF[i.kind as keyof typeof PART_OF]]}`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1), some = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const made = (i: Item) => ({ chat: "made from your chat", message: `made from ${firstName(i.person)}’s message`, voice_note: "made from your voice note", bill: "made from the bill they sent", demand: "made from this week’s demand" })[i.source];
 const whenSaid = (at: string, now: number) => { const d = daysAgo(at, now); if (d) return d === 1 ? "yesterday" : `${d} days ago`; const h = Number(new Date(at).toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })); return h < 12 ? "this morning" : h < 17 ? "this afternoon" : "this evening"; };
@@ -16,11 +17,12 @@ const heading = (i: Item) => { const total = i.kind === "purchase" ? totalOf(i) 
 const pathOf = (i: Item) => `${isRecord(i.kind) ? "approve" : i.kind === "answer" ? "answer" : "promised"}/${i.id}`;
 const openIn = (phone: string | null, text: string) => window.open(waLink(phone, text), "_blank", "noopener");
 
-export function WhatsApp({ state: S, act, path, go, back, now = Date.now, settings }: Props) {
+export function WhatsApp({ state: S, act, finish, path, go, back, now = Date.now, settings }: Props) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), root = useRef<HTMLDivElement>(null), first = useRef(true), staffTold = useRef(0);
   // Each screen starts at its heading, for the eye and for a screen reader.
   useEffect(() => { setError(""); if (first.current) { first.current = false; return; } window.scrollTo(0, 0); root.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true }); }, [path]);
   const run = async (action: Action, then?: (next: State) => void) => { if (busy) return; setBusy(true); setError(""); try { const next = await act(action); then?.(next); } catch (e) { setError(e instanceof Error ? e.message : "That did not work. Try again."); } finally { setBusy(false); } };
+  const openRecord = async (i: Item) => { if (busy) return; setBusy(true); setError(""); try { await finish(i.id); } catch (e) { setError(e instanceof Error ? e.message : "This could not be opened. Try again."); } finally { setBusy(false); } };
   const note = error && <p className="wa-error" role="alert">{error}</p>, [screen, ...rest] = path.split("/"), id = decodeURIComponent(rest.join("/"));
   /** After one is dealt with, the next in the same list, or Home. */
   const next = (list: "approve" | "answer" | "promised", at: number) => (s: State) => { const l = s[list]; go(l.length ? `${list}/${(l[at] ?? l[0]).id}` : "", true); };
@@ -45,6 +47,7 @@ export function WhatsApp({ state: S, act, path, go, back, now = Date.now, settin
     if (screen === "wanted" || screen === "unasked") { const quiet = screen === "unasked", list = quiet ? S.quiet : S.more; return <Page back={back} title={quiet ? "Nobody asked" : "Worth making more"}><Designs list={list} go={go} quiet={quiet} all /></Page>; }
     if (screen === "asked") return <Page back={back} kicker="Asked in words, so counted roughly" title={S.topics.length ? `${some(S.topics.length, "thing")} buyers asked for that you don’t have` : "Nothing else was asked for this week"}>
       <div className="wa-list">{S.topics.map((t) => <Open key={t.name} title={t.name} note={[some(t.buyers, "buyer"), t.planned ? "you plan to stock this" : `latest ${t.latest}`].join(" · ")} onClick={() => go(`topic/${encodeURIComponent(t.name)}`)} />)}</div></Page>;
+    if (screen === "finish") return S.finish.length ? <Page back={back} kicker="Approved from your chats" title={`${S.finish.length} to finish`}>{note}<div className="wa-list wa-people"><Finishing list={S.finish} finish={openRecord} /></div></Page> : <Page back={() => go("")} title="Nothing is left to finish" />;
     if (screen === "topic") {
       const at = S.topics.findIndex((t) => t.name === id), t = S.topics[at]; if (!t) return <Page back={() => go("asked")} title="This is no longer on the list" />;
       const decide = (decision: "stock" | "no") => run({ do: "topic", topic: t.name, decision }, () => go("asked", true));
@@ -52,7 +55,7 @@ export function WhatsApp({ state: S, act, path, go, back, now = Date.now, settin
         <Chat lines={t.mine.map((b) => ({ who: b.name, text: b.words || "Asked for this" }))} />{t.staff > 0 && <Staff n={t.staff}>Their chats stay with them.</Staff>}</Page>;
     }
     if (screen === "people") return <People S={S} role={(id || "buyer") as Role} go={go} />;
-    if (screen === "person") { const p = S.people.find((x) => x.key === id); return p ? <One p={p} S={S} go={go} back={back} now={now()} /> : <Page back={() => go("people")} title="Nothing is open with this person" />; }
+    if (screen === "person") { const p = S.people.find((x) => x.key === id); return p ? <One p={p} S={S} go={go} back={back} now={now()} note={note} finish={openRecord} /> : <Page back={() => go("people")} title="Nothing is open with this person" />; }
     if (screen === "more") return <Page tab title="More"><div className="wa-list wa-loose">
       <Open title="Your WhatsApp" note={S.linked ? `Linked · reading ${some(S.reading, "chat")}` : "Not linked"} onClick={() => go(S.linked ? "chats" : "link")} /><Open title="What the shop sees from you" note="What came of your chats, never the chats" onClick={() => go("sees")} />
       <Open title="Parts" note={partsNote(S.parts)} onClick={() => go("parts")} /><Open title="People in the shop" note={S.inShop === 1 ? "1 has linked their number" : `${S.inShop} have linked their number`} />{S.linked && <Open title="Stop reading my WhatsApp" onClick={() => go("stop")} />}{settings && <Open title="Settings and account" note="Your business, staff and signing out" onClick={settings} />}</div></Page>;
@@ -65,7 +68,7 @@ export function WhatsApp({ state: S, act, path, go, back, now = Date.now, settin
     if (screen === "chats") return <Chats S={S} busy={busy} note={note} act={run} go={go} back={back} />;
     if (screen === "link" || !S.linked) return <Before back={screen === "link" ? back : undefined} leave={() => go("more")} />;
     if (!S.reading) return <Chats S={S} busy={busy} note={note} act={run} go={go} />;
-    return <Home S={S} go={go} now={now()} />;
+    return <Home S={S} go={go} now={now()} note={note} finish={openRecord} />;
   };
   return <div className="wa" ref={root}>{view()}</div>;
 }
@@ -75,15 +78,17 @@ const partsNote = (p: Parts) => { const on = Object.values(p).filter(Boolean).le
 const Staff = ({ n, children }: { n: number; children: ReactNode }) => <div className="wa-staff"><strong>{n} more asked through your staff</strong><p>{children}</p></div>;
 const Buyers = ({ list, say, open }: { list: Buyer[]; say: (b: Buyer) => string; open?: (b: Buyer) => void }) => <div className="wa-list wa-people">{list.map((b) => <Open key={b.id} lead={<Initial name={b.name} />} title={b.name} note={say(b)} onClick={open && (() => open(b))} />)}</div>;
 
-function Home({ S, go, now }: { S: State; go: Props["go"]; now: number }) {
-  const parts = [S.approve.length && `${S.approve.length} to approve`, S.answer.length && `${S.answer.length} to answer`, S.promised.length && some(S.promised.length, "promise")].filter(Boolean).join(", "), best = S.more[0];
+const Finishing = ({ list, finish }: { list: Item[]; finish: (i: Item) => void }) => list.map((i) => <Open key={i.id} lead={<Thumb item={i} />} title={i.title} note={finishIn(i)} onClick={() => finish(i)} />);
+function Home({ S, go, now, note, finish }: { S: State; go: Props["go"]; now: number; note: ReactNode; finish: (i: Item) => void }) {
+  const parts = [S.approve.length && `${S.approve.length} to approve`, S.answer.length && `${S.answer.length} to answer`, S.promised.length && some(S.promised.length, "promise"), S.finish.length && `${S.finish.length} to finish`].filter(Boolean).join(", "), best = S.more[0];
   const row = (i: Item, note: string) => <Open lead={<Thumb item={i} />} title={i.title} note={note} onClick={() => go(pathOf(i))} />;
   if (!parts) return <Page tab kicker={day(S.today)} title="You’re all caught up">{best && <button type="button" className="wa-best" onClick={() => go(`design/${best.id}`)}><Photo src={best.photo} name={best.name} className="wa-hero" /><strong>{some(best.asked, "buyer")} asked for this one</strong><small>Your most wanted design this week</small></button>}</Page>;
   const [a, b, c] = [S.approve[0], S.answer[0], S.promised[0]];
   return <Page tab kicker={day(S.today)} title={parts}>
     {a && <Section title="Ready to approve" count={S.approve.length}>{row(a, [a.kind === "purchase" ? totalOf(a) : null, made(a)].filter(Boolean).join(", ").replace(/^m/, "M"))}</Section>}
     {b && <Section title="To answer" count={S.answer.length}>{row(b, waitText(b.said_at, now))}</Section>}
-    {c && <Section title="Promised" count={S.promised.length}>{row(c, c.due_on ? dueText(c.due_on, S.today) : `Said ${whenSaid(c.said_at, now)}`)}</Section>}</Page>;
+    {c && <Section title="Promised" count={S.promised.length}>{row(c, c.due_on ? dueText(c.due_on, S.today) : `Said ${whenSaid(c.said_at, now)}`)}</Section>}
+    {S.finish.length > 0 && <Section title="To finish" count={S.finish.length} open={S.finish.length > 1 ? () => go("finish") : undefined}><Finishing list={S.finish.slice(0, 1)} finish={finish} /></Section>}{note}</Page>;
 }
 
 type One_ = { item: Item; busy: boolean; note: ReactNode; now: number; back: () => void; count?: string; act: (a: Action) => void };
@@ -132,11 +137,12 @@ function People({ S, role, go }: { S: State; role: Role; go: Props["go"] }) {
   return <Page tab title="People"><div className="wa-tabs" role="group" aria-label="Who">{ROLES.map(([r, label]) => <button type="button" key={r} aria-pressed={r === role} onClick={() => go(`people/${r}`, true)}>{label}</button>)}</div>
     {list.length ? <div className="wa-list wa-people">{list.map((p) => <Open key={p.key} lead={<Initial name={p.name} />} title={p.name} note={p.line} onClick={() => go(`person/${encodeURIComponent(p.key)}`)} />)}</div> : <p className="wa-note">No {ROLES.find(([r]) => r === role)?.[1].toLowerCase()} in the chats you chose yet.</p>}</Page>;
 }
-const One = ({ p, S, go, back, now }: { p: Person; S: State; go: Props["go"]; back: () => void; now: number }) => {
-  const records = p.open.filter((i) => isRecord(i.kind)), answers = p.open.filter((i) => i.kind === "answer"), row = (i: Item, note: string) => <Open key={i.id} lead={<Thumb item={i} />} title={i.title} note={note} onClick={() => go(pathOf(i))} />;
+const One = ({ p, S, go, back, now, note, finish }: { p: Person; S: State; go: Props["go"]; back: () => void; now: number; note: ReactNode; finish: (i: Item) => void }) => {
+  const records = p.open.filter((i) => isRecord(i.kind)), answers = p.open.filter((i) => i.kind === "answer"), left = new Set(S.finish.map((i) => i.id)), toFinish = p.before.filter((i) => left.has(i.id)), row = (i: Item, note: string) => <Open key={i.id} lead={<Thumb item={i} />} title={i.title} note={note} onClick={() => go(pathOf(i))} />;
   return <Page back={back} actions={<Main onClick={() => openIn(p.phone, "")}>Open in WhatsApp</Main>}><div className="wa-who"><Initial name={p.name} big /><div><h1 tabIndex={-1}>{p.name}</h1><p>{ROLE[p.role]} · in your chats</p></div></div>
     {records.length > 0 && <Section title="Ready to approve">{records.map((i) => row(i, [totalOf(i), made(i)].filter(Boolean).join(", ").replace(/^m/, "M")))}</Section>}{answers.length > 0 && <Section title="To answer">{answers.map((i) => row(i, waitText(i.said_at, now)))}</Section>}
     {p.promised.length > 0 && <Section title="Promised">{p.promised.map((i) => <Open key={i.id} title={i.title} note={i.due_on ? cap(dueText(i.due_on, S.today)) : `Said ${whenSaid(i.said_at, now)}`} onClick={() => go(pathOf(i))} />)}</Section>}
+    {toFinish.length > 0 && <Section title="To finish"><Finishing list={toFinish} finish={finish} /></Section>}{note}
     {p.before.length > 0 && <Section title="Before this">{p.before.slice(0, 20).map((i) => <div className="wa-before" key={i.id}><div><strong>{i.title}</strong><small>{short(i.said_at)}</small></div><b>{totalOf(i)}</b></div>)}</Section>}
     {!p.open.length && !p.promised.length && !p.before.length && <p className="wa-note">Nothing is open with {p.name}.</p>}</Page>;
 };
