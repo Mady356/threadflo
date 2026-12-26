@@ -143,6 +143,10 @@ try {
   await readCatalogue(shop({ variants: [variant(1), variant(2, { inventoryQuantity: -1 })] }).query, rpc, at(A, T + 2000));
   assert.deepEqual(await live(), ["v1", "v2"], "a complete read removes what the shop no longer has");
   assert.deepEqual(await levels(), { v1: 1, v2: -1 }, "oversold stays negative");
+  // The timer empties staged pages that are days old, as the app may, and the next read is none the worse for it.
+  const staged = async () => (await q("select count(*) filter (where payload is not null)::int kept, count(*)::int pages from channel_sync_pages where business_id=$1", [A]))[0], had = await staged(); assert.ok(had.kept > 0);
+  await q("update channel_sync_pages set payload = null where business_id=$1 and observed_at < $2 and payload is not null", [A, iso(T + 1500)]); assert.ok((await staged()).kept < had.kept); assert.equal((await staged()).pages, had.pages);
+  await readCatalogue(shop({ variants: [variant(1), variant(2, { inventoryQuantity: -1 })] }).query, rpc, at(A, T + 3000)); assert.deepEqual([await live(), await levels()], [["v1", "v2"], { v1: 1, v2: -1 }]);
 
   // What can be compared: matches that still hold, with the pieces of them waiting to be sent. Counted the way the matching screen counts.
   await db.query("reset role");

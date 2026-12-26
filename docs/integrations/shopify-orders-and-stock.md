@@ -27,6 +27,8 @@ A buyer's name, phone, e-mail, address and order note are never asked for. Disco
 
 Reading brings the last 60 days first, then only what changed. A read that runs out of time carries on from the same page.
 
+**Orders arrive by themselves.** A timer (`/api/integrations/shopify/timer`, in `vercel.json`) reads each connected shop's changed orders every 15 minutes, and its products and stock once a day. It skips a shop someone read in the last 10 minutes and one whose sign-in ended. An owner or admin can still press **Update now** or **Read again now**. If the timer is off or failing, the screens say how old the orders are after an hour.
+
 | An order that is | Shown |
 | --- | --- |
 | On hold, scheduled or already being sent in Shopify | In **To send**, saying so instead of the payment, so nobody packs it by mistake |
@@ -66,7 +68,7 @@ The first two are done once, by a founder, in Shopify's Dev Dashboard. If either
 1. **List our internet addresses.** Shopify wants this before a shop outside our own organisation can install the app, and from 1 January 2027 for every app like ours. Steps: [shopify/README.md](../../shopify/README.md).
 2. **Allow the app to read orders.** Open Threadflo's app → Settings → Access requests → Protected customer data access → Manage, and turn on the first level (orders). Shopify gives it at once for a custom app. Do not turn on names, phones, e-mail or addresses. Apps made since 10 December 2026 [read no orders without it](https://shopify.dev/changelog/posts/new-custom-apps-must-enable-access-to-protected-customer-data).
 3. **Apply** `supabase/migrations/20261224060000_channel_orders_and_stock.sql`. It needs `20261213100000`, `20261214120000`, `20261214140000` and `20261220100000`, which production has.
-4. **Set** `THREADFLO_SHOPIFY_COMMERCE=1` and `THREADFLO_SHOPIFY_VARIANT_REVIEW=1` on the merchant app, and release it.
+4. **Set** `THREADFLO_SHOPIFY_COMMERCE=1` and `THREADFLO_SHOPIFY_VARIANT_REVIEW=1` on the merchant app. Set `CRON_SECRET` too, to any long random text, if it is not there yet: without it the timer is refused and someone has to press **Update now**. Then release it.
 5. **The owner connects** in More → Connections → Shopify. The first read starts by itself. A shop connected earlier presses **Read now**.
 6. **Match the products.** Look through the first cards before confirming all of them.
 7. **Compare one day** of orders and ten items with Shopify by hand before the shop relies on it.
@@ -75,7 +77,7 @@ To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go
 
 ## Known limits
 
-- Someone presses **Read again now**. Nothing is read on a schedule.
+- Stock is read once a day, or when someone presses **Read again now**. Look at **Stock differences** after pressing it.
 - One read stops after about 200 seconds. Orders carry on from there next time. Products start again, so a shop with more than about 20,000 items never finishes, and the screens say to tell us.
 - The matching screen loads every item at once. With 5,200 items that is about 3 MB and opens in under two seconds here. Try it before promising it to a shop with more than about 7,000.
 - An order's first 20 items are read. A longer one is marked "more items in Shopify".
@@ -89,5 +91,5 @@ To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go
 ```
 npm run test:shopify:commerce     # needs a local Postgres 16 on PATH, not as root
 npm run test:shopify:variants     # the same
-node scripts/ci/fast-checks.mjs sales-online-orders shopify-stock shopify-read-now
+node scripts/ci/fast-checks.mjs sales-online-orders shopify-stock shopify-read-now shopify-timer
 ```

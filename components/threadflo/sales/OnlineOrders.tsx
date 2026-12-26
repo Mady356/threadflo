@@ -31,7 +31,7 @@ export function OnlineOrdersToSend({ entity, next }: { entity: string; next?: Re
     return () => controller.abort();
   }, [entity, on]);
   if (!page || page.shop.state !== "ready") return null;
-  // Nothing reads the shop by itself, so on most mornings this is from the day before. It must not sound like today.
+  // Where the timer is off or Shopify did not answer, this can be from the day before. It must not sound like today.
   const notice = onlineNotice(page.shop, now), when = page.shop.updatedAt ? dayTime(page.shop.updatedAt, now).replace(/^(?:Today|Yesterday)/, word => word.toLowerCase()) : "";
   const note = notice ? `${page.shop.failed ? "Couldn’t update from Shopify. " : ""}${page.total ? "Last read" : "None to send when last read,"} ${when}. New ones may be missing.` : page.total ? "" : "None to send";
   return <><section className="online-orders-peek" aria-label="Online orders to send">
