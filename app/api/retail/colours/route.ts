@@ -5,6 +5,7 @@ import {AuthError,authErrorResponse} from '@/lib/server/auth';
 import {requireOperationalActor} from '@/lib/server/operational/authz';
 import {canAccessFunction} from '@/lib/function-access';
 import {boundedBody} from '@/lib/server/vision-storage';
+import {costsFor} from '@/lib/buying-prices';
 const json=(v:unknown)=>NextResponse.json(v,{headers:{'Cache-Control':'no-store'}});
 async function scope(entity:string,product:string,write=false){
  const actor=await requireOperationalActor({write}),db=salesDatabase();
@@ -27,7 +28,7 @@ export async function GET(request:Request){try{
  let pieces:unknown[]=[],history:unknown[]=[];
  if(q.get('pieces')==='1'){const [units,events]=await Promise.all([db.from('inventory_units').select('id,barcode,metadata,location_id').eq('company_entity_id',q.get('entity')!).eq('product_id',item.id).eq('status','in_stock').eq('quantity',1).limit(100),db.from('retail_piece_events').select('id,barcode,from_colour,to_colour,created_at').eq('business_id',actor.businessId).eq('entity_id',q.get('entity')!).eq('product_id',item.id).order('created_at',{ascending:false}).limit(50)]);if(units.error||events.error)throw new AuthError('Could not read piece colour history.',503);pieces=(units.data||[]).filter(u=>String(u.metadata?.physicalIdentityVersion)==='1'&&!u.metadata?.reservation&&!u.metadata?.condition);history=events.data||[];}
 
- return json({colours:result.data,pieces,history,legacyColour:legacy,canEdit});
+ return json({colours:result.data,pieces:costsFor(actor.role,pieces),history,legacyColour:legacy,canEdit});
 }catch(e){return e instanceof AuthError?authErrorResponse(e):NextResponse.json({error:'Could not load colours.'},{status:503});}}
 export async function POST(request:Request){try{
  if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)throw new AuthError('Request not allowed.',403);
