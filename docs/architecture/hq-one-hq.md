@@ -94,7 +94,12 @@ The Site's source and private export are held outside this repository. Never com
 
 HQ deploys itself (set up 22 Dec 2026). The `threadflo-hq` Vercel project builds every push to `main` as a **Preview** deployment, and `hq.threadflo.in` is attached to that branch. Until the domain is switched it follows `claude/hq-worker-queue`, which also builds. `scripts/vercel-ignore-build.mjs` (vercel.json `ignoreCommand`) decides: threadflo-hq builds only those branches, and the merchant app skips them.
 
-HQ builds on a machine with 8 GB of memory, the merchant app on one with 16 GB. `npm run build` therefore gives the build half of the machine it runs on and prints the amount in the log. A fixed 8 GB limit, right for the merchant app, stopped every HQ build on 25 and 26 December 2026 ("Out of Memory" at the end of the log), and `hq.threadflo.in` kept showing the last good one. The biggest single need is the type check, 3.3 GB on 26 December 2026. If HQ's log ever says "JavaScript heap out of memory", that has outgrown 4 GB: leave the type check to the pull requests, which already do it, or give HQ a larger machine.
+HQ builds on a machine with 2 cores and 8 GB of memory, the merchant app on one with 16 GB. Two things keep HQ's build within that. Keep both:
+
+1. `next.config.mjs` makes HQ's build, and only HQ's, compile without webpack's saved cache. Vercel restored that cache from the last deployment. Loading it and writing it again ran the compile out of memory on 26 December 2026, with 8 GB allowed and with 4 GB: `SIGKILL` about 70 seconds in and "Out of Memory" at the end of the log. On a test machine with 2 cores the compile alone needed 5.9 GB before this change; the whole build now needs 3.7 GB.
+2. `npm run build` gives the build half of the memory of the machine it runs on and prints the amount in the log. The biggest single need after the compile is the type check, 3.3 GB on 26 December 2026. If HQ's log ever says "JavaScript heap out of memory", that has outgrown 4 GB: leave the type check to the pull requests, which already do it, or give HQ a larger machine.
+
+HQ does not say when its own build fails: `hq.threadflo.in` keeps showing the last good version. If a merge does not appear there, look at the newest `threadflo-hq` deployment in Vercel first.
 
 Both projects share vercel.json, so two things keep a merge to `main` from putting the merchant app live. Keep both:
 

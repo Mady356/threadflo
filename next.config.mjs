@@ -1,5 +1,23 @@
 import { randomUUID } from "node:crypto";
+import { rmSync } from "node:fs";
 import path from "node:path";
+import { HQ_PROJECT_ID } from "./scripts/vercel-ignore-build.mjs";
+
+// HQ's own Vercel project builds on 2 cores and 8 GB. There, loading webpack's saved cache (restored from the last
+// deployment) and writing it again ran the compile out of memory on 26 December 2026, with a heap of 8 GB and of
+// 4 GB alike. So HQ compiles afresh every time. The merchant app's builds are not changed.
+const hqBuild = process.env.VERCEL_PROJECT_ID === HQ_PROJECT_ID || (process.env.THREADFLO_HOSTED_HQ === "1" && process.env.VERCEL_ENV === "preview");
+const withoutSavedCache = {
+  // A config with a webpack function makes Next compile in its main process, which keeps that memory during the type check.
+  // This keeps the compile in a process of its own, as it was.
+  experimental: { webpackBuildWorker: true },
+  webpack(config, { dev }) {
+    if (!dev) config.cache = Object.freeze({ type: "memory" });
+    return config;
+  },
+};
+// The old cache is of no use to such a build, and Vercel would otherwise save it again after every deployment.
+if (hqBuild) rmSync(path.join(process.env.NEXT_DIST_DIR || ".next", "cache", "webpack"), { recursive: true, force: true });
 
 // Only this deployment's public storage images enter the shared image optimiser.
 // Authenticated/signed sources retain their existing protected thumbnail endpoints.
@@ -25,6 +43,7 @@ const nextConfig = {
   skipMiddlewareUrlNormalize: true,
   outputFileTracingRoot: path.join(process.cwd()),
   serverExternalPackages: ['pdf-lib'],
+  ...(hqBuild && withoutSavedCache),
   images: {
     remotePatterns: [
       ...(publicStorageHost ? [{protocol:"https", hostname:publicStorageHost, pathname:"/storage/v1/object/public/**"}] : []),
