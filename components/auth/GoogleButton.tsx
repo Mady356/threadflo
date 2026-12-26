@@ -6,8 +6,11 @@ import { insideAnotherApp, openInChrome } from "@/lib/auth/google";
 import { copyText } from "@/lib/share/native";
 import "./start.css";
 
-/** Google's own light button: its mark, unchanged, and its colours, spacing and words (their branding guidelines require it). */
-// The mark is in /icons, the folder the middleware leaves open to people who are not signed in.
+/**
+ * Google's own button, light theme: its logo, colours, font and spacing are fixed by its branding rules, which it
+ * checks before showing our name on its page. Do not restyle it. https://developers.google.com/identity/branding-guidelines
+ * The logo is in /icons, which the middleware leaves open to people who are not signed in.
+ */
 export function GoogleButton({ next, disabled = false }: { next?: string | null; disabled?: boolean }) {
   const auth = useAuth();
   const [busy, setBusy] = useState(false);

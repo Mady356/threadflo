@@ -55,7 +55,7 @@ Turning it on, in this order:
 
 For Google's brand check: home page `https://<app host>/welcome`, privacy policy `https://<app host>/legal/privacy`, terms `https://<app host>/legal/terms`. The privacy policy says what is taken from Google only while the switch is on, so set the variable before asking for the check.
 
-The button is Google's light one: its mark comes unchanged from Google's own download (`signin-assets.zip`, 4x, cut to the mark), with their colours, spacing and words. Do not recolour it or give it threadflo's button style.
+The button is Google's light one, from its own artwork and font (`components/auth/GoogleButton.tsx`). Google checks it before showing our name on its page, so do not restyle it.
 
 How people get in:
 
