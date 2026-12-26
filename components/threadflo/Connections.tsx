@@ -75,6 +75,7 @@ export function Connections() {
           </section> : null}
           <section aria-label="Selling">
             <Heading>{offered(razorpay?.state) ? "Selling and payments" : "Selling"}</Heading>
+            {providers.instagram ? <RecordRow title="Instagram" detail="Buyers' messages, posts and reels" value="Open" href="/more/integrations/instagram" /> : null}
             <RecordRow title="Shopify" detail={shopify?.accountName || "Store name and product count"} value={CHANNEL_VALUE[shopify?.state || "unavailable"]} href="/more/integrations/shopify" />
             {offered(razorpay?.state) ? <RecordRow title="Razorpay" detail={razorpay?.accountName || "Latest payment and settlement dates"} value={CHANNEL_VALUE[razorpay?.state || "unavailable"]} href="/more/integrations/razorpay" /> : null}
           </section>
