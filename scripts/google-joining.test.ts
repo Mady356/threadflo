@@ -7,7 +7,7 @@ import { BinaryBitmap, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from 
 import { googleRedirectUrl, googleSignInOn, insideAnotherApp, openInChrome } from "../lib/auth/google";
 import { isPublicAuthPath, safeAuthNextPath } from "../lib/auth/onboarding";
 import { accessLabel, firstScreen, WIDER_ACCESS, WORK_ACCESS } from "../lib/onboarding/access";
-import { INVITE_ROLES } from "../lib/onboarding/policy";
+import { branchToGive, INVITE_ROLES } from "../lib/onboarding/policy";
 import { qrPath } from "../lib/onboarding/qr";
 import { readStockChoice, RECORDS_TODAY, STOCK_CHOICES, teamRequestText } from "../lib/onboarding/setup";
 
@@ -46,6 +46,17 @@ test("access choices are the roles an invitation may carry, and never owner", ()
   assert.equal(accessLabel("admin"), "Full access");
   assert.deepEqual(firstScreen("sales"), { href: "/sales", label: "Open Sales" });
   assert.equal(firstScreen("manager").href, "/");
+});
+
+test("someone moved from wider access to one kind of work keeps a branch to work in", () => {
+  const branches = [{ id: "closed", is_active: false }, { id: "first", is_active: null }, { id: "second", is_active: true }];
+  for (const { role } of WORK_ACCESS) {
+    assert.equal(branchToGive(role, branches, []), "first", role);
+    assert.equal(branchToGive(role, branches, ["second"]), null, "a branch already given is left alone");
+    assert.equal(branchToGive(role, branches, ["another-business"]), "first", "a branch in another business does not count");
+  }
+  for (const { role } of WIDER_ACCESS) assert.equal(branchToGive(role, branches, []), null, role);
+  assert.equal(branchToGive("sales", [], []), null);
 });
 
 test("the setup choice asks where records are only when the team does the work", () => {

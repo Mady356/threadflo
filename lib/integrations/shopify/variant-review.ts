@@ -46,9 +46,12 @@ export function buildReview(account: string, data: Pick<ReviewData, "observation
   const mappings = new Map(data.mappings.map(m => [m.variant, m]));
   const confirmedBy = new Map(data.mappings.filter(m => m.decision === "confirmed").map(m => [m.product!, m.variant]));
   const live = data.observations.filter(o => !o.deletedAt);
-  const ctxFor = (variant: string) => suggestionContext(data.catalogue, live.map(o => ({ account, sku: o.sku })),
-    new Set([...confirmedBy].filter(([, v]) => v !== variant).map(([p]) => p)));
-  const history = (variant: string) => data.events.filter(e => e.variant === variant).sort((a, b) => b.id - a.id);
+  const shared = suggestionContext(data.catalogue, live.map(o => ({ account, sku: o.sku })));
+  // What the other variants of this shop hold. Its own item stays open to it.
+  const ctxFor = (variant: string) => ({ ...shared, taken: { size: confirmedBy.size - (mappings.get(variant)?.decision === "confirmed" ? 1 : 0), has: (id: string) => confirmedBy.has(id) && confirmedBy.get(id) !== variant } });
+  const past = new Map<string, MappingEvent[]>();
+  for (const e of [...data.events].sort((a, b) => b.id - a.id)) past.set(e.variant, [...(past.get(e.variant) ?? []), e]);
+  const history = (variant: string) => past.get(variant) ?? [];
   const items: ReviewItem[] = [];
   let removedUnmapped = 0;
 

@@ -9,8 +9,8 @@ export type Bootstrap = {
   entities: Array<{ id: string; name: string; entity_type?: string; gstin?: string; default_godown_id?: string | null }>;
   locations: Array<{ id: string; name: string; company_entity_id: string; location_type?: string }>;
   activeEntityId: string;
-  /** Server-side switches. `ask` is true only when the server has Ask switched on; `startFromFiles` only when importing from the shop's own file is. */
-  flags?: { ask?: boolean; startFromFiles?: boolean };
+  /** Server-side switches. `ask` is true only when the server has Ask switched on; `startFromFiles` only when importing from the shop's own file is; `shopOrders` only when a connected online shop's orders are read. */
+  flags?: { ask?: boolean; startFromFiles?: boolean; shopOrders?: boolean };
   /** Branches where the in-app checks are switched on. Absent means none. */
   checksOn?: string[];
   /** Present only when this business has the WhatsApp part: which of the other parts it uses. */

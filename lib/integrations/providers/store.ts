@@ -32,8 +32,11 @@ export async function saveRow(row: Partial<Row> & Pick<Row, "business_id" | "pro
   const { error } = await table().upsert({ ...row, updated_at: new Date().toISOString() });
   if (error) throw new ProviderError("Could not save the connection", "storage_error", 500);
 }
-export async function patchRow(businessId: string, provider: Provider, patch: Partial<Row>) {
-  const { error } = await table().update({ ...patch, updated_at: new Date().toISOString() }).eq("business_id", businessId).eq("provider", provider);
+/** `only`: change nothing unless this is still the same sign-in. A slow read must not write over a connection made after it began. */
+export async function patchRow(businessId: string, provider: Provider, patch: Partial<Row>, only?: Pick<Row, "account_id" | "created_at">) {
+  let change = table().update({ ...patch, updated_at: new Date().toISOString() }).eq("business_id", businessId).eq("provider", provider);
+  if (only) change = change.eq("account_id", only.account_id).eq("created_at", only.created_at);
+  const { error } = await change;
   if (error) throw new ProviderError("Could not update the connection", "storage_error", 500);
 }
 export async function deleteRow(businessId: string, provider: Provider) {

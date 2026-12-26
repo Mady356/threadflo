@@ -10,7 +10,7 @@ Shopify asks a custom app like ours for a list of the internet addresses it call
 2. Under Network access choose **Allow some external requests**, then **Add rule** → cloud provider ranges → **AWS**, service **EC2**, region **Asia Pacific (Singapore), ap-southeast-1**.
 3. Assign the Threadflo app, set Enforcement to **Enforced**, save, and wait until it says all changes are applied (up to 30 minutes).
 
-Why that region: the merchant app runs in Vercel's `sin1`. On 25 and 26 December 2026 all 203 calls our server made to the database in 24 hours came from Amazon in Singapore. Vercel does not promise its addresses, so if a connected shop suddenly reads "Shopify no longer accepts this connection", check this list first: Shopify refuses other addresses with a 403. Amazon's range also holds other companies' servers. A list of our own addresses is safer and needs Vercel's Static IPs, $100 a month.
+Why that region: the merchant app runs in Vercel's `sin1`. On 25 and 26 December 2026 all 203 calls our server made to the database in 24 hours came from Amazon in Singapore. Vercel does not promise its addresses, so if a connected shop suddenly reads "Shopify is not letting Threadflo read this yet", check this list first: Shopify refuses other addresses with a 403. Amazon's range also holds other companies' servers. A list of our own addresses is safer and needs Vercel's Static IPs, $100 a month.
 
 ## The theme block
 

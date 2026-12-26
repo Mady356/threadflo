@@ -18,6 +18,7 @@ import { ItemAsked } from "@/components/threadflo/online-agent/ItemAsked";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
+import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 import {
   MoreCataloguePricing,
@@ -57,6 +58,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
   const params = useSearchParams();
   const {user} = useAuth();
   const fromDesign = params.get("view") === "identity";
+  // Opened at its stock from a screen that is not an item, such as Stock differences: Back returns there.
+  const cameFrom = params.get("section") === "stock" ? safeMoreReturn(params.get("return"), "") : "";
+  const openedAtStock = Boolean(cameFrom) && !cameFrom.startsWith("/more/products");
   const [addedVariantId, setAddedVariantId] = useState("");
   const [previewAsset, setPreviewAsset] = useState("");
   const [priceSavedFor, setPriceSavedFor] = useState("");
@@ -230,7 +234,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
     <MoreSurface
       title={title}
       onBack={
-        section === "item"
+        section === "item" || (section === "stock" && openedAtStock)
           ? props.onBack
           : () => setSection(section === "price-history" ? "pricing" : "item")
       }

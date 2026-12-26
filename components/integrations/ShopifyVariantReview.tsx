@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Badge, Button, Empty, Screen, Sheet } from "@/components/threadflo/ui";
-import { reasonText } from "@/lib/integrations/shopify/reason-text";
+import { optionText, reasonText } from "@/lib/integrations/shopify/reason-text";
 import type { AuthorityRow, CandidateView, Review, ReviewItem, Section } from "@/lib/integrations/shopify/variant-review";
 import "./shopify-variants.css";
 
@@ -11,6 +11,10 @@ type Decision = { variant: string; action: "confirm" | "reject" | "unlink"; prod
 type Result = { applied: number; results: Array<{ variant: string; outcome: string }> };
 
 const ENDPOINT = "/api/integrations/shopify/variant-mappings";
+/** Decisions sent in one save. The server reads 64 KB at a time, which is about 300 of them. */
+const PART = 200;
+/** How many cards a section draws until it is asked for more. A phone cannot draw a shop's thousands at once. */
+const SHOWN = 50;
 const TITLES: Record<Section, string> = {
   ready: "Ready to confirm", check: "Check these", ambiguous: "More than one possible match", mismatch: "No match",
   changed: "Changed in Shopify", deleted: "Removed from Shopify", confirmed: "Confirmed", rejected: "Not Threadflo items",
@@ -37,8 +41,6 @@ const ACTION_TEXT: Record<string, string> = {
 };
 
 const describe = (c: { design: string; colour: string | null; size: string | null }) => [c.design, c.colour, c.size].filter(Boolean).join(" · ");
-const ORDER = ["color", "colour", "size"];
-const optionText = (o: Record<string, string>) => Object.entries(o).sort(([a], [b]) => (ORDER.indexOf(a) + 1 || 9) - (ORDER.indexOf(b) + 1 || 9)).map(([, v]) => v).filter(v => v && v !== "Default Title").join(" / ");
 const shopifyLine = (i: ReviewItem) => [optionText(i.options), i.sku ? `SKU ${i.sku}` : "No SKU"].filter(Boolean).join(" · ");
 const shortAccount = (a: string) => a.replace(/^gid:\/\/shopify\/Shop\//, "Shop ");
 const when = (at: string) => new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -50,6 +52,8 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState<ReviewItem | null>(null);
+  const [shown, setShown] = useState<Partial<Record<Section, number>>>({});
+  const [progress, setProgress] = useState<{ saved: number; of: number } | null>(null);
   // A save that did not get an answer keeps its operation id, so retrying it can never apply twice.
   const pending = useRef<{ operationId: string; account: string; items: Decision[] } | null>(null);
 
@@ -61,25 +65,40 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
   }, []);
   useEffect(() => { void load(null); }, [load]);
 
-  const send = async (items: Decision[]) => {
-    if (!state?.account) return;
-    pending.current ??= { operationId: crypto.randomUUID(), account: state.account, items };
+  /** Sends what is pending. True when it was saved. `first` and `last` say where it stands among several saves made by one tap. */
+  const deliver = async (first = true, last = true) => {
+    if (!pending.current) return true;
     setBusy(true); setError(null);
     try {
       const res = await fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "decide", ...pending.current }) });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (res.status >= 500) { setError((body.error ?? "Not saved yet.") + " Tap retry; it will not be saved twice."); return; }
-        pending.current = null; setError(body.error ?? "Not saved."); await load(account); return;
+        if (res.status >= 500) { setError((body.error ?? "Not saved yet.") + " Tap retry; it will not be saved twice."); return false; }
+        pending.current = null; setError(body.error ?? "Not saved."); await load(account); return false;
       }
       pending.current = null;
       const next: Record<string, string> = {};
       for (const r of (body as Result).results) if (OUTCOME[r.outcome]) next[r.variant] = OUTCOME[r.outcome];
-      setNotes(next);
-      await load(account);
+      setNotes(was => first ? next : { ...was, ...next });
+      if (last) await load(account);
+      return true;
     } catch {
-      setError("No answer from Threadflo. Tap retry; it will not be saved twice.");
+      setError("No answer from Threadflo. Tap retry; it will not be saved twice."); return false;
     } finally { setBusy(false); }
+  };
+  /** A save that got no answer is finished first, so a new choice is never dropped in its place. */
+  const send = async (items: Decision[], first = true, last = true) => {
+    if (!state?.account || !(await deliver(first, false))) return false;
+    pending.current = { operationId: crypto.randomUUID(), account: state.account, items };
+    return deliver(first, last);
+  };
+  /** One tap for every match that agrees on all counts, in as many saves as it takes. It stops at the first that is not saved. */
+  const confirmReady = async (items: Decision[]) => {
+    for (let done = 0; done < items.length; done += PART) {
+      setProgress({ saved: done, of: items.length });
+      if (!(await send(items.slice(done, done + PART), !done, done + PART >= items.length))) break;
+    }
+    setProgress(null);
   };
   const decision = (i: ReviewItem, action: Decision["action"], product?: string): Decision =>
     ({ variant: i.variant, action, ...(product ? { product } : {}), fingerprint: i.fingerprint, revision: i.revision });
@@ -105,12 +124,20 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
   const fallback = state?.authority.some(a => a.role === "approved_fallback" && !a.location) ?? false;
   const shopifyOwns = owner?.source === "provider_account" && owner.account === state?.account;
 
-  if (!state) return <Screen title="Shopify variants" back="/more/integrations" detail>{error ? <Alert title="Not loaded" tone="urgent">{error}<Button onClick={() => void load(null)}>Retry</Button></Alert> : <p role="status">Loading Shopify variants…</p>}</Screen>;
-  if (!review) return <Screen title="Shopify variants" back="/more/integrations" detail><Empty title="No Shopify variants yet">When your Shopify shop is synced, its variants appear here for you to confirm.</Empty></Screen>;
+  const cards = (section: Section, items: ReviewItem[]) => {
+    const count = shown[section] ?? SHOWN, left = items.length - count;
+    return <>
+      {items.slice(0, count).map(i => <Card key={i.variant} item={i} note={notes[i.variant]} busy={busy} onDecide={(a, p) => void send([decision(i, a, p)])} onPick={() => setPicking(i)} />)}
+      {left > 0 && <Button onClick={() => setShown(was => ({ ...was, [section]: count + SHOWN }))}>Show more ({left.toLocaleString("en-IN")} left)</Button>}
+    </>;
+  };
+
+  if (!state) return <Screen title="Shopify variants" back="/more/integrations/shopify" detail>{error ? <Alert title="Not loaded" tone="urgent">{error}<Button onClick={() => void load(null)}>Retry</Button></Alert> : <p role="status">Loading Shopify variants…</p>}</Screen>;
+  if (!review) return <Screen title="Shopify variants" back="/more/integrations/shopify" detail><Empty title="No Shopify variants yet">When your Shopify shop is synced, its variants appear here for you to confirm.</Empty></Screen>;
 
   return (
-    <Screen title="Shopify variants" back="/more/integrations" detail className="sv-screen"
-      footer={ready.length ? <Button variant="primary" loading={busy} onClick={() => void send(ready.map(i => decision(i, "confirm", i.suggestion!)))}>Confirm {ready.length} {ready.length === 1 ? "match" : "matches"}</Button> : undefined}>
+    <Screen title="Shopify variants" back="/more/integrations/shopify" detail className="sv-screen"
+      footer={ready.length ? <Button variant="primary" loading={busy || progress !== null} onClick={() => void confirmReady(ready.map(i => decision(i, "confirm", i.suggestion!)))}>{progress?.saved ? `Confirming… ${progress.saved.toLocaleString("en-IN")} of ${progress.of.toLocaleString("en-IN")} saved` : `Confirm ${ready.length.toLocaleString("en-IN")} ${ready.length === 1 ? "match" : "matches"}`}</Button> : undefined}>
       {state.accounts.length > 1 && (
         <label className="sv-shop">Shop
           <select value={account ?? ""} onChange={e => { setNotes({}); pending.current = null; void load(e.target.value); }}>
@@ -118,7 +145,7 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
           </select>
         </label>
       )}
-      {error && <Alert title="Not saved" tone="urgent">{error}{pending.current && <Button onClick={() => void send(pending.current!.items)} loading={busy}>Retry</Button>}</Alert>}
+      {error && <Alert title="Not saved" tone="urgent">{error}{pending.current && <Button onClick={() => void deliver()} loading={busy}>Retry</Button>}</Alert>}
 
       <section className="sv-owner" aria-label="Who counts stock">
         <h2 className="sv-label">Who counts stock</h2>
@@ -129,7 +156,7 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
         </div>
       </section>
 
-      <p className="sv-summary" role="status">{review.counts.confirmed} confirmed · {review.items.length - review.counts.confirmed - review.counts.rejected} to check</p>
+      <p className="sv-summary" role="status">{review.counts.confirmed} confirmed · {review.items.length - review.counts.confirmed - review.counts.rejected - review.counts.deleted} to check</p>
 
       {(["ready", "check", "ambiguous", "mismatch", "changed", "deleted"] as Section[]).map(section => {
         const items = groups.get(section);
@@ -138,7 +165,7 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
           <section key={section} className={`sv-section sv-${section}`} aria-label={TITLES[section]}>
             <h2 className="sv-label">{TITLES[section]} <span>{items.length}</span></h2>
             {HELP[section] && <p className="sv-help">{HELP[section]}</p>}
-            {items.map(i => <Card key={i.variant} item={i} note={notes[i.variant]} busy={busy} onDecide={(a, p) => void send([decision(i, a, p)])} onPick={() => setPicking(i)} />)}
+            {cards(section, items)}
           </section>
         );
       })}
@@ -149,7 +176,7 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
         return (
           <details key={section} className="sv-section sv-done">
             <summary className="sv-label">{TITLES[section]} <span>{items.length}</span></summary>
-            {items.map(i => <Card key={i.variant} item={i} note={notes[i.variant]} busy={busy} onDecide={(a, p) => void send([decision(i, a, p)])} onPick={() => setPicking(i)} />)}
+            {cards(section, items)}
           </details>
         );
       })}
