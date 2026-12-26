@@ -69,11 +69,18 @@ async function tokenRequest(shop: string, params: Record<string, string | number
   if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, "exchange_failed", 502);
   return body;
 }
-async function admin<T>(shop: string, token: string, query: string, http: Fetch): Promise<T> {
+const THROTTLE_WAITS_MS = [2_000, 5_000, 10_000];
+async function admin<T>(shop: string, token: string, query: string, http: Fetch, variables?: Record<string, unknown>, attempt = 0): Promise<T> {
   const res = await http(`https://${shop}/admin/api/${SHOPIFY_VERSION}/graphql.json`, { method: "POST", cache: "no-store",
-    headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query }) });
+    headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query, variables }) });
   if (res.status === 401 || res.status === 403) throw new ProviderError("Shopify no longer accepts this connection. Connect again.", "reauthorise", 401);
   const body = (await res.json().catch(() => null)) as { data?: T; errors?: unknown } | null;
+  // Shopify limits how fast one shop is read. Reads are safe to repeat, so wait and ask again.
+  const throttled = res.status === 429 || (Array.isArray(body?.errors) && body.errors.some(e => e?.extensions?.code === "THROTTLED"));
+  if (throttled && attempt < THROTTLE_WAITS_MS.length) {
+    await new Promise(done => setTimeout(done, THROTTLE_WAITS_MS[attempt]));
+    return admin<T>(shop, token, query, http, variables, attempt + 1);
+  }
   if (!res.ok || !body?.data || body.errors) throw new ProviderError(`Shopify could not be read (${res.status})`, "read_failed", 502);
   return body.data;
 }
@@ -149,5 +156,16 @@ export async function disconnect(businessId: string, http: Fetch = fetch) {
     revokedAtProvider = res.ok;
   } catch { /* the token may already be invalid; deleting our copy below still ends the connection */ }
   await deleteRow(businessId, "shopify");
+  await (await import("@/lib/online-agent/owner")).forgetAgent(businessId);
   return { revokedAtProvider };
+}
+/** Questions to the connected store for the rest of the app. Reading only: anything but a query is refused, and the token stays in this file. */
+export async function storeReader(businessId: string, http: Fetch = fetch) {
+  requireConfig();
+  const row = await loadRow(businessId, "shopify");
+  if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
+  return { shop: row.account_id, name: row.account_name, scopes: row.granted_scope, query: async <T>(text: string, variables: Record<string, unknown> = {}): Promise<T> => {
+    if (!/^query\s/.test(text) || /\bmutation\b/i.test(text)) throw new ProviderError("Threadflo only reads from Shopify", "read_only", 500);
+    return admin<T>(row.account_id, await freshToken((await loadRow(businessId, "shopify")) ?? row, http), text, http, variables);
+  } };
 }
