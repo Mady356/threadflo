@@ -62,8 +62,8 @@ const ENOUGH = 25, MORE = 12, MANY = placeOf("Multicolour");
 /**
  * The shop's own colour words, as it spells them, from what its items already say: the plain colours and up to twelve more it uses most.
  * Null until 25 items have a colour the app knows; the reader's own list is used until then.
- * Tried on 230 photos of one shop (26 Dec 2026), Jev put the shop's word in front of staff on 54% with our list, on 68% to 75% with words
- * learned from 25 items, and on 80% with words learned from 434. A list of ours with more words in it did no better than our list.
+ * On 230 photos of one shop (26 Dec 2026) the shop's exact word was in front of staff on 55% with our list, on 68% and 74% with words from
+ * 25 of its other items, and on 79% with words from 434. Ten items were too few to help, and adding words to our own list did not help.
  */
 export function shopWords(saved: Iterable<SavedColour>): string[] | null {
   const uses = new Map<number, Map<string, number>>(), counted = new Set<string>();
