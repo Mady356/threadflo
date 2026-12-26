@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import * as commerce from "../lib/integrations/shopify/commerce-read";
 import { buildReview } from "../lib/integrations/shopify/variant-review";
+import { checkDay } from "../lib/threadflo/order-check";
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "./security-pg17-harness";
-const { ORDERS_QUERY, STILL_THERE_QUERY, VARIANTS_QUERY, orderRow, readCatalogue, readOrders } = commerce;
+const { ORDERS_QUERY, STILL_THERE_QUERY, VARIANTS_QUERY, asStored, orderRow, ordersPlaced, readCatalogue, readOrders } = commerce;
 
 // The queries themselves: read-only, and nothing about the buyer.
 for (const query of [ORDERS_QUERY, STILL_THERE_QUERY, VARIANTS_QUERY]) {
@@ -71,7 +72,7 @@ try {
   // Every page is stored, once, however often it is read.
   const first = shop({ orders: [order(1), order(2), order(3)] });
   const read = await readOrders(first.query, rpc, { ...at(A), since: null });
-  assert.deepEqual(read, { read: 3, upTo: order(3).updatedAt, complete: true, left: null });
+  assert.deepEqual(read, { read: 3, upTo: order(3).updatedAt, complete: true, left: null, sold: [] });
   await readOrders(shop({ orders: [order(1), order(2), order(3)] }).query, rpc, { ...at(A), since: null });
   assert.deepEqual((await orders()).map(o => o.n), ["#1", "#2", "#3"], "no order is counted twice");
   assert.equal((await orders())[0].total, "1498.10");
@@ -87,7 +88,9 @@ try {
 
   // Interrupted reads keep what arrived and say where to carry on.
   const late = await readOrders(shop({ orders: [order(8)] }).query, rpc, { ...at(A), since: read.upTo, deadline: 0 });
-  assert.deepEqual(late, { read: 0, upTo: read.upTo, complete: false, left: null });
+  assert.deepEqual(late, { read: 0, upTo: read.upTo, complete: false, left: null, sold: [] });
+  // The items on orders that changed since products were last asked for: one of them may be a product nobody has seen.
+  const since = { ...at(A), since: read.upTo, productsAt: order(2).updatedAt }; assert.deepEqual((await readOrders(shop({ orders: [order(1, { lineItems: { ...order(1).lineItems, nodes: [{ ...order(1).lineItems.nodes[0], variant: { id: "old" } }] } }), order(3), order(3, { lineItems: { ...order(3).lineItems, nodes: [{ ...order(3).lineItems.nodes[0], variant: null }] } })] }).query, rpc, since)).sold, ["v1"]);
   // Six orders changed in the same minute and time for one page: each read takes the next page, and the last one finishes.
   const busy = [40, 41, 42, 43, 44, 45].map(n => order(n, { updatedAt: iso(T + 60_000), cancelledAt: iso(T) })), taken: number[] = []; let state: any = { upTo: read.upTo, left: null };
   for (let i = 0; i < 4 && (!i || state.left); i++) { const clock = Date.now; try { state = await readOrders(shop({ orders: busy, after: () => { Date.now = () => far + 1; } }).query, rpc, { ...at(A, T + 100 + i), since: state.upTo, left: state.left }); } finally { Date.now = clock; } taken.push(state.read); }
@@ -97,6 +100,15 @@ try {
   await assert.rejects(readOrders(shop({ orders: [order(1), order(2), order(3), order(4)], repeatCursor: true }).query, rpc, { ...at(A), since: null }), /could not read/, "a repeating cursor stops");
   await readOrders(shop({ orders: [order(7, { lineItems: { ...order(7).lineItems, pageInfo: { hasNextPage: true } } })] }).query, rpc, { ...at(A), since: null });
   assert.equal((await orders()).find(o => o.n === "#7").c, false, "an order with more lines than were read is marked");
+
+  // Checking a day: what the database gives back is the same as what Shopify sent, to the paisa and the second, whatever shape it was written in.
+  const varied = [order(70, { currentTotalPriceSet: usd("749.5"), totalOutstandingSet: usd("0"), displayFinancialStatus: null, paymentGatewayNames: ["razorpay", "Gift card – दिवाली"], processedAt: "2026-12-20T23:59:59Z" }), order(71, { cancelledAt: iso(T), processedAt: null, displayFulfillmentStatus: "PARTIALLY_FULFILLED" }),
+    order(72, { lineItems: { pageInfo: { hasNextPage: true }, nodes: [{ id: "a", title: "Rs. 1,499 \"Trail\" Cap", variantTitle: null, sku: null, quantity: 3, currentQuantity: 2, unfulfilledQuantity: 3, variant: null, discountedTotalSet: usd("100.0000") }, { id: "b", title: "Off", variantTitle: "Default Title", sku: "", quantity: 1, currentQuantity: 0, unfulfilledQuantity: 0, variant: { id: "v1" }, discountedTotalSet: usd("5") }] } })];
+  await readOrders(shop({ orders: varied }).query, rpc, { ...at(A, T + 400), since: null });
+  const asked = shop({ orders: [...varied, varied[0]] }), placed = await ordersPlaced(asked.query, new Date(T - 86_400_000), new Date(T), far), kept = (await q("select to_jsonb(o) - 'business_id' r from channel_orders o where business_id=$1 and external_order_id = any($2)", [A, varied.map(o => o.id)])).map(row => row.r);
+  assert.equal(asked.filters[0], `processed_at:>='${iso(T - 86_400_000)}' processed_at:<'${iso(T)}'`); assert.deepEqual([placed.complete, placed.orders.length], [true, 3], "one that comes twice counts once");
+  const checked = checkDay(kept, placed.orders.map(asStored), iso(T)); assert.deepEqual([checked.same, checked.orders.flatMap(o => o.differences)], [3, []]);
+  await q("delete from channel_orders where external_order_id = any($1)", [varied.map(o => o.id)]);
 
   // Another business connected to the same address sees only its own copy.
   await readOrders(shop({ orders: [order(1)] }).query, rpc, { ...at(B), since: null });
@@ -143,6 +155,10 @@ try {
   await readCatalogue(shop({ variants: [variant(1), variant(2, { inventoryQuantity: -1 })] }).query, rpc, at(A, T + 2000));
   assert.deepEqual(await live(), ["v1", "v2"], "a complete read removes what the shop no longer has");
   assert.deepEqual(await levels(), { v1: 1, v2: -1 }, "oversold stays negative");
+  // The timer empties staged pages that are days old, as the app may, and the next read is none the worse for it.
+  const staged = async () => (await q("select count(*) filter (where payload is not null)::int kept, count(*)::int pages from channel_sync_pages where business_id=$1", [A]))[0], had = await staged(); assert.ok(had.kept > 0);
+  await q("update channel_sync_pages set payload = null where business_id=$1 and observed_at < $2 and payload is not null", [A, iso(T + 1500)]); assert.ok((await staged()).kept < had.kept); assert.equal((await staged()).pages, had.pages);
+  await readCatalogue(shop({ variants: [variant(1), variant(2, { inventoryQuantity: -1 })] }).query, rpc, at(A, T + 3000)); assert.deepEqual([await live(), await levels()], [["v1", "v2"], { v1: 1, v2: -1 }]);
 
   // What can be compared: matches that still hold, with the pieces of them waiting to be sent. Counted the way the matching screen counts.
   await db.query("reset role");

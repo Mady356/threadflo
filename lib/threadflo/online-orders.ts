@@ -26,6 +26,7 @@ export const shopifyOrderUrl = (shop: string, number: string) => `https://${shop
 
 const payments: Record<string, string> = { PAID: "Paid", PENDING: "Payment pending", AUTHORIZED: "Payment not taken yet", PARTIALLY_PAID: "Partly paid", PARTIALLY_REFUNDED: "Partly refunded",
   REFUNDED: "Refunded", VOIDED: "Payment cancelled", EXPIRED: "Payment expired" };
+export const paymentWords = (status: string | null) => payments[status ?? ""] ?? "Payment not known";
 /** Shopify only passes on the name each checkout app chose: "Cash on Delivery (COD)", "cash_on_delivery", "shiprocket_cod". */
 const codMethod = (method: string) => /(?:cash|pay(?:ment)?)[ _-]+on[ _-]+delivery|(?:^|[^a-z])cod(?![a-z])/i.test(method);
 
@@ -43,7 +44,7 @@ export function onlineOrder(row: StoredOrder, items: Map<string, ShopItem>, stoc
     id: orderNumber(row.external_order_id) ?? "", name: row.order_name, placedAt: row.placed_at, status, waits: status === "to_send" ? waits[row.fulfilment_status] ?? null : null,
     tooOld: status === "to_send" && now.getTime() - Date.parse(row.placed_at) > reachMs,
     partlySent: status === "to_send" && row.fulfilment_status === "PARTIALLY_FULFILLED", test: row.is_test, cashOnDelivery,
-    payment: cashOnDelivery ? "Cash on delivery" : payments[row.financial_status ?? ""] ?? "Payment not known",
+    payment: cashOnDelivery ? "Cash on delivery" : paymentWords(row.financial_status),
     currency: row.currency, total: Number(row.total), outstanding, moreLines: !row.lines_complete,
     // A line removed from the order in Shopify stays there with a quantity of nothing.
     lines: row.lines.filter(line => line.quantity > 0).map(line => {

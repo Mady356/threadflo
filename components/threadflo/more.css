@@ -1722,3 +1722,13 @@ a.more-variant-photo { display: block; }
   margin: 4px 0;
   font: var(--tf-type-section);
 }
+/* The one turnover question in Business details: two fields of the form, one of them chosen. */
+.more-turnover { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tf-app .more-turnover legend { float: left; width: 100%; padding: 0; font: 500 14px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app .more-turnover p { clear: both; font: 400 12px/18px var(--tf-font); color: var(--tf-muted); }
+.more-turnover > div { display: flex; gap: 8px; }
+.tf-app.tf-approved .more-settings-task .more-form .more-turnover label { position: relative; flex: 1; align-items: center; min-height: 48px; cursor: pointer; }
+.tf-app.tf-approved .more-settings-task .more-form .more-turnover input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tf-app .more-settings-task .more-form .more-turnover label > span { font: 400 14px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app.tf-approved .more-settings-task .more-form .more-turnover label:has(input:checked) { border-color: var(--tf-primary-dark); background: var(--tf-primary-soft); }
+.more-turnover label:has(input:focus-visible) { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }

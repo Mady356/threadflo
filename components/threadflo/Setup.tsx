@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { RECORDS_TODAY, STOCK_CHOICES, type RecordsToday, type StockChoice } from "@/lib/onboarding/setup";
+import { gstSetupOn } from "@/lib/tax/item-gst-switch";
 import { gstStates } from "@/lib/tax/states";
 import type { BusinessProfile } from "@/lib/threadflo/business-details";
 import { HomeHeader } from "./foundation";
@@ -71,6 +72,7 @@ export function Setup() {
       <section className="tf-team-group" aria-label="When you need them"><h2>When you need them</h2>
         <DirectoryRecord name="Invoice numbers" detail="Before your first bill" href="/more/settings/documents" />
         <DirectoryRecord name="Item codes" detail="Before your first item" href="/more/naming-logic" />
+        {gstSetupOn() && profile?.gstStatus === "Registered" ? <DirectoryRecord name="GST on your items" detail="Before your first GST bill" href="/more/products/gst?from=setup" /> : null}
         <DirectoryRecord name="Label printing and Tally" detail="On a computer" href="/more/settings/bridge" /></section>
       {setup && !setup.finished_at ? <div><Button variant="contextual" loading={busy} onClick={() => void finish()}>I have finished setting up</Button></div> : null}
     </div>

@@ -26,6 +26,7 @@ import {savedAutomaticPriceReview,savedExactPieceChanged} from '@/lib/threadflo/
 import {customerSaleTarget,customerContinuationNeedsParking,customerContinuationContact,salesVisitRoute} from '@/lib/threadflo/sales-customer-continuation';
 import {ShoppingBag,ChevronRight} from 'lucide-react';
 import { SalesProductDetails } from './SalesProductDetails';
+import { SaleGstHelp } from '../gst/SaleGstHelp';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -860,7 +861,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
     <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined}>
       {issued ? <TaskHeader title={invoicePreview && !retailPreview ? "Invoice preview" : invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back={accountReturn || recordReturn || "/sales/history"} onBack={invoiceHistory || invoiceDetails || invoicePreview ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails || invoicePreview ? "Back to invoice" : "Back"} backIcon={invoicePreview && !retailPreview || invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<SalesNewAction busy={state.busy||guardBusy} onClick={()=>void leaveForSale()}/>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
-      {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
+      {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts. <SaleGstHelp sale={visit.id} turnover={visit.document.h.irp_status === "review"} keep={state.resumeLater}/></p>}
       {(state.error || message) && (
         <div className="sv-notice" role="status">
           {state.error || message}
@@ -1532,6 +1533,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
                 {previewTax?.issues.map(issue => <p role="status" key={issue}>{issue}</p>)}
                 {!issued && needsTaxReview && <button type="button" className="sv-text-link" onClick={() => void refreshTaxProfiles()}>Refresh reviewed classifications</button>}
                 {visit.document.h.irp_reason && !issued && <p role="status">{String(visit.document.h.irp_reason)} Saved as a draft for Accounts.</p>}
+                {!issued && <SaleGstHelp sale={visit.id} items={needsTaxReview} turnover={visit.document.h.irp_status === "review"} keep={state.resumeLater}/>}
                 {readOnly && visit.document.taxSnapshot && <p>Place of supply {visit.document.taxSnapshot.placeOfSupply} {gstStates[visit.document.taxSnapshot.placeOfSupply]} · {String(visit.document.h.irp_reason || "")}</p>}
                 {totals.lines.map((l) => (
                   <div className="sv-disclosure" key={l.id}>
