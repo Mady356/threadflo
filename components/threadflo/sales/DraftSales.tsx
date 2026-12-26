@@ -10,6 +10,7 @@ import { number } from "@/lib/threadflo/voucher-config";
 import {localParkedDrafts,unconfirmedParkedDrafts} from "@/lib/threadflo/sales-drafts";
 import {clearDraftRejection,validDraftOperation,type DraftOperation} from "@/lib/threadflo/sales-draft-recovery";
 import { Button, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
+import { PicksSent } from "./Picks";
 import "./sales-v2.css";
 const DraftScanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog));
 
@@ -124,6 +125,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
         <input aria-label="Search draft or customer" placeholder="Search draft or customer" maxLength={100} value={query} onChange={event=>{setQuery(event.target.value);setOffset(0);}}/>
         <button type="button" aria-label="Scan draft or customer" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button>
       </div>
+      <PicksSent entity={entity} query={query}/>
       <div className="sales-v2-drafts-count-row"><h2 className="sales-v2-drafts-count" aria-live="polite">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"Saved drafts"}</h2>{rows.some(row=>!row.localOnly)?<Button variant="navigation" className="sales-v2-rename-action" aria-pressed={renaming} disabled={locked} onClick={()=>setRenaming(value=>!value)}>{renaming?"Choose a draft":"Rename"}</Button>:null}</div>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(value=>value+1)}>Reload drafts</Button></div>:null}
       {recoveryIssue?<p role="alert">{recoveryIssue}</p>:null}

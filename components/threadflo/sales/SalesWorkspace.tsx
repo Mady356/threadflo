@@ -85,6 +85,7 @@ const IssuedInvoiceRecord = dynamic(() => import("./IssuedInvoiceRecord").then((
 const InvoiceCollectionFooter = dynamic(() => import("./IssuedInvoiceRecord").then((m) => m.InvoiceCollectionFooter));
 const RecordInvoicePayment = dynamic(() => import("./RecordInvoicePayment").then((m) => m.RecordInvoicePayment));
 const PaymentReceipt = dynamic(() => import("./PaymentReceipt").then((m) => m.PaymentReceipt));
+const SendPicks = dynamic(() => import("./Picks").then((m) => m.SendPicks));
 const SalesCustomer = dynamic(() => import("./SalesCustomer").then((m) => m.SalesCustomer));
 const CustomerProfile = dynamic(() => import("./CustomerProfile").then((m) => m.CustomerProfile));
 /** Choosing a customer is often the first tap: fetch its code as soon as the catalogue is idle. */
@@ -253,7 +254,8 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
   const [reviewPayment,setReviewPayment]=useState(false);
   const [stockRecoveryDisplay,setStockRecoveryDisplay]=useState('');
   const [customerProfile,setCustomerProfile]=useState(false);
-  const pendingSave=useRef<string|null>(null);
+  // Picks (docs/integrations/picks-link.md): what she liked, sent as a page. A walk-in needs a name first.
+  const wantPicks=useRef(false),[picksOpen,setPicksOpen]=useState(false),picksOn=workspace.data?.picks===true,liked=picksOn?Object.keys(visit.reactions).filter(id=>visit.reactions[id]==='like'):[];
   const [sheet, setSheet] = useState<string | null>(null),
     [scan, setScan] = useState(false),
     [product, setProduct] = useState<CatalogueItem | null>(null),
@@ -567,8 +569,9 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
       catch{setMessage('Could not retain the new customer context. The previous visit is saved.');return;}
       router.push(`/sales?visit=${next}`);return;
     }
-    update(v=>{Object.assign(v.document.h,{party:c.id,customer_name:c.name,mobile:c.phone,customer_context:c.context,customer_verification_id:c.verificationId||''});if(pendingSave.current){v.reactions[pendingSave.current]='like';retailVisitEvent(v,'saved',pendingSave.current);pendingSave.current=null;}v.document.h.customer_contact_permission=JSON.stringify(c.consent||{allowed:false,scope:'saved_items_and_visits',at:new Date().toISOString()});});
+    update(v=>{Object.assign(v.document.h,{party:c.id,customer_name:c.name,mobile:c.phone,customer_context:c.context,customer_verification_id:c.verificationId||''});v.document.h.customer_contact_permission=JSON.stringify(c.consent||{allowed:false,scope:'saved_items_and_visits',at:new Date().toISOString()});});
     close();
+    if(wantPicks.current){wantPicks.current=false;setPicksOpen(true);}
   }
   const attachedCustomer=useRef(''),customerContinuationVisit=useRef(visit);
   customerContinuationVisit.current=visit;
@@ -904,7 +907,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
               visit={visit}
               update={update}
               add={add}
-              saveForCustomer={id=>{pendingSave.current=id;setSheet("customer");}}
+              hearts={picksOn}
               details={(p) => {
                 update(v=>retailVisitEvent(v,'viewed',p.product.id));
                 setProduct(p);
@@ -1019,10 +1022,11 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
       {saleGuard?<SalesSaleGuard visit={visit} location={workspace.data?.locations.find(place=>place.id===loc)?.name||''} resumeName={saleGuard.name} busy={guardBusy} error={guardError} close={closeSaleGuard} confirm={()=>void leaveForSale(saleGuard)}/>:null}
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
       {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite" data-figma-node="2459:8349"><span className="sales-v2-added-check"><img src="/approved/icons/sales-cart-check.svg" width="20" height="20" alt=""/></span><div><strong>{quantityUpdated?'Quantity updated':'Added to cart'}</strong><small>{addedMessage}</small><button type="button" onClick={()=>setAddedMessage('')}>Keep browsing</button></div><Button disabled={state.busy} onClick={()=>{setAddedMessage('');setCartOpen(true);}}>View cart ›</Button></div>:null}
-      {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:null}
+      {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:!readOnly&&liked.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy||!state.ready} onClick={()=>{if(visit.document.h.party)setPicksOpen(true);else{wantPicks.current=true;setSheet('customer');}}}>{liked.length} liked · Send picks</Button></footer>:null}
+      {picksOpen&&!readOnly&&visit.document.h.party?<SendPicks entity={String(visit.document.h.company_entity_id)} location={loc} customer={{id:String(visit.document.h.party),name:String(visit.document.h.customer_name||'Customer'),phone:String(visit.document.h.mobile||'')}} liked={liked} onClose={()=>setPicksOpen(false)} onRemove={id=>update(v=>{delete v.reactions[id];retailVisitEvent(v,'unsaved',id);})} onSent={()=>update(v=>{for(const id of Object.keys(v.reactions))if(v.reactions[id]==='like')delete v.reactions[id];})}/>:null}
       {cartOpen&&!readOnly?<SalesCartSheet visit={visit} busy={state.busy} update={update} onClose={()=>{setCartOpen(false);if(visit.view==='bill')update(v=>{v.view='items';});}} onCheckout={showPayment} onPiece={id=>{setCartOpen(false);setScannedPiece(undefined);setPieceLineId(id);}} onOrder={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}`);}} onCustom={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}&custom=1`);}}/>:null}
       {checkoutOpen&&!readOnly?<SalesCheckout onStockReviewed={setStockRecoveryDisplay} visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} pendingAction={state.pendingAction} reconciliation={state.reconciliation} confirmationRejected={state.lastAttemptRejected} update={update} onBack={leaveCheckout} onKeepDraft={async()=>{if(state.busy||state.uncertain)return false;update(v=>{v.document.h.draft_state='parked';});const retained=await state.resumeLater();if(retained){setCheckoutOpen(false);setCartOpen(false);router.push(`/sales?visit=${crypto.randomUUID()}`);}return retained;}} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} handNow={handNow} setHandNow={setHandNow} onChoosePieces={()=>void chooseOrderPieces()} onReconcile={()=>state.reconcile()} onAcknowledgeKnownFailure={state.acknowledgeKnownFailure} onRetry={()=>state.retry()}/>:null}
-      {sheet==='customer'?<SalesCustomer key={`${auth.user?.businessId}:${auth.user?.id}:${visit.document.h.company_entity_id}`} appearance={checkoutOpen ? 'checkout' : 'sell'} hasItems={visit.document.lines.length > 0} entity={String(visit.document.h.company_entity_id)} current={String(visit.document.h.party||'')} close={close} select={c=>void selectCustomer({...c,context:'staff'})}/>:null}
+      {sheet==='customer'?<SalesCustomer key={`${auth.user?.businessId}:${auth.user?.id}:${visit.document.h.company_entity_id}`} appearance={checkoutOpen ? 'checkout' : 'sell'} hasItems={visit.document.lines.length > 0} entity={String(visit.document.h.company_entity_id)} current={String(visit.document.h.party||'')} close={()=>{wantPicks.current=false;close();}} select={c=>void selectCustomer({...c,context:'staff'})}/>:null}
       {sheet && sheet!=='product' && sheet!=='customer' && (
         <Sheet
           title={

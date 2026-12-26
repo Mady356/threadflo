@@ -258,6 +258,7 @@
     "test:communication-pilot": "node --import tsx scripts/communication-pilot-tests.ts",
     "test:hq-sales": "node --import tsx --test scripts/hq-sales-tests.ts",
     "test:google-shop": "node --import tsx --test scripts/google-shop/google-shop.test.ts",
+    "test:picks": "node --import tsx --test scripts/picks/picks.test.ts",
     "test:hq-whatsapp-mac": "npm --prefix hq-whatsapp-mac test",
     "communication-pilot": "node --import tsx scripts/communication-pilot.ts",
     "dev:comms": "node scripts/dev-comms.mjs",
