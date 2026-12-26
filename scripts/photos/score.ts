@@ -2,8 +2,9 @@
 // Name each photo by what it is: "saree 1.jpg", "kurta-blue.png", "lehenga 3.jpg".
 //   npm run photos:judge -- "/path/to/folder"   makes judge.html. People answer there first, and put the saved file in the folder
 //   npm run photos:read  -- "/path/to/folder"   the model reads every photo. OPENAI_VISION_MODEL=name tries another model
+//   npm run photos:read  -- "/path/to/folder" jev   Jev reads them instead, and its scores and cost are saved. Needs TYPESAFE_API_KEY
 //   npm run photos:score -- "/path/to/folder"   compares every model with the people
-// Reading sends the photos to OpenAI. The score holds counts only.
+// Reading sends the photos to OpenAI, or to TypeSafe for Jev. The score holds counts only.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { registry } from "../../lib/smart-capture/validation";
@@ -14,7 +15,7 @@ export const categoryOf = (file: string) => Object.keys(registry.category_region
 const load = (path: string) => JSON.parse(readFileSync(path, "utf8")) as Answers;
 
 async function main() {
-  const [command, folder] = process.argv.slice(2);
+  const [command, folder, reader] = process.argv.slice(2), jev = reader === "jev";
   if (!folder || !existsSync(folder) || !["judge", "read", "score"].includes(command)) throw Error('Use photos:judge, photos:read, then photos:score, each with -- "/path/to/folder"');
   const all = readdirSync(folder), named = (start: string) => all.filter((f) => f.startsWith(start) && f.endsWith(".json")).sort();
   const photos = all.filter((f) => [".jpg", ".jpeg", ".png", ".webp"].includes(extname(f).toLowerCase())).sort().flatMap((file) => {
@@ -33,17 +34,19 @@ async function main() {
     const labels = Object.fromEntries(photos.flatMap((p) => p.questions.map((q) => [q.id, q.label])));
     console.log(models.map((f) => report(f.slice(6, -5), compare(people, load(join(folder, f)), labels))).join("\n\n")); return;
   }
-  const { readProductPhotos } = await import("../../lib/server/photo-reading"), { visionModel } = await import("../../lib/server/ai-model"), read: Answers = {};
-  const out = join(folder, `model-${visionModel().replace(/[^a-z0-9.-]+/gi, "-")}.json`); let failed = 0;
+  const { readProductPhotos } = await import("../../lib/server/photo-reading"), { visionModel } = await import("../../lib/server/ai-model"), read: Answers = {}, scores: Record<string, unknown> = {}; let usd = 0;
+  const out = join(folder, `model-${(jev ? "jev" : visionModel()).replace(/[^a-z0-9.-]+/gi, "-")}.json`); let failed = 0;
   for (const { file, category } of photos) {
     try {
-      const { proposal } = await readProductPhotos([{ assetId: "photo", bytes: readFileSync(join(folder, file)) }], blankProfile(category, ["photo"]));
+      const result = await readProductPhotos([{ assetId: "photo", bytes: readFileSync(join(folder, file)) }], blankProfile(category, ["photo"]), undefined, jev ? "jev" : "usual"), { proposal } = result;
+      if ("scores" in result) { scores[file] = result.scores; usd += result.usd ?? 0; }
       read[file] = Object.fromEntries(proposal.observations.map((o) => [o.attribute_key, [o.value].flat().map(String)]));
       console.log(`  ${file}: ${proposal.observations.length} detail(s)`);
     } catch (error) { failed++; console.log(`  ${file}: ${error instanceof Error ? error.message : "failed"}`); }
   }
   if (!Object.keys(read).length) throw Error("No photo could be read, so nothing was saved.");
   writeFileSync(out, JSON.stringify(read, null, 1), { mode: 0o600 });
+  if (jev) { writeFileSync(join(folder, "scores-jev.json"), JSON.stringify(scores, null, 1), { mode: 0o600 }); console.log(`\nJev cost $${usd.toFixed(5)} for ${Object.keys(read).length} photo(s).`); }
   console.log(`\nSaved ${out}. Not read, and left out of the score: ${failed}. Do not open it before everyone has judged.`);
 }
 if (process.argv[1]?.endsWith("photos/score.ts")) main().catch((error) => { console.error(error.message); process.exitCode = 1; });

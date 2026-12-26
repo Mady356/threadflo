@@ -125,7 +125,7 @@
     "photos:judge": "node --import tsx scripts/photos/score.ts judge",
     "photos:read": "node --import tsx scripts/photos/score.ts read",
     "photos:score": "node --import tsx scripts/photos/score.ts score",
-    "test:photo-reading": "node --import tsx --test scripts/photos/judge.test.ts scripts/photos/photo-reading.test.ts scripts/photos/photo-job.test.ts",
+    "test:photo-reading": "node --import tsx --test scripts/photos/judge.test.ts scripts/photos/photo-reading.test.ts scripts/photos/photo-job.test.ts scripts/photos/jev.test.ts",
     "test:piece-codes": "node --import tsx --test scripts/piece-codes.test.ts",
     "test:bills": "node --import tsx --test scripts/bills/score.test.ts && node --import tsx scripts/vision-provider-tests.ts",
     "test:provider-connections": "node --import tsx scripts/provider-connection-tests.ts && node --import tsx scripts/delhivery-connection-tests.ts && node --import tsx scripts/shiprocket-connection-tests.ts",
