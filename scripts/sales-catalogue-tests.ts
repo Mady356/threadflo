@@ -84,7 +84,7 @@ async function main() {
   await db.query("insert into purchase_entries(id,company_entity_id,business_group_id,invoice_number) values($1,$2,$3,'CAT-INV-1')", [purchase, entity, owner.businessGroupId]);
   await db.query("insert into purchase_line_items(id,purchase_entry_id,product_id,raw_description,quantity,rate,gst_rate) values($1,$2,$3,'Chanderi',4,3000,12)", [randomUUID(), purchase, chanderi]);
 
-  const ghagra = await product("Rani Ghagra Set", { category: "Lehenga", price: 9000, metadata: { gst_inclusive_retail_rate: 9500 } });
+  const ghagra = await product("Rani Ghagra Set", { category: "Lehenga", price: 9000, metadata: { gst_inclusive_retail_rate: 9500, purchase_attributes: { work: "Sequins, Mirror work", otherColours: "Copper" } } });
   await unit(ghagra, godown, 1, "in_stock", 9900);
   await product("Archived Kurta", { status: "archived" });
   await product("Foreign Dupatta", { group: outsider.businessGroupId, barcode: "CAT-CH-01" });
@@ -136,6 +136,8 @@ async function main() {
   assert.deepEqual(await search({ liked: [ghagra, randomUUID()] }), ["Rani Ghagra Set"]);
   assert.deepEqual(await search({ maxPrice: 1001 }), ["Zari Stole 00", "Zari Stole 01"]);
   assert.deepEqual(await search({ query: "dupatta" }), [], "Other business products never match");
+  for (const query of ["sequins", "mirror work", "copper"]) assert.deepEqual(await search({ query }), ["Rani Ghagra Set"], `Work and other colours saved with the purchase are found: ${query}`);
+  assert.deepEqual(await search({ query: "otherColours" }), [], "The names of the saved details are not searched");
 
   // Exact lookups for scans and variants stay inside the business.
   assert.deepEqual((await salesCatalogueLookup(owner, { entity, location: shop, code: " cat-ch-01 " })).items.map((i) => i.product.id), [chanderi]);

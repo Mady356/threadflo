@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 /** US dollars per million tokens, in and out. List prices read on 26 Dec 2026. A model that is not here is refused, so the limit always holds. */
 export const PRICES: Record<string, [number, number]> = {
-  "jev-1.14.0": [0.042, 0], "gpt-6-luna": [0.1, 0.5], "gpt-6.1-terra": [1, 5], "gpt-6.1-sol": [2, 10],
+  "jev-1.14.0": [0.042, 0], "jev-1.16.0": [0.042, 0], "gpt-6-luna": [0.1, 0.5], "gpt-6.1-terra": [1, 5], "gpt-6.1-sol": [2, 10],
   "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-6": [2, 10], "claude-opus-5-6": [4, 20],
 };
 const PROVIDERS: Record<string, string> = { "api.openai.com": "openai", "api.anthropic.com": "anthropic", "api.typesafe.ai": "typesafe" };

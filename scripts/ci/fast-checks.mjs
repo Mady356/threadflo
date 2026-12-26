@@ -125,6 +125,7 @@ export const SUITES = [
   { name: 'online-agent', area: 'The agent on a shop\'s Shopify store: what it may say, who may reach it, its limits, and the fee', cmd: npm('test:online-agent'), script: 'test:online-agent' },
   { name: 'bill-inbox', area: 'Bills forwarded on WhatsApp: linking, limits, retries and the draft purchase', cmd: npm('test:bill-inbox'), script: 'test:bill-inbox' },
   { name: 'photo-reading', area: 'Product photo details from the hosted reader: questions, checks and dispatch', cmd: npm('test:photo-reading'), script: 'test:photo-reading' },
+  { name: 'purchase-photo-details', area: 'Work and other colours chosen on a new item: kept with it, found by item search, never on stock', cmd: tsx('scripts/purchase-photo-details-tests.ts'), requires: ['scripts/purchase-photo-details-tests.ts'] },
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
   { name: 'scanner-camera-controls', area: 'Label camera torch and zoom appear only when the phone offers them', cmd: nodeTest('scripts/scanner-camera-controls.test.ts'), requires: ['scripts/scanner-camera-controls.test.ts'] },
   { name: 'bill-reading', area: 'Bill reading: model choice, provider contract and the scoring sheet', cmd: npm('test:bills'), script: 'test:bills' },

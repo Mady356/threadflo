@@ -327,7 +327,9 @@
   grid-column: 1 / -1;
   gap: 6px;
 }
-.purchase-photo-colours .retail-colours button[aria-expanded="true"] { background:var(--info-tint); border-color:var(--brand-accent); }
+.purchase-photo-colours .retail-colours button { min-height:44px; padding:8px 14px; }
+.purchase-photo-colours .retail-colours button:is([aria-pressed="true"], [aria-expanded="true"]) { background:var(--tf-primary-soft); border-color:var(--brand-accent); }
+.tf-app .purchase-return-content > .purchase-more-details { background:transparent; }
 .colour-line { position:relative; height:86px; border-radius:12px; }
 .colour-line-track { display:flex; height:100%; padding:4px calc(50% - 32px) 0; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; touch-action:pan-x pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
 .colour-line-track::-webkit-scrollbar { display:none; }

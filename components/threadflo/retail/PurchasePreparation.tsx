@@ -15,6 +15,7 @@ import {
   EditableField,
   EditableActionField,
   NavigationAction,
+  DirectoryRecord,
   money,
 } from "../ui";
 import { PrimaryActionBar } from "../foundation";
@@ -24,6 +25,9 @@ import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import "./purchase-return.css";
 import { PurchaseReceivingLocation } from "./PurchaseReceivingLocation";
 import { ColourFromPhoto } from "./ColourFromPhoto";
+import { OtherColoursFromPhoto, WorkFromPhoto } from "./DetailsFromPhoto";
+import { usePhotoReading } from "./usePhotoReading";
+import { sameWord } from "@/lib/threadflo/photo-details";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog),
 );
@@ -614,7 +618,12 @@ export function PurchaseItemPreparation({
 }) {
   const line = doc.lines.find((line) => line.id === id),
     [details, setDetails] = useState(false);
+  const photoId = typeof line?.visualImageId === "string" ? line.visualImageId : "";
+  const reading = usePhotoReading(String(doc.h.company_entity_id || ""), photoId);
   if (!line) return null;
+  const text = (key: string) => String(line[key] ?? "");
+  const work = reading?.details?.work ?? [], otherColours = (reading?.details?.otherColours ?? []).filter((colour) => !sameWord(colour, text("colour").trim()));
+  const choose = (key: string) => (value: string) => update((next) => { const row = next.lines.find((line) => line.id === id); if (row) row[key] = value; });
   const field = (key: string, label: string, type = "text") => (
     <EditableField key={key} label={label}>
       <input
@@ -640,6 +649,7 @@ export function PurchaseItemPreparation({
               occasion: "Add occasion",
               fabric: "Add fabric",
               work: "Add work",
+              otherColours: "Add other colours",
               pattern: "Add pattern",
               fit: "Add fit",
               productState: "Add product state",
@@ -672,16 +682,19 @@ export function PurchaseItemPreparation({
       >
         <TaskHeader
           title="More item details"
-          context={`${line.name || "New item"} · optional attributes`}
+          context={`${line.name || "New item"} · optional`}
           onBack={() => setDetails(false)}
         />
         <div
           className="purchase-return-content purchase-return-focused"
           data-figma-node="2387:2230"
         >
+          {field("work", "Work / embellishment")}
+          <WorkFromPhoto key={`work:${photoId}`} guesses={work} value={text("work")} onChange={choose("work")} />
+          {field("otherColours", "Other colours")}
+          <OtherColoursFromPhoto key={`colours:${photoId}`} guesses={otherColours} value={text("otherColours")} onChange={choose("otherColours")} />
           {[
             ["fabric", "Fabric / material"],
-            ["work", "Work / embellishment"],
             ["pattern", "Pattern / motif"],
             ["fit", "Fit / silhouette"],
             ["productState", "Product state"],
@@ -695,6 +708,8 @@ export function PurchaseItemPreparation({
         </PrimaryActionBar>
       </ProductionFlow>
     );
+  const offers = [work.length && "work", otherColours.length && "other colours"].filter(Boolean).join(" and ");
+  const chosen = [text("work"), text("otherColours")].filter((value) => value.trim()).join(" · ");
   return (
     <ProductionFlow label="New item" onClose={onClose}>
       <TaskHeader
@@ -738,10 +753,7 @@ export function PurchaseItemPreparation({
           {field("supplierCode", "Supplier article *")}
           {field("colour", "Colour")}
           {field("size", "Size")}
-          {typeof line.visualImageId === "string" && line.visualImageId ? (
-            <ColourFromPhoto entity={String(doc.h.company_entity_id || "")} photo={line.visualImageId} value={String(line.colour ?? "")}
-              onChoose={colour => update(value => { const row = value.lines.find(line => line.id === id); if (row) row.colour = colour; })} />
-          ) : null}
+          {reading?.suggestion ? <ColourFromPhoto key={photoId} read={reading.suggestion} value={text("colour")} onChoose={choose("colour")} /> : null}
           {field("hsn", "HSN *")}
           {field("qty", `Quantity (${line.unit || "pcs"}) *`, "number")}
           {doc.h.purchase_manual_entry ? <>
@@ -753,7 +765,9 @@ export function PurchaseItemPreparation({
         <small>
           Business code follows the saved naming rule.
         </small>
-        {doc.h.purchase_manual_entry ? (
+        {offers ? (
+          <DirectoryRecord className="purchase-more-details" name="More item details · optional" detail={chosen || `Photo suggests ${offers}`} onClick={() => setDetails(true)} />
+        ) : doc.h.purchase_manual_entry ? (
           <NavigationAction
             aria-label="More item details · optional"
             onClick={() => setDetails(true)}
