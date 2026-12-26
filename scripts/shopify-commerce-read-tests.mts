@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import * as commerce from "../lib/integrations/shopify/commerce-read";
 import { buildReview } from "../lib/integrations/shopify/variant-review";
+import { checkDay } from "../lib/threadflo/order-check";
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "./security-pg17-harness";
-const { ORDERS_QUERY, STILL_THERE_QUERY, VARIANTS_QUERY, orderRow, readCatalogue, readOrders } = commerce;
+const { ORDERS_QUERY, STILL_THERE_QUERY, VARIANTS_QUERY, asStored, orderRow, ordersPlaced, readCatalogue, readOrders } = commerce;
 
 // The queries themselves: read-only, and nothing about the buyer.
 for (const query of [ORDERS_QUERY, STILL_THERE_QUERY, VARIANTS_QUERY]) {
@@ -97,6 +98,15 @@ try {
   await assert.rejects(readOrders(shop({ orders: [order(1), order(2), order(3), order(4)], repeatCursor: true }).query, rpc, { ...at(A), since: null }), /could not read/, "a repeating cursor stops");
   await readOrders(shop({ orders: [order(7, { lineItems: { ...order(7).lineItems, pageInfo: { hasNextPage: true } } })] }).query, rpc, { ...at(A), since: null });
   assert.equal((await orders()).find(o => o.n === "#7").c, false, "an order with more lines than were read is marked");
+
+  // Checking a day: what the database gives back is the same as what Shopify sent, to the paisa and the second, whatever shape it was written in.
+  const varied = [order(70, { currentTotalPriceSet: usd("749.5"), totalOutstandingSet: usd("0"), displayFinancialStatus: null, paymentGatewayNames: ["razorpay", "Gift card – दिवाली"], processedAt: "2026-12-20T23:59:59Z" }), order(71, { cancelledAt: iso(T), processedAt: null, displayFulfillmentStatus: "PARTIALLY_FULFILLED" }),
+    order(72, { lineItems: { pageInfo: { hasNextPage: true }, nodes: [{ id: "a", title: "Rs. 1,499 \"Trail\" Cap", variantTitle: null, sku: null, quantity: 3, currentQuantity: 2, unfulfilledQuantity: 3, variant: null, discountedTotalSet: usd("100.0000") }, { id: "b", title: "Off", variantTitle: "Default Title", sku: "", quantity: 1, currentQuantity: 0, unfulfilledQuantity: 0, variant: { id: "v1" }, discountedTotalSet: usd("5") }] } })];
+  await readOrders(shop({ orders: varied }).query, rpc, { ...at(A, T + 400), since: null });
+  const asked = shop({ orders: [...varied, varied[0]] }), placed = await ordersPlaced(asked.query, new Date(T - 86_400_000), new Date(T), far), kept = (await q("select to_jsonb(o) - 'business_id' r from channel_orders o where business_id=$1 and external_order_id = any($2)", [A, varied.map(o => o.id)])).map(row => row.r);
+  assert.equal(asked.filters[0], `processed_at:>='${iso(T - 86_400_000)}' processed_at:<'${iso(T)}'`); assert.deepEqual([placed.complete, placed.orders.length], [true, 3], "one that comes twice counts once");
+  const checked = checkDay(kept, placed.orders.map(asStored), iso(T)); assert.deepEqual([checked.same, checked.orders.flatMap(o => o.differences)], [3, []]);
+  await q("delete from channel_orders where external_order_id = any($1)", [varied.map(o => o.id)]);
 
   // Another business connected to the same address sees only its own copy.
   await readOrders(shop({ orders: [order(1)] }).query, rpc, { ...at(B), since: null });

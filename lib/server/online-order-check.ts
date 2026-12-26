@@ -4,14 +4,11 @@ import { salesDatabase } from "@/lib/server/sales-database";
 import { shopOf } from "@/lib/server/online-orders";
 import { storeReader } from "@/lib/integrations/providers/shopify";
 import { ProviderError } from "@/lib/integrations/providers/store";
-import { ordersPlaced, shopifyCommerceEnabled, type orderRow } from "@/lib/integrations/shopify/commerce-read";
+import { asStored, ordersPlaced, shopifyCommerceEnabled } from "@/lib/integrations/shopify/commerce-read";
 import { checkDay, type DayPage, type HeldOrder } from "@/lib/threadflo/order-check";
 
 const DAY_MS = 86_400_000, READ_MS = 100_000;
 const unavailable = () => new AuthError("This day could not be checked. Try again.", 503);
-/** The same mapping as record_channel_orders, so that what is compared is what would be stored. */
-const held = (o: ReturnType<typeof orderRow>): HeldOrder => ({ external_order_id: o.id, order_name: o.name, placed_at: o.placedAt, source_updated_at: o.updatedAt, cancelled_at: o.cancelledAt, gone_at: null, is_test: o.isTest, financial_status: o.financialStatus,
-  fulfilment_status: o.fulfilmentStatus, currency: o.currency, total: o.total, outstanding: o.outstanding, payment_methods: o.paymentMethods, lines: o.lines, lines_complete: o.linesComplete });
 /** Midnight in India, where the shops are. Shopify gives an app the last 60 days, so the oldest day it can speak for whole is the 59th. */
 export function dayOf(day: string, now: number) {
   const from = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day + "T00:00:00+05:30") : NaN;
@@ -36,5 +33,5 @@ export async function checkOrders(actor: OperationalActor, day: string, read = s
   for (let i = 0; i < elsewhere.length; i += 100) keep(await mine().in("external_order_id", elsewhere.slice(i, i + 100)));
   // Without the whole day from Shopify, one that did not come is not known to be missing there.
   const there = new Set(theirs.orders.map(order => order.id)), known = [...ours.values()].filter(row => theirs.complete || there.has(row.external_order_id));
-  return { ...page, complete: theirs.complete, ...checkDay(known, theirs.orders.map(held), shop.updatedAt, new Date(now)) };
+  return { ...page, complete: theirs.complete, ...checkDay(known, theirs.orders.map(asStored), shop.updatedAt, new Date(now)) };
 }

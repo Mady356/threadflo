@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { ProviderError } from "../providers/store";
 import { label } from "../../provider-normalizers/variant-mapping";
+import type { HeldOrder } from "../../threadflo/order-check";
 import type { ObservationInput } from "./variant-review";
 
 export const shopifyCommerceEnabled = () => process.env.THREADFLO_SHOPIFY_COMMERCE === "1";
@@ -70,6 +71,11 @@ export function orderRow(o: OrderNode) {
     linesComplete: !o.lineItems.pageInfo.hasNextPage,
   };
 }
+/** The same order as record_channel_orders would store it, for comparing with what is stored. */
+export const asStored = (o: ReturnType<typeof orderRow>): HeldOrder => ({
+  external_order_id: o.id, order_name: o.name, placed_at: o.placedAt, source_updated_at: o.updatedAt, cancelled_at: o.cancelledAt, gone_at: null, is_test: o.isTest,
+  financial_status: o.financialStatus, fulfilment_status: o.fulfilmentStatus, currency: o.currency, total: o.total, outstanding: o.outstanding, payment_methods: o.paymentMethods, lines: o.lines, lines_complete: o.linesComplete,
+});
 export const variantRow = (v: VariantNode): ObservationInput => ({
   id: v.id, productId: v.product.id, inventoryItemId: v.inventoryItem?.id ?? null, productTitle: v.product.title,
   options: Object.fromEntries(v.selectedOptions.map(o => [label(o.name), o.value])), sku: v.sku,

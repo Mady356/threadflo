@@ -26,10 +26,10 @@ const count = (n: number) => `${n} ${n === 1 ? "order" : "orders"}`;
 function advice(page: DayPage) {
   const wrong = page.orders.filter(checked => checked.result !== "same");
   if (wrong.every(checked => checked.later)) return "Shopify changed them after Threadflo last read. Update, and this checks again.";
-  return `Update, and this checks again. ${wrong.length === 1 ? "If it still differs" : "Any that still differ"}, please tell us.`;
+  return `Update, and this checks again. ${wrong.length === 1 ? "If it still differs" : "If any still differ"}, please tell us.`;
 }
 
-/** One day's orders in Threadflo beside Shopify's own. It asks Shopify each time and corrects nothing. */
+/** One day's orders in Threadflo beside Shopify's own, Figma 3229:6183 and 3229:6197. It asks Shopify each time and corrects nothing. */
 export function DayCheck() {
   const [day, setDay] = useState(() => inIndia(Date.now())), [page, setPage] = useState<DayPage | null>(null), [error, setError] = useState<{ message: string; signIn?: boolean } | null>(null), [loading, setLoading] = useState(true), [attempt, setAttempt] = useState(0), [now, setNow] = useState(() => new Date()), [shown, setShown] = useState(SHOWN);
   const { read, reading, readError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []), "orders");
@@ -45,7 +45,7 @@ export function DayCheck() {
   const differ = page?.orders.filter(checked => checked.result !== "same") ?? [], same = page?.orders.filter(checked => checked.result === "same") ?? [];
   const update = shop?.signedOut ? <ActionLink href={SHOPIFY}>Sign in to Shopify again</ActionLink> : <Button loading={reading} onClick={() => void read()}>{reading ? "Updating… this can take a few minutes" : "Update now"}</Button>;
   return (
-    <MoreSurface title="Check a day" back={SHOPIFY} operationalHeader className="cx-screen cx-day" context={page && ready ? `Shopify · checked ${updatedTime(page.checkedAt, now)}` : "Shopify"} footer={<ActionLink href={SHOPIFY}>Done</ActionLink>}>
+    <MoreSurface title="Check a day" back={SHOPIFY} node="3229:6183" operationalHeader className="cx-screen" context={page && ready ? `Shopify · checked ${updatedTime(page.checkedAt, now)}` : "Shopify"} footer={<ActionLink href={SHOPIFY}>Done</ActionLink>}>
       <ConnectField label="Orders placed on">
         <input type="date" value={day} min={inIndia(now.getTime() - 59 * 86_400_000)} max={inIndia(now.getTime())} onChange={event => { if (event.target.value) setDay(event.target.value); }} />
       </ConnectField>
@@ -55,8 +55,9 @@ export function DayCheck() {
       {page && ready ? <>
         {!page.complete ? <Notice tone="attention" title="Not the whole day">Shopify did not send every order in time, so orders may be missing below. Check again.</Notice> : null}
         {differ.length ? <><Notice tone="attention" title={`${differ.length} of ${count(total)} ${differ.length === 1 ? "is" : "are"} not the same`}>{advice(page)}</Notice>{update}</>
+          : !page.complete ? null
           : total ? <Notice tone="success" title={total === 1 ? "The one order matches" : `All ${count(total)} match`}>Order number, items, amounts, payment and sending are the same in Threadflo and Shopify.</Notice>
-          : page.complete ? <Notice title="No orders that day">Shopify has none, and nor does Threadflo.</Notice> : null}
+          : <Notice title="No orders that day">Shopify has none, and nor does Threadflo.</Notice>}
         {!page.complete ? <Button onClick={() => setAttempt(n => n + 1)}>Check again</Button> : null}
         {differ.length ? <Heading>{differ.length} to look at</Heading> : null}
         {differ.map(({ order, result, differences }) => result === "missing" ? <RecordRow key={order.id} title={order.name} detail={`Not in Threadflo · ${shortDetail(order)}`} value={orderMoney(order.total, order.currency)} chevron={false} />
