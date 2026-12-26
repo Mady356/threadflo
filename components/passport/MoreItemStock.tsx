@@ -211,7 +211,7 @@ export function MoreItemStock({
                 <div className="more-stock-fact" key={index}>
                   <span>
                     {row.location}
-                    <small>{row.variantLabel || "Work issued"} · Not available for sale</small>
+                    <small>{row.variantLabel || "Work issued"} · with the karigar, not for sale</small>
                   </span>
                   <strong>
                     {row.quantity} {row.unit}

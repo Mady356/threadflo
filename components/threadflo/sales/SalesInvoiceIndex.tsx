@@ -150,7 +150,7 @@ export function SalesInvoiceIndex({ tab = false }: { tab?: boolean } = {}) {
         ? "No matching invoices"
         : `${count} matching ${count === 1 ? "invoice" : "invoices"}`
       : filter === "Outstanding"
-        ? "Outstanding invoices"
+        ? "To collect"
         : filter === "Paid"
           ? "Paid invoices"
           : "Recent invoices";
@@ -309,14 +309,20 @@ export function SalesInvoiceIndex({ tab = false }: { tab?: boolean } = {}) {
           ) : null}
         </div>
         <div className="sales-v2-index-filters tf-register-filters" aria-label="Invoice status">
-          {(["All", "Outstanding", "Paid"] as const).map((value) => (
+          {(
+            [
+              ["Outstanding", "To collect"],
+              ["All", "All"],
+              ["Paid", "Paid"],
+            ] as const
+          ).map(([value, label]) => (
             <button
               type="button"
               key={value}
               aria-pressed={filter === value}
               onClick={() => choose(value)}
             >
-              {value}
+              {label}
             </button>
           ))}
         </div>

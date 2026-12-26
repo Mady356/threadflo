@@ -85,13 +85,10 @@ export function More() {
       {account ? (
         <Sheet title="Account" onClose={() => setAccount(false)}>
           <div className="tf-list">
-            {access.functionAccess.includes("manage_permissions") ? (
-              <>
-                <Row title="Users and permissions" href="/more/users" />
-                <Row title="Audit log" href="/more/audit" />
-              </>
-            ) : null}
             <Row title="Team & businesses" href="/more/team" />
+            {access.functionAccess.includes("manage_permissions") ? (
+              <Row title="Users and permissions" href="/more/users" />
+            ) : null}
             {access.role === "owner" ? (
               <Row title="Return approvals" href="/more/return-approvals" />
             ) : null}
@@ -106,6 +103,9 @@ export function More() {
             ) : null}
             {["owner", "admin"].includes(access.role) ? (
               <Row title="Threadflo Bridge" href="/more/settings/bridge" />
+            ) : null}
+            {access.functionAccess.includes("manage_permissions") ? (
+              <Row title="Audit log" href="/more/audit" />
             ) : null}
             <HelpReport presentation="row" />
             <Row title="Log out" onClick={() => void signOut().finally(() => window.location.replace("/login"))} />

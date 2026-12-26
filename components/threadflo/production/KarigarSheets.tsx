@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useState } from "react";
 import { Button, EditableField, Sheet, money } from "../ui";
 import {
@@ -85,7 +86,7 @@ export function ApproveRateSheet({ job, karigar, busy, error, onApprove, onChang
   return (
     <Sheet compact closeLabel="Close" className="production-record-sheet" title="Approve rate" onClose={() => { if (!busy) onClose(); }}>
       <div className="production-sheet-body">
-        <p>{[job.reference, quote.byName ? `added by ${quote.byName}` : "", new Date(quote.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })].filter(Boolean).join(" · ")}</p>
+        <p>{[shortRefs(job.reference), quote.byName ? `added by ${quote.byName}` : "", new Date(quote.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })].filter(Boolean).join(" · ")}</p>
         <RecordValue label={`${karigar} asked for`} value={quoteText(quote)} />
         {accepted.length ? <RecordValue label="Pieces received" value={countText(accepted)} /> : null}
         {quote.note ? <RecordValue label="Note" value={quote.note} /> : null}

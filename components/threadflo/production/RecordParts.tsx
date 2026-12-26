@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import type { ReactNode } from "react";
 import "./record-parts.css";
 
@@ -16,8 +17,8 @@ export function RecordSummary({ name, detail, left, right, total = false, href, 
 }) {
   return (
     <section className="production-record-summary">
-      <strong>{name}</strong>
-      <small>{detail}</small>
+      <strong>{shortRefs(name)}</strong>
+      <small>{shortRefs(detail)}</small>
       <div>
         <span data-total={total || undefined}>{left}</span>
         {href ? <a href={href} target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">›</span></a>
@@ -32,13 +33,13 @@ export function RecordStatus({ children, attention = false }: { children: ReactN
   return <p className="production-record-status" data-attention={attention || undefined}>{children}</p>;
 }
 export function RecordValue({ label, value }: { label: string; value: string }) {
-  return <div className="tf-review-value production-record-value"><span>{label}</span><span>{value}</span></div>;
+  return <div className="tf-review-value production-record-value"><span>{shortRefs(label)}</span><span>{shortRefs(value)}</span></div>;
 }
 /** A named line that opens nothing, so it carries no chevron. */
 export function RecordLine({ name, detail, value }: { name: string; detail: string; value?: string }) {
   return (
     <div className="tf-directory-row production-record-line">
-      <span className="tf-directory-identity"><strong>{name}</strong><small>{detail}</small></span>
+      <span className="tf-directory-identity"><strong>{shortRefs(name)}</strong><small>{shortRefs(detail)}</small></span>
       {value ? <span className="tf-directory-value">{value}</span> : null}
     </div>
   );

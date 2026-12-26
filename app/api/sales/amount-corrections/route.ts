@@ -48,7 +48,7 @@ export async function GET(request: Request) {
         rows: [["Customer", String(h.customer_name || "Walk-in")], ["Original invoice", String(h.issued_invoice_number)],
           [credit.line.name + " · original", money(credit.before)], ["Corrected charge", money(credit.after)],
           ["Customer credit", money(credit.entry.amount)]],
-        notes: [credit.entry.reason.replace(/[.\s]+$/, "") + ". No stock movement."],
+        notes: ["Reason: " + credit.entry.reason.replace(/[.\s]+$/, "") + "."],
       }, "Credit adjustment", url);
     }
     if (operation) {

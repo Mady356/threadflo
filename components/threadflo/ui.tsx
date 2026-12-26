@@ -356,7 +356,7 @@ export function PeopleIdentity({name,detail,heading=false}: {name:string;detail:
   const title = name.trim() || "Name not added";
   return <div className="wf-people-identity">
     <span aria-hidden="true">{title.split(/\s+/).slice(0,2).map(part => part[0]).join("")}</span>
-    <div>{heading ? <h2>{title}</h2> : <strong>{title}</strong>}<small>{detail}</small></div>
+    <div>{heading ? <h2>{title}</h2> : <strong>{title}</strong>}<small>{shortRefs(detail)}</small></div>
   </div>;
 }
 

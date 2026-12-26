@@ -9,18 +9,18 @@ export function MoreSettings() {
       <div className="tf-directory-list">
         <DirectoryRecord
           name="Business details"
-          detail="Business information and defaults"
+          detail="Name, GST and default godown"
           href="/more/settings/business"
         />
         <DirectoryRecord
           name="Codes & names"
-          detail="Item codes and retained aliases"
+          detail="How item codes are made"
           href="/more/naming-logic"
         />
         {canImport ? <DirectoryRecord name="Import / export" detail="Import lists and download the product catalogue"
           href="/more/import-export" /> : null}
         <DirectoryRecord
-          name="Install threadflo"
+          name="Install Threadflo"
           detail="Add to your home screen or desktop"
           href="/more/settings/install"
         />

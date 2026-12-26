@@ -91,7 +91,6 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
       fields: ["design", "colour", "size"],
       separator: "-",
     }),
-    [review, setReview] = useState(false),
     [advanced, setAdvanced] = useState(false),
     [pending, setPending] = useState<Save | null>(null),
     [error, setError] = useState(""),
@@ -120,7 +119,6 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
         setOpen(group);
         setEditing(group);
         setDraft(structuredClone(codeRuleForGroup(recovery.rule, group)));
-        setReview(true);
       }
     } catch {
       setError("Rule recovery storage unavailable.");
@@ -222,7 +220,6 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
     if (!rule || !editable || !supported || pending) return;
     setDraft(structuredClone(codeRuleForGroup(rule, group)));
     setEditing(group);
-    setReview(false);
     setNotice("");
     setError("");
   }
@@ -240,7 +237,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
     if (
       lock.current ||
       !rule ||
-      (!pending && (!editing || !review || !changed || !valid || !editable))
+      (!pending && (!editing || !changed || !valid || !editable))
     )
       return;
     const request: Save = pending || {
@@ -271,16 +268,14 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
       setRevision(Number(body.revision));
       setReload((value) => value + 1);
       setEditing(null);
-      setReview(false);
       setNotice(
-        "New version saved. Existing codes, aliases and barcodes are unchanged.",
+        "New format saved. Old codes and barcodes keep working.",
       );
     } catch (reason) {
       setError((reason as Error).message);
       if ([400, 409].includes((reason as { status?: number }).status || 0)) {
         localStorage.removeItem(scope);
         setPending(null);
-        setReview(false);
       }
     } finally {
       lock.current = false;
@@ -292,21 +287,17 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
       className="more-settings-task more-code-settings"
       title="Codes & names"
       back="/more/settings"
-      node={editing ? (review ? "2713:8767" : "2714:9016") : "2713:8717"}
+      node={editing ? "2965:39053" : "2965:38886"}
       action={
         editing ? (
           <Button
             disabled={busy || Boolean(pending)}
             onClick={() => {
-              if (review) setReview(false);
-              else {
-                setEditing(null);
-                setReview(false);
-                setError("");
-              }
+              setEditing(null);
+              setError("");
             }}
           >
-            {review ? "Edit" : "Cancel"}
+            Cancel
           </Button>
         ) : null
       }
@@ -318,7 +309,6 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
             disabled={Boolean(pending) || busy}
             onClick={() => {
               setEditing(null);
-              setReview(false);
               setReload((n) => n + 1);
             }}
           >
@@ -363,57 +353,9 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                 {active ? (
                   <>
                     <h2 className="more-code-editor-title">
-                      {review
-                        ? `Review ${group === "finished" ? "finished goods" : "purchased materials"} · draft v${revision + 1}`
-                        : `${group === "finished" ? "Finished goods" : "Purchased materials"} · editing ${(formatHistory[group]?.sequence || 1) > 1 ? "next" : "new"} rule`}
+                      {group === "finished" ? "Finished goods" : "Purchased materials"} · new format
                     </h2>
-                    {review ? (
-                      <div
-                        aria-label="Review new format"
-                        className="more-code-review"
-                      >
-                        <div
-                          className={
-                            draft.fields.length > 1
-                              ? "more-code-blocks"
-                              : "more-fact"
-                          }
-                        >
-                          <span>Code blocks</span>
-                          <strong>
-                            {draft.fields
-                              .map((field) => names[field])
-                              .join(" · ")}
-                          </strong>
-                        </div>
-                        <div className="more-fact">
-                          <span>Separator</span>
-                          <strong>{separatorName(draft.separator)}</strong>
-                        </div>
-                        <div className="more-fact">
-                          <span>New design example</span>
-                          <strong>{example(draft, group, 1)}</strong>
-                        </div>
-                        <div className="more-fact">
-                          <span>Existing code example</span>
-                          <strong>{example(format, group)}</strong>
-                        </div>
-                        <p className="more-caption">
-                          Only future items use this version. Existing codes,
-                          aliases and physical barcodes stay linked.
-                        </p>
-                        <Button
-                          variant="primary"
-                          disabled={
-                            busy || Boolean(pending) || !valid || !changed
-                          }
-                          onClick={() => void save()}
-                        >
-                          Save new version
-                        </Button>
-                      </div>
-                    ) : (
-                      <>
+                    <>
                         <fieldset
                           className="more-form"
                           disabled={busy || Boolean(pending)}
@@ -472,23 +414,22 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                           </div>
                         </fieldset>
                         <div className="more-fact">
-                          <span>New code preview</span>
+                          <span>New codes will look like</span>
                           <strong>{example(draft, group, 1)}</strong>
                         </div>
                         <p className="more-caption">
-                          Old codes, aliases and barcodes remain unchanged.
+                          Old codes and barcodes keep working.
                         </p>
                         <Button
                           variant="primary"
                           disabled={
                             !changed || !valid || busy || Boolean(pending)
                           }
-                          onClick={() => setReview(true)}
+                          onClick={() => void save()}
                         >
-                          Review new version
+                          Save new format
                         </Button>
                       </>
-                    )}
                   </>
                 ) : (
                   <>
@@ -499,7 +440,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                           : "more-fact"
                       }
                     >
-                      <span>Code blocks</span>
+                      <span>Code is made of</span>
                       <strong>
                         {format.fields.map((field) => names[field]).join(" · ")}
                       </strong>
@@ -509,7 +450,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                       <strong>{separatorName(format.separator)}</strong>
                     </div>
                     <div className="more-fact">
-                      <span>Sample new code</span>
+                      <span>Example</span>
                       <strong>{example(format, group)}</strong>
                     </div>
                     {formatHistory[group]?.previous && (
@@ -521,8 +462,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                       </div>
                     )}
                     <p className="more-caption">
-                      Changing the format creates a new version for future
-                      items.
+                      A new format is used for new items only.
                     </p>
                     {editable ? (
                       <Button
@@ -532,7 +472,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                         }
                         onClick={() => edit(group)}
                       >
-                        Edit rule
+                        Change format
                       </Button>
                     ) : (
                       <p className="more-caption">
@@ -554,7 +494,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
       {rule ? (
         <MoreDisclosure
           title="Find by code"
-          description="Current codes and retained aliases"
+          description="Search a current or old code"
           open={open === "find"}
           disabled={busy || Boolean(pending) || Boolean(editing)}
           onToggle={() => toggle("find")}
@@ -564,7 +504,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
               value={code}
               onChange={search}
               iconSrc="/approved/icons/people-search.svg"
-              label="Enter exact item code or alias"
+              label="Enter current or old code"
               placeholder="Enter current or old code"
             />
             <button
@@ -582,7 +522,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
           </div>
           {!code && (
             <p className="more-caption">
-              Search current item codes and earlier aliases.
+              Type a current or old item code.
             </p>
           )}
           {lookupError ? (
@@ -607,7 +547,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
               <DirectoryRecord
                 key={row.id}
                 name={variant && !row.title.endsWith(variant) ? row.title + " · " + variant : row.title}
-                detail={row.code + " · " + (row.alias ? "Retained alias" : "Current code")}
+                detail={row.code + " · " + (row.alias ? "Old code" : "Current code")}
                 onClick={() => setProduct(row.id)}
               />
             );
@@ -623,8 +563,8 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
         </MoreDisclosure>
       ) : null}
       <p className="more-caption">
-        Code format changes only affect new items. Existing codes and barcodes
-        stay linked.
+        A new format is used for new items only. Old codes and barcodes keep
+        working.
       </p>
       {product ? (
         <Passport
@@ -634,7 +574,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
           onClose={() => setProduct("")}
         />
       ) : null}
-      {editing && !review && advanced ? (
+      {editing && advanced ? (
         <Sheet title="Advanced configuration" onClose={() => setAdvanced(false)}>
           <fieldset className="more-form" disabled={busy || Boolean(pending)}>
             {draft.fields.map((_, index) => (

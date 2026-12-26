@@ -68,8 +68,8 @@ export function EmployeeWorkHistory({
   return (
     <MoreSurface className="more-employee-history" title="Work history" onBack={onBack} node="2635:6135">
       <PeopleIdentity name={name} detail={code || "Code not set"} heading />
-      <h3 className="more-caption">Linked work</h3>
-      {loading ? <p role="status">Loading linked work history…</p> : null}
+      <h3 className="more-caption">Work</h3>
+      {loading ? <p role="status">Loading work…</p> : null}
       {error ? (
         <p role="alert">
           {error}
@@ -95,7 +95,7 @@ export function EmployeeWorkHistory({
           })
         : null}
       {!loading && !error && !rows.length ? (
-        <p>No work history is explicitly linked to this employee record.</p>
+        <p>No work recorded for this person yet.</p>
       ) : null}
       {next !== null ? (
         <Button disabled={loading} onClick={() => setOffset(next)}>

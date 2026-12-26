@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -122,7 +123,7 @@ function ScopedContacts({
   const context = `/more/${kind}${query ? `?${new URLSearchParams({ q: query })}` : ""}`;
   return (
     <MoreSurface
-      title={kind === "suppliers" ? "Suppliers" : query ? "Workers" : "Job workers"}
+      title={kind === "suppliers" ? "Suppliers" : "Job workers"}
       node={kind === "suppliers" ? "2655:6811" : query ? "2965:35549" : "2642:6365"}
       action={canWrite ? <NewAction onClick={() => setAdding(true)} /> : null}
     >
@@ -566,7 +567,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
               ? "Supplier details"
               : customer
                 ? "Customer details"
-                : noWork && !createdWorker ? "Worker details" : "Job worker details";
+                : "Job worker details";
   const payableJobs = workers?.jobs.filter(j => j.worker === id && j.entity === entity && j.status !== "draft" && (payable(j) ?? 0) > 0) || [];
   const allAccountJobs = workers?.jobs.filter(j => j.status !== "draft" && j.worker === id && j.entity === entity) || [];
   const completedWork = allAccountJobs
@@ -852,7 +853,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         const recognised = charges(job);
                         const pending = recognised === null ? 0 : recognised - job.rate.approved;
                         return pending > 0 ? <DirectoryRecord key={job.id} name="Pending approval"
-                          detail={job.reference + (settled ? " · excluded from approved balance" : " · excluded from amount due")} value={money(pending)}
+                          detail={job.reference + (settled ? " · not in the balance" : " · not in the amount due")} value={money(pending)}
                           href={`/production?job=${job.id}`} /> : null;
                       })}
                       {workers.account.unknown ? (
@@ -879,7 +880,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         >
                           <span>
                             <strong>
-                              {row.kind === "receipt" ? jobReceiptReference(row.id) : row.reference} ·{" "}
+                              {shortRefs(row.kind === "receipt" ? jobReceiptReference(row.id) : row.reference)} ·{" "}
                               {row.kind === "issue" ? "Issue" : "Receipt"}
                             </strong>
                             <small>{workDescription(row)} · <time dateTime={row.at}>{new Date(row.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</time></small>
@@ -916,7 +917,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                           >
                             <span>
                               <strong>
-                                {job.reference} · {job.process}
+                                {shortRefs(job.reference)} · {job.process}
                               </strong>
                               <small>
                                 {job.status} · {businessDateOf(job.createdAt)}

@@ -113,7 +113,7 @@ exports.finishRemaining = async function ({
     const original = page.locator(`a[href="/sales/orders?id=${orderId}&entity=${branch}"]`);
     await expect(original).toBeVisible();
     await expect(page.getByRole("heading",{name:"Production Order",exact:true})).toBeVisible();
-    await capture("2967:39915",page.getByRole("link",{name:new RegExp(slip.slip_number)}));
+    await capture("2967:39915",page.getByRole("link",{name:new RegExp("JI-" + slip.slip_number.slice(-6))}));
   }
   if (cancellation) {
     const { verifyCancellation } = require("./v3-sales-cancel-outstanding.cjs");
@@ -146,7 +146,7 @@ exports.finishRemaining = async function ({
       new URLSearchParams({ entity: branch, job: issued.id }),
   );
   await expect(detail.getByRole("link", { name: /Job Issue/ })).toContainText(
-    issued.reference,
+    "JI-" + issued.reference.slice(-6),
   );
   await expect(detail).toContainText("Workshop");
   await capture("2960:32952", receiveLink);

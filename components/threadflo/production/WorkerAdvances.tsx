@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useState } from "react";
 import {
   payable,
@@ -167,7 +168,7 @@ export function WorkerAdvances({
             <>
               <p>
                 Earliest open advance · {source.date} · {source.method}
-                {source.reference && " · " + source.reference}
+                {source.reference && " · " + shortRefs(source.reference)}
               </p>
               <p>
                 {money(source.remaining)} available of {money(source.amount)}
@@ -182,7 +183,7 @@ export function WorkerAdvances({
                   <option value="">Choose a job</option>
                   {jobs.map((j) => (
                     <option key={j.id} value={j.id}>
-                      {j.reference} · {money(payable(j) ?? 0)} due
+                      {shortRefs(j.reference)} · {money(payable(j) ?? 0)} due
                     </option>
                   ))}
                 </select>

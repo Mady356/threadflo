@@ -38,7 +38,7 @@ exports.verify = async function ({
   ).toBeVisible();
   const link = page
     .locator(".tf-directory-row")
-    .filter({ hasText: /JR\// })
+    .filter({ hasText: /JR-/ })
     .first();
   await expect(link).toHaveAttribute("href", new RegExp(receipt.id));
   const request =
@@ -94,16 +94,16 @@ exports.verify = async function ({
   );
   assert.equal(sourcePdf.status(), 200);
   assert.equal((await sourcePdf.body()).subarray(0, 5).toString(), "%PDF-");
-  await body.getByRole("link", { name: /Original issue/ }).click();
+  await body.getByRole("link", { name: /^Job JI/ }).click();
   await expect(
     page.getByRole("heading", { name: "Job details", exact: true }),
   ).toBeVisible();
   const lines = page.locator(".more-history-line");
   await expect(lines.filter({ hasText: "Cotton kurta" })).toContainText(
-    "6 given · 0 returned · 6 consumed",
+    "6 given · 6 used",
   );
   await expect(lines.filter({ hasText: "Red dupatta" })).toContainText(
-    "4 given · 0 returned · 4 consumed",
+    "4 given · 4 used",
   );
   const openSlip = page.getByRole("button", {
     name: "View issue slip",
@@ -146,9 +146,9 @@ exports.verify = async function ({
   }
   await capture(
     "2967:39915",
-    page.getByRole("heading", { name: "Issued work" }),
+    page.getByRole("heading", { name: "Work given out" }),
   );
-  await page.getByRole("link", { name: new RegExp(issue.slip_number) }).click();
+  await page.getByRole("link", { name: new RegExp("JI-" + issue.slip_number.slice(-6)) }).click();
   await expect(openSlip).toBeVisible();
   assert.equal(
     (

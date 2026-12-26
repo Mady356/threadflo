@@ -362,7 +362,7 @@ async function main() {
       await expect(btn("Edit")).toBeEnabled();
       await btn("Edit").click();
       await expect(heading("Edit design")).toBeVisible();
-      await expect(page.getByLabel("Business code", {exact:true})).toHaveAttribute("readonly","");
+      await expect(page.getByLabel("Item code", {exact:true})).toHaveAttribute("readonly","");
       await expect(page.getByLabel("Design name")).toHaveValue("Cotton kurta");
       await expect(page.getByLabel("Category")).toHaveValue("finished_garment");
       await capture("2965:35384","Edit the stored Cotton kurta design",page.getByRole("button", {name:/^Replace design photo/}));
@@ -400,7 +400,7 @@ async function main() {
       await expect(page.getByText("Design photo", {exact:true})).toBeVisible();
       const retail = page.getByLabel("Selling price",{exact:true});
       await expect(retail).toHaveValue("₹1,050");
-      await expect(page.getByLabel("Business item code")).toHaveValue("CK18-NV-M");
+      await expect(page.getByLabel("Item code")).toHaveValue("CK18-NV-M");
       await capture("2965:35448","Edit the saved Navy M variant",btn("Save changes"));
       await page.getByLabel("Size", {exact:true}).fill("L");
       await expect(retail).toHaveAttribute("readonly","");
@@ -489,7 +489,7 @@ async function main() {
       );
       await page.getByLabel("Colour", { exact: true }).fill(colour);
       await page.getByLabel("Size", { exact: true }).fill(size);
-      await page.getByLabel("Business item code", { exact: true }).fill(code);
+      await page.getByLabel("Item code", { exact: true }).fill(code);
       await page
         .getByLabel("Selling price", { exact: true })
         .fill(String(price));
@@ -586,7 +586,7 @@ async function main() {
     await page
       .getByLabel("Design name", { exact: true })
       .fill("Sage green kurta");
-    await page.getByLabel("Business code", { exact: true }).fill("SG25");
+    await page.getByLabel("Item code", { exact: true }).fill("SG25");
     await page
       .getByLabel("Category", { exact: true })
       .selectOption("finished_garment");

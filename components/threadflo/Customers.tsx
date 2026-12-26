@@ -288,7 +288,7 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
   const refund = account?.summary.refundDue;
   const accountCaption =
     refund && refund > 0
-      ? [money(refund) + " refund payable", returnReference]
+      ? [money(refund) + " refund due", returnReference]
           .filter(Boolean)
           .join(" · ")
       : "Balance, spendable credit and recorded refunds";
@@ -304,7 +304,7 @@ function ScopedCustomerDetail({ entity, id }: { entity: string; id: string }) {
     <PeopleRecord href={`/more/customers/${id}/account?view=transactions&return=${encodeURIComponent(back)}`}
       title="Transactions" detail={history || "Invoices, receipts, returns and credits"} />
     <PeopleRecord href={`/more/customers/${id}/account?return=${encodeURIComponent(back)}#refunds`}
-      title={refund && refund > 0 && justEdited ? "Refund payable" : "Customer account"}
+      title={refund && refund > 0 && justEdited ? "Refund due" : "Customer account"}
       detail={accountCaption} />
   </>;
   return (

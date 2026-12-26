@@ -292,7 +292,7 @@ async function main() {
     assert.equal(jobs.rows[0].workspace.status, "active");
     assert.equal(jobs.rows[0].workspace.orderGroups.length, planCount);
     if (scenario === "two") {
-      const row = page.locator(".production-job-row").filter({ hasText: jobs.rows[0].workspace.reference });
+      const row = page.locator(".production-job-row").filter({ hasText: "JI-" + jobs.rows[0].workspace.reference.slice(-6) });
       await expect(row).toContainText("Ramesh");
       await expect(row.getByRole("button", { name: /^Receive from Ramesh/ })).toBeEnabled();
       await page.getByRole("button", { name: "Scan job slip" }).locator("img").evaluate(image => image.decode());
@@ -317,7 +317,7 @@ async function main() {
         await expect(outcome.getByText(refs[0].qty + " input units used",{exact:true})).toBeVisible();
         await expect(outcome.getByRole("link",{name:/Embroidered kurta/i})).toBeVisible();
         await expect(outcome.getByRole("link",{name:/Tasselled dupatta/i})).toBeVisible();
-        const original = outcome.getByRole("link",{name:new RegExp(job.reference)});
+        const original = outcome.getByRole("link",{name:new RegExp("JI-" + job.reference.slice(-6))});
         await expect(original).toHaveAttribute("href",new RegExp(job.id));
         await capture("2965:38355",original);
         await original.click();
@@ -331,7 +331,7 @@ async function main() {
         await expect(issue).toHaveAttribute("href",new RegExp("/r/" + sources[0].slip));
         await expect(receiptLink).toHaveAttribute("href",new RegExp(sources[0].receipt));
         await expect(page.getByText("Loading linked work…",{exact:true})).toHaveCount(0);
-        await expect(receiptLink).toContainText("JR/" + sources[0].receipt.replaceAll("-","").toUpperCase());
+        await expect(receiptLink).toContainText("JR-" + sources[0].receipt.slice(-6).toUpperCase());
         await capture("2965:34822",receiptLink);
         await receiptLink.click();
         await expect(page).toHaveURL(new RegExp(sources[0].receipt));
@@ -361,7 +361,7 @@ async function main() {
     await expect(receipt.locator(".production-record-status")).toBeVisible();
     await expect(receipt.getByText(refs[0].item + " came back", { exact: true })).toBeVisible();
     await capture(planCount === 1 ? "2941:25808" : "2940:24289", button(receipt, "Done"));
-    await expect(receipt.getByRole("button", { name: new RegExp("Job " + jobs.rows[0].workspace.reference) })).toBeVisible();
+    await expect(receipt.getByRole("button", { name: new RegExp("Job JI-" + jobs.rows[0].workspace.reference.slice(-6)) })).toBeVisible();
     await button(receipt, "Share receipt").click();
     const receiptSheet = page.getByRole("dialog").last();
     const prepareReceipt = receiptSheet.getByRole("button", { name: /^Prepare/ });

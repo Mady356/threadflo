@@ -470,41 +470,6 @@ function SalesAmountCorrectionWorkspace() {
       JSON.stringify({ version: 2, draft, pending: intent }),
     );
   }
-  async function review() {
-    if (lock.current || locked || !estimate) return;
-    if (!canCorrect) {
-      setSheet("approval");
-      return;
-    }
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/sales/amount-corrections", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "preview", visit, request }),
-        }),
-        body = await response.json();
-      if (!alive.current) return;
-      if (!response.ok) throw Error(body.error || "Review unavailable.");
-      if (
-        !body.preview ||
-        !Number.isFinite(body.preview.amount) ||
-        body.preview.amount <= 0 ||
-        !Number.isFinite(body.balanceDue) ||
-        !Number.isFinite(body.refundAmount)
-      )
-        throw Error("Could not verify the original correction amounts.");
-      setPreview(body);
-      setSheet("review");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  }
   const account = originalAccount(record, requestedAccount);
   const backToInvoice = () =>
     router.push(
@@ -743,26 +708,6 @@ function SalesAmountCorrectionWorkspace() {
                 ? "2536:13157"
                 : "2536:12748"
             : "2536:12644";
-  const reviewAllocation = preview?.preview.allocations?.find(
-    (value) => value.lineId === lineId,
-  );
-  const before = reviewAllocation
-    ? reviewAllocation.before.amount / 100
-    : preview?.preview.original.lines.find((value) => value.id === lineId)
-        ?.amount! / 100;
-  const after = reviewAllocation
-    ? reviewAllocation.after.amount / 100
-    : preview?.preview.revised.lines.find((value) => value.id === lineId)
-        ?.amount! / 100;
-  const settlementDetail = preview?.refundAmount
-    ? (settlement === "Refund later"
-        ? "Refund due"
-        : settlement === "Store credit"
-          ? "Store credit"
-          : "Refund paid · " + methodName) +
-      (settlement === "Refund paid" ? " " : " · ") +
-      money(preview.refundAmount)
-    : money(preview?.balanceDue ?? 0);
   if (ready && permissionDenied && !pending && !recoveryIssue)
     return (
       <SalesPermissionRequired
@@ -823,10 +768,9 @@ function SalesAmountCorrectionWorkspace() {
     settlement === "Store credit" &&
     originalCharge !== undefined &&
     originalCharge === Number(line.rate) &&
-    (!sheet || sheet === "review")
+    !sheet
   ) {
-    const reviewing = sheet === "review" && preview !== null;
-    const back = () => (reviewing ? setSheet(null) : backToInvoice());
+    const back = () => backToInvoice();
     const previous = finance!.adjustments.filter((a) =>
       a.snapshot.lines.some((change) => change.lineId === lineId),
     );
@@ -850,9 +794,9 @@ function SalesAmountCorrectionWorkspace() {
       }, 0) / 100;
     return (
       <FullScreenTask
-        title={reviewing ? "Review correction" : "Correct amount"}
+        title="Correct amount"
         context={invoiceReference + " · " + customer}
-        node={reviewing ? "2967:39720" : "2967:39677"}
+        node="2967:39677"
         className="checkout-native-task"
         onBack={back}
         locked={busy}
@@ -862,14 +806,11 @@ function SalesAmountCorrectionWorkspace() {
               variant="primary"
               loading={busy}
               disabled={
-                locked ||
-                (reviewing
-                  ? !legalReview
-                  : !estimate || reason.trim().length < 3)
+                locked || !estimate || !legalReview || reason.trim().length < 3
               }
-              onClick={() => void (reviewing ? confirm() : review())}
+              onClick={() => void confirmNow()}
             >
-              {reviewing ? "Confirm correction" : "Review correction"}
+              Confirm correction
             </Button>
             <Button disabled={busy} onClick={back}>
               Back
@@ -880,52 +821,10 @@ function SalesAmountCorrectionWorkspace() {
         <div className="tf-directory-row">
           <RecordIdentity
             name={line.name}
-            detail={
-              reviewing
-                ? "1 service"
-                : "Original charge · " + money(originalCharge)
-            }
+            detail={"Original charge · " + money(originalCharge)}
           />
         </div>
-        {reviewing ? (
-          <>
-            <div className="tf-review-value">
-              <span>Charge before</span>
-              <span>{money(before)}</span>
-            </div>
-            <div className="tf-review-value">
-              <span>Corrected charge</span>
-              <span>{money(after)}</span>
-            </div>
-            <div className="tf-review-value">
-              <span>Customer credit</span>
-              <span>{money(preview.refundAmount)}</span>
-            </div>
-            <div className="tf-review-value">
-              <span>Reason</span>
-              <span>{reason}</span>
-            </div>
-            <small className="checkout-note">
-              A linked credit adjustment is generated after validation. No stock
-              changes.
-            </small>
-            <details className="checkout-note">
-              <summary>Credit-note eligibility review</summary>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={legalReview}
-                  disabled={locked}
-                  onChange={(e) => setLegalReview(e.target.checked)}
-                />
-                I reviewed the original GST snapshot, statutory deadline,
-                annual-return status and recipient tax treatment. This credit
-                note is eligible.
-              </label>
-            </details>
-          </>
-        ) : (
-          <>
+        <>
             <div className="tf-review-value">
               <span>Previous corrections</span>
               <span>{money(previousAmount)}</span>
@@ -955,20 +854,32 @@ function SalesAmountCorrectionWorkspace() {
               />
             </EditableField>
             <div className="tf-review-value">
-              <span>Reduction</span>
+              <span>Amount reduced</span>
               <span>{money(amount)}</span>
             </div>
             <small className="checkout-note">
-              No stock movement. Original invoice stays issued.
+              Only the amount changes. Stock stays as it is.
             </small>
+            <div className="checkout-note tf-amount-eligibility">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={legalReview}
+                  disabled={locked}
+                  onChange={(e) => setLegalReview(e.target.checked)}
+                />
+                I checked the invoice’s GST details, the time limit, the annual
+                return and the customer’s tax status. This credit note is
+                allowed.
+              </label>
+            </div>
             <details className="checkout-note">
               <summary>Other correction options</summary>
               <Button disabled={locked} onClick={() => setFullForm(true)}>
-                Choose another item or settlement
+                Choose another item or refund
               </Button>
             </details>
           </>
-        )}
         {(error || estimateIssue) && (
           <p role="alert">{error || estimateIssue}</p>
         )}

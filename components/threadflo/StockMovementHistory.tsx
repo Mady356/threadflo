@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -208,7 +209,7 @@ function ScopedMovements({ entity }: { entity: string }) {
                 <>
                   <span>
                     <strong>
-                      {row.reference || "Source not recorded"} ·{" "}
+                      {shortRefs(row.reference) || "Source not recorded"} ·{" "}
                       {movementLabels[row.movement_type] ||
                         row.movement_type.replaceAll("_", " ")}
                     </strong>

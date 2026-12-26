@@ -1129,7 +1129,7 @@ a.more-variant-photo { display: block; }
 .tf-app.tf-approved .final-purchase.more-purchase-records .pe-records { margin: 0 18px; gap: 0; background: white; border: 0; border-radius: 0; }
 .tf-app.tf-approved .final-purchase.more-purchase-records .ph-open { width: 24px; height: 44px; flex: none; padding: 0; background: transparent; border: 0; }
 
-.tf-app.tf-approved .more-code-edit-rule { width: 92px; min-height: 44px; align-self: flex-start; justify-content: center; }
+.tf-app.tf-approved .more-code-edit-rule { width: auto; padding-inline: 16px; white-space: nowrap; min-height: 44px; align-self: flex-start; justify-content: center; }
 .more-save-confirmation { margin: 0; border-radius: 8px; background: #f1f5ed; padding: 10px 12px; color: #35563d; font-size: 12px; }
 
 .tf-app.tf-approved .more-price-amount { display: flex; gap: 6px; align-items: center; border: 1px solid var(--tf-border); border-radius: 10px; min-height: 48px; padding-left: 12px; }
@@ -1258,27 +1258,14 @@ a.more-variant-photo { display: block; }
 .tf-app.tf-approved .more-supplier-create .more-contact-name > .tf-icon-action::before { background: transparent; }
 .tf-app.tf-approved .more-gst-options .more-menu-row { min-height: 60px; padding-block: 8px; }
 
-.godown-editor-fields { flex: 1; min-height: 0; overflow: auto; background: var(--tf-background); padding: 16px 20px; }
-.godown-editor-fields fieldset, .godown-master dl { display: grid; gap: 10px; padding: 0; margin: 0; border: 0; }
-.godown-editor-fields label, .godown-master dl > div { display: grid; gap: 2px; border: 1px solid var(--tf-border); padding: 8px 12px; min-height: 58px; border-radius: 12px; }
+.godown-editor-fields { flex: 1; min-height: 0; overflow: auto; background: var(--tf-card); padding: 16px 20px; }
+.godown-editor-fields fieldset { display: grid; gap: 10px; padding: 0; margin: 0; border: 0; }
+.godown-editor-fields label { display: grid; gap: 2px; border: 1px solid var(--tf-border); padding: 8px 12px; min-height: 58px; border-radius: 12px; }
 .godown-editor-fields label { gap: 4px; background: var(--tf-card); color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .godown-editor-fields input { width: 100%; border: 0; color: var(--tf-ink); background: transparent; padding: 0; font: 400 14px/20px var(--tf-font); }
-.more-body:has(> .godown-master) { padding: 16px 20px; background: var(--tf-background); }
-.godown-master { display: grid; align-content: start; gap: 10px; }
-.godown-master aside { display: grid; gap: 4px; background: var(--tf-primary-soft); border-radius: var(--tf-radius-card); padding: 14px; }
-.godown-master strong, .godown-master h2 { font: var(--tf-type-section); margin: 0; }
-.godown-master small, .godown-master dt { display: block; font: var(--tf-type-support); color: var(--tf-muted); }
-.godown-master dd { margin: 0; font: var(--tf-type-item); }
-.godown-master .godown-record, .godown-master .godown-detail-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 12px; text-align: left; font: var(--tf-type-item); color: var(--tf-ink); background: var(--tf-card); }
-.godown-master .godown-record { border: 1px solid var(--tf-border); border-radius: var(--tf-radius-card); }
-.godown-master .godown-detail-row { width: 100%; border: 0; border-bottom: 1px solid var(--tf-border); }
-.godown-master .godown-record small, .godown-master .godown-detail-row small { margin-top: 3px; }
-
-.more-screen:has(.godown-master) { background: var(--tf-background); }
-.more-screen[data-figma-node="2965:39167"], .more-screen[data-figma-node="2965:39167"] .more-body { background: var(--tf-card); }
-.godown-master .godown-detail-row { text-decoration: none; }
-
-.godown-editor-fields[data-figma-node="2965:39178"] { padding-top: 0; }
+/* Godown list and godown page use the standard rows (2965:39150, 2965:39167). */
+.godown-master { display: grid; align-content: start; gap: 8px; padding-top: 4px; }
+.godown-master h2 { font: var(--tf-type-section); margin: 8px 0 0; }
 
 /* More people directory, saved records and full-screen contact forms. */
 .tf-app.tf-approved .more-customer-edit { min-width: 90px; }
@@ -1361,6 +1348,8 @@ a.more-variant-photo { display: block; }
 .more-tally-status .more-caption { margin: 0; padding: 0; font: 400 12px/normal var(--tf-font); color: var(--tf-muted); }
 .more-tally-indicator { margin: 0; min-height: 24px; display: flex; gap: 8px; align-items: center; font: var(--tf-type-support); color: var(--tf-muted); }
 .more-tally-indicator::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+.tf-app .more-tally-indicator[data-attention] { color: var(--tf-warning); }
+.tf-app .more-tally-indicator[data-attention]::before { background: var(--tf-warning); }
 .more-tally-options { padding: 8px 0; font: var(--tf-type-support); color: var(--tf-muted); }
 .more-tally-options summary { cursor: pointer; }
 
@@ -1368,7 +1357,7 @@ a.more-variant-photo { display: block; }
 .more-tax-identity { display: grid; align-content: center; gap: 12px; padding: 12px; min-height: 91px; border-radius: 11px; background: var(--tf-primary-soft); }
 .more-tax-identity strong { font: var(--tf-type-section); }
 .more-tax-identity small, .more-item-tax-task p { font: var(--tf-type-support); color: var(--tf-muted); }
-.tf-app .more-item-tax-task h2 { margin: 8px 0 4px; font: var(--tf-type-support); text-transform: uppercase; color: var(--tf-muted); }
+.tf-app .more-item-tax-task h2 { margin: 8px 0 4px; font: var(--tf-type-support); color: var(--tf-muted); }
 .more-item-tax-task dl { margin: 0; display: grid; gap: 10px; }
 .more-item-tax-task dl > div { display: grid; align-content: center; gap: 4px; min-height: 59px; padding: 8px 12px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); }
 .more-item-tax-task dt { color: var(--tf-muted); font: var(--tf-type-support); }
@@ -1453,6 +1442,7 @@ a.more-variant-photo { display: block; }
 .more-history-receipt > strong { font: 500 14px/20px var(--tf-font); }
 .tf-app .more-history-receipt h2 { font: 600 15px/21px var(--tf-font); }
 .more-history-receipt .more-history-fact { padding: 4px 0; }
+.tf-app .more-history-receipt .tf-inline-add-action { justify-self: start; min-height: 24px; padding: 0; color: var(--tf-action-text); text-decoration: none; }
 .more-history-status { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--tf-muted); font: var(--tf-type-support); }
 .more-history-status::before { content: ""; width: 8px; height: 8px; background: var(--tf-primary); border-radius: 50%; }
 
