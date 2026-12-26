@@ -254,7 +254,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
   const [stockRecoveryDisplay,setStockRecoveryDisplay]=useState('');
   const [customerProfile,setCustomerProfile]=useState(false);
   // Picks (docs/integrations/picks-link.md): what she liked, sent as a page. A walk-in needs a name first.
-  const wantPicks=useRef(false),[picksOpen,setPicksOpen]=useState(false),picksOn=workspace.data?.flags?.picks===true,liked=picksOn?Object.keys(visit.reactions).filter(id=>visit.reactions[id]==='like'):[];
+  const wantPicks=useRef(false),[picksOpen,setPicksOpen]=useState(false),picksOn=workspace.data?.picks===true,liked=picksOn?Object.keys(visit.reactions).filter(id=>visit.reactions[id]==='like'):[];
   const [sheet, setSheet] = useState<string | null>(null),
     [scan, setScan] = useState(false),
     [product, setProduct] = useState<CatalogueItem | null>(null),

@@ -85,9 +85,10 @@ async function handleGET(request: Request) {
       locations,
       activeEntityId: entities[0].id,
       // Server-side switches the browser needs to know about. See lib/intelligence/ask-switch.ts.
-      flags: { ...workspaceFlags(), ...(picksOn(actor.businessId) ? { picks: true } : {}) },
+      flags: workspaceFlags(),
       ...(checksOn.length ? { checksOn } : {}),
       ...(whatsapp ? { whatsapp } : {}),
+      ...(picksOn(actor.businessId) ? { picks: true } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return error instanceof AuthError ? authErrorResponse(error) : NextResponse.json({ error: "Workspace configuration unavailable" }, { status: 503 });

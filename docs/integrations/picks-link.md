@@ -48,7 +48,7 @@ Photos are turned upright and made smaller, and the place and time a phone write
 
 ## Turning it on for one shop
 
-1. Both founders agree to counting opens and hearts, and the privacy page says so.
+1. Both founders agree to counting opens and hearts, and have read what the privacy page will say. That part shows by itself once a business is named.
 2. Apply the database change.
 3. Put the business id in `THREADFLO_PICKS` and release.
 4. The owner opens Send picks once and fills in the shop's details.

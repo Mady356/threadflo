@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { googleSignInOn } from "@/lib/auth/google";
+import { picksAnywhere } from "@/lib/picks/release";
 import { Emails, LEGAL, LegalPage, Mail } from "../legal";
 
 export const metadata: Metadata = { title: "Privacy policy · Threadflo" };
@@ -28,6 +29,17 @@ export default function Page() {
           <li>does not sell this data or use it to advertise.</li>
         </ul>
         <p>You can remove Threadflo from your Google account at any time. Write to <Emails /> to have your Threadflo account deleted.</p>
+      </> : null}
+
+      {picksAnywhere() ? <>
+        <h2>Pages a shop sends you</h2>
+        <p>A shop that uses Threadflo can send you a private link to pieces you liked. You do not sign in to open it. Threadflo:</p>
+        <ul>
+          <li>counts how many times the page is opened and how many hearts each piece gets, and keeps the day you choose to come;</li>
+          <li>shows the shop these totals, and never who opened the page or who tapped;</li>
+          <li>puts no cookies on your phone. Your phone itself remembers which hearts are yours.</li>
+        </ul>
+        <p>Anyone who has the link can open it. It closes after 30 days, or sooner if the shop stops it.</p>
       </> : null}
 
       <h2>Meta Ads data</h2>

@@ -10,7 +10,7 @@ import { Alert, Button, DirectoryRecord, EditableField, Photo, Sheet, TaskHeader
 import "./sales-v2.css";
 import "./picks.css";
 /** Picks, for the shop's staff (docs/integrations/picks-link.md, Figma 3232:5028 and 3232:5030). Off unless the business is named in THREADFLO_PICKS. */
-export const usePicksOn = () => useWorkspaceBootstrap().data?.flags?.picks === true;
+export const usePicksOn = () => useWorkspaceBootstrap().data?.picks === true;
 
 async function ask<T>(entity: string, query: Record<string, string> | null, change?: PicksChange, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/sales/picks${change ? "" : `?${new URLSearchParams({ entity, ...query })}`}`, change ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entity, ...change }) } : { cache: "no-store", signal }), body = await response.json().catch(() => null);
@@ -51,7 +51,7 @@ export function SendPicks({ entity, location, customer, liked, onClose, onRemove
       {error ? <Alert title={error} tone="urgent">{offer ? null : <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>}</Alert> : null}
       {!offer ? (error ? null : <p role="status" className="pk-note">Getting the pieces…</p>) : <>
         {sent ? <Alert title={sent.note}><p>{sent.note.startsWith("WhatsApp") ? "Press send there. " : ""}Anyone with the link can open it until {until}.</p></Alert> : null}
-        {offer.shop ? null : <Alert title="Your shop’s details are missing">{offer.canSetShop ? <Button onClick={() => setDetails(true)}>Add them</Button> : <p>Ask an owner or admin to open Send picks once and add them.</p>}</Alert>}
+        {offer.shop ? null : <Alert title="Your shop’s details are missing">{offer.canSetShop ? <Button variant="primary" onClick={() => setDetails(true)}>Add them</Button> : <p>Ask an owner or admin to open Send picks once and add them.</p>}</Alert>}
         <div className="pk-heading"><h2>{plural(pieces.length, "piece")}</h2>{sent ? null : <button type="button" onClick={onClose}>Add</button>}</div>
         <div>{pieces.map((i) => <Piece key={i.id} name={i.name} photo={i.photo} detail={i.photo ? `${priceWords(i.price, i.from).replace("Ask for the price", "No price")} · ${stockWords(i.here, i.elsewhere)}` : "No photo, so it is left out"} onRemove={sent ? undefined : () => onRemove(i.id)} />)}</div>
         {left > 0 && !sent ? <p className="pk-note">A page holds 12 pieces. {plural(left, "more piece")} she liked {left === 1 ? "is" : "are"} not on it.</p> : null}
