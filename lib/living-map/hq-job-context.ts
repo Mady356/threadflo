@@ -4,7 +4,7 @@ import { jobDelivery } from "./hq-delivery";
 import { looksSecret } from "./hq-logistics-view";
 import { reasonText } from "./hq-work";
 import { manifestoFor } from "./manifesto";
-import { contextKinds, contextLimits, detailLimits, readContext, readDetails, type ContextItem, type ContextKind, type JobContext } from "./hq-job-context-view";
+import { contextKinds, contextLimits, detailLimits, isLesson, lessonBy, lessonLimit, readContext, readDetails, type ContextItem, type ContextKind, type JobContext } from "./hq-job-context-view";
 
 /**
  * What HQ knows about a job's map item, gathered when the job is queued and pinned in its packet (docs/architecture/
@@ -14,7 +14,7 @@ import { contextKinds, contextLimits, detailLimits, readContext, readDetails, ty
  * What holds:
  *  - Both founders see every job, so a recap its author did not share is never in it. How many of the queueing founder's own
  *    were left out is a number for that founder alone. The other founder's are not even counted.
- *  - Each entry says who wrote it. An AI's summary is never passed off as a founder's words.
+ *  - Each entry says who wrote it. An AI's summary is never passed off as a founder's words, nor a lesson HQ learnt.
  *  - Anything that looks like a secret or a private path is left out whole.
  *  - Nothing found, or a founder who said no: the job is exactly what it was before this existed.
  */
@@ -57,9 +57,11 @@ export function rankContext(candidates: Candidate[], task: string): JobContext |
       .sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date));
     const kept: ContextItem[] = [];
     for (const { item: { kind: is, date, by, text } } of scored) {
-      const same = text.toLowerCase(), size = text.length + by.length + date.length;
-      if (kept.length >= contextLimits.each[kind]) break;
+      const same = text.toLowerCase(), size = text.length + by.length + date.length, lesson = isLesson({ kind: is, by });
+      if (kept.length >= contextLimits.each[kind] || chosen.length + kept.length >= contextLimits.items) break;
       if (seen.has(same) || size > room) continue;
+      // Lessons and earlier jobs share a kind. Neither may take the other's room.
+      if (kind === "job" && kept.filter(one => isLesson(one) === lesson).length >= (lesson ? lessonLimit : contextLimits.each.job - lessonLimit)) continue;
       seen.add(same);
       room -= size;
       kept.push({ kind: is, date, by, text });
@@ -107,7 +109,8 @@ export async function gatherContext(db: Db, { component, task, founder: asking, 
   type Research = { date: string; label: string | null; title: string; topic: string | null; summary: string; decisions: unknown; questions: unknown; shared: boolean; own: boolean };
   type Recap = { date: string; label: string | null; title: string; recap: string; shared: boolean };
   type Job = { goal: string; date: string; state: string; reason: string | null; objective: string; candidate: unknown };
-  const [slack, chats, research, recaps, jobs] = await Promise.all([
+  type Lesson = { date: string; text: string };
+  const [slack, chats, research, recaps, jobs, lessons] = await Promise.all([
     // /hq text is the founder's own. A shortcut's summary was written by a model from a thread other people may have written in.
     rows<Note>(db, "slack_notes", `SELECT kind, ${day("created_at")} AS date, author_label AS label, coalesce(component=$1, false) AS own,
         CASE WHEN edited_at IS NULL AND source='command' THEN coalesce(founder_text, summary) ELSE summary END AS text,
@@ -133,6 +136,9 @@ export async function gatherContext(db: Db, { component, task, founder: asking, 
       FROM threadflo_hq.worker_jobs WHERE packet->>'kind'='note' AND packet->'knowledge'->'pinned'->'components'->>0=$1
         AND packet->'spec'->>'note' IS DISTINCT FROM $2 AND state IN ('awaiting_delivery', 'failed')
       ORDER BY updated_at DESC LIMIT 20`, [component, note]),
+    // What HQ learnt about this part, and what it learnt for every job.
+    rows<Lesson>(db, "improve_lessons", `SELECT ${day("updated_at")} AS date, text FROM threadflo_hq.improve_lessons WHERE retired_at IS NULL AND (component=$1 OR component IS NULL)
+      ORDER BY coalesce(component=$1, false) DESC, seen DESC, updated_at DESC LIMIT 12`, [component]),
   ]);
   const found: Candidate[] = [];
   const add = (kind: ContextKind, date: string, by: string, value: unknown, own: boolean, detail: string | null = null) => {
@@ -168,6 +174,7 @@ export async function gatherContext(db: Db, { component, task, founder: asking, 
     add("job", job.date, "HQ", "“" + job.objective.split("\n")[0].slice(0, 120) + "”: " + (job.state === "failed" ? "stopped, because " + reasonText(job.reason)
       : delivery?.state === "opened" ? "finished, draft pull request " + delivery.number : "finished, no pull request") + ".", true);
   }
+  for (const lesson of lessons) add("job", lesson.date, lessonBy, lesson.text, true);
   const context = rankContext(found, task);
   return { context, details: detailsOf(context, found), privateLeftOut };
 }

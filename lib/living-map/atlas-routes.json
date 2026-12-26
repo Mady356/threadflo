@@ -164,6 +164,7 @@
   "app/api/internal/hq-worker/files/route.ts",
   "app/api/internal/hq-worker/founder/route.ts",
   "app/api/internal/hq-worker/heartbeat/route.ts",
+  "app/api/internal/hq-worker/improve/route.ts",
   "app/api/internal/hq-worker/logistics/route.ts",
   "app/api/internal/hq-worker/mail/route.ts",
   "app/api/internal/hq-worker/picture/route.ts",

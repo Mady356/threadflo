@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { agentId } from "@/scripts/engineering-control-plane/contract.mjs";
 import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/phase2/profiles.mjs";
 import { isCloudPlan } from "./hq-cloud-view";
+import { heldText } from "./hq-improve-view";
 import { jobSize } from "./hq-job-size";
 import { isExhausted, jobPath, reasonText } from "./hq-work";
 import { pushConfig, readPushTarget, sendPush, type PushConfig, type PushOutcome, type PushTarget } from "./hq-push";
@@ -15,11 +16,13 @@ import { recordSlackPost, slackApi, slackStored, type SlackConfig, type SlackSen
  * Four moments are worth interrupting a founder for: a plan waits for approval, an approved plan waits on a Mac,
  * a job finished, and a job stopped because an agent ran out of tokens. Each is sent once, to the founders who can
  * read the job, never to the founder who caused it, and only to browsers a founder switched on themselves.
+ * A job HQ started by itself (hq-improve.md) is told about less: when HQ merged it, when it needs a founder after all, and
+ * when HQ stopped doing this by itself.
  *
  * Nothing here is part of the queue. It runs after the queue request has been answered, and every failure ends here.
  */
 
-export type NoticeKind = "plan_ready" | "confirm" | "result" | "failed";
+export type NoticeKind = "plan_ready" | "confirm" | "result" | "failed" | "improved" | "held";
 export type WorkerNotice = { kind: NoticeKind; goal: string; key: string; actor?: string; reason?: string;
   /** A result whose draft pull request was opened, or was due and was not. */
   delivery?: "opened" | "kept" };
@@ -47,11 +50,18 @@ export function noticeFrom(route: "report" | "result" | "founder", input: Json, 
   const fence = Number.isSafeInteger(input.fence) && (input.fence as number) > 0 ? String(input.fence) : null;
   if (route === "result") {
     // A step of an open pull request (hq-ship.ts) is told in the job's Slack thread and on its page. It is no new result.
-    if (input.ship && typeof input.ship === "object") return null;
+    // HQ's own jobs have no thread: founders hear when one was merged, and when one waits for them after all.
+    if (input.ship && typeof input.ship === "object") {
+      return !fence || !out.own ? null : out.ship === "merged" && out.auto === true && out.live === undefined ? { kind: "improved", goal, key: fence }
+        : out.own === "leave" ? { kind: "result", goal, key: fence, delivery: "opened" } : null;
+    }
+    if (out.own) return null;
     // A plan that ends in a draft pull request is announced once, when that is settled.
     if (!fence || out.state !== "awaiting_delivery" || out.delivery === "planned") return null;
     return { kind: "result", goal, key: fence, ...((out.delivery === "opened" || out.delivery === "kept") && { delivery: out.delivery }) };
   }
+  // Approved by HQ itself, or a job of HQ's own that stopped: on Work, and nobody is interrupted for it.
+  if (out.approved === true || out.own) return null;
   if (input.state === "awaiting_plan_approval" && out.parked === true && typeof out.planSha256 === "string" && sha.test(out.planSha256)) {
     return { kind: "plan_ready", goal, key: out.planSha256 };
   }
@@ -77,6 +87,8 @@ export function noticeMessage(notice: WorkerNotice, job: NoticeJob): NoticeMessa
       : notice.kind === "confirm" ? ["Confirm on " + (job.anyDevice || !mac ? "a Mac" : mac), name + " · approved in HQ. It starts when someone confirms it on the Mac."]
       : notice.kind === "result" ? [judge ? "Verdict ready" : check ? "Report ready" : notice.delivery === "opened" ? "Draft pull request ready" : "Result ready",
         name + (notice.delivery === "kept" ? " · the pull request was not opened" : "")]
+        : notice.kind === "improved" ? ["HQ improved something by itself", name + " · merged. HQ is being rebuilt with it. Shops get nothing before a release."]
+        : notice.kind === "held" ? ["HQ stopped improving itself", heldText(notice.reason ?? "").what]
         : isExhausted(notice.reason) ? ["Out of tokens · job stopped", name + (mac ? " · on " + mac : "")]
           : ["Job stopped", name + " · " + reasonText(notice.reason)];
   return { title, body: clip(body, 200), url: jobPath(notice.goal), tag: "hq-job-" + notice.goal };
@@ -87,7 +99,7 @@ export function noticeMessage(notice: WorkerNotice, job: NoticeJob): NoticeMessa
  * concerns the founder who enrolled that Mac. A job a person declined or stopped at a Mac is not news to that Mac's founder.
  */
 export function noticeRecipients(notice: WorkerNotice, job: NoticeJob, readers: string[]) {
-  const own = ["mac_declined", "stopped_on_mac"].includes(notice.reason ?? "") ? job.macOwner : null;
+  const own = notice.kind === "failed" && ["mac_declined", "stopped_on_mac"].includes(notice.reason ?? "") ? job.macOwner : null;
   return [...new Set(readers)].filter(founder => founder !== notice.actor && founder !== own &&
     (notice.kind !== "confirm" || job.anyDevice || !job.macOwner || founder === job.macOwner));
 }

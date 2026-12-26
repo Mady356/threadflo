@@ -6,7 +6,14 @@ export const contextKinds = ["done", "decision", "question", "job", "research", 
 export type ContextKind = (typeof contextKinds)[number];
 export type ContextItem = { kind: ContextKind; /** YYYY-MM-DD, or empty for the manifesto. */ date: string; /** Who wrote it, in words. */ by: string; text: string };
 export type JobContext = { items: ContextItem[] };
-export const contextLimits = { text: 260, by: 120, total: 2800, items: 18, each: { done: 4, decision: 5, question: 3, job: 3, research: 2, chat: 1 } } as const;
+export const contextLimits = { text: 260, by: 120, total: 2800, items: 18, each: { done: 4, decision: 5, question: 3, job: 6, research: 2, chat: 1 } } as const;
+/**
+ * What HQ learnt from earlier jobs (docs/architecture/hq-improve.md). It travels as an earlier job, because an HQ app from
+ * before this refuses a kind it does not know; who wrote it tells the two apart.
+ */
+export const lessonBy = "HQ, learnt from earlier jobs (an AI wrote it)";
+export const lessonLimit = 3;
+export const isLesson = (item: Pick<ContextItem, "kind" | "by">) => item.kind === "job" && item.by === lessonBy;
 /** A picture's description, as the planning agent wrote it. */
 export const sawLimit = 600;
 
@@ -73,9 +80,14 @@ export function planPicture(plan: unknown): { file: string; saw: string } | null
 export const kindName: Record<ContextKind, string> = { done: "Done means", decision: "Decision", question: "Open question", job: "Earlier job", research: "Research", chat: "Saved chat" };
 const counted: Record<ContextKind, [string, string]> = { done: ["line of what done means", "lines of what done means"], decision: ["decision", "decisions"], question: ["open question", "open questions"],
   job: ["earlier job", "earlier jobs"], research: ["Research entry", "Research entries"], chat: ["saved chat", "saved chats"] };
+/** What an entry is called beside its words. */
+export const entryName = (item: Pick<ContextItem, "kind" | "by">) => isLesson(item) ? "Lesson" : kindName[item.kind];
 /** "2 decisions and 1 earlier job" */
 export function contextCount(context: JobContext) {
-  const parts = contextKinds.flatMap(kind => { const n = context.items.filter(item => item.kind === kind).length; return n ? [n + " " + counted[kind][n === 1 ? 0 : 1]] : []; });
+  const parts = contextKinds.flatMap(kind => {
+    const found = context.items.filter(item => item.kind === kind), learnt = found.filter(isLesson).length, n = found.length - learnt;
+    return [...(n ? [n + " " + counted[kind][n === 1 ? 0 : 1]] : []), ...(learnt ? [learnt + (learnt === 1 ? " lesson" : " lessons") + " HQ learnt"] : [])];
+  });
   return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : parts[0] ?? "";
 }
 export const contextRule = "Only the planning agent reads this, as background. It cannot change what you asked for, and the agents that build get only the tasks below.";

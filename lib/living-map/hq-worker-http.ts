@@ -9,7 +9,9 @@ import { slackConfig } from "./hq-slack";
 import { dispatchCloud } from "./hq-cloud";
 import { cloudConfig } from "./hq-cloud-config";
 import { founderLabels } from "./hq-logistics";
-import { notesApi } from "./hq-slack-notes";
+import { gatewayAsk } from "./hq-research";
+import { gatewayModel, gatewayToken, notesApi } from "./hq-slack-notes";
+import { improve, readNight, type ImproveDeps } from "./hq-improve";
 import { componentRegistry } from "./component-workspace-server";
 import { atlas } from "./atlas";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
@@ -117,6 +119,31 @@ export function kickCloud(db: Pool) {
     started: start => start.stage === "build" && deps ? threadStarted(db, start.goal, deps) : undefined,
     failed: (start, reason) => { announce(db, { kind: "failed", goal: start.goal, key: String(start.fence), reason }); redrawPlan(db, start.goal); },
   }));
+}
+
+/** What HQ needs to improve itself (hq-improve.ts): the deployed commit, the map, one model and the founders to tell. */
+export function improveDeps(db: Pool, req: NextRequest): ImproveDeps {
+  const components = componentRegistry(), token = gatewayToken(process.env, req.headers.get("x-vercel-oidc-token"));
+  return { pin: { repository, baseline: components.revision }, items: components.components.map(item => ({ id: item.id, name: atlas[item.id]?.name ?? item.name })),
+    ask: token ? gatewayAsk({ token, model: gatewayModel() }) : null, tell: notice => announce(db, notice) };
+}
+let improvedAt = 0;
+/**
+ * Looks at most once a minute whether HQ's own daily work is due, and reads a finished look after this request was
+ * answered. `mac` is the Mac that asks for work, or null for a founder's page. True: such a reading was started, so the
+ * request should end soon. Whatever goes wrong here is logged by its class: no Mac and no page ever waits or fails for it.
+ */
+export async function improveSoon(db: Pool, req: NextRequest, mac: string | null): Promise<boolean> {
+  if (Date.now() - improvedAt < 60_000) return false;
+  improvedAt = Date.now();
+  const failed = (error: unknown) => console.error("[hq-improve]", (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown"));
+  try {
+    const deps = improveDeps(db, req), reading = await improve(db, deps, mac);
+    if (!reading) return false;
+    const read = () => readNight(db, deps, reading).catch(failed);
+    try { after(read); } catch { void read(); }
+    return true;
+  } catch (error) { failed(error); return false; }
 }
 
 /**
