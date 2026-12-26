@@ -15,7 +15,7 @@ async function main() {
     "Supply local Supabase status and an output directory",
   );
   const config = JSON.parse(await fs.readFile(configPath));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { branch, browser, context } = await openLocalOwner(
     configPath,
     "Transfers",
@@ -171,23 +171,23 @@ async function main() {
     }
     async function verifyArrival(arrival, code) {
       await arrival
-        .getByRole("button", { name: /Verify arrived barcode/ })
+        .getByRole("button", { name: /Scan arrived piece/ })
         .click();
       const scan = arrival.getByRole("dialog", {
-        name: "Verify arrived barcode",
+        name: "Scan arrived piece",
         exact: true,
       });
       await scan
-        .getByPlaceholder("Type product, barcode, or supplier item code")
+        .getByLabel("Label or item code")
         .fill(code);
-      await scan.getByRole("button", { name: "Add item", exact: true }).click();
+      await scan.getByRole("button", { name: "Find", exact: true }).click();
       await scan
         .getByRole("button", { name: "Close scanner", exact: true })
         .click();
     }
     await page.goto(base + "/production?section=transfer&entity=" + branch);
     const first = await compose(codes.slice(0, 2), 8);
-    await expect(exact("Review transfer")).toBeDisabled();
+    await expect(exact("Complete transfer")).toBeDisabled();
     await expect(first.getByRole("alert")).toContainText("Only 6 pcs are available");
     await capture("2941:24844", first.getByRole("alert"));
     assert.deepEqual(await counts(garment), before);
@@ -203,36 +203,29 @@ async function main() {
     await expect(pieces.getByRole("checkbox")).toHaveCount(1);
     await pieces.getByRole("checkbox").check();
     await pieces.getByRole("button",{name:"Cancel",exact:true}).click();
-    await expect(first.getByRole("button",{name:/Select barcodes/})).toContainText("2 of 2 verified");
+    await expect(first.getByRole("button",{name:/Select barcodes/})).toContainText("2 of 2 scanned");
 
-    await exact("Review transfer").click();
-    await expect(page.getByText("6 → 4 pcs", { exact: true })).toBeVisible();
-    await expect(page.getByText("0 → 2 pcs", { exact: true })).toBeVisible();
-    await capture("2941:24209", exact("Back to transfer"));
-    await exact("Back to transfer").click();
+    await expect(first.locator(".production-footer-summary")).toContainText("6 → 4");
+    await expect(first.locator(".production-footer-summary")).toContainText("0 → 2");
     assert.deepEqual(await counts(garment), before);
     assert.equal((await documents()).length, 0);
-    await exact("Review transfer").click();
     await exact("Complete transfer").click();
-    await capture("2941:24303", page.getByText(/^Completed ·/));
-    await expect(page.getByText("0 pcs", { exact: true })).toBeVisible();
+    await capture("2941:24303", page.getByText("Completed", { exact: true }));
     assert.equal(
       (await counts(garment)).find(
         (r) => r.location_id === to && r.status === "in_stock",
       ).quantity,
       2,
     );
-    await page.getByRole("button", { name: /Stock movement history/ }).click();
+    await page.getByRole("button", { name: /Stock movement/ }).click();
     await expect(
-      page.getByText(/^Movement [0-9a-f-]{36}$/).first(),
+      page.getByText("Verified immediate transfer receipt").first(),
     ).toBeVisible();
     await exact("Close").click();
     await exact("Done").click();
     await compose(codes.slice(2, 4), 2, true);
-    await capture("2941:24112", exact("Review transfer"));
-    await exact("Review transfer").click();
-    await expect(page.getByText("4 → 2 pcs", { exact: true })).toBeVisible();
-    await capture("2941:24256", exact("Dispatch transfer"));
+    await expect(page.locator(".production-footer-summary")).toContainText("4 → 2 pcs · 2 pcs on the way");
+    await capture("2941:24112", exact("Dispatch transfer"));
     let committed;
     await page.route("**/api/production/transfers", async (route) => {
       const request = route.request();
@@ -245,7 +238,7 @@ async function main() {
     await exact("Dispatch transfer").click();
     const recovery = exact("Check transfer status");
     await expect(recovery).toBeEnabled();
-    await capture("2941:24942", page.getByText("Submission interrupted · outcome unknown", { exact: true }));
+    await capture("2941:24942", page.getByText("Connection lost · not sure if it was sent", { exact: true }));
     await page.getByRole("dialog", { name: "Check transfer status", exact: true }).getByRole("button", { name: "Back", exact: true }).last().click();
     await expect(exact("New Transfer")).toBeDisabled();
     await exact("Check transfer status").click();
@@ -260,7 +253,7 @@ async function main() {
     await recovery.click();
     await capture(
       "2941:24362",
-      page.getByText("In transit · awaiting arrival", { exact: true }),
+      page.getByText(/^On the way ·/),
     );
     assert.equal(
       (await counts(garment)).find(
@@ -281,9 +274,7 @@ async function main() {
     await exact("Confirm arrival").click();
     await capture(
       "2941:26703",
-      page.getByText("Arrived · destination receipt confirmed", {
-        exact: true,
-      }),
+      page.getByText(/^Received at /),
     );
     const arrivals = await rows(
       "select barcode from inventory_units where product_id=$1 and location_id=$2 and status='in_stock'",
@@ -301,16 +292,15 @@ async function main() {
       [garment, last],
     );
     await compose(last, 2, true);
-    await exact("Review transfer").click();
     await exact("Dispatch transfer").click();
     await exact("Receive transfer").click();
     await verifyArrival(arrival, last[0]);
-    await expect(exact("Record partial receipt")).toBeEnabled();
+    await expect(exact("Confirm 1 piece")).toBeEnabled();
     await capture("2941:24493", arrival.getByText("1 of 2 pcs", {exact:true}));
-    await exact("Record partial receipt").click();
-    await expect(page.getByText("Partially received · 1 of 2", {exact:true})).toBeVisible();
+    await exact("Confirm 1 piece").click();
+    await expect(page.getByText("1 pc still to receive", {exact:true})).toBeVisible();
     await expect(exact("Receive remaining piece")).toBeEnabled();
-    await capture("2941:24562", page.getByRole("heading", {name:"Transfer record",exact:true}));
+    await capture("2941:24562", page.getByRole("heading", {name:"Transfer",exact:true}));
     const split = await custody();
     assert.deepEqual(split.map(row => row.status), ["in_stock", "in_transit"]);
     assert.equal(split[0].location_id, to);
@@ -318,20 +308,20 @@ async function main() {
     assert.deepEqual(active.lines.map(line => line.received).sort(), [0, 1]);
     const linked = await movementRows(active.id);
     await exact("Done").click();
-    const openRecord = page.locator(".production-transfer-list-card").filter({hasText:active.reference});
-    await expect(openRecord).toContainText("Partial arrival");
+    const openRecord = page.locator(".production-transfer-home .tf-directory-row[data-attention]").filter({hasText:active.reference});
+    await expect(openRecord).toContainText("Receive");
     await expect(openRecord).toContainText("1 of 2 received");
     await capture("2940:22698", openRecord);
     await openRecord.click();
-    await page.getByRole("button", {name:/Report discrepancy/}).click();
-    const report = page.getByRole("dialog", {name:"Report discrepancy",exact:true});
+    await page.getByRole("button", {name:/Report missing piece/}).click();
+    const report = page.getByRole("dialog", {name:"Report missing piece",exact:true});
     await expect(report.getByRole("checkbox", {name:"Not received " + last[1], exact:true})).toBeChecked();
-    await report.getByLabel("Discrepancy reason").fill("Not found on delivery");
-    await capture("2941:24632", exact("Record discrepancy"));
-    await exact("Record discrepancy").click();
-    await expect(page.getByText("Discrepancy open · 1 unresolved", {exact:true})).toBeVisible();
-    await expect(page.getByText(last[1], {exact:true})).toBeVisible();
-    await capture("2941:24683", page.getByText("Not found on delivery", {exact:true}));
+    await report.getByLabel("Reason", {exact:true}).fill("Not found on delivery");
+    await capture("2941:24632", exact("Save report"));
+    await exact("Save report").click();
+    await expect(page.getByText("1 pc missing · not found on delivery", {exact:true})).toBeVisible();
+    await expect(page.getByText(new RegExp(last[1])).first()).toBeVisible();
+    await capture("2941:24683", page.getByText(/not found on delivery/));
     assert.deepEqual(await custody(), split);
     assert.deepEqual(await movementRows(active.id), linked);
     const reported = (await documents()).find(row => row.document.id === active.id).document;
@@ -340,10 +330,10 @@ async function main() {
       active.lines.filter(line => line.received === 0).map(line => line.id));
     await exact("Done").click();
     await openRecord.click();
-    await exact("Receive remaining piece").click();
+    await exact("Receive piece if found").click();
     const remaining = page.getByRole("dialog", {name:"Receive transfer",exact:true});
     await verifyArrival(remaining, last[1]);
-    await expect(remaining.getByRole("heading", {name:"Original outstanding barcode"})).toBeVisible();
+    await expect(remaining.getByRole("heading", {name:"Piece still to arrive"})).toBeVisible();
     await expect(remaining.getByText("Previously received", {exact:true})).toBeVisible();
     await capture("2941:25744", exact("Confirm arrival"));
     await exact("Confirm arrival").click();
@@ -354,13 +344,11 @@ async function main() {
     await exact("Done").click();
     await compose(["LOT-" + tag], 8, true);
     await capture("2941:24756", exact("Save draft"));
-    await exact("Review transfer").click();
-    await expect(page.getByText("40 → 32 m", { exact: true })).toBeVisible();
-    await capture("2941:25642", exact("Dispatch transfer"));
+    await expect(page.locator(".production-footer-summary")).toContainText("40 → 32 m · 8 m on the way");
     await exact("Dispatch transfer").click();
     await capture(
       "2941:25684",
-      page.getByText("In transit · awaiting arrival", { exact: true }),
+      page.getByText(/^On the way ·/),
     );
     assert.equal(
       (await counts(lining)).find(
@@ -368,24 +356,41 @@ async function main() {
       ).quantity,
       32,
     );
-    await page.getByText("Arrival actions",{exact:true}).click();
-    await expect(exact("Receive transfer")).toBeEnabled();
-    await page.getByText("Arrival actions",{exact:true}).click();
+    // Part of the material never arrives: receive 5 m, report 3 m, write it off.
+    await exact("Receive transfer").click();
+    const metres = page.getByRole("dialog", { name: "Receive transfer", exact: true });
+    await expect(metres.getByRole("spinbutton")).toHaveValue("8");
+    await metres.getByRole("spinbutton").fill("5");
+    await capture("3127:41549", exact("Confirm arrival"));
+    await exact("Confirm arrival").click();
+    await page.getByRole("button", { name: /Report missing piece/ }).click();
+    await page.getByRole("spinbutton").fill("3");
+    await page.getByLabel("Reason", { exact: true }).fill("Roll was short");
+    await exact("Save report").click();
+    await page.getByRole("button", { name: /Write off missing piece/ }).click();
+    await capture("3127:41198", exact("Write off 3 m"));
+    await exact("Write off 3 m").click();
+    await expect(page.getByText("5 m received · 3 m written off", { exact: true })).toBeVisible();
+    await capture("3127:41436", page.getByText(/^Recorded by /));
+    const cloth = await counts(lining);
+    assert.equal(cloth.find((r) => r.location_id === to && r.status === "in_stock").quantity, 5);
+    assert.equal(cloth.filter((r) => r.status === "in_transit" && r.quantity > 0).length, 0);
+    await exact("Done").click();
     const saved = (await documents()).map((r) => r.document);
     assert.equal(saved.length, 4);
     assert.deepEqual(saved.map((d) => d.status).sort(), [
       "arrived",
       "arrived",
       "arrived",
-      "in_transit",
+      "arrived",
     ]);
     assert.equal(
       saved.find((d) => d.lines[0].unit === "m").lines[0].quantity,
       8,
     );
     await page.goto(base + "/production?records=1&recordType=transfers&entity=" + branch);
-    const completedRows = page.locator(".production-transfer-record-row");
-    await expect(completedRows).toHaveCount(3);
+    const completedRows = page.locator(".production-transfer-home .tf-directory-row");
+    await expect(completedRows).toHaveCount(4);
     for (const transfer of saved.filter(doc => doc.status === "arrived")) {
       await expect(completedRows.filter({hasText:transfer.reference})).toBeVisible();
     }

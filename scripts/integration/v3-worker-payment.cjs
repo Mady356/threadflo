@@ -366,7 +366,7 @@ async function main() {
       });
     });
     await task.getByRole("button", { name: "Confirm payment" }).click();
-    await task.getByRole("button", { name: "Check original payment" }).click();
+    // The app checks the original payment itself after a lost reply.
     await expect(
       task.getByRole("heading", { name: "Payment receipt" }),
     ).toBeVisible();

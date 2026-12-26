@@ -43,12 +43,11 @@ exports.issueOrderMaterial = async function ({
     .click();
   const people = page.getByRole("dialog", { name: "Select karigar" });
   await people.getByRole("button", { name: new RegExp(worker) }).click();
-  await button(people, "Use selected karigar").click();
   await job.getByLabel("Issue date", { exact: true }).fill("2026-11-03");
   await job.getByLabel("Due date", { exact: true }).fill("2026-12-03");
   await job.getByLabel("Issue source location").selectOption(location);
   await button(job, "Done editing").click();
-  await button(job, "Add material").click();
+  await button(job, "+ Add material").click();
   const picker = page.getByRole("dialog", {
     name: "Add material",
     exact: true,
@@ -60,7 +59,7 @@ exports.issueOrderMaterial = async function ({
   await button(picker, "Add to Job Issue").click();
   await button(job, "Confirm Job Issue").click();
   await expect(
-    page.getByRole("dialog", { name: "Job Issue recorded" }),
+    page.getByRole("dialog", { name: "Issue slip", exact: true }),
   ).toBeVisible();
   const readJob = async () =>
     (

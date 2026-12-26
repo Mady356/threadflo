@@ -1,0 +1,62 @@
+/* Production records and sheets in the Purchase arrangement (2940:22546). */
+.production-record-summary { display: grid; gap: 6px; padding: 2px 0 4px; }
+.production-task-content .production-record-summary > strong { font: 600 17px/24px var(--tf-font); overflow-wrap: anywhere; }
+.production-record-summary > small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.production-record-summary > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; font: 500 13px/18px var(--tf-font); }
+.production-record-summary > div > span:first-child { font-weight: 400; }
+.production-record-summary > div > span[data-total] { font: 600 16px/22px var(--tf-font); }
+.tf-app .production-record-summary > div > :is(a,button) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: transparent; color: var(--tf-action-text); font: 500 13px/18px var(--tf-font); text-decoration: none; }
+.production-task .production-task-content .production-record-label { display: block; min-height: 0; margin: 4px 0 0; padding: 0; font: 600 11px/16px var(--tf-font); color: var(--tf-muted); }
+.tf-app .production-record-status { display: flex; align-items: center; gap: 8px; min-height: 24px; margin: 0; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.production-record-status::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--tf-primary); }
+.tf-app .production-record-status[data-attention] { color: var(--tf-warning); }
+.production-record-page .production-task-content { display: flex; flex-direction: column; gap: 8px; padding: 14px 20px 24px; }
+.production-record-page .production-task-content > * { flex: none; }
+.production-record-page .tf-directory-identity > strong, .production-home .tf-directory-identity > strong { font: 600 14px/20px var(--tf-font); }
+.production-footer-summary { width: 100%; margin: 0; color: var(--tf-muted); font: 400 12px/18px var(--tf-font); text-align: left; }
+.production-home .tf-directory-identity[data-attention] > small, .tf-directory-row[data-attention] .tf-directory-identity > small { color: var(--tf-warning); }
+.production-home .production-home-content .production-list-title { margin: 4px 0 0; font: 600 11px/16px var(--tf-font); color: var(--tf-muted); }
+
+/* One sheet style with Purchase: white, 20px top corners, handle, 18/600 title. */
+.tf-app.tf-approved .tf-sheet.tf-sheet-compact.production-record-sheet { width: 100%; max-width: 480px; max-height: calc(100dvh - 8px); overflow: auto; border: 0; border-radius: 20px 20px 0 0; background: var(--tf-card); padding: 8px 20px max(20px, env(safe-area-inset-bottom, 0px)); gap: 12px; }
+.tf-app.tf-approved .tf-sheet-compact.production-record-sheet::before { content: ""; flex: none; justify-self: center; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--tf-border); }
+.tf-app.tf-approved .tf-sheet-compact.production-record-sheet .tf-sheet-head { position: relative; flex: none; align-items: center; height: auto; min-height: 44px; padding: 0; }
+.tf-app.tf-approved .tf-sheet-compact.production-record-sheet .tf-sheet-head h2 { margin: 0; font: 600 18px/26px var(--tf-font); }
+.production-sheet-body { display: grid; gap: 12px; }
+.production-sheet-body > p { margin: 0; color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.production-sheet-body > p[role="alert"] { color: var(--tf-warning); }
+.production-sheet-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.production-sheet-pair > * { min-width: 0; }
+.production-sheet-body .tf-button { width: 100%; }
+.production-label-choice { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--tf-border); font: 500 13px/18px var(--tf-font); overflow-wrap: anywhere; }
+.tf-app .production-label-choice > input { flex: none; width: 20px; height: 20px; min-height: 0; }
+.production-label-list { max-height: 40dvh; overflow: auto; }
+
+/* Job Receive: the Purchase received-item card, then the material (2940:23256). */
+.production-receive-job { display: flex; flex-direction: column; gap: 8px; }
+.production-receive-job + .production-receive-job { margin-top: 16px; }
+.production-receive-job[data-article-receiving] > .purchase-receipt-card { padding-top: 12px; }
+.production-receive-job[data-article-receiving] .purchase-photo-slot { top: 12px; cursor: pointer; }
+.production-receive-job .purchase-photo-slot:focus-within { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
+.production-receive-job > .tf-inline-add-action, .production-record-page .production-task-content > .tf-inline-add-action { align-self: flex-start; padding-left: 0; }
+.production-material-line { display: grid; gap: 8px; }
+.production-record-page .production-record-line { min-height: 56px; }
+.production-material-line > .production-record-line { border-bottom: 0; min-height: 44px; padding-bottom: 0; }
+.tf-app .production-remove-location { flex: none; width: 32px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--tf-muted); font: 400 18px/20px var(--tf-font); }
+.production-material-details { border-bottom: 1px solid var(--tf-border); }
+.production-material-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; cursor: pointer; list-style: none; }
+.production-material-details > summary::-webkit-details-marker { display: none; }
+.production-material-details > summary::after { content: ""; flex: none; width: 16px; height: 16px; background: url("/approved/icons/people-chevron.svg") center / contain no-repeat; }
+.production-material-details[open] > summary::after { transform: rotate(90deg); }
+.production-material-details[open] { padding-bottom: 8px; }
+.production-uncertain { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--tf-warning); border-radius: 10px; }
+.production-uncertain > p { margin: 0; }
+.tf-app .production-record-page .production-record-value { min-height: 45px; }
+.tf-app .transfer-saved-record > button.transfer-arrival-piece { width: 100%; text-align: left; cursor: pointer; }
+.tf-app .production-record-page > .production-task-content { border-radius: 0; }
+.tf-app .production-record-page .tf-editable-field > select { padding-left: 0; margin-left: -4px; }
+.tf-app .production-record-page > .production-task-content { background: var(--tf-card); }
+.tf-app .production-issue-slip.production-record-page .production-task-content .production-record-label { margin: 4px 0 0; font: 600 11px/16px var(--tf-font); color: var(--tf-muted); }
+/* Group names inside a task read as labels, as on the records. */
+.tf-app .production-issue-task .production-task-content .production-issue-group > h2,
+.tf-app .transfer-editor-v3 .production-task-content > .production-transfer-prompt { min-height: 0; margin: 4px 0 0; font: 600 11px/16px var(--tf-font); color: var(--tf-muted); }

@@ -52,92 +52,35 @@ exports.verify = async function ({
   // Reload the same saved issue so its receiving-location options include Showroom.
   await page.goto(base + "/production");
   await page
-    .getByRole("button", { name: "Receive", exact: true })
+    .getByRole("button", { name: /^Receive from / })
     .first()
     .click();
-  for (const [i, row] of refs.entries()) {
-    await receive
-      .getByRole("button", { name: "Add finished item", exact: true })
-      .click();
-    const picker = page.getByRole("dialog", {
-      name: "Add finished item",
-      exact: true,
-    });
-    const group = job.orderGroups.find((g) =>
-      g.snapshot.items.some((item) => item.id === row.planned.id),
-    );
-    await picker
-      .getByLabel("Original planned item")
-      .selectOption(group.id + ":" + row.planned.id);
-    await picker
-      .getByPlaceholder("Search Item Master variant")
-      .fill(row.planned.description);
-    const option = picker.getByRole("button", {
-      name: new RegExp(row.planned.description),
-    });
-    await option.click();
-    await picker
-      .getByRole("button", { name: "Add finished item", exact: true })
-      .click();
-    await receive
-      .getByLabel(row.planned.description + " received quantity", {
-        exact: true,
-      })
-      .fill(String(row.qty));
-    await receive
-      .getByLabel(row.item + " used", { exact: true })
-      .fill(String(row.qty));
+  for (const row of refs) {
+    // Quantities are filled in; only the finished item still has to be chosen.
+    const card = receive.locator(".purchase-receipt-card").filter({ has: page.getByLabel(row.planned.description + " received quantity", { exact: true }) });
+    await expect(card.getByLabel(row.planned.description + " received quantity", { exact: true })).toHaveValue(String(row.qty));
+    await card.getByRole("button", { name: "+ Choose item", exact: true }).click();
+    const picker = page.getByRole("dialog", { name: "Choose item", exact: true });
+    await picker.getByPlaceholder("Search Item Master variant").fill(row.planned.description);
+    await picker.getByRole("button", { name: new RegExp(row.planned.description) }).click();
+    await picker.getByRole("button", { name: "Use this item", exact: true }).click();
+    await expect(receive.getByLabel(row.item + " used", { exact: true })).toHaveValue(String(row.qty));
   }
-  const review = page.getByRole("dialog", {
-    name: "Review Job Receive",
-    exact: true,
-  });
-  async function check(editNode, reviewNode, status) {
+  async function check(editNode, status) {
     await receive.locator(".production-task-content").evaluate(async (el) => {
       document.activeElement?.blur();
       el.scrollTop = 0;
       await new Promise(requestAnimationFrame);
     });
-    await capture(
-      editNode,
-      receive.getByRole("button", { name: "Review Job Receive" }),
-    );
-    await receive.getByRole("button", { name: "Review Job Receive" }).click();
-    await expect(review).toContainText(status);
-    await capture(
-      reviewNode,
-      review.getByRole("button", { name: "Confirm Job Receive" }),
-    );
+    await expect(receive.locator(".production-footer-summary")).toHaveText(status);
+    await capture(editNode, receive.getByRole("button", { name: "Confirm Job Receive" }));
   }
-  await check("2940:23256", "2940:23810", "10 finished pieces · job complete");
-  await review.getByRole("button", { name: "Back to receipt" }).click();
-  for (const row of refs) {
-    await receive
-      .getByLabel(row.planned.description + " received quantity", {
-        exact: true,
-      })
-      .fill(String(row.qty / 2));
-    await receive
-      .getByLabel(row.item + " used", { exact: true })
-      .fill(String(row.qty / 2));
-  }
-  await check(
-    "2940:23405",
-    "2940:23857",
-    "5 finished pieces · job stays active",
-  );
-  await review.getByRole("button", { name: "Back to receipt" }).click();
-  for (const row of refs) {
-    await receive
-      .getByLabel(row.planned.description + " received quantity", {
-        exact: true,
-      })
-      .fill(String(row.qty));
-    await receive
-      .getByLabel(row.item + " used", { exact: true })
-      .fill(String(row.qty));
-  }
-  const split = receive.locator(".production-receive-card").filter({
+  const received = (row, qty) => receive.getByLabel(row.planned.description + " received quantity", { exact: true }).fill(String(qty));
+  await check("2940:23256", "10 of 10 pcs received · job complete");
+  for (const row of refs) await received(row, row.qty / 2);
+  await check("2940:23405", "5 of 10 pcs received · 5 still with karigar");
+  for (const row of refs) await received(row, row.qty);
+  const split = receive.locator(".purchase-receipt-card").filter({
     has: page.getByLabel("Embroidered kurta received quantity", {
       exact: true,
     }),
@@ -151,8 +94,8 @@ exports.verify = async function ({
   await split
     .getByLabel("Embroidered kurta receiving location 2", { exact: true })
     .selectOption(showroom);
-  await split.getByLabel("Received at location 1", { exact: true }).fill("4");
-  await split.getByLabel("Received at location 2", { exact: true }).fill("2");
+  await split.getByLabel("Embroidered kurta received at location 1", { exact: true }).fill("4");
+  await split.getByLabel("Embroidered kurta received at location 2", { exact: true }).fill("2");
   const stock = async () =>
     (
       await db.query(
@@ -161,18 +104,8 @@ exports.verify = async function ({
       )
     ).rows;
   assert.equal((await stock()).length, 0);
-  await check("2941:25852", "2941:26762", "10 finished pieces · job complete");
-  await expect(
-    review.getByRole("heading", { name: "Embroidered kurta · 6 pcs" }),
-  ).toBeVisible();
-  await expect(
-    review.getByRole("heading", { name: "Tasselled dupatta · 4 pcs" }),
-  ).toBeVisible();
-  await expect(
-    review.locator(".receipt-review-line").filter({ hasText: "Showroom" }),
-  ).toHaveText("Showroom2 pcs");
-  assert.equal((await stock()).length, 0);
-  await review.getByRole("button", { name: "Confirm Job Receive" }).click();
+  await check("2941:25852", "10 of 10 pcs received · job complete");
+  await receive.getByRole("button", { name: "Confirm Job Receive" }).click();
   const receipt = page.getByRole("dialog", {
     name: "Job receipt",
     exact: true,
@@ -181,34 +114,18 @@ exports.verify = async function ({
     "2941:26816",
     receipt.getByRole("button", { name: "Done", exact: true }),
   );
-  await expect(receipt.locator(".production-receipt-status")).toHaveText(
-    "Complete · 10 finished pieces",
-  );
-  await expect(
-    receipt.getByRole("heading", { name: "Source materials" }),
-  ).toBeVisible();
-  const materials = receipt
-    .getByRole("heading", { name: "Source materials" })
-    .locator("+ dl");
-  await expect(materials.locator("div")).toHaveText([
-    "Used10 pcs",
-    "Returned0 pcs",
-  ]);
-  await expect(
-    receipt.getByRole("link", { name: /Original Job Issue/ }),
-  ).toHaveAttribute("href", new RegExp(job.id));
-  await receipt.getByText("Production orders", { exact: true }).click();
-  await expect(
-    receipt.getByRole("link", { name: /Production order PRD-/ }),
-  ).toHaveCount(2);
-  await receipt
-    .getByText("Material details and output barcodes", { exact: true })
-    .click();
-  const detail = receipt.locator(".production-receipt-detail");
-  await expect(detail).toContainText("Cotton kurta6 pcs used");
-  await expect(detail).toContainText("Red dupatta4 pcs used");
+  await expect(receipt.locator(".production-record-status")).toHaveText("Job complete");
+  await expect(receipt.locator(".tf-review-value").filter({ hasText: "Showroom" })).toHaveText("Embroidered kurta2 pcs · Showroom");
+  await expect(receipt.getByRole("link", { name: /^Production Order PRD/ })).toHaveCount(2);
+  await receipt.getByText("Material used", { exact: true }).click();
+  const detail = receipt.locator(".production-material-details");
+  await expect(detail).toContainText("Cotton kurta6 pcs");
+  await expect(detail).toContainText("Red dupatta4 pcs");
+  await receipt.getByRole("button", { name: /Print labels/ }).click();
+  const labels = page.getByRole("dialog", { name: "Print labels", exact: true });
   const rows = await stock();
-  for (const row of rows) await expect(detail).toContainText(row.barcode);
+  for (const row of rows) await expect(labels).toContainText(row.barcode);
+  await page.keyboard.press("Escape");
   assert.equal(rows.length, 10);
   assert.equal(new Set(rows.map((row) => row.barcode)).size, 10);
   assert(

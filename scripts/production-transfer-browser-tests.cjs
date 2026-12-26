@@ -175,6 +175,8 @@ async function main() {
           "2026-11-18T18:00:00Z",
           randomUUID,
           input.discrepancy,
+          input.writeOff,
+          "Asha",
         );
         prepared.document.reference = `TR-FIX-${documents.length + 1}`;
         for (const change of prepared.effect.stocks) {
@@ -263,38 +265,24 @@ async function main() {
     }
     let task = await compose(8);
     await expect(
-      task.getByRole("button", { name: "Review transfer", exact: true }),
+      task.getByRole("button", { name: "Complete transfer", exact: true }),
     ).toBeDisabled();
     await capture("P53", "2435:5780");
     await task.getByRole("spinbutton").fill("2");
     await expect(
-      task.getByRole("button", { name: "Review transfer", exact: true }),
+      task.getByRole("button", { name: "Complete transfer", exact: true }),
     ).toBeEnabled();
     await capture("P34", "2435:5351");
-    await task
-      .getByRole("button", { name: "Review transfer", exact: true })
-      .click();
-    await expect(
-      page.getByRole("heading", { name: "Review transfer", exact: true }),
-    ).toBeVisible();
-    await capture("P35", "2435:5380");
-    assert.equal(
-      writes.length,
-      0,
-      "Editing and review create no stock transaction",
-    );
-    await page.getByRole("button", { name: "Back", exact: true }).click();
-    await expect(page.getByRole("spinbutton")).toHaveValue("2");
-    await page
-      .getByRole("button", { name: "Review transfer", exact: true })
-      .click();
+    // What stock will be is shown above the button, not on another screen.
+    await expect(task.locator(".production-footer-summary")).toContainText("6 → 4");
+    assert.equal(writes.length, 0, "Editing creates no stock transaction");
     await page
       .getByRole("button", { name: "Complete transfer", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(/^Completed ·/)).toBeVisible();
+    await expect(page.locator(".production-record-summary")).toContainText("Completed");
     await capture("P36", "2435:5404");
     assert.equal(writes.length, 1);
     assert.equal(documents[0].status, "arrived");
@@ -306,34 +294,31 @@ async function main() {
     ).toBeVisible();
     task = await compose(2, "Dispatch now");
     await capture("P37", "2435:5425");
-    await task
-      .getByRole("button", { name: "Review transfer", exact: true })
-      .click();
-    await capture("P38", "2435:5454");
     await page
       .getByRole("button", { name: "Dispatch transfer", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("In transit · awaiting arrival",{exact:true})).toBeVisible();
+    await expect(page.getByText("On the way · 2 pcs to receive",{exact:true})).toBeVisible();
     await capture("P39", "2435:5478");
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
-    await page.locator(".production-transfer-list-card").click();
+    await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
     await page
       .getByRole("button", { name: "Receive transfer", exact: true })
       .click();
     task = page.getByRole("dialog", { name: "Receive transfer", exact: true });
+    await expect(task.getByRole("spinbutton")).toHaveValue("");
     await task.getByRole("spinbutton").fill("1");
     await capture("P42", "2435:5549");
     await task
-      .getByRole("button", { name: "Record partial receipt", exact: true })
+      .getByRole("button", { name: "Confirm arrival", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Transfer record",
+        name: "Transfer",
         exact: true,
       }),
     ).toBeVisible();
@@ -341,56 +326,70 @@ async function main() {
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
-    await page.locator(".production-transfer-list-card").click();
+    await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
     await page
-      .getByRole("button", { name: "Report discrepancy", exact: false })
+      .getByRole("button", { name: "Report missing piece", exact: false })
       .click();
     task = page.getByRole("dialog", {
-      name: "Report discrepancy",
+      name: "Report missing piece",
       exact: true,
     });
     await task.getByRole("spinbutton").fill("1");
     await task
-      .getByRole("textbox", { name: "Discrepancy reason", exact: true })
+      .getByRole("textbox", { name: "Reason", exact: true })
       .fill("One piece did not arrive");
     await capture("P45", "2435:5628");
     const before = structuredClone(stocks);
     await task
-      .getByRole("button", { name: "Record discrepancy", exact: true })
+      .getByRole("button", { name: "Save report", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
     await capture("P46", "2435:5661");
     assert.deepEqual(stocks, before, "Discrepancy has no physical effect");
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
-    await page.locator(".production-transfer-list-card").click();
+    await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
     await page
-      .getByRole("button", { name: "Receive remaining piece", exact: true })
+      .getByRole("button", { name: "Receive piece if found", exact: true })
       .click();
     task = page.getByRole("dialog", {
-      name: "Receive remaining piece",
+      name: "Receive transfer",
       exact: true,
     });
     await task.getByRole("spinbutton").fill("1");
     await capture("P44", "2435:5599");
     await task
-      .getByRole("button", { name: "Confirm remaining arrival", exact: true })
+      .getByRole("button", { name: "Confirm arrival", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Completed · remaining arrival confirmed", { exact: true })).toBeVisible();
+    await expect(page.locator(".production-record-summary").getByText("Completed", { exact: true })).toBeVisible();
     await capture("P60", "2435:7227");
     await page
       .getByRole("button", { name: "Done", exact: true })
       .click();
+    // A piece that never arrives is closed by whoever checked it, with a reason.
+    task = await compose(1, "Dispatch now");
+    await page.getByRole("button", { name: "Dispatch transfer", exact: true }).click();
+    await page.getByRole("button", { name: "Report missing piece", exact: false }).click();
+    task = page.getByRole("dialog", { name: "Report missing piece", exact: true });
+    await task.getByRole("spinbutton").fill("1");
+    await task.getByRole("textbox", { name: "Reason", exact: true }).fill("Not found on delivery");
+    await task.getByRole("button", { name: "Save report", exact: true }).click();
+    await page.getByRole("button", { name: /Write off missing piece/ }).click();
+    await capture("write-off", "3127:41198");
+    await page.getByRole("button", { name: "Write off 1 pc", exact: true }).click();
+    await expect(page.locator(".production-record-status")).toHaveText("1 pc written off");
+    await expect(page.getByText("Recorded by Asha", { exact: true })).toBeVisible();
+    await capture("write-off-closed", "3127:41436");
+    assert.equal(stocks.filter((row) => row.metadata.condition === "lost").reduce((sum, row) => sum + row.quantity, 0), 1);
+    stocks.find((row) => row.status === "in_stock" && row.quantity > 0 && row.location_id === fixture.locations[0].id).quantity++;
+    await page.getByRole("button", { name: "Done", exact: true }).click();
     task = await compose(1);
-    await task
-      .getByRole("button", { name: "Review transfer", exact: true })
-      .click();
     mode = "unknown-recorded";
     await page
       .getByRole("button", { name: "Complete transfer", exact: true })
@@ -429,7 +428,7 @@ async function main() {
       .getByRole("button", { name: "Check transfer status", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
     assert.equal(
       writes.length,
@@ -444,9 +443,6 @@ async function main() {
       .getByRole("button", { name: "Done", exact: true })
       .click();
     task = await compose(1);
-    await task
-      .getByRole("button", { name: "Review transfer", exact: true })
-      .click();
     mode = "unknown-absent";
     await page
       .getByRole("button", { name: "Complete transfer", exact: true })
@@ -460,13 +456,13 @@ async function main() {
       .click();
     await expect(
       page.getByRole("button", {
-        name: "Retry original transfer",
+        name: "Send it again",
         exact: true,
       }),
     ).toBeEnabled();
     mode = "denied";
     await page
-      .getByRole("button", { name: "Retry original transfer", exact: true })
+      .getByRole("button", { name: "Send it again", exact: true })
       .click();
     await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
       "Fixture permission withdrawn",
@@ -482,10 +478,10 @@ async function main() {
       .getByRole("button", { name: "Check transfer status", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Retry original transfer", exact: true })
+      .getByRole("button", { name: "Send it again", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Transfer record", exact: true }),
+      page.getByRole("heading", { name: "Transfer", exact: true }),
     ).toBeVisible();
     assert.deepEqual(writes.at(-1), original);
     const beforeRecords=writes.length;
@@ -497,7 +493,7 @@ async function main() {
     await expect(page.getByRole('button',{name:/TR-FIX-1/})).toBeVisible();
     await capture('P49','2435:5698');
     await page.getByRole('button',{name:/TR-FIX-1/}).click();
-    await expect(page.getByRole('heading',{name:'Transfer record',exact:true})).toBeVisible();
+    await expect(page.getByRole('heading',{name:'Transfer',exact:true})).toBeVisible();
     await capture('P50','2435:5706');
     assert.equal(writes.length,beforeRecords,'Read-only history opens original records without another transaction');
     assert.deepEqual(errors, []);

@@ -181,7 +181,7 @@ export function TransferStockPicker({
       <SearchInput placeholder="Search or scan barcode" maxLength={200} value={query} onChange={setQuery} onScan={() => setScanning(true)} />
       {list}
       <div className="tf-review-value"><span>Selected</span><span>{selected.length} pcs</span></div>
-      <p className="production-caption">Quantity follows the verified individual barcodes.</p>
+      <p className="production-caption">The quantity follows the pieces you tick.</p>
       {scanning && <Scanner open title="Find transfer piece" onClose={() => setScanning(false)}
         onScanValue={async value => {setQuery(value); setScanning(false); return true;}} />}
     </ProductionTask>

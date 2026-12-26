@@ -43,7 +43,7 @@ const titles: Record<View, string> = {
   request: "Request change",
   pending: "Change request",
   response: "Record response",
-  recorded: "Amendment",
+  recorded: "Agreed change",
 };
 const date = (value: string) =>
   value
@@ -127,6 +127,7 @@ export function ProductionOrderAmendments({
   onIssue,
   salesSummary,
   initialView = "overview",
+  requestJobId,
 }: {
   entity: string;
   orderId: string;
@@ -137,8 +138,9 @@ export function ProductionOrderAmendments({
   onIssue?: (order: AmendmentContext["order"]) => void;
   salesSummary?: string;
   initialView?: "overview" | "edit";
+  /** Opened from a job's "Request a change". */
+  requestJobId?: string;
 }) {
-  const [responseHint, setResponseHint] = useState("");
   const [fullPlan, setFullPlan] = useState(false);
   const [context, setContext] = useState<AmendmentContext | null>(null),
     [view, setView] = useState<View>(initialView),
@@ -184,7 +186,7 @@ export function ProductionOrderAmendments({
       !Array.isArray(value.items) ||
       !Array.isArray(value.requests)
     )
-      throw Error("Original Production context could not be verified.");
+      throw Error("This Production Order could not be read. Try again.");
     setContext(value);
     return value;
   }, [entity, orderId]);
@@ -433,11 +435,11 @@ export function ProductionOrderAmendments({
             requestId: request.id,
             accepted,
             method,
-            note,
+            note: note.trim() || "No note added",
           };
       }
       if (!original)
-        throw Error("Choose the original work and record the actual response.");
+        throw Error("Choose the job and the answer first.");
       const hash = await operationHash(original);
       localStorage.setItem(cache + ":pending", JSON.stringify(original));
       setPending(original);
@@ -452,7 +454,7 @@ export function ProductionOrderAmendments({
         (original.action !== "edit" && !result.requestId)
       )
         throw Error(
-          "Original acknowledgement could not be verified. Retry this exact operation.",
+          "We could not confirm this was saved. Check again.",
         );
       localStorage.removeItem(cache + ":pending");
       localStorage.removeItem(cache + ":draft");
@@ -508,11 +510,7 @@ export function ProductionOrderAmendments({
     [entity, request, requestJob],
   );
   function recordResponse(answer: boolean) {
-    if (!context || !request || blocked || !method.trim() || !note.trim()) return;
-    if (accepted !== answer) {
-      setResponseHint(answer ? "Choose Yes · Karigar agreed before recording acceptance." : "Choose No · Return pieces to boutique before recording a refusal.");
-      return;
-    }
+    if (!context || !request || blocked || !method.trim()) return;
     void commit({
       version: 1,
       entity,
@@ -523,7 +521,7 @@ export function ProductionOrderAmendments({
       requestId: request.id,
       accepted: answer,
       method,
-      note,
+      note: note.trim() || "No note added",
     });
   }
   const back = () => {
@@ -542,6 +540,16 @@ export function ProductionOrderAmendments({
     else if (view === "response") setView("pending");
     else setView("overview");
   };
+  const requested = useRef("");
+  useEffect(() => {
+    if (!requestJobId || !context || !ready || pending || requested.current === requestJobId) return;
+    requested.current = requestJobId;
+    const issue = context.issues.find((row) => row.id === requestJobId);
+    if (canWrite && issue?.pieces.some((piece) => !piece.changeBlocked)) startRequest(requestJobId);
+    else setError("This job has no pieces with barcodes that can be changed now.");
+    // One opening per job link; staff can go back to the order afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestJobId, context, ready, pending, canWrite]);
   const activeRecord = view === "overview" && context?.order.status === "planned" &&
     context.issues.some(issue => issue.status === "active");
   const canRequestChange = context?.issues.some(issue => issue.pieces.some(piece => !piece.changeBlocked));
@@ -556,9 +564,9 @@ export function ProductionOrderAmendments({
                 Change {record.revision} ·{" "}
                 {record.response
                   ? record.response.accepted
-                    ? "Accepted"
-                    : "Return to boutique required"
-                  : "Pending confirmation"}
+                    ? "Agreed"
+                    : "Take pieces back first"
+                  : `Waiting for ${context?.issues.find((row) => row.id === record.jobId)?.workerName || "karigar"}`}
               </strong>
               <small>
                 {record.pieces.map((piece) => piece.barcode).join(", ")}
@@ -582,7 +590,7 @@ export function ProductionOrderAmendments({
         ? [context?.order.reference, context?.order.name]
             .filter(Boolean)
             .join(" · ")
-        : `${requestJob?.reference || job?.reference || "Choose issued work"} · ${view === "pending" ? "pending confirmation" : view === "recorded" && request?.response?.accepted ? `amendment ${request.revision}` : requestJob?.workerName || job?.workerName || ""}`;
+        : `${requestJob?.reference || job?.reference || "Choose the job"} · ${requestJob?.workerName || job?.workerName || ""}`;
   const allocation = context?.order.sourceAllocations?.[0];
   const summaryItem = context?.order.items[0];
   const singleIssue = context?.issues.length === 1 ? context.issues[0] : undefined;
@@ -627,11 +635,11 @@ export function ProductionOrderAmendments({
       <fieldset key={row.id} aria-label={original?.description} disabled={blocked || boundary?.ambiguous}>
         <details className="amendment-line-identity">
           <summary aria-label={"Edit description for " + (original?.description || row.description)}>
-            <RecordIdentity name={row.description || original?.description || "Item"} detail={(boundary?.unissued ?? 0) + " unissued " + unit} />
+            <RecordIdentity name={row.description || original?.description || "Item"} detail={(boundary?.unissued ?? 0) + " " + unit} />
           </summary>
           <Field label="Item" value={row.description} maxLength={500} onChange={description => updateLine({ description })} />
         </details>
-        <Field label="Planned quantity" type="number" value={String(row.quantity)} onChange={value => updateLine({ quantity: Number(value) })} />
+        <Field label={`Quantity · ${unit}`} type="number" value={String(row.quantity)} onChange={value => updateLine({ quantity: Number(value) })} />
         <Field label="Instructions" value={row.instructions} onChange={instructions => updateLine({ instructions })} />
       </fieldset>
     );
@@ -641,7 +649,7 @@ export function ProductionOrderAmendments({
     <ProductionTask
       title={
         view === "edit" && editItems
-          ? "Edit unissued items"
+          ? "Edit items"
           : view === "request" && selectionOpen
             ? "Select pieces"
             : titles[view]
@@ -671,12 +679,7 @@ export function ProductionOrderAmendments({
             disabled={quarantined}
             onClick={() => void commit()}
           >
-            Retry original{" "}
-            {pending.action === "edit"
-              ? "edit"
-              : pending.action === "request"
-                ? "change request"
-                : "response"}
+            Check again
           </Button>
         ) : loading || !context ? undefined : view === "overview" ? (
           <>
@@ -709,7 +712,7 @@ export function ProductionOrderAmendments({
               loading={busy}
               onClick={() => void commit()}
             >
-              {editItems ? "Save unissued items" : "Save changes"}
+              {editItems ? "Save items" : "Save changes"}
             </Button>
             <Button disabled={busy} onClick={back}>
               Cancel
@@ -740,49 +743,37 @@ export function ProductionOrderAmendments({
               disabled={blocked || !request || Boolean(request.response)}
               onClick={() => {
                 setAccepted(null);
-                setResponseHint("");
+               
                 setMethod("");
                 setNote("");
                 setView("response");
               }}
             >
-              Record karigar response
+              Record response
             </Button>
             <Button onClick={back}>Back</Button>
           </>
         ) : view === "response" ? (
           <>
-            <Button
-              variant="primary"
-              disabled={
-                blocked || !method.trim() || !note.trim()
-              }
-              onClick={() => recordResponse(true)}
-            >
-              Record acceptance
+            <Button variant="primary" loading={busy} disabled={blocked || accepted === null || !method.trim()}
+              onClick={() => { if (accepted !== null) recordResponse(accepted); }}>
+              Record response
             </Button>
-            <Button
-              disabled={
-                blocked || !method.trim() || !note.trim()
-              }
-              onClick={() => recordResponse(false)}
-            >
-              Record cannot accommodate
-            </Button>
+            <Button disabled={busy} onClick={back}>Cancel</Button>
           </>
         ) : (
           <>
             {canWrite && request && request.response?.accepted === false && requestJob?.status === "active" ? (
               <ActionLink variant="primary" href={"/production/job-receive?" + new URLSearchParams({
                 entity, job:request.jobId, order:orderId, change:request.id,
-              })}>Receive affected pieces</ActionLink>
+              })}>Take pieces back</ActionLink>
             ) : (
             <Button
               variant="primary"
               disabled={!request?.response?.accepted}
               onClick={() => setSharing(true)}
             >
-              Share amended instructions
+              Share new instructions
             </Button>
             )}
             <Button onClick={() => setView("overview")}>Done</Button>
@@ -790,26 +781,26 @@ export function ProductionOrderAmendments({
         )
       }
     >
-      {error ? <p role="alert">{error}</p> : null}
+      {error && !(pending && /failed to fetch|load failed|networkerror/i.test(error)) ? <p role="alert">{error}</p> : null}
       {error && context && !pending ? (
         <Button
           disabled={busy}
           onClick={() => setLoadAttempt((value) => value + 1)}
         >
-          Reload original context
+          Try again
         </Button>
       ) : null}
       {pending ? (
         <p role="status">
-          Outcome not confirmed. The original command is retained; no different
-          edit or response can be submitted until it is acknowledged.
+          We could not confirm this was saved. Check it before making another
+          change.
         </p>
       ) : null}
       {loading ? (
-        <p role="status">Loading original issued work…</p>
+        <p role="status">Loading…</p>
       ) : !context ? (
         <Button onClick={() => setLoadAttempt((value) => value + 1)}>
-          Retry original context
+          Try again
         </Button>
       ) : view === "overview" ? (
         <>
@@ -818,25 +809,24 @@ export function ProductionOrderAmendments({
             <DirectoryRecord name={context.order.name || context.order.reference}
               detail={context.order.items.map(row => row.quantity + " " + row.unit + " " + row.description).join(" · ")}
               disabled={blocked} onClick={() => { setEditItems(false); setView("edit"); }} />
-            <h2>Issued work</h2>
+            <h2>With karigars</h2>
             {context.issues.map(issue => <DirectoryRecord key={issue.id} name={[issue.reference, issue.workerName].filter(Boolean).join(" · ")}
               detail={[...issue.items.map(row => {
                 const count = issue.pieces.filter(piece => piece.itemId === row.id).length;
                 return count ? count + " pcs " + row.description : row.description;
-              }), issue.process, issue.status === "active" ? "" : "Issue closed"].filter(Boolean).join(" · ")}
+              }), issue.process, issue.status === "active" ? "" : "Complete"].filter(Boolean).join(" · ")}
               href={"/production?" + new URLSearchParams({ entity, job: issue.id })} />)}
-            <h2>Unissued work</h2>
+            <h2>Not given out yet</h2>
             {context.items.filter(row => row.ambiguous || row.unissued > 0).map(row => {
               const item = context.order.items.find(item => item.id === row.id);
               return <DirectoryRecord key={row.id} name={item?.description || "Planned item"}
-                detail={row.ambiguous ? "Issued quantity needs review" : row.unissued + " " + (item?.unit || "") + " remaining to issue"}
+                detail={row.ambiguous ? "Check how much was given out" : row.unissued + " " + (item?.unit || "")}
                 disabled={blocked} onClick={() => { setEditItems(true); setView("edit"); }} />;
             })}
-            {context.items.every(row => !row.ambiguous && row.unissued === 0) && <p>No unissued quantities</p>}
+            {context.items.every(row => !row.ambiguous && row.unissued === 0) && <p>Everything has been given out</p>}
             <details className="demand-confirmed-detail">
-              <summary><RecordIdentity name="Change requests" detail="Pending and accepted revisions" /></summary>
+              <summary><RecordIdentity name="Change requests" detail="Waiting and agreed changes" /></summary>
               {requestRows}
-              <small>Issued instructions are locked.</small>
               <Button disabled={blocked || !canRequestChange} onClick={() => startRequest()}>Request change</Button>
             </details>
           </> : <>
@@ -859,7 +849,7 @@ export function ProductionOrderAmendments({
                 {issue.items
                   .map((row) => {
                     const boundary = context.items.find((b) => b.id === row.id);
-                    return `${row.description} · ${boundary?.ambiguous ? "issued quantity needs review" : `${boundary?.issued || 0} of ${context.order.items.find((i) => i.id === row.id)?.quantity || row.quantity} issued`}`;
+                    return `${row.description} · ${boundary?.ambiguous ? "check how much was given out" : `${boundary?.issued || 0} of ${context.order.items.find((i) => i.id === row.id)?.quantity || row.quantity} given out`}`;
                   })
                   .join(" · ")}
               </strong>
@@ -867,10 +857,8 @@ export function ProductionOrderAmendments({
                 {issue.reference} · {issue.workerName} · {issue.process}
               </p>
               <span className="production-amendment-status">
-                {issue.status === "active" ? "At karigar" : "Issue closed"}
+                {issue.status === "active" ? "With karigar" : "Complete"}
               </span>
-              <small>Issued instructions are locked.</small>
-              <small>Change requested? Use Request change below.</small>
             </Card>
           ))}
           <Card>
@@ -881,23 +869,22 @@ export function ProductionOrderAmendments({
                   (row) =>
                     `${row.unissued} ${context.order.items.find((i) => i.id === row.id)?.description}`,
                 )
-                .join(" · ") || "No unissued quantities"}
+                .join(" · ") || "Everything has been given out"}
             </strong>
-            <small>These quantities can still be adjusted.</small>
+            <small>You can still change these.</small>
           </Card>
           </>}
           {context.items.some((row) => row.ambiguous) ? (
             <small>
-              Material-only work has no issued garment identities. Quantities
-              cannot be inferred from fabric; original issued work stays
-              protected.
+              Only material was given out, so finished pieces are counted when
+              the work comes back.
             </small>
           ) : null}
           {!activeRecord && requestRows}
         </>
       ) : view === "edit" && editItems ? (
         <>
-          <h2>Unissued items only</h2>
+          <h2>Not given out yet</h2>
           {openLines.map(renderUnissuedLine)}
           {otherLines.length > 0 && (
             <details className="amendment-other-lines">
@@ -1001,26 +988,29 @@ export function ProductionOrderAmendments({
             onChange={setNotes}
             disabled={blocked}
           />
-          <h2>Unissued work</h2>
+          <h2>Not given out yet</h2>
           <DirectoryRecord
             name={context.items.filter(row => row.unissued > 0).map(row => {
               const item = context.order.items.find(item => item.id === row.id);
               return row.unissued + " " + (item?.description || "items");
-            }).join(" · ") || "Unissued items"}
-            detail="Items and instructions can be edited"
-            label="Edit unissued items"
+            }).join(" · ") || "Nothing left"}
+            detail="Change quantity or instructions"
+            label="Edit items not given out yet"
             disabled={blocked}
             onClick={() => {
               previousItems.current = items;
               setEditItems(true);
             }}
           />
-          {context.issues.length > 0 && <h2>Issued work · protected</h2>}
+          {context.issues.length > 0 && <h2>With karigar</h2>}
           {context.issues.map(issue => (
             <section className="amendment-issued-row" key={issue.id}>
               <DirectoryRecord
                 name={[issue.reference, issue.workerName].filter(Boolean).join(" · ")}
-                detail={issue.items.map(item => item.quantity + " " + item.description).join(" · ") + " · issued " + date(issue.issuedAt)}
+                detail={issue.items.map(item => {
+                  const count = issue.pieces.filter(piece => piece.itemId === item.id).length;
+                  return (count ? count + " " : "") + item.description;
+                }).join(" · ") + " · given " + date(issue.issuedAt)}
                 href={"/production?" + new URLSearchParams({ entity, job: issue.id })}
                 label={"Open " + issue.reference + " in a new tab"}
                 newTab
@@ -1033,24 +1023,24 @@ export function ProductionOrderAmendments({
               >
                 Request change
               </button>
-              <small>Issued identities, quantities and instructions cannot be changed directly.</small>
+              <small>Work already given out can change only if the karigar agrees.</small>
             </section>
           ))}
         </>
       ) : view === "request" ? (
         <>
-          <h2>Affected pieces</h2>
+          <h2>Pieces to change</h2>
           <Card>
             {context.issues.length > 1 || !job ? (
               <label>
-                Original Job Issue
+                Job
                 <select
-                  aria-label="Original Job Issue"
+                  aria-label="Job"
                   value={jobId}
                   disabled={blocked}
                   onChange={(e) => chooseJob(e.target.value)}
                 >
-                  <option value="">Choose issued work</option>
+                  <option value="">Choose the job</option>
                   {context.issues
                     .filter((issue) =>
                       issue.pieces.some((piece) => !piece.changeBlocked),
@@ -1065,9 +1055,9 @@ export function ProductionOrderAmendments({
             ) : null}
             {!item && job ? (
               <label>
-                Issued item
+                Item
                 <select
-                  aria-label="Issued item"
+                  aria-label="Item"
                   value={itemId}
                   disabled={blocked}
                   onChange={(e) => {
@@ -1076,7 +1066,7 @@ export function ProductionOrderAmendments({
                     setSelectionOpen(false);
                   }}
                 >
-                  <option value="">Choose original item</option>
+                  <option value="">Choose the item</option>
                   {job.items
                     .filter((row) =>
                       job.pieces.some((piece) => piece.itemId === row.id),
@@ -1090,8 +1080,8 @@ export function ProductionOrderAmendments({
               </label>
             ) : null}
             <strong>
-              {item?.description || "Choose an issued garment"} ·{" "}
-              {availablePieces.length} pieces at karigar
+              {item?.description || "Choose the item"} ·{" "}
+              {availablePieces.length} pieces with karigar
             </strong>
             <p>
               <span className="production-amendment-selected">
@@ -1099,7 +1089,7 @@ export function ProductionOrderAmendments({
               </span>
             </p>
             <small>
-              Piece identities:{" "}
+              Barcodes:{" "}
               {selected.map((piece) => piece.barcode).join(", ") ||
                 "None selected"}
             </small>
@@ -1117,7 +1107,7 @@ export function ProductionOrderAmendments({
             </button>
           </Card>
           <Field
-            label="Revised instructions"
+            label="New instructions"
             value={instructions}
             onChange={setInstructions}
             disabled={blocked}
@@ -1129,18 +1119,17 @@ export function ProductionOrderAmendments({
             disabled={blocked}
             maxLength={2000}
           />
-          <h2>Original instructions</h2>
-          <p>{item?.instructions || "Choose original issued instructions"}</p>
+          <h2>First instructions</h2>
+          <p>{item?.instructions || "Choose the item to see them"}</p>
           <small>
-            Original issued instructions remain effective until the karigar
-            explicitly agrees.
+            The first instructions stay until {job?.workerName || "the karigar"} agrees.
           </small>
         </>
       ) : request ? (
         view === "pending" ? (
           <>
-            <p className="amendment-state-note">Pending karigar confirmation</p>
-            <h2>Affected pieces</h2>
+            <p className="amendment-state-note">Waiting for {requestJob?.workerName || "the karigar"}</p>
+            <h2>Pieces to change</h2>
             <div className="amendment-fact">
               <span>Selected</span>
               <strong>{request.pieces.length} pcs</strong>
@@ -1148,7 +1137,7 @@ export function ProductionOrderAmendments({
             <small>
               {request.pieces.map((piece) => piece.barcode).join(" · ")}
             </small>
-            <h2>Requested revision</h2>
+            <h2>Change asked for</h2>
             <p>{request.instructions}</p>
             <small>
               Requested {date(request.requestedAt)} · Staff: {request.staffName}
@@ -1164,7 +1153,7 @@ export function ProductionOrderAmendments({
               <span aria-hidden="true">›</span>
             </button>
             <small>
-              Original Job Issue remains in effect until acceptance is recorded.
+              The first instructions stay until {requestJob?.workerName || "the karigar"} agrees.
             </small>
           </>
         ) : view === "response" ? (
@@ -1178,52 +1167,50 @@ export function ProductionOrderAmendments({
                     name="karigar-response"
                     disabled={blocked}
                     checked={accepted === answer}
-                    onChange={() => { setAccepted(answer); setResponseHint(""); }}
+                    onChange={() => { setAccepted(answer); }}
                   />
                   <span>
                     <strong>
                       {answer
-                        ? "Yes · Karigar agreed"
-                        : "No · Return pieces to boutique"}
+                        ? "Yes, he agreed"
+                        : "No, he cannot do it"}
                     </strong>
                     <small>
                       {answer
-                        ? "Create a linked amendment; custody stays unchanged"
-                        : "Receive affected pieces before issuing a new job"}
+                        ? "The pieces stay with him"
+                        : `Take ${request.pieces.length === 1 ? "this piece" : `these ${request.pieces.length} pieces`} back first`}
                     </small>
                   </span>
                 </label>
               ))}
             </div>
             <Field
-              label="Confirmation method"
+              label="How he told you"
               value={method}
               onChange={setMethod}
               maxLength={120}
               disabled={blocked}
             />
             <Field
-              label="Staff note"
+              label="Note · optional"
               value={note}
               onChange={setNote}
               maxLength={2000}
               disabled={blocked}
             />
-            {responseHint && <p role="alert">{responseHint}</p>}
-            <small>Choose one response. A declined request does not change the original instructions.</small>
           </>
         ) : (
           <>
             <p className="amendment-state-note">
               {request.response?.accepted
-                ? "Accepted"
-                : "Declined · return required"}{" "}
+                ? "Agreed"
+                : "Not agreed · take the pieces back"}{" "}
               · {date(request.response?.recordedAt || "")}
             </p>
-            <h2>Original revision · {date(requestJob?.issuedAt || "")}</h2>
-            <p>Original issued instructions preserved.</p>
+            <h2>First instructions · {date(requestJob?.issuedAt || "")}</h2>
+            <p>{requestJob?.items.find((row) => row.id === request.itemId)?.instructions || "No written instructions."}</p>
             <h2>
-              Revised instructions · {date(request.response?.recordedAt || "")}
+              {request.response?.accepted ? "New instructions" : "Change asked for"} · {date(request.response?.recordedAt || "")}
             </h2>
             <p>{request.instructions}</p>
             <div className="amendment-fact">
@@ -1244,14 +1231,14 @@ export function ProductionOrderAmendments({
             </div>
             <small>
               {request.response?.accepted
-                ? `Piece identities and custody remain unchanged. Amendment is linked to ${requestJob?.reference}.`
-                : "Original instructions remain effective. Receive affected pieces at the boutique before creating a new linked Job Issue."}
+                ? `The pieces stay with ${requestJob?.workerName || "the karigar"}. This change is saved with ${requestJob?.reference}.`
+                : "The first instructions still apply. Take these pieces back before giving them out again."}
             </small>
           </>
         )
       ) : (
         <p role="alert">
-          Choose the original recorded request from the Production Order.
+          Open the change from its Production Order.
         </p>
       )}
       {sharing && shareAdapter ? (

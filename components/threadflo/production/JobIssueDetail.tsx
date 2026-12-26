@@ -1,35 +1,127 @@
-'use client';
-import {ChevronRight} from 'lucide-react';
-import {Button,Photo,money} from '../ui';
-import {ShareButton} from '@/components/share/ShareSheet';
-import {productionShareAdapter} from '@/lib/share/adapters/production';
-import {materialRemaining,charges,type Job} from '@/lib/production/workspace';
-import type {ProductionData} from './useProduction';
+"use client";
 
-const date=(value:string)=>value?new Date(`${value.slice(0,10)}T12:00:00`).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Not set';
-export function JobIssueDetail({job,data,disabled,open}:{job:Job;data:ProductionData;disabled:boolean;open:(sheet:'receive'|'workerDetails'|'rate'|'history'|'instructions')=>void}) {
- const worker=data.workers.find(worker=>worker.id===job.worker),place=(id:string)=>data.locations.find(location=>location.id===id)?.name||'Location unavailable';
- const image=(pid?:string)=>data.products.find(product=>product.id===pid)?.metadata?.thumbnail_url;
- const receipts=data.receipts.filter(receipt=>receipt.job_id===job.id);
- return <><div className="pr-issue-detail">
-  <div className="pr-issue-status"><span>{job.status==='completed'?'Completed':job.outputs.some(output=>output.returned>0)?'Partially received':'With karigar'}</span><span>{date(job.issueDate||job.createdAt)}</span></div>
-  <h2>{job.name||job.orderGroups?.map(group=>group.snapshot.name||group.snapshot.items[0]?.description).join(' and ')||job.process}</h2>
-  <p className="pr-detail-caption">{job.reference} · {job.orderGroups?.length||0} Production Orders</p>
-  <button className="pr-detail-worker" disabled={disabled} onClick={()=>open('workerDetails')}><span className="pr-avatar">{String(worker?.name||'').split(' ').map(word=>word[0]).slice(0,2).join('')}</span><span><strong>{worker?.name||'Karigar unavailable'}</strong><small>Karigar</small></span><ChevronRight size={16}/></button>
-  <div className="pr-detail-facts"><div><span>Issued from</span><strong>{place(job.source)}</strong></div><div><span>Due date</span><strong>{date(job.due)}</strong></div><button disabled={disabled} onClick={()=>open('rate')}><span>Work charge</span><strong>{job.rate.status==='agreed'?`${job.rate.approved>0?'Approved':'Agreed'} · ${money(charges(job)||0)}`:'Not agreed'}<ChevronRight size={13}/></strong></button></div>
-  <div className="pr-section-title"><h3>Production Orders</h3><small>{job.orderGroups?.length} on one issue</small></div>
-  {job.orderGroups?.map(group=>{
-   const materials=job.inputs.filter(input=>input.orderGroupId===group.id),outputs=job.outputs.filter(output=>output.orderGroupId===group.id);
-   return <section className="pr-detail-order" key={group.id}>
-    <div className="pr-detail-order-heading"><Photo src={image(group.snapshot.items[0]?.productId)}/><div><strong>{group.snapshot.name||group.snapshot.items[0]?.description||group.snapshot.reference}</strong><small>{group.snapshot.reference} · {group.snapshot.workType}</small></div></div>
-    <h4>Materials handed over</h4>{materials.map(input=><div className="pr-detail-material" key={input.id}><div><strong>{input.name}</strong><small>{input.code} · Sent {input.quantity} {input.unit}</small></div><div><strong>{materialRemaining(input)} {input.unit}</strong><small>with karigar</small></div></div>)}
-    <h4>Expected back · planned</h4>{group.snapshot.items.map(item=><div className="pr-detail-material" key={item.id}><strong>{item.description}</strong><span>{item.quantity} {item.unit}</span></div>)}
-    {outputs.some(output=>output.returned>0)?<><h4>Already received</h4>{outputs.filter(output=>output.returned>0).map(output=><div className="pr-detail-material" key={output.id}><div><strong>{output.name}</strong><small>{place(job.source)}</small></div><span>{output.returned} {output.unit}</span></div>)}</>:null}
-    {group.snapshot.items.some(item=>item.instructions.text||item.instructions.attachmentIds.length)?<button className="pr-inline-action" onClick={()=>open('instructions')}>Instructions and references <ChevronRight size={13}/></button>:null}
-   </section>;
-  })}
-  {job.inputs.some(input=>!input.orderGroupId)?<section className="pr-detail-order"><h4>Shared / unallocated materials</h4>{job.inputs.filter(input=>!input.orderGroupId).map(input=><div className="pr-detail-material" key={input.id}><strong>{input.name}</strong><span>{materialRemaining(input)} {input.unit} with karigar</span></div>)}</section>:null}
-  <h3 className="pr-form-section-title">Job Receives</h3>{receipts.length?<div className="pr-orders-list">{receipts.map(receipt=><button className="pr-prototype-row" key={receipt.id} onClick={()=>open('history')}><span className="pr-row-text"><strong>{receipt.reference||`JR/${receipt.id.slice(0,8).toUpperCase()}`}</strong><small>{date(receipt.received_date)} · {receipt.quality_status==='needs_review'?'Needs review':'Received'}</small></span><ChevronRight size={16}/></button>)}</div>:<p className="pr-muted">No Job Receives yet.</p>}
-  <Button className="pr-detail-charge" disabled={disabled||data.permissions?.account===false} onClick={()=>open('rate')}>Approve job-work charge<ChevronRight size={15}/></Button>
- </div><footer className="pr-detail-dock"><ShareButton adapter={()=>productionShareAdapter(job,worker?.name||'Karigar')} label="Slip"/><Button variant="primary" disabled={disabled||data.permissions?.receive===false||job.status==='completed'} onClick={()=>open('receive')}>Receive<ChevronRight size={17}/></Button></footer></>;
+import { useEffect, useState } from "react";
+import { Button, DirectoryRecord, money } from "../ui";
+import { ProductionTask } from "./ProductionTask";
+import { RecordLabel, RecordLine, RecordStatus, RecordSummary, RecordValue } from "./RecordParts";
+import { ApproveRateSheet, KarigarRateSheet, LostMaterialSheet, rateSummary } from "./KarigarSheets";
+import { PieceLabelsSheet, type LabelPiece } from "./PieceLabelsSheet";
+import { JobIssueSlip } from "./JobIssueSlip";
+import { jobReceiptUrl } from "./RecordedJobReceipt";
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
+import { countText, jobDaysLate } from "@/lib/production/presentation";
+import { expectedOutputs } from "@/lib/production/receive-draft";
+import { charges, materialRemaining, payable, quotedCharges, type Command, type Job } from "@/lib/production/workspace";
+import type { ProductionData } from "./useProduction";
+import "./production-issue.css";
+
+const day = (value: string, year = true) => value
+  ? new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) }) : "";
+type Open = "rate" | "approve" | "lost" | "labels" | "slip" | null;
+
+/** One page for a job, before and after it is received (3123:40664, 3125:40694, 3125:40716). */
+export function JobIssueDetail({ job, data, today, disabled, error, uncertain, startRate = false, run, check, retry, onReceive, onBack }: {
+  job: Job;
+  data: ProductionData;
+  today: string;
+  disabled: boolean;
+  error?: string;
+  uncertain?: boolean;
+  startRate?: boolean;
+  run: (action: Command["action"], payload: Record<string, unknown>) => Promise<boolean>;
+  check: () => void;
+  retry: () => void;
+  onReceive: () => void;
+  onBack: () => void;
+}) {
+  const [open, setOpen] = useState<Open>(startRate ? job.quote && data.permissions?.approveRate ? "approve" : "rate" : null);
+  const [tried, setTried] = useState(false);
+  useEffect(() => setTried(false), [open]);
+  const worker = data.workers.find((row) => row.id === job.worker);
+  const karigar = worker?.name || "Karigar", source = data.locations.find((row) => row.id === job.source)?.name || "Location unavailable";
+  const complete = job.status === "completed", canReceive = data.permissions?.receive !== false;
+  const canApprove = data.permissions?.approveRate === true, incremental = job.receiptWorkflowVersion === 2;
+  const received = job.outputs.filter((row) => row.returned > 0);
+  const expected = expectedOutputs(job), late = jobDaysLate(job, today);
+  const held = job.inputs.map((row) => ({ quantity: materialRemaining(row), unit: row.unit })).filter((row) => row.quantity > 0);
+  const receipts = data.receipts.filter((row) => row.job_id === job.id);
+  const last = receipts.at(-1);
+  const due = payable(job), recognised = charges(job) || 0;
+  const locked = recognised > 0 || job.paid > 0;
+  const owed = job.quote ? quotedCharges(job) : recognised || null;
+  const orders = job.orderGroups || [];
+  const orderHref = (id: string, extra: Record<string, string> = {}) => `/production?${new URLSearchParams({ section: "orders", order: id, entity: job.entity, ...extra })}`;
+  const pieces: LabelPiece[] = data.stocks.flatMap((stock) => stock.metadata.productionJob === job.id && stock.metadata.outputId && stock.barcode && stock.quantity > 0
+    ? [{ id: stock.id, barcode: stock.barcode, code: stock.sku, product: stock.product_id, name: job.outputs.find((row) => row.id === stock.metadata.outputId)?.name || stock.sku }] : []);
+  const status = complete
+    ? job.quote ? "Rate waiting for the owner" : job.rate.status === "agreed" ? "Completed · rate approved" : "Completed · karigar’s rate not added"
+    : late ? `${late} ${late === 1 ? "day" : "days"} late`
+      : received.length ? `${countText(received.map((row) => ({ quantity: row.returned, unit: row.unit })))} received · ${countText(held)} still with karigar` : "With karigar";
+  const attention = complete ? Boolean(job.quote) : late > 0;
+  const act = async (action: Command["action"], payload: Record<string, unknown>) => {
+    setTried(true);
+    if (await run(action, payload)) setOpen(null);
+  };
+  const problem = tried ? error : undefined;
+  const loss = job.writeOffs || [];
+  if (open === "slip")
+    return <JobIssueSlip job={job} worker={karigar} source={source} entity={data.entities.find((row) => row.id === job.entity)?.name || "Business"} onClose={() => setOpen(null)} />;
+  return (
+    <ProductionTask title="Job" onBack={onBack} locked={disabled && !uncertain} className="production-record-page"
+      node={complete ? job.quote ? "3125:40694" : "3125:40716" : "3123:40664"}
+      footer={<>
+        {!complete ? <Button variant="primary" disabled={disabled || !canReceive} onClick={onReceive}>Receive</Button>
+          : job.quote && canApprove ? <Button variant="primary" disabled={disabled} onClick={() => setOpen("approve")}>Approve rate</Button> : null}
+        <Button variant={complete && !(job.quote && canApprove) ? "primary" : undefined} onClick={onBack}>Done</Button>
+      </>}>
+      {uncertain ? <div role="alert" className="production-uncertain">
+        <p>{error || "We could not confirm the last change. Check it before trying again."}</p>
+        <Button onClick={check}>Check now</Button>
+        <Button onClick={retry}>Send again</Button>
+      </div> : error && !open ? <p role="alert">{error}</p> : null}
+      <RecordSummary name={[karigar, job.process].filter(Boolean).join(" · ")} total={complete}
+        detail={complete ? `${job.reference} · received ${day(last?.received_date || job.completedAt || "")}`
+          : [job.reference, `issued ${day(job.issueDate || businessDateOf(job.createdAt))}`, job.due ? `due ${day(job.due, false)}` : ""].filter(Boolean).join(" · ")}
+        left={complete ? received.length ? `${countText(received.map((row) => ({ quantity: row.returned, unit: row.unit })))} received` : "Nothing finished"
+          : expected.length ? `${countText(expected.map((row) => ({ quantity: row.expected, unit: row.item.unit })))} expected` : countText(job.inputs) + " given"}
+        right={complete ? owed ? money(owed) : undefined : received.length ? "Part received" : "With karigar"} />
+      <RecordStatus attention={attention}>{status}</RecordStatus>
+      <RecordLabel>Items</RecordLabel>
+      {complete || !expected.length
+        ? received.map((row) => <RecordLine key={row.id} name={row.name} detail={[row.code, orders.find((group) => group.id === row.orderGroupId)?.snapshot.reference].filter(Boolean).join(" · ")} value={countText([{ quantity: row.returned, unit: row.unit }])} />)
+        : expected.map(({ group, item, expected }) => <RecordLine key={`${group.id}:${item.id}`} name={item.description} detail={group.snapshot.reference} value={countText([{ quantity: expected, unit: item.unit }])} />)}
+      <details className="production-material-details">
+        <summary><span className="tf-directory-identity"><strong>Material given</strong><small>{countText(job.inputs)}{held.length ? ` · ${countText(held)} still with karigar` : ""}</small></span></summary>
+        {job.inputs.map((row) => <RecordValue key={row.id} label={row.name}
+          value={[countText([row]), row.used ? `${row.used} used` : "", row.unused ? `${row.unused} came back` : "", row.loss ? `${row.loss} lost` : ""].filter(Boolean).join(" · ")} />)}
+      </details>
+      {loss.map((row) => <RecordLine key={row.id} name={row.reason} value={countText([row])}
+        detail={[row.name, row.byName ? `by ${row.byName}` : "", day(row.at, false), row.note].filter(Boolean).join(" · ")} />)}
+      <RecordLabel>Actions</RecordLabel>
+      {complete && due ? data.permissions?.account !== false
+        ? <DirectoryRecord name={`Pay ${karigar}`} detail={`${money(due)} to pay · opens the karigar’s account`} href={`/more/parties/${job.worker}?${new URLSearchParams({ view: "charges", entity: job.entity })}`} />
+        : <RecordLine name="To pay" detail="The owner pays from the karigar’s account" value={money(due)} /> : null}
+      {locked && !job.quote ? <RecordLine name="Karigar’s rate" detail={rateSummary(job)} />
+        : <DirectoryRecord name="Karigar’s rate" detail={rateSummary(job)} disabled={disabled} onClick={() => setOpen(job.quote && canApprove ? "approve" : "rate")} />}
+      {!complete && incremental && canReceive ? <DirectoryRecord name="Lost or spoiled material" detail="Record it so the job can close" disabled={disabled} onClick={() => setOpen("lost")} /> : null}
+      {!complete && orders.length ? <DirectoryRecord name="Request a change" detail={`${karigar} must agree first`} href={orderHref(orders[0].orderId, { requestJob: job.id })} /> : null}
+      {pieces.length ? <DirectoryRecord name="Print labels" detail={`${pieces.length} ${pieces.length === 1 ? "piece" : "pieces"}`} onClick={() => setOpen("labels")} /> : null}
+      <RecordLabel>Documents</RecordLabel>
+      {receipts.map((row) => <DirectoryRecord key={row.id} name="Job receipt" newTab
+        detail={[row.reference || `JR/${row.id.slice(0, 8).toUpperCase()}`, day(row.received_date, false)].join(" · ")} href={jobReceiptUrl(job, row.id)} />)}
+      <DirectoryRecord name="Issue slip" detail="View or share" onClick={() => setOpen("slip")} />
+      {orders.map((group) => <DirectoryRecord key={group.id} name="Production Order" detail={[group.snapshot.reference, group.snapshot.name].filter(Boolean).join(" · ")} href={orderHref(group.orderId)} />)}
+      {open === "rate" ? <KarigarRateSheet busy={disabled} error={problem} onClose={() => setOpen(null)}
+        context={`${job.reference} · ${karigar}${received.length ? ` · ${countText(received.map((row) => ({ quantity: row.returned, unit: row.unit })))} received` : ""}`}
+        initial={job.quote || (job.rate.status === "agreed" && job.rate.rate !== null ? { rate: job.rate.rate, basis: job.rate.basis } : undefined)}
+        received={job.outputs.reduce((sum, row) => sum + row.accepted, 0)}
+        onSave={(quote) => void act("quote_rate", quote)} /> : null}
+      {open === "approve" && job.quote ? <ApproveRateSheet job={job} karigar={karigar} busy={disabled} error={problem} onClose={() => setOpen(null)} onChange={() => setOpen("rate")}
+        // Approving the rate is the owner's decision, so what it comes to is payable without a second approval.
+        onApprove={() => void act("rate", { rate: { ...job.rate, status: "agreed", rate: job.quote!.rate, basis: job.quote!.basis, due: job.quote!.basis === "fixed" ? "completion" : "acceptance" } })} /> : null}
+      {open === "lost" ? <LostMaterialSheet context={`${job.reference} · ${karigar} · ${countText(held)} still with karigar`} materials={job.inputs} busy={disabled} error={problem}
+        onSave={(value) => void act("write_off_material", value)} onClose={() => setOpen(null)} /> : null}
+      {open === "labels" ? <PieceLabelsSheet job={job.id} title={job.reference} pieces={pieces} onClose={() => setOpen(null)} /> : null}
+    </ProductionTask>
+  );
 }

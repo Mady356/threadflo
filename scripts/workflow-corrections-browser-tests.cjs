@@ -522,20 +522,18 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await picker.getByRole("button",{name:"Use selected items (1)",exact:true}).click();
     await transferTask.getByRole("spinbutton").fill("2");
     await transferTask.getByRole("button",{name:/Dispatch now/}).click();
-    await transferTask.getByRole("button",{name:"Review transfer",exact:true}).click();
-    assert.equal(writes.filter(row=>row.kind === "transfer").length,0,"Review cannot dispatch stock");
+    await expect(transferTask.getByRole("button",{name:"Dispatch transfer",exact:true})).toBeEnabled();
+    assert.equal(writes.filter(row=>row.kind === "transfer").length,0,"The stock preview cannot dispatch stock");
     await screenshot("transfer-review");
-    await page.getByRole("dialog",{name:"Review transfer"}).getByRole("button",{name:"Back",exact:true}).click();
     await transferTask.getByRole("button", {name:"Save draft",exact:true}).click();
     await expect.poll(()=>transfer?.status).toBe("draft");
-    await page.getByRole("button",{name:"Review transfer",exact:true}).click();
     await page.getByRole("button",{name:"Dispatch transfer",exact:true}).click();
     await expect.poll(()=>transfer?.status).toBe("in_transit");
     await screenshot("transfer-in-transit");
-    for (const [action,status] of [["Record partial receipt","in_transit"],["Confirm remaining arrival","arrived"]]) {
-      await page.getByRole("dialog", { name: "Transfer record", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
-      await page.locator(".production-transfer-list-card").click();
-      await page.getByRole("button",{name:/Receive (transfer|remaining piece)/}).click();
+    for (const [action,status] of [["Confirm arrival","in_transit"],["Confirm arrival","arrived"]]) {
+      await page.getByRole("dialog", { name: "Transfer", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
+      await page.locator(".production-transfer-home .tf-directory-row[data-attention]").click();
+      await page.getByRole("button",{name:/Receive (transfer|remaining)/}).click();
       const arrival = page.getByRole("dialog").last();
       await arrival.getByRole("spinbutton").fill("1");
       await arrival.getByRole("button", {name:action,exact:true}).click();
