@@ -4,12 +4,12 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { BinaryBitmap, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from "@zxing/library";
-import { googleRedirectUrl, googleSignInOn, insideAnotherApp } from "../lib/auth/google";
+import { googleRedirectUrl, googleSignInOn, insideAnotherApp, openInChrome } from "../lib/auth/google";
 import { isPublicAuthPath, safeAuthNextPath } from "../lib/auth/onboarding";
 import { accessLabel, firstScreen, WIDER_ACCESS, WORK_ACCESS } from "../lib/onboarding/access";
 import { INVITE_ROLES } from "../lib/onboarding/policy";
 import { qrPath } from "../lib/onboarding/qr";
-import { readStockChoice, teamRequestText } from "../lib/onboarding/setup";
+import { readStockChoice, RECORDS_TODAY, STOCK_CHOICES, teamRequestText } from "../lib/onboarding/setup";
 
 const TOKEN = "a".repeat(43), JOIN = `/join/${TOKEN}`, ORIGIN = "https://app.example";
 
@@ -148,5 +148,28 @@ test("signed-in people cannot reach any of it directly", async () => {
     await pg.exec(`reset role; grant usage on schema public to ${role}; set role ${role}`);
     for (const sql of ["select * from business_setup", "select mobile_number from business_memberships", "select requested_phone from business_invitations",
       `select request_staff_invitation('x','${ASHA}','a@b.c','x','+919800000001')`, `select decide_staff_request('${SHOP}','${SHOP}','${ASHA}','${OWNER}',true)`]) await assert.rejects(pg.query(sql), /permission denied/, `${role}: ${sql}`);
+  }
+});
+
+test("inside another app, Android is handed to Chrome with the same link and an iPhone is not", () => {
+  const android = "Mozilla/5.0 (Linux; Android 14; wv) Instagram 300", iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) AppleWebKit/605.1.15 Instagram 300";
+  assert.equal(openInChrome(`${ORIGIN}${JOIN}`, android), `intent://app.example${JOIN}#Intent;scheme=https;package=com.android.chrome;end`);
+  assert.equal(openInChrome(`${ORIGIN}${JOIN}`, iphone), "");
+  // Nothing after a # can change where the phone is sent, and only a secure page is handed over.
+  assert.equal(openInChrome(`${ORIGIN}/welcome#Intent;package=evil;end`, android), "intent://app.example/welcome#Intent;scheme=https;package=com.android.chrome;end");
+  assert.equal(openInChrome("http://app.example/welcome", android), "");
+});
+
+test("the button keeps Google's own colours, words and mark", () => {
+  const css = readFileSync("components/auth/start.css", "utf8"), button = readFileSync("components/auth/GoogleButton.tsx", "utf8"), rule = css.match(/\.tf-app \.tf-google \{[^}]*\}/)![0];
+  assert.match(rule, /border: 1px solid #747775/); assert.match(rule, /background: #fff/); assert.match(rule, /color: #1f1f1f/);
+  assert.match(button, /"\/icons\/google-g\.png"/); assert.match(button, /Continue with Google/);
+});
+
+test("every answer the setup screen offers is one the database keeps", () => {
+  const sql = readFileSync("supabase/migrations/20261226040000_google_staff_invitations.sql", "utf8");
+  for (const [column, choices] of [["records_today", RECORDS_TODAY], ["stock_choice", STOCK_CHOICES]] as const) {
+    const kept = sql.match(new RegExp(`check \\(${column} in \\(([^)]*)\\)`))![1].split(",").map((v) => v.trim().replaceAll("'", ""));
+    assert.deepEqual([...kept].sort(), choices.map((c) => c.value).sort());
   }
 });

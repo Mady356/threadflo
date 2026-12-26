@@ -22,3 +22,9 @@ export function insideAnotherApp(agent: string, standalone = false) {
   if (standalone) return false;
   return /; wv\)|\bFBA[NV]\b|Instagram/.test(agent) || /(iPhone|iPad|iPod).*AppleWebKit(?!.*Safari)/.test(agent);
 }
+
+/** Android can hand a page from another app's browser to Chrome. An iPhone cannot, so there it is blank. */
+export function openInChrome(href: string, agent: string) {
+  if (!/Android/.test(agent) || !/^https:\/\//.test(href)) return "";
+  return `intent://${href.slice("https://".length).split("#")[0]}#Intent;scheme=https;package=com.android.chrome;end`;
+}

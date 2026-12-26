@@ -1,6 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useWhileOpen } from "@/components/threadflo/useWhileOpen";
 import { Alert, ActionLink, Button } from "@/components/threadflo/ui";
 import { useAuth } from "@/lib/auth";
 import { accessLabel, firstScreen } from "@/lib/onboarding/access";
@@ -38,6 +39,8 @@ export function JoinWithGoogle({ token, preview, reload, switchedOn }: { token: 
     try { await reload(); } catch (reason) { setError((reason as Error).message); }
     finally { setBusy(false); }
   }
+  // The owner is often standing next to them: the phone moves on by itself once they are let in.
+  useWhileOpen(() => { if (!busy) void reload().catch(() => undefined); }, 8_000, preview.status === "requested" && !preview.acceptedForViewer);
   const problem = error ? <p className="tf-start-error" role="alert">{error}</p> : null;
 
   if (member) return <StartScreen title={`You are already in ${preview.businessName}`} footer={<ActionLink variant="primary" href="/">Open threadflo</ActionLink>}>
@@ -78,6 +81,7 @@ export function JoinWithGoogle({ token, preview, reload, switchedOn }: { token: 
   if (auth.status !== "authenticated") return <StartScreen title={`Join ${preview.businessName}`} node="3176:3016" footer={<GoogleButton next={`/join/${token}`} />}>
     <div className="tf-start-card"><strong>{owner} added you</strong><span>{preview.inviteeName} · can work on {accessLabel(preview.role)}</span></div>
     <p>Use the Google account on your phone. There is no password to make.</p>
+    <p>No Google account? Choose Create account when Google opens. It is free.</p>
     {stopped ? <p className="tf-start-error" role="alert">Google did not sign you in. Try again.</p> : null}
   </StartScreen>;
 

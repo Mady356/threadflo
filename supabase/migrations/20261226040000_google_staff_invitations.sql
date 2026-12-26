@@ -37,7 +37,7 @@ comment on column business_memberships.mobile_number is
 create table business_setup (
   business_id uuid primary key references businesses(id) on delete cascade,
   stock_choice text check (stock_choice in ('fresh','lists','team')),
-  records_today text check (records_today in ('tally','zoho','other','excel','paper')),
+  records_today text check (records_today in ('tally','vyapar','zoho','other','excel','paper')),
   chosen_at timestamptz,
   finished_at timestamptz,
   created_at timestamptz not null default now()

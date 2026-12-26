@@ -1,27 +1,48 @@
 "use client";
-import { useState } from "react";
-import { Button } from "@/components/threadflo/ui";
+import { useEffect, useState } from "react";
+import { Alert, Button } from "@/components/threadflo/ui";
 import { useAuth } from "@/lib/auth";
-import { insideAnotherApp } from "@/lib/auth/google";
+import { insideAnotherApp, openInChrome } from "@/lib/auth/google";
+import { copyText } from "@/lib/share/native";
+import "./start.css";
 
-/** Google requires its own mark on this button before launch: see "Sign in with Google" in docs/AUTH_PRODUCTION.md. */
+/** Google's own light button: its mark, unchanged, and its colours, spacing and words (their branding guidelines require it). */
+// The mark is in /icons, the folder the middleware leaves open to people who are not signed in.
 export function GoogleButton({ next, disabled = false }: { next?: string | null; disabled?: boolean }) {
   const auth = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function start() {
-    setError("");
+  const [inside, setInside] = useState(false);
+  useEffect(() => {
     const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (insideAnotherApp(navigator.userAgent, standalone)) {
-      setError("Google does not sign people in from inside another app. Open this page in Chrome or Safari.");
-      return;
-    }
-    setBusy(true);
+    setInside(insideAnotherApp(navigator.userAgent, standalone));
+    // Coming back from Google with the phone's Back button shows this page as it was left.
+    const back = (event: PageTransitionEvent) => { if (event.persisted) setBusy(false); };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
+  async function start() {
+    setError(""); setBusy(true);
     const result = await auth.signInWithGoogle(next);
     if (result.error) { setError(result.error); setBusy(false); }
   }
+  if (inside) return <OpenOutside />;
   return <>
     {error ? <p className="tf-start-error" role="alert">{error}</p> : null}
-    <Button variant="primary" loading={busy} disabled={disabled} onClick={() => void start()}>{busy ? "Opening Google…" : "Continue with Google"}</Button>
+    <button type="button" className="tf-google" disabled={disabled || busy} aria-busy={busy} onClick={() => void start()}>
+      <img src="/icons/google-g.png" width={20} height={20} alt="" /><span>{busy ? "Opening Google…" : "Continue with Google"}</span>
+    </button>
+  </>;
+}
+
+/** Google turns people away inside the browser of Instagram, Facebook and some other apps. Say so before they try. */
+function OpenOutside() {
+  // Shown only in the browser, after the check above. The address without its query: an old "stopped" note does not travel.
+  const here = window.location.origin + window.location.pathname, chrome = openInChrome(here, navigator.userAgent), browser = /iPhone|iPad|iPod/.test(navigator.userAgent) ? "Safari" : "Chrome";
+  const [said, setSaid] = useState("");
+  return <>
+    <Alert title={`Open this in ${browser} first`} tone="watch">Google does not sign people in from inside another app.{chrome ? "" : ` Copy the link, open ${browser} and paste it.`}</Alert>
+    {chrome ? <a className="tf-button tf-primary" data-tf-action="primary" href={chrome}>Open in Chrome</a> : null}
+    <Button variant={chrome ? "secondary" : "primary"} onClick={async () => setSaid((await copyText(here)) ? "Link copied" : "Could not copy. Press and hold the address instead.")}>{said || "Copy the link"}</Button>
   </>;
 }

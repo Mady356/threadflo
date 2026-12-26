@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button } from "@/components/threadflo/ui";
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
+import { useWhileOpen } from "@/components/threadflo/useWhileOpen";
 import { useAuth } from "@/lib/auth";
 import { MobileField, type Mobile } from "./MobileField";
 import { StartScreen } from "./StartScreen";
@@ -31,6 +32,8 @@ export function FinishSignIn() {
     else if (auth.status === "authenticated") void check();
     else if (auth.status !== "loading") router.replace("/login");
   }, [auth.status, auth.user?.businessId, check, router]);
+
+  useWhileOpen(() => { void refreshSession(); void check(); }, 8_000, request?.status === "requested" && !own && !auth.user?.businessId);
 
   async function create() {
     setBusy(true); setError("");

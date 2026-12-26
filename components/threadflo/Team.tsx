@@ -8,6 +8,7 @@ import { formatPhone } from "@/lib/communications/phone";
 import { accessLabel, WIDER_ACCESS, WORK_ACCESS } from "@/lib/onboarding/access";
 import type { InviteRole } from "@/lib/onboarding/policy";
 import { MoreSurface } from "./MoreSurface";
+import { useWhileOpen } from "./useWhileOpen";
 import { Alert, Badge, Button, DirectoryRecord, Sheet } from "./ui";
 import "./team.css";
 
@@ -60,6 +61,9 @@ export function Team() {
 
   const load = useCallback(async () => setTeam(await call("/api/team", "GET") as TeamData), []);
   useEffect(() => { void load().catch((reason: Error) => setError(reason.message)); }, [load]);
+
+  // Someone may be joining on the phone beside this one.
+  useWhileOpen(() => { if (!busy) void load().catch(() => undefined); }, 8_000, Boolean(team?.canAdd && team.invitations?.some((row) => row.status === "pending" || row.request)));
 
   const go = (next: View) => { setView(next); setQr(false); setAsk(null); setError(""); setNotice(""); window.scrollTo(0, 0); };
   /** Runs one change, then shows the team as the server has it. */

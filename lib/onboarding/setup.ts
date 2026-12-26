@@ -1,11 +1,12 @@
 /** How a new business wants its existing stock brought in. A choice only: the team or a list import does the work. */
 export const STOCK_CHOICES = [
   { value: "fresh", title: "Start fresh", detail: "Add items as you buy and bill." },
-  { value: "lists", title: "Bring my lists", detail: "Items, suppliers and customers, from a spreadsheet." },
+  { value: "lists", title: "Bring my lists", detail: "Items, suppliers and customers, from your old software or a sheet." },
   { value: "team", title: "Set up with the threadflo team", detail: "We load stock, balances and codes with you." },
 ] as const;
 export const RECORDS_TODAY = [
   { value: "tally", label: "Tally" },
+  { value: "vyapar", label: "Vyapar" },
   { value: "zoho", label: "Zoho Books" },
   { value: "other", label: "Other software" },
   { value: "excel", label: "Excel" },

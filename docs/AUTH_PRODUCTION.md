@@ -50,8 +50,12 @@ Turning it on, in this order:
 1. Google Cloud: create an OAuth client of type Web application. Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Scopes: email and profile only. Publish the consent screen: while it is in testing, only listed test accounts can sign in. Google shows the app name and logo only after it has checked them.
 2. Supabase dashboard, Authentication, Providers: enable Google with that client id and secret. The secret is kept there only, never in GitHub, Vercel or this document.
 3. Apply `20261226040000_google_staff_invitations.sql`.
-4. Replace the plain "Continue with Google" button with Google's own (its branding rules require the G mark). One component: `components/auth/GoogleButton.tsx`.
+4. Supabase dashboard, Authentication, URL Configuration: the redirect URLs must allow the callback with something after it, `https://<app host>/auth/callback**`. Without the `**` a person who opens a joining link lands on the home page instead of their invitation.
 5. Set the variable and rebuild. Try it on an Android phone and an iPhone, including a link opened from WhatsApp.
+
+For Google's brand check: home page `https://<app host>/welcome`, privacy policy `https://<app host>/legal/privacy`, terms `https://<app host>/legal/terms`. The privacy policy says what is taken from Google only while the switch is on, so set the variable before asking for the check.
+
+The button is Google's light one: its mark comes unchanged from Google's own download (`signin-assets.zip`, 4x, cut to the mark), with their colours, spacing and words. Do not recolour it or give it threadflo's button style.
 
 How people get in:
 
