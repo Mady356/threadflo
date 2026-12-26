@@ -1,6 +1,6 @@
 # Threadflo inside Shopify
 
-`extensions/online-agent` is a **theme block** (an "app embed"): the button and chat on a shop's own pages. See [docs/agents/online-agent.md](../docs/agents/online-agent.md). It has not been published yet, and these steps have not been tried.
+`extensions/online-agent` is a **theme block** (an "app embed") with two parts, each with its own switch in Threadflo: the chat on a shop's own pages ([docs/agents/online-agent.md](../docs/agents/online-agent.md)) and the box for a piece that is sold out ([docs/agents/sold-out-pieces.md](../docs/agents/sold-out-pieces.md)). It has not been published yet, and these steps have not been tried.
 
 ## Before a merchant can install our app
 
@@ -39,4 +39,4 @@ Since 8 December 2026 Shopify refuses to publish a block without `allowed_source
 
 After that, every shop with the app installed finds **Online agent** under Theme settings → App embeds, switched off. Threadflo cannot switch it on, and never edits a theme.
 
-`assets/agent.js` is written by hand, with no build step. Shopify suggests at most 10 KB compressed; it is 8. The address it talks to, `https://app.threadflo.in/api/shop-chat`, is at the top of the file.
+`assets/agent.js` and `assets/sold-out.js` are written by hand, with no build step. Shopify suggests at most 10 KB compressed for each; they are 8 and 7. The second loads only on a product page where something is sold out. The address they talk to, `https://app.threadflo.in/api/`, is at the top of each file.
