@@ -1,0 +1,33 @@
+/* On connections.css: same page, gutters and rows. */
+.tf-app .cx-screen.gs > .more-body { gap: 16px; }
+.tf-app .gs .tf-search { margin: 0; }
+.gs-says { display: flex; flex-direction: column; gap: 2px; }
+.tf-app .gs-says p { margin: 0; font: 400 14px/21px var(--tf-font); color: var(--tf-muted); }
+.gs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tf-app .gs-head button, .tf-app .gs-edit { flex: none; min-height: 44px; padding: 0; border: 0; background: none; font: 500 13px/18px var(--tf-font); color: var(--tf-primary-dark); cursor: pointer; }
+.tf-app .gs-edit { min-width: 44px; display: grid; place-items: center end; }
+.gs-item { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--tf-border); }
+.gs-item > label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 0; cursor: pointer; }
+.tf-app .gs :is(.gs-item, .gs-place) input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--tf-primary-dark); }
+.gs-gap { flex: none; width: 20px; }
+.gs-item label img, .gs-none { flex: none; width: 48px; height: 60px; border-radius: 10px; object-fit: cover; background: var(--tf-paper); }
+.gs-words { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.gs-words strong, .gs-place strong { font: 500 14px/20px var(--tf-font); }
+.gs-words small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.gs-words .gs-fix { color: var(--tf-warning); }
+.gs-left { margin: 0 0 8px; }
+.gs-left > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 45px; border-bottom: 1px solid var(--tf-border); font: 400 13px/18px var(--tf-font); }
+.gs-left dd { margin: 0; font-weight: 500; }
+.gs-place { display: flex; align-items: center; gap: 14px; min-height: 57px; border-bottom: 1px solid var(--tf-border); cursor: pointer; }
+.gs-large { width: 132px; height: 164px; border-radius: 12px; object-fit: cover; }
+.gs-steps { counter-reset: gs; margin: 0; padding: 0; list-style: none; }
+.gs-steps > li { counter-increment: gs; position: relative; padding: 14px 0 16px 40px; border-bottom: 1px solid var(--tf-border); }
+.gs-steps > li:last-child { border-bottom: 0; }
+.gs-steps > li::before { content: counter(gs); position: absolute; left: 0; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--tf-primary-soft); font: 600 13px/26px var(--tf-font); text-align: center; }
+.gs-steps strong { font: 600 14px/22px var(--tf-font); }
+.gs-steps > li > div { font: 400 13px/20px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.gs-steps form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.tf-app .gs-steps .tf-button { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 10px; text-decoration: none; }
+.tf-app .gs-steps form .tf-button { margin-top: 0; }
+.gs-steps code { display: block; margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--tf-paper); color: var(--tf-ink); font: 400 12px/18px ui-monospace, monospace; user-select: all; }
+.gs-steps em { display: block; margin-top: 8px; font-style: normal; color: var(--tf-warning); }
