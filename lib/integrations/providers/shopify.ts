@@ -173,7 +173,10 @@ type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** Wher
   /** When products and stock were last asked for, whether or not they all came. */ catalogueAskedAt?: string };
 const READ_BUDGET_MS = 200_000;
 
-/** One live, read-only pass over the store. Records when it worked, or why it did not. `what`: orders alone take a few questions; everything can take minutes. */
+/**
+ * One live, read-only pass over the store. Records when it worked, or why it did not. `what`: orders alone take a few questions, and
+ * products and stock can take minutes. A shop whose products were never asked for gets both, or its orders could not be matched.
+ */
 export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc = rpc, what: "all" | "orders" = "all") {
   requireConfig();
   const row = await loadRow(businessId, "shopify");
@@ -186,6 +189,7 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
   };
   const patch = (change: Partial<Row>) => patchRow(businessId, "shopify", change, row);
   const previous = (row.last_read_summary ?? {}) as LastRead;
+  const all = what === "all" || !previous.catalogueAskedAt;
   let ordersArrived = false, problem: string | null = null;
   try {
     const read = await admin<ShopRead>(row.account_id, await freshToken(row, http), SHOP_QUERY, http);
@@ -201,9 +205,9 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
         : { upTo: null, complete: false, left: null };
       summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersLeft: orders.left, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
       ordersArrived = true;
-      if (what === "all") summary.catalogueAskedAt = new Date(started).toISOString();
+      if (all) summary.catalogueAskedAt = new Date(started).toISOString();
       await patch({ last_read_summary: { ...previous, ...summary } });
-      if (what === "orders") {
+      if (!all) {
         // Products were not asked for. What is known of them stays, and so does a problem that was about them.
         summary = { ...previous, ...summary }; problem = previous.ordersFailed ? null : row.last_error;
       } else if (row.granted_scope.includes("read_inventory")) {

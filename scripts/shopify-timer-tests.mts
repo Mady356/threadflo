@@ -10,6 +10,7 @@ Object.assign(process.env, {
 const { readDue } = await import("../lib/integrations/providers/shopify");
 const { seal } = await import("../lib/integrations/providers/store");
 const { GET } = await import("../app/api/integrations/shopify/timer/route");
+const { fromTimer } = await import("../lib/server/timer");
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString(), scopes = ["read_products", "read_orders", "read_locations", "read_inventory"];
 type Row = Record<string, any>;
@@ -75,6 +76,7 @@ test("no shop is read that should be left alone", async () => {
 test("only the timer that knows the secret is answered", async () => {
   const call = async (authorization?: string) => (await GET(new Request("https://app.threadflo.in/api/integrations/shopify/timer", { headers: authorization ? { authorization } : {} }))).status;
   reset(); delete process.env.CRON_SECRET; for (const guess of [undefined, "Bearer ", "Bearer undefined"]) assert.equal(await call(guess), 401);
+  assert.equal(fromTimer({ headers: { get: () => "Bearer " } } as unknown as Request), false, "no secret is not a secret anyone can guess");
   process.env.CRON_SECRET = "a-long-secret"; for (const guess of [undefined, "Bearer a-long-secreT", "a-long-secret", "Bearer a-long-secret-and-more"]) assert.equal(await call(guess), 401);
   assert.equal(await call("Bearer a-long-secret"), 200); down = true; assert.equal(await call("Bearer a-long-secret"), 503); down = false;
   const { crons } = JSON.parse((await import("node:fs")).readFileSync(new URL("../vercel.json", import.meta.url), "utf8")); assert.ok(crons.some((c: { path: string }) => c.path === "/api/integrations/shopify/timer"));

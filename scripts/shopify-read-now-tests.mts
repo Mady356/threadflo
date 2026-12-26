@@ -62,6 +62,10 @@ assert.deepEqual(asked, ["ThreadfloConnectionCheck", "ThreadfloOrders", "Threadf
 assert.ok(saved.includes("record_channel_orders") && saved.includes("finalize_channel_sync_run"));
 assert.deepEqual([row.last_read_summary.ordersUpTo, row.last_read_summary.ordersComplete, row.last_read_summary.catalogueComplete, row.last_error], [updatedAt, true, true, null]);
 
+// Someone who waits for orders gets them without waiting for every product, once the products have been asked for at all.
+reset(); await readNow(business, http, save, "orders"); assert.deepEqual([asked, row.last_read_summary.catalogueComplete, row.last_read_summary.ordersComplete], [["ThreadfloConnectionCheck", "ThreadfloOrders"], true, true]);
+reset(); connect(all); await readNow(business, http, save, "orders"); assert.deepEqual(asked, ["ThreadfloConnectionCheck", "ThreadfloOrders", "ThreadfloVariants"], "a new shop's orders could not be matched without its products");
+
 // Products fail after orders arrived: the error shows, the last good time stays, and orders carry on from where they got to.
 reset(); connect(all); failVariants = true;
 await assert.rejects(readNow(business, http, save)); failVariants = false;

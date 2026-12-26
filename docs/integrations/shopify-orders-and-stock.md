@@ -10,8 +10,9 @@ Status: **built, off by default.** Tested on a made-up shop only. Reading only: 
 | Online orders, one order, could not update | Sales → Sales Orders → See all | `3074:1214`, `3074:1339`, `3074:1456` |
 | Stock differences | More → Connections → Shopify → Stock differences | `3074:1577` |
 | Shopify connected, with what is waiting | More → Connections → Shopify | `3074:1686` |
+| Check a day: one day's orders beside Shopify's own | More → Connections → Shopify → Check a day's orders | Not drawn before it was built |
 
-Staff with Sales access see the orders. Only an owner or admin can connect, read again, match items or compare stock.
+Staff with Sales access see the orders. Only an owner or admin can connect, read again, match items, compare stock or check a day.
 
 ## What is read, and what is kept
 
@@ -35,6 +36,19 @@ Reading brings the last 60 days first, then only what changed. A read that runs 
 | Unsent and more than 60 days old | In **To send** as "Check in Shopify", for half a year. Shopify no longer tells an app whether it was sent |
 | Deleted in Shopify | In **Sent**, "Removed in Shopify". Unsent orders are asked for by name at the end of each read, because a deletion sends no change |
 | Left with nothing on it | In **Sent**, "Nothing to send" |
+
+## Checking a day
+
+**Check a day** asks Shopify for every order placed on one day (India time, the last 59 days) and compares each with what Sales shows: order number, date, items with their quantities, total, still to pay, payment, how it is paid, and sending. Payment and how it is paid are compared apart, so a cash on delivery order that was collected never matches one that was not. It changes nothing and stores nothing, on either side.
+
+| What it finds | Means |
+| --- | --- |
+| Shopify changed it after Threadflo last read | The copy is only old. **Update now** settles it |
+| Not in Threadflo, or still different after an update | A mistake of ours. The screen says to tell us |
+| Shopify no longer has it on this day | It was deleted there, or its date changed |
+| Not the whole day | Shopify did not send every order in time. It is never shown as a match |
+
+Both sides pass through the same reader, so a mistake in the reader itself would not show. On a shop's first day, also look down Shopify's own order list beside this screen.
 
 ## Matching products to items
 
@@ -71,7 +85,7 @@ The first two are done once, by a founder, in Shopify's Dev Dashboard. If either
 4. **Set** `THREADFLO_SHOPIFY_COMMERCE=1` and `THREADFLO_SHOPIFY_VARIANT_REVIEW=1` on the merchant app. Set `CRON_SECRET` too, to any long random text, if it is not there yet: without it the timer is refused and someone has to press **Update now**. Then release it.
 5. **The owner connects** in More → Connections → Shopify. The first read starts by itself. A shop connected earlier presses **Read now**.
 6. **Match the products.** Look through the first cards before confirming all of them.
-7. **Compare one day** of orders and ten items with Shopify by hand before the shop relies on it.
+7. **Check one day** in More → Connections → Shopify → Check a day's orders, with Shopify's own order list beside it, and ten items under Stock differences. Do this before the shop relies on it.
 
 To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go away and nothing more is read. What was read stays stored: disconnect the shop first to remove it.
 
@@ -91,5 +105,5 @@ To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go
 ```
 npm run test:shopify:commerce     # needs a local Postgres 16 on PATH, not as root
 npm run test:shopify:variants     # the same
-node scripts/ci/fast-checks.mjs sales-online-orders shopify-stock shopify-read-now shopify-timer
+node scripts/ci/fast-checks.mjs sales-online-orders shopify-stock shopify-read-now shopify-timer shopify-day-check
 ```

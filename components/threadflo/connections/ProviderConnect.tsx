@@ -146,6 +146,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
         {commerce ? <NavRow title="Online orders" status={waiting(next?.toSend, "send")} href="/sales/orders/online" /> : null}
         {variantReview ? <NavRow title="Match products to items" status={waiting(next?.toReview, "review")} href="/more/integrations/shopify-variants" /> : null}
         {commerce ? <NavRow title="Stock differences" status={next?.matched ? waiting(next.toCheck, "check") : undefined} href="/more/integrations/shopify/stock" /> : null}
+        {commerce ? <NavRow title="Check a day’s orders" href="/more/integrations/shopify/check" /> : null}
         {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
       <Heading>Manage</Heading>

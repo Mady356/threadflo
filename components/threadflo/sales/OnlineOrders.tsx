@@ -52,7 +52,7 @@ export function OnlineOrders() {
   const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send";
   const [page, setPage] = useState<OnlinePage | null>(null), [shown, setShown] = useState(view), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
   const [scan, setScan] = useState(false), [now, setNow] = useState(() => new Date()), more = useRef<AbortController | null>(null);
-  const { read: update, reading: updating, readError: updateError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []));
+  const { read: update, reading: updating, readError: updateError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []), "orders");
   useEffect(() => () => more.current?.abort(), []);
   useEffect(() => {
     if (!entity) return;

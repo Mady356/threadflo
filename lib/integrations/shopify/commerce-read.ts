@@ -123,6 +123,14 @@ export async function readOrders(query: Query, rpc: Rpc, at: { businessId: strin
   return { read, upTo, complete: true, left: null };
 }
 
+/** Every order placed between two times, as Shopify has it now. Nothing is stored. One that changes while it is read comes twice, and the later copy counts. */
+export async function ordersPlaced(query: Query, from: Date, to: Date, deadline: number) {
+  const found = new Map<string, ReturnType<typeof orderRow>>();
+  const rest = await eachPage<OrderNode>(async after => (await query<{ orders: Page<OrderNode> }>(ORDERS_QUERY, { after, filter: `processed_at:>='${from.toISOString()}' processed_at:<'${to.toISOString()}'` })).orders,
+    async nodes => { for (const node of nodes) found.set(node.id, orderRow(node)); }, deadline);
+  return { orders: [...found.values()], complete: rest === null };
+}
+
 /** Products and stock are published only after every page arrived, so a broken read never makes a product disappear. */
 export async function readCatalogue(query: Query, rpc: Rpc, at: { businessId: string; account: string; deadline: number; now?: number }) {
   const observed = new Date(at.now ?? Date.now()).toISOString(), run = `read:${randomUUID()}`;

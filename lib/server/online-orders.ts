@@ -27,7 +27,7 @@ export function shopFor(actor: OperationalActor, row: Connection | null = null):
   const manages = ["owner", "admin"].includes(actor.role);
   return { state: "off", updatedAt: null, failed: false, signedOut: Boolean(row && signInEnded(row)), complete: true, canUpdate: manages, canMatch: manages && shopifyVariantReviewReleased() };
 }
-async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: OnlineShop; account: string }> {
+export async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: OnlineShop; account: string }> {
   if (!shopifyCommerceEnabled()) return { shop: shopFor(actor), account: "" };
   const row = await shopRow(db, actor), shop = shopFor(actor, row), read = row?.last_read_summary ?? {};
   if (!row) return { shop: { ...shop, state: "not_connected" }, account: "" };
