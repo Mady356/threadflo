@@ -126,7 +126,7 @@ export function SareeCapture({
     setBusy(true);
     try {
       const next = await captureJSON(`/api/vision/sessions/${status.id}/corrections`, { revision: status.revision, code: "potential_fold" }) as Status & { correction?: { message: string } };
-      setStatus(next); setFoldMessage(next.correction?.message || "One more view can show cloth hidden by a fold.");
+      setStatus(next); setFoldMessage(next.correction?.message || "Open one end so the pallu and border show, then take one more photo.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The fold note could not be saved."); }
     finally { setBusy(false); }
   }
