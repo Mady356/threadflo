@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEGAL, LegalPage } from "../legal";
+import { Emails, LegalPage } from "../legal";
 
 export const metadata: Metadata = { title: "Data deletion · Threadflo" };
 
@@ -19,7 +19,7 @@ export default function Page() {
 
       <h2>Delete your account and all data</h2>
       <p>
-        Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> from your account&rsquo;s email address with the subject
+        Email <Emails /> from your account&rsquo;s email address with the subject
         &ldquo;Delete my Threadflo data&rdquo;. We confirm the request, then delete your account, business records and every stored
         connection within 30 days, and email you when it is done.
       </p>

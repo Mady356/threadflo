@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEGAL, LegalPage } from "../legal";
+import { Emails, LEGAL, LegalPage, Mail } from "../legal";
 
 export const metadata: Metadata = { title: "Privacy policy · Threadflo" };
 
@@ -8,7 +8,7 @@ export default function Page() {
     <LegalPage title="Privacy policy">
       <p>
         This policy explains what personal and business data Threadflo collects, why, how long we keep it and the choices you
-        have. It applies to the Threadflo app and website. Threadflo is operated by {LEGAL.operator} (&ldquo;we&rdquo;).
+        have. It applies to the Threadflo app and website. Threadflo is run by {LEGAL.operator} (&ldquo;we&rdquo;).
       </p>
 
       <h2>What we collect</h2>
@@ -41,10 +41,18 @@ export default function Page() {
       </ul>
       <p>We process personal data with your consent, which you give when you sign up or connect a service, and you can withdraw it at any time.</p>
 
+      <h2>Reading with AI</h2>
+      <p>
+        When you scan or upload a bill or a job slip, add a product photo, or ask a question in Ask, Threadflo sends it to OpenAI,
+        with any records needed to read or answer it. OpenAI may process it outside India. OpenAI says it does not use this data to
+        train its models, and that it may keep it for up to 30 days to check for misuse. AI can make mistakes, so check what it reads
+        before you save it.
+      </p>
+
       <h2>Who we share data with</h2>
       <p>We do not sell personal data. We share it only with:</p>
       <ul>
-        <li>service providers who run Threadflo for us under contract, such as cloud hosting and database providers (data is stored in Singapore);</li>
+        <li>the companies that run parts of Threadflo for us: Vercel (hosting), Supabase (database and files, stored in Singapore) and OpenAI (reading with AI, above);</li>
         <li>the services you connect, when you ask Threadflo to read from them;</li>
         <li>authorities, when the law requires it.</li>
       </ul>
@@ -61,11 +69,11 @@ export default function Page() {
       <h2>Your rights</h2>
       <p>
         Under India&rsquo;s Digital Personal Data Protection Act, 2023 you can ask to access, correct or erase your personal data,
-        withdraw consent, nominate someone to exercise these rights, and raise a grievance. Write to {LEGAL.email}.
+        withdraw consent, nominate someone to exercise these rights, and raise a grievance. Write to <Emails />.
       </p>
 
       <h2>Grievance officer</h2>
-      <p>{LEGAL.grievanceOfficer}, <a href={`mailto:${LEGAL.grievanceEmail}`}>{LEGAL.grievanceEmail}</a>, {LEGAL.address}. We respond within 30 days.</p>
+      <p>{LEGAL.grievanceOfficer}, <Mail to={LEGAL.grievanceEmail} />. We respond within 30 days.</p>
 
       <h2>Children</h2>
       <p>Threadflo is for businesses and is not meant for anyone under 18.</p>
