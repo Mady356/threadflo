@@ -3,6 +3,7 @@ import { AuthError } from "@/lib/server/auth";
 import { captureBody, captureError } from "@/lib/server/capture-http";
 import { adminRole, requireVisit, salesActor } from "@/lib/server/sales-workspace";
 import { salesDatabase } from "@/lib/server/sales-database";
+import { ewaySource } from "@/lib/eway/source";
 import { validTaxDate } from "@/lib/tax/classification";
 
 type Context = { params: Promise<{ id: string }> };
@@ -15,7 +16,12 @@ export async function GET(_request: Request, { params }: Context) {
     if (visit.status !== "confirmed") throw new AuthError("Transport evidence belongs to an issued invoice.", 409);
     const { data, error } = await salesDatabase().from("sales_eway_evidence").select(fields).eq("visit_id", visit.id).maybeSingle();
     if (error) throw new AuthError("Could not load transport evidence.", 503);
-    return NextResponse.json({ evidence: data, canRecord: adminRole(actor.role) }, { headers });
+    const canRecord = adminRole(actor.role);
+    if (process.env.THREADFLO_EWAY_FILE !== "on" || !canRecord || data) return NextResponse.json({ evidence: data, canRecord }, { headers });
+    const lines = await salesDatabase().from("sales_visit_lines").select("quantity,returned").eq("visit_id", visit.id);
+    if (lines.error) throw new AuthError("Could not check what has come back on this invoice.", 503);
+    const source = ewaySource(visit.document.document, lines.data.map((line: { quantity: unknown; returned: unknown }) => ({ quantity: Number(line.quantity), returned: Number(line.returned) })));
+    return NextResponse.json({ evidence: data, canRecord, ...("stop" in source ? source : { source }) }, { headers });
   } catch (error) { return captureError(error); }
 }
 

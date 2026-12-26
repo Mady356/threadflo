@@ -278,6 +278,7 @@
     "test:design-review": "node --import tsx scripts/design-review-tests.ts",
     "test:cap-design-pilot": "node --import tsx scripts/cap-design-pilot-test.ts",
     "test:jev-design-match": "node --import tsx scripts/jev-design-match-tests.ts",
+    "test:eway-file": "node --import tsx --test scripts/eway/eway.test.ts",
     "test:reviewed-gst": "node --import tsx scripts/reviewed-gst-tests.ts",
     "test:gst-compliance": "node --import tsx scripts/gst-compliance-tests.ts",
     "test:vision-foundation": "node --import tsx scripts/vision-foundation-tests.ts && node --import tsx scripts/vision-specialist-plan-tests.ts",
