@@ -48,10 +48,10 @@ A program can fake the address it comes from, so the limits matter more than the
 
 ## Before a real shop uses it
 
-1. **Advik agrees too.** INT-RESEARCH-05 and INT-EXP-003 ruled out new tracking on shops' pages. This counts taps, without a person.
+1. **Advik agrees too.** On 27 November 2026 the Shopify research was approved with "no new storefront tracking" (INT-RESEARCH-05), and on 4 December no tracking change was approved (INT-EXP-003). That was about the research, not a ban for good. This counts taps, without a person.
 2. **A lawyer reads the words in the box.** From 13 May 2027 India bans tracking anyone under 18, and a child's phone number needs a parent's consent. The box does not ask her age. It also says "Only the shop sees it", while Threadflo's server keeps it for the shop.
 3. **Somebody who speaks Hindi well reads the Hindi.**
-4. **Our privacy page says it.** `app/legal/privacy` does not mention shoppers yet: not the numbers they leave here, and not what they write in the chat.
+4. **The lawyer also reads the part for shoppers on our privacy page** (`app/legal/privacy`), written on 26 December 2026. It is public only once the merchant app is released.
 
 ## Turning it on for one shop
 

@@ -29,6 +29,8 @@ export default function Page() {
         <tbody>
           <tr><td>Meta access token and ad account details</td><td>Immediately on disconnect</td></tr>
           <tr><td>Other connected-service credentials</td><td>Immediately on disconnect</td></tr>
+          <tr><td>A number a shopper leaves for a sold out piece</td><td>60 days after they last asked, or at once when they take it back, the shop stops making the piece or the shop disconnects Shopify</td></tr>
+          <tr><td>What a shopper writes in a store&rsquo;s chat</td><td>30 days after their last message, or at once when the shop disconnects Shopify</td></tr>
           <tr><td>Account and business records</td><td>Within 30 days of a confirmed deletion request</td></tr>
           <tr><td>Records the law requires us to keep (for example, tax records)</td><td>At the end of the legally required period</td></tr>
         </tbody>
