@@ -206,7 +206,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
       </div>
     </div>
   );
-  const knownAttributes = known.length ? (
+  // Accepted photo details come first; what staff saved with the purchase fills in the rest.
+  const saved = (data.product.savedDetails ?? []).filter((detail) => !known.some((observation) => attributes[observation.attribute_key] === detail.label));
+  const knownAttributes = known.length || saved.length ? (
     <dl className="more-known-attributes">
       {known.map((observation) => (
         <div key={observation.observation_id}>
@@ -214,6 +216,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           <dd>{label(observation.value)}</dd>
         </div>
       ))}
+      {saved.map((detail) => <div key={detail.label}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
     </dl>
   ) : null;
   if (editing && context) return (
@@ -352,7 +355,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 {menu("Recorded movements","Purchase, work issues and sales",()=>setSection("activity"))}
               </> : <VariantMovementPreview key={data.product.id} entity={data.product.entity} product={data.product.id}
                 variant={[selectedVariant?.colour,selectedVariant?.size].filter(Boolean).join(" / ")}/>}
-              {known.length ? (
+              {knownAttributes ? (
                 <details className="more-item-extra">
                   <summary>Known attributes</summary>
                   {knownAttributes}

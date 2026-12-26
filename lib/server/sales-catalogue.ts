@@ -20,6 +20,7 @@ import {
   type VariantFacts,
 } from "@/lib/threadflo/catalogue-filters";
 import { salesPublicProduct } from "@/lib/threadflo/sales-public-product";
+import { savedDetailWords } from "@/lib/threadflo/item-details";
 import {
   receiptSellingPrice,
   stockReceiptOrder,
@@ -672,6 +673,7 @@ export async function salesCataloguePage(
         hasProfile ? "" : p.color_note,
         master?.fabric ?? p.fabric,
         master?.occasion ?? p.occasion,
+        savedDetailWords(p.metadata),
         reviewed.get(p.id),
       ]
         .join(" ")

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
 import { photoFields, readProductPhotos } from "../../lib/server/photo-reading";
-import { jevReads } from "../../lib/server/photo-reading-jev";
+import { JEV_PHOTO_MODEL, jevReads } from "../../lib/server/photo-reading-jev";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +12,7 @@ import { photoSchema } from "../../lib/server/photo-reading";
 import { readForShop } from "../../lib/server/photo-reading";
 import { appendVisual } from "../../lib/smart-capture/profile";
 import { COLOUR_LINE, colourName, photoColour, placeOnLine } from "../../lib/threadflo/photo-colour";
+import { noteInWords, photoDetails } from "../../lib/threadflo/photo-details";
 import { sureness } from "./sureness";
 import { claudeReader, claudeSchema } from "./claude";
 import { blankProfile } from "./profile";
@@ -33,11 +34,11 @@ test("Jev's answers become the same suggestions; unsure ones are left out and a 
   const before = { fetch: globalThis.fetch, key: process.env.TYPESAFE_API_KEY }; process.env.TYPESAFE_API_KEY = "test-only";
   try {
     const bytes = await sharp({ create: { width: 3000, height: 4000, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(), sent: any[] = [];
-    let answers: any = says({ "colour.primary": ["maroon", 0.95], "pattern.family": ["floral", 0.6], "motif.family": ["paisley", 0.3] }), model = "jev-1.14.0", status = 200;
+    let answers: any = says({ "colour.primary": ["maroon", 0.95], "pattern.family": ["floral", 0.6], "motif.family": ["paisley", 0.3] }), model = JEV_PHOTO_MODEL, status = 200;
     globalThis.fetch = async (url, init) => { sent.push({ url: String(url), ...JSON.parse(String(init?.body)) }); return new Response(JSON.stringify({ model, answers, usage: { input_tokens: 5000 } }), { status }); };
     const read = () => readProductPhotos(["a", "b"].map((assetId) => ({ assetId, bytes })), saree, undefined, "jev"), result: any = await read();
     assert.deepEqual(result.proposal.observations.map((o: any) => [o.attribute_key, o.value, o.confidence_band]), [["colour.primary", "maroon", "medium"], ["pattern.family", ["floral"], "low"]]);
-    assert.equal(result.model, "jev-1.14.0"); assert.deepEqual(result.scores["motif.family"], { value: "paisley", score: 0.3 });
+    assert.equal(result.model, JEV_PHOTO_MODEL); assert.deepEqual(result.scores["motif.family"], { value: "paisley", score: 0.3 });
     assert.equal(sent.length, 1); assert.match(sent[0].url, /api\.typesafe\.ai/); assert.equal(Object.keys(sent[0].assets).length, 2); assert.equal(Object.keys(sent[0].questions).length, fields.length);
     assert.match(sent[0].questions[fields[0].id].instructions, /recorded it as: saree/);
     const { width, height } = await sharp(Buffer.from(sent[0].assets.photo_1.data_base64, "base64")).metadata(); assert.ok(Math.max(width!, height!) <= 1568);
@@ -51,7 +52,7 @@ test("a sure colour is one suggestion; an unsure one becomes a short choice for 
   const before = { fetch: globalThis.fetch, key: process.env.TYPESAFE_API_KEY }; process.env.TYPESAFE_API_KEY = "test-only";
   try {
     const bytes = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(); let spread: Record<string, number> = { maroon: 0.9, red: 0.1 };
-    globalThis.fetch = async () => { const answers: any = says({}), choice = Object.keys(spread)[0]; answers[fields.find((f) => f.key === "colour.primary")!.id] = { type: "choice", choice, confidence: spread[choice], probabilities: spread }; return new Response(JSON.stringify({ model: "jev-1.14.0", answers })); };
+    globalThis.fetch = async () => { const answers: any = says({}), choice = Object.keys(spread)[0]; answers[fields.find((f) => f.key === "colour.primary")!.id] = { type: "choice", choice, confidence: spread[choice], probabilities: spread }; return new Response(JSON.stringify({ model: JEV_PHOTO_MODEL, answers })); };
     const shown = async () => { const { proposal, model } = await readProductPhotos([{ assetId: "a", bytes }], saree, undefined, "jev"); return photoColour(appendVisual(saree, proposal, { id: "run", model, assetIds: ["a"], at: "2026-12-26T00:00:00.000Z" }), "a"); };
     assert.deepEqual(await shown(), { sure: true, colours: ["Maroon"] });
     spread = { maroon: 0.45, gold_tone: 0.01, pink: 0.2, red: 0.3, other: 0.03, cannot_tell: 0.01 }; assert.deepEqual(await shown(), { sure: false, colours: ["Maroon", "Red", "Pink"] });
@@ -61,17 +62,33 @@ test("a sure colour is one suggestion; an unsure one becomes a short choice for 
   } finally { globalThis.fetch = before.fetch; if (before.key === undefined) delete process.env.TYPESAFE_API_KEY; else process.env.TYPESAFE_API_KEY = before.key; }
 });
 
+test("Jev also suggests the work and the other colours: up to three likely ones, never the main colour again", async () => {
+  const before = { fetch: globalThis.fetch, key: process.env.TYPESAFE_API_KEY }; process.env.TYPESAFE_API_KEY = "test-only";
+  try {
+    const bytes = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(); let sent: any, spread: Record<string, Record<string, number>> = {};
+    globalThis.fetch = async (_, init) => { sent = JSON.parse(String(init?.body)); const answers: any = says({ "colour.primary": ["red", 0.9] }); for (const [key, p] of Object.entries(spread)) answers[fields.find((f) => f.key === key)!.id] = { type: "choice", choice: Object.keys(p)[0], confidence: Object.values(p)[0], probabilities: p }; return new Response(JSON.stringify({ model: JEV_PHOTO_MODEL, answers })); };
+    const read = async () => { const { proposal, model } = await readProductPhotos([{ assetId: "a", bytes }], saree, undefined, "jev"), profile = appendVisual(saree, proposal, { id: "run", model, assetIds: ["a"], at: "2026-12-26T00:00:00.000Z" }); return { shown: photoDetails(profile, "a"), said: Object.fromEntries(profile.observations.map((o) => [o.attribute_key, o])) }; };
+    spread = { "colour.secondary": { red: 0.5, gold_tone: 0.3, green: 0.12, pink: 0.05 }, "work.appearance": { embroidery_like: 0.4, metallic_thread_like: 0.25, woven_pattern_like: 0.15, print_like: 0.12, other: 0.08 } };
+    let { shown, said } = await read(); assert.deepEqual(shown, { work: ["Embroidery", "Zari look", "Woven"], otherColours: ["Gold", "Green"] });
+    // On the item's own page the unsure guess is one suggestion with a note, never three claims at once.
+    assert.deepEqual([said["work.appearance"].value, said["work.appearance"].confidence_band], [["embroidery_like"], "low"]); assert.equal(noteInWords(said["work.appearance"].raw_text!), "Not sure. Could be: Embroidery, Zari look, Woven"); assert.equal(noteInWords("Label says 80_20"), "Label says 80_20");
+    spread = { "colour.secondary": { cannot_tell: 0.95, gold_tone: 0.05 }, "work.appearance": { mirror_like: 0.92, bead_like: 0.05 } };
+    ({ shown, said } = await read()); assert.deepEqual(shown, { work: ["Mirror work"], otherColours: [] }); assert.equal(said["work.appearance"].confidence_band, "medium"); assert.ok(!said["colour.secondary"]);
+    const asks = Object.entries(sent.questions as Record<string, { instructions: string }>).filter(([, q]) => /Do NOT give the main colour/.test(q.instructions)).map(([id]) => fields.find((f) => f.id === id)!.key); assert.deepEqual(asks, ["colour.secondary"]);
+  } finally { globalThis.fetch = before.fetch; if (before.key === undefined) delete process.env.TYPESAFE_API_KEY; else process.env.TYPESAFE_API_KEY = before.key; }
+});
+
 test("when Jev does not answer, the usual reader does; other shops never reach Jev", async () => {
   const before = { ...process.env }, real = globalThis.fetch, warn = console.warn, went: string[] = []; console.warn = () => {};
   Object.assign(process.env, { TYPESAFE_API_KEY: "test-only", OPENAI_API_KEY: "test-only", THREADFLO_JEV_PHOTO_BUSINESS_ID: "shop" });
   try {
     const bytes = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(); let up = true;
     globalThis.fetch = async (url) => {
-      const jev = String(url).includes("typesafe"); went.push(jev ? "jev" : "usual"); if (jev) return new Response(JSON.stringify({ model: "jev-1.14.0", answers: says({ "colour.primary": ["red", 0.9] }) }), { status: up ? 200 : 503 });
+      const jev = String(url).includes("typesafe"); went.push(jev ? "jev" : "usual"); if (jev) return new Response(JSON.stringify({ model: JEV_PHOTO_MODEL, answers: says({ "colour.primary": ["red", 0.9] }) }), { status: up ? 200 : 503 });
       return new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify({ product_visible: true, category: null, category_photo: null, details: [] }) }] }] }));
     };
     const read = (shop: string) => readForShop(shop, [{ assetId: "a", bytes }], saree);
-    assert.equal((await read("shop")).model, "jev-1.14.0"); up = false; assert.notEqual((await read("shop")).model, "jev-1.14.0"); await read("other"); assert.deepEqual(went, ["jev", "jev", "usual", "usual"]);
+    assert.equal((await read("shop")).model, JEV_PHOTO_MODEL); up = false; assert.notEqual((await read("shop")).model, JEV_PHOTO_MODEL); await read("other"); assert.deepEqual(went, ["jev", "jev", "usual", "usual"]);
   } finally { process.env = before; globalThis.fetch = real; console.warn = warn; }
 });
 

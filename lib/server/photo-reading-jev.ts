@@ -1,17 +1,26 @@
 import { CLASSIFICATION_ENDPOINT } from "@/lib/vision/category/classification-provider";
-import { CLASSIFICATION_MODEL } from "@/lib/vision/category/classification";
 import { providerImage } from "@/lib/vision/caps/jev";
 import { couldBe } from "@/lib/threadflo/photo-colour";
+import { MOST } from "@/lib/threadflo/photo-details";
 import type { PhotoAnswer, PhotoField } from "./photo-reading";
 
-/** Below this an answer is left out, except main colour, where staff are asked instead. */
+/**
+ * Pinned, because scores move between versions. On 230 shop photos (26 Dec 2026) 1.16 got 180 main colours right and 1.14 got 178,
+ * at the same list price. TypeSafe supports 1.16 until at least December 2028.
+ */
+export const JEV_PHOTO_MODEL = "jev-1.16.0";
+/** Below this an answer is left out, except the details staff choose themselves. */
 export const JEV_MINIMUM = 0.5;
 /**
- * At or above this Jev's answer is one suggestion. Below it staff get a short choice. On 230 shop photos (26 Dec 2026) main colour
- * was right 107 of 120 times at 0.7 or more and 71 of 110 below. A second model got only 77 of those 110, so a person is asked, not a model.
+ * At or above this Jev's main colour is one suggestion. Below it staff get a short choice. On the same 230 photos it was right 127 of 146
+ * times at 0.7 or more and 53 of 84 below. A second model got no more of the unsure ones right, so a person is asked, not a model.
  */
 export const JEV_SURE = 0.7;
-const ASK_STAFF = "colour.primary", CHOICES = 3;
+const MAIN = "colour.primary", OTHER_COLOUR = "colour.secondary";
+/** Staff tap every work and other colour that is right. Guesses Jev gave under a 5% chance matched another reader no more often than chance, so they are not shown. */
+const STAFF_PICK = new Set([OTHER_COLOUR, "work.appearance"]), WORTH_SHOWING = 0.1;
+/** Without this Jev gave the main colour again as the other colour on 198 of 230 photos; with it, on 16. */
+const NOT_THE_MAIN = " The main colour is the one covering most of the cloth. Do NOT give the main colour here. Give the next most visible colour, the one used for the border, the pallu, the pattern or the thread work. It must be a different colour from the main one.";
 
 const NONE = "cannot_tell";
 
@@ -26,7 +35,7 @@ export function jevQuestions(fields: PhotoField[], item?: string) {
   const about = `All photos show ONE product from an Indian ethnic-fashion shop.${item ? ` The shop recorded it as: ${item}. That is a fact, even if only folded or draped cloth shows.` : ""} Judge by appearance only. Ignore writing, price tags, people, props and the background.`;
   return Object.fromEntries(fields.map((f) => [f.id, {
     type: "choice",
-    instructions: `${about} ${f.line.slice(f.id.length + 2)} Choose the one that stands out most. Choose ${NONE} if the photos do not show it.`,
+    instructions: `${about} ${f.line.slice(f.id.length + 2)} Choose the one that stands out most. Choose ${NONE} if the photos do not show it.${f.key === OTHER_COLOUR ? NOT_THE_MAIN : ""}`,
     criteria: { ...Object.fromEntries(f.values.map((v) => [v, v.replaceAll("_", " ")])), [NONE]: "The photos do not show this clearly." },
   }]));
 }
@@ -39,24 +48,33 @@ export async function askJev(images: Buffer[], fields: PhotoField[], photoFor: (
   const response = await fetch(CLASSIFICATION_ENDPOINT, {
     method: "POST", signal: AbortSignal.any([AbortSignal.timeout(45_000), ...(signal ? [signal] : [])]),
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "TypeSafe-Danger-Zone-Images": "true" },
-    body: JSON.stringify({ model: CLASSIFICATION_MODEL, state: { photos: names }, assets: Object.fromEntries(prepared.map((b, i) => [names[i], { type: "image", format: "jpg", data_base64: b.toString("base64") }])), questions: jevQuestions(fields, item) }),
+    body: JSON.stringify({ model: JEV_PHOTO_MODEL, state: { photos: names }, assets: Object.fromEntries(prepared.map((b, i) => [names[i], { type: "image", format: "jpg", data_base64: b.toString("base64") }])), questions: jevQuestions(fields, item) }),
   });
   if (!response.ok) throw new Error(`Jev unavailable (${response.status})`);
   const body = await response.json(), scores: JevScores = {};
-  if (body?.model !== CLASSIFICATION_MODEL) throw new Error("Jev answered with a different model");
-  for (const field of fields) {
+  if (body?.model !== JEV_PHOTO_MODEL) throw new Error("Jev answered with a different model");
+  const read = new Map(fields.map((field) => {
     const said = body.answers?.[field.id], score = said?.probabilities?.[said?.choice] ?? said?.confidence;
     if (said?.type !== "choice" || !(said.choice === NONE || field.values.includes(said.choice)) || typeof score !== "number" || !(score >= 0 && score <= 1)) throw new Error("Jev gave an unusable answer");
-    scores[field.id] = { value: said.choice, score };
-    if (field.key !== ASK_STAFF || score >= JEV_SURE) continue;
-    const likely = Object.entries((said.probabilities ?? {}) as Record<string, number>).filter(([v, p]) => field.values.includes(v) && v !== "other" && p >= 0.02).sort((a, b) => b[1] - a[1]).slice(0, CHOICES).map(([v]) => v);
-    if (likely.length) scores[field.id].choices = likely;
-  }
-  const details = fields.flatMap((f) => {
-    const { value, score, choices } = scores[f.id];
-    if (choices) return [{ detail: f.id, values: [choices[0]], photo: photoFor(f), clear: false, seen: couldBe(choices) }];
-    return value !== NONE && score >= JEV_MINIMUM ? [{ detail: f.id, values: [value], photo: photoFor(f), clear: score >= JEV_SURE, seen: "" }] : [];
+    const guesses = Object.entries((said.probabilities ?? {}) as Record<string, number>).filter(([v]) => field.values.includes(v) && v !== "other").sort((x, y) => y[1] - x[1]);
+    return [field.id, { value: said.choice as string, score, guesses }];
+  }));
+  /** The short list staff choose from, best first, or nothing for a detail that is one plain suggestion. */
+  const choicesFor = (field: PhotoField) => {
+    const { score, guesses } = read.get(field.id)!, from = (least: number, not?: string) => guesses.filter(([v, p]) => p >= least && v !== not).slice(0, MOST).map(([v]) => v);
+    if (field.key === MAIN) return score < JEV_SURE ? from(0.02) : undefined;
+    if (!STAFF_PICK.has(field.key)) return undefined;
+    const main = field.key === OTHER_COLOUR && fields.find((f) => f.key === MAIN && f.target.component_id === field.target.component_id);
+    return from(WORTH_SHOWING, main ? read.get(main.id)!.value : undefined);
+  };
+  const details = fields.flatMap((field) => {
+    const { value, score } = read.get(field.id)!, choices = choicesFor(field), detail = { detail: field.id, photo: photoFor(field) };
+    scores[field.id] = { value, score, ...(choices ? { choices } : {}) };
+    if (!choices) return value !== NONE && score >= JEV_MINIMUM ? [{ ...detail, values: [value], clear: score >= JEV_SURE, seen: "" }] : [];
+    if (!choices.length) return [];
+    const alone = choices.length === 1 && field.key !== MAIN;
+    return [{ ...detail, values: [choices[0]], clear: alone && choices[0] === value && score >= JEV_SURE, seen: alone ? "" : couldBe(choices) }];
   });
   const answer: PhotoAnswer = { product_visible: true, category: null, category_photo: null, details };
-  return { answer, scores, model: CLASSIFICATION_MODEL };
+  return { answer, scores, model: JEV_PHOTO_MODEL };
 }
