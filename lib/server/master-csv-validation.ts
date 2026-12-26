@@ -90,7 +90,11 @@ function identityKeys(kind: MasterKind, doc: Record<string, unknown>) {
   ].filter((key): key is string => Boolean(key));
 }
 
-export function prepareMasterCsv(kind: MasterKind, text: string) {
+/**
+ * `ownRows` is for a CSV made from the shop's own file (lib/server/start-from-files.ts). Its "Original row" column says which
+ * row of that file each line came from, and the review, the results and the corrections file then use that row number.
+ */
+export function prepareMasterCsv(kind: MasterKind, text: string, ownRows = false) {
   if (text.includes("\u0000")) throw new Error("Save the file as UTF-8 CSV without NUL characters.");
   const [header, ...records] = csvRecords(text, maxCsvRows);
   if (!header || !records.length) throw new Error("Choose a CSV with at least one data row.");
@@ -106,6 +110,7 @@ export function prepareMasterCsv(kind: MasterKind, text: string) {
   if (!corrected && diagnostics.some(value => headers.includes(value))) {
     throw new Error("Keep all correction report columns or remove them together.");
   }
+  const originals: number[] = [];
   const rows = records.map(({ line, values }) => {
     const fields = Object.fromEntries(headers.map((key, i) => {
       const original = values[i] || "";
@@ -119,8 +124,14 @@ export function prepareMasterCsv(kind: MasterKind, text: string) {
     } catch (error) {
       issue = (error as Error).message;
     }
+    originals.push(Number(fields["original row"]));
     return { number: line, values, name: (fields.name || "").slice(0, 240), document, issue };
   });
+  // They must be whole, below a header row and all different. Otherwise the CSV's own lines stay in use.
+  if (ownRows && corrected && new Set(originals).size === rows.length
+    && originals.every(row => Number.isInteger(row) && row > 1 && row <= 1_048_576)) {
+    rows.forEach((row, index) => { row.number = originals[index]; });
+  }
   const identities = new Map<string, Array<{ row: typeof rows[number]; value: string }>>();
   for (const row of rows) {
     if (!row.document) continue;

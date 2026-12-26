@@ -3,6 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { writeCsv } from "@/lib/threadflo/csv";
 import { isMasterKind, masterLists, maxCsvBytes, type MasterImport, type MasterKind } from "@/lib/threadflo/master-csv";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import { StartFromFile, type OwnFile } from "./StartFromFile";
 import { ActionLink, Alert, Button, Field, NavigationRow, Screen } from "./ui";
 import "./list-import.css";
 
@@ -57,6 +59,10 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
   const [interrupted, setInterrupted] = useState(false);
   const [message, setMessage] = useState("");
   const [filename, setFilename] = useState("");
+  // The shop's own file with the answers about it, and the parts made from it, waiting their turn. Kept in this tab only.
+  const [own, setOwn] = useState<OwnFile | null>(null);
+  const [queue, setQueue] = useState<{ files: File[]; at: number } | null>(null);
+  const ownFiles = useWorkspaceBootstrap().data?.flags?.startFromFiles === true;
   useEffect(() => { setRef(remembered(key)); }, [key]);
 
   function remember(value: ImportIdentity | null) {
@@ -68,27 +74,40 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
   }
 
   function leave(clear: boolean) {
-    if (clear) remember(null);
+    if (clear) { remember(null); setQueue(null); }
     setReport(null);
     setInterrupted(false);
     setMessage("");
   }
 
-  async function review(file: File) {
+  async function review(file: File, as: MasterKind = kind, fromOwnFile = false) {
     setMessage("");
     if (file.size > maxCsvBytes) { setMessage("Choose a CSV up to 2 MB."); return; }
-    const next = { id: crypto.randomUUID(), kind };
+    const next = { id: crypto.randomUUID(), kind: as };
     remember(next);
     setFilename(file.name);
     setTask("review");
     try {
-      setReport(await getImport(importUrl(entity, next, { action: "review", file: file.name }), { method: "POST", body: file }));
+      // Rows made from the shop's own file keep the row numbers they have there.
+      const params = { action: "review", file: file.name, ...(fromOwnFile ? { rows: "original" } : {}) };
+      setReport(await getImport(importUrl(entity, next, params), { method: "POST", body: file }));
     } catch (error) {
       if (error instanceof ImportRequestError && error.status < 500 && error.status !== 409) {
         remember(null);
+        setQueue(null);
         setMessage(error.message);
       } else setInterrupted(true);
     } finally { setTask(null); }
+  }
+
+  /** A CSV made from the shop's own file goes through the same review as an uploaded one, a part at a time. */
+  function reviewParts(as: MasterKind, files: File[], at = 0) {
+    if (!files[at] || task) return;
+    setKind(as);
+    setReport(null);
+    setInterrupted(false);
+    setQueue(files.length > 1 ? { files, at } : null);
+    void review(files[at], as, true);
   }
 
   async function check() {
@@ -133,7 +152,15 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
   const pending = report?.rows.filter(row => row.state === "pending").length || 0;
   const issue = message && <Alert title={message} tone="urgent" />;
   const taskScreen = !!report || interrupted || task === "review";
+  const ownKinds = (Object.keys(masterLists) as MasterKind[]).filter(value => canImport[value]);
+  const part = queue ? "Part " + (queue.at + 1) + " of " + queue.files.length : "";
+  const nextPart = queue && queue.at + 1 < queue.files.length ? queue.at + 1 : 0;
+  const canUseOwn = ownFiles && !ref && Boolean(entity) && ownKinds.length > 0;
 
+  if (own && canUseOwn && !taskScreen) return (
+    <StartFromFile entity={entity} own={own} onChange={setOwn} kinds={ownKinds} message={message} onReview={reviewParts}
+      onClose={() => { setOwn(null); setMessage(""); }} />
+  );
   if (!taskScreen) return (
     <Screen title="Import / export" back="/more/settings" detail>
       <section className="tf-stack">
@@ -143,6 +170,10 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
           <Field label="Import list" value={kind} options={Object.entries(masterLists).map(([value, list]) => ({ value, label: list.label }))}
             onChange={value => { if (isMasterKind(String(value))) { setKind(String(value) as MasterKind); setMessage(""); } }} />
         </div>
+        {canUseOwn ? <Button onClick={() => {
+          setOwn({ kind: canImport[kind] ? kind : ownKinds[0], file: null, choices: {}, read: null });
+          setMessage("");
+        }}>Use your own Excel or CSV</Button> : null}
         <p className="tf-cap">Choose a UTF-8 CSV up to 2 MB and 500 rows. Only Name is required.</p>
         <Button onClick={() => saveCsv("threadflo-" + kind + "-template.csv", [masterLists[kind].headers])}>Download CSV template</Button>
         {ref ? <Button onClick={check} loading={task === "check"}>{task === "check" ? "Checking import…" : "Check previous import"}</Button>
@@ -150,7 +181,7 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
             <input aria-label="Choose CSV file" type="file" accept=".csv,text/csv" onChange={event => {
               const file = event.currentTarget.files?.[0];
               event.currentTarget.value = "";
-              if (file) void review(file);
+              if (file) { setQueue(null); void review(file); }
             }} />
           ) : <Alert title={entity ? "Your role cannot import this list" : "Choose a branch to import"} tone="watch" />}
         {issue}
@@ -159,16 +190,19 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
     </Screen>
   );
 
-  // Nothing is saved until confirmation starts, so leaving an unconfirmed review frees the file picker.
-  const abandon = () => leave(Boolean(report && !report.confirmed));
-  const back = <Button disabled={!!task} onClick={abandon}>Back to settings</Button>;
-  const done = <Button onClick={() => leave(true)}>Done</Button>;
+  // Nothing is saved until confirmation starts, so leaving an unconfirmed review frees the file picker, or goes back to the
+  // shop's own file. Once something may be saved, the original import has to be checked first.
+  const unsaved = Boolean(report && !report.confirmed && !interrupted);
+  const abandon = () => { if (!unsaved) setOwn(null); leave(unsaved); };
+  const finish = () => { setOwn(null); leave(true); };
+  const back = <Button disabled={!!task} onClick={abandon}>{own && unsaved ? "Back to your file" : "Back to settings"}</Button>;
+  const done = <Button onClick={finish}>Done</Button>;
   const file = <div className="tf-import-file">
     <p>{report?.file || filename || "CSV import"}</p>
-    <p>{list.label}{report ? " · " + count(report.rows.length, "row") : ""}</p>
+    <p>{list.label}{report ? " · " + count(report.rows.length, "row") : ""}{part ? " · " + part : ""}</p>
   </div>;
   if (interrupted) return (
-    <Screen className="tf-import-task" detail title="Import list" onBack={() => leave(false)}
+    <Screen className="tf-import-task" detail title="Import list" onBack={abandon}
       footer={<>{back}<Button variant="primary" onClick={check} loading={task === "check"}>{task === "check" ? "Checking import…" : "Check import"}</Button></>}>
       {file}
       <Alert title="Import not yet confirmed" tone="watch"><p>{message || "Connection interrupted."}</p></Alert>
@@ -207,10 +241,14 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
   const partial = exists + corrections > 0;
   const noun = report.kind === "items" ? "items" : list.label.toLowerCase();
   return (
-    <Screen className="tf-import-task" detail title="Import list" onBack={() => leave(true)}
-      footer={<>{done}<ActionLink variant="primary" href={list.href} onClick={() => remember(null)}>
-        {partial && created ? "View imported " + noun : "View " + noun}
-      </ActionLink></>}>
+    <Screen className="tf-import-task" detail title="Import list" onBack={finish}
+      footer={<>{done}{queue && nextPart
+        ? <Button variant="primary" onClick={() => reviewParts(report.kind, queue.files, nextPart)}>
+          {"Review part " + (nextPart + 1) + " of " + queue.files.length}
+        </Button>
+        : <ActionLink variant="primary" href={list.href} onClick={() => remember(null)}>
+          {partial && created ? "View imported " + noun : "View " + noun}
+        </ActionLink>}</>}>
       {file}
       <Alert title={count(created, list.noun) + " imported"} tone={partial ? "watch" : "neutral"}>
         <p>{partial ? count(exists + corrections, "row") + (exists + corrections === 1 ? " was" : " were") + " not created." : "Saved to " + list.destination + "."}</p>
@@ -224,6 +262,7 @@ export function ListImport({ entity, actor, canImport, vyapar = false, children 
         {partial ? "Existing " + noun + " were left unchanged." : "Catalogue entries only."}
         {report.kind === "items" ? " No stock was added." : ""}
       </p> : null}
+      {queue && nextPart ? <p className="tf-cap">{count(queue.files.length - nextPart, "part")} of this file still to import.</p> : null}
       {corrections ? <NavigationRow title={"Download " + count(corrections, "row") + " to correct"}
         href={importUrl(entity, { id: report.id, kind: report.kind }, { download: "corrections" })} download /> : null}
       {partial ? <details className="tf-import-details"><summary>Row outcomes</summary>
