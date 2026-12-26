@@ -91,7 +91,7 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext,classif
  // On the app's own server: the hosted model reads all photos together. No SAM, DINO or Qwen machine is involved.
  if(ctx.hostedPhotos){
   const {readProductPhotos,PHOTO_READING_VERSION}=await import('./photo-reading'),{jevReads}=await import('./photo-reading-jev');
-  const reading=await readProductPhotos(files.map(f=>({assetId:f.assetId,bytes:f.bytes})),original.document,ctx.signal,jevReads(job.business_id)?'jev':'usual');
+  const reading=await readProductPhotos(files.map(f=>({assetId:f.assetId,bytes:f.bytes})),original.document,ctx.signal,jevReads(job.business_id)?'jev_first':'usual');
   output.photoReading={version:PHOTO_READING_VERSION,model:reading.model,suggestions:reading.proposal.observations.length};
   stages.splice(0,stages.length,{id:'photo_reading',status:'ready'});
   await importProposal(reading.proposal,`${job.id}:photos:${reading.key}`,PHOTO_READING_VERSION);

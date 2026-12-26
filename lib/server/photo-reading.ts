@@ -94,22 +94,34 @@ export function photoProposal(answer: PhotoAnswer, fields: PhotoField[], profile
 /** 1600 px shows embroidery and weave, and keeps one product to a few paise. */
 export const photoForReading = (bytes: Buffer) => sharp(bytes).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
 
-/** `jev` reads with Jev instead: a fraction of the price, one value per detail, and accuracy on garments still to be measured. */
-export async function readProductPhotos(files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, reader: "usual" | "jev" = "usual") {
+/** Another model to read with, for measuring it on the same photos. */
+export type OtherReader = { model: string; ask: (jpegs: Buffer[], instruction: string, schema: Schema) => Promise<unknown> };
+/**
+ * `jev_first`: Jev reads everything for a fraction of the price, and the deeper model is asked only when Jev was
+ * unsure of a detail worth paying for. `jev` is Jev alone, for measuring.
+ */
+export async function readProductPhotos(files: { assetId: string; bytes: Buffer }[], profile: ClothingProfile, signal?: AbortSignal, reader: "usual" | "jev" | "jev_first" | OtherReader = "usual") {
   const assetIds = files.map((f) => f.assetId), fields = photoFields(profile, assetIds), item = itemKind(profile);
   if (!fields.length) throw Error("No details apply to this item");
   const done = (answer: PhotoAnswer, model: string) => {
     const proposal = photoProposal(answer, fields, profile, assetIds);
     return { proposal, model, key: createHash("sha256").update(stableJSON(proposal)).digest("hex").slice(0, 20) };
   };
-  if (reader === "jev") {
-    const { askJev } = await import("./photo-reading-jev");
-    // Jev looks at all photos together and does not say which one it used, so point at the first that shows that part.
-    const first = (field: PhotoField) => 1 + assetIds.findIndex((id) => profile.assets.some((a) => a.asset_id === id && a.component_ids.includes(field.target.component_id)));
-    const { answer, scores, model, usd } = await askJev(files.map((f) => f.bytes), fields, first, item, signal);
-    return { ...done(answer, model), usd, scores: Object.fromEntries(fields.map((f) => [f.key, scores[f.id]])) };
-  }
-  const { photoDetails, visionModel } = await import("./vision-provider");
-  const images = await Promise.all(files.map(async (f, i) => ({ mime: "image/jpeg", name: `photo-${i + 1}.jpg`, bytes: await photoForReading(f.bytes) })));
-  return done(await photoDetails(images, photoInstruction(fields, files.length, item), photoSchema(fields), signal) as PhotoAnswer, visionModel());
+  const deeper = async (asked: PhotoField[]) => {
+    const jpegs = await Promise.all(files.map((f) => photoForReading(f.bytes))), instruction = photoInstruction(asked, files.length, item), schema = photoSchema(asked);
+    if (typeof reader === "object") return { model: reader.model, answer: await reader.ask(jpegs, instruction, schema) as PhotoAnswer };
+    const { photoDetails, visionModel } = await import("./vision-provider");
+    return { model: visionModel(), answer: await photoDetails(jpegs.map((bytes, i) => ({ mime: "image/jpeg", name: `photo-${i + 1}.jpg`, bytes })), instruction, schema, signal) as PhotoAnswer };
+  };
+  if (reader !== "jev" && reader !== "jev_first") { const { answer, model } = await deeper(fields); return done(answer, model); }
+
+  const { askJev, JEV_SURE, WORTH_ASKING } = await import("./photo-reading-jev");
+  // Jev looks at all photos together and does not say which one it used, so point at the first that shows that part.
+  const first = (field: PhotoField) => 1 + assetIds.findIndex((id) => profile.assets.some((a) => a.asset_id === id && a.component_ids.includes(field.target.component_id)));
+  const jev = await askJev(files.map((f) => f.bytes), fields, first, item, signal), scores = Object.fromEntries(fields.map((f) => [f.key, jev.scores[f.id]]));
+  const unsure = reader === "jev_first" ? fields.filter((f) => WORTH_ASKING.has(f.key) && jev.scores[f.id].score < JEV_SURE) : [];
+  if (!unsure.length) return { ...done(jev.answer, jev.model), scores };
+  const second = await deeper(unsure), again = new Set(unsure.map((f) => f.id));
+  const details = [...jev.answer.details.filter((d) => !again.has(d.detail)), ...(second.answer.product_visible ? second.answer.details : [])];
+  return { ...done({ ...jev.answer, details }, `${jev.model}+${second.model}`), scores };
 }
