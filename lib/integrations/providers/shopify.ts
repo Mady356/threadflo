@@ -266,6 +266,7 @@ export async function disconnect(businessId: string, http: Fetch = fetch, save: 
   if (shopifyCommerceEnabled()) await save("forget_channel", { p_business: businessId }).catch(() => { throw new ProviderError("Could not remove this shop's orders. Try again.", "storage_error", 500); });
   else await deleteRow(businessId, "shopify");
   await (await import("@/lib/online-agent/owner")).forgetAgent(businessId);
+  await (await import("@/lib/online-agent/asks-server")).forgetAsks(businessId);
   return { revokedAtProvider };
 }
 /** Questions to the connected store for the rest of the app. Reading only: anything but a query is refused, and the token stays in this file. */

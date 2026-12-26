@@ -19,3 +19,16 @@
 .oa-try { flex: 1; min-height: 0; }
 .oa-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 500 15px/20px var(--tf-font); color: var(--tf-ink); }
 .oa-check input { flex: none; width: 22px; height: 22px; accent-color: var(--tf-primary-dark); }
+/* Sold out pieces: the little picture of a shopper's page, and the words WhatsApp opens with. */
+.oa-soldout { display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: #fbf7ef; color: #2a2320; font: 400 14px/20px var(--tf-font); }
+.oa-soldout > div { display: grid; gap: 2px; padding: 16px; border: 1px solid #ddd3c4; border-radius: 4px; background: #fff; }
+.oa-soldout b { font: 600 16px/22px var(--tf-font); }
+.oa-soldout i { font-style: normal; color: #6b6058; }
+.oa-soldout span { display: grid; place-items: center; min-height: 44px; border-radius: 3px; font: 500 14px/20px var(--tf-font); }
+.oa-soldout div > span { margin-top: 10px; background: #2a2320; color: #fff; }
+.oa-soldout .oa-soldout-own { background: #ece5d9; color: #7a7066; }
+.oa-known { display: flex; flex-direction: column; gap: var(--tf-space-2); }
+.oa-known:empty { display: none; }
+.oa-words { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--tf-paper); font: 400 14px/20px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; }
+.oa a.tf-directory-row { color: inherit; text-decoration: none; }
+.oa a[aria-disabled] { opacity: .42; pointer-events: none; }

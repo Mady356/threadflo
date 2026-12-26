@@ -125,7 +125,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
           const result = await post("disconnect");
           if (!result.ok) setMessage({ tone: "error", title: `${p.name} is still connected`, text: result.error || "Disconnect did not finish. Try again." });
           setConfirm(false);
-        }}>{p.stops}</DisconnectSheet>
+        }}>{p.stops}{provider === "shopify" && onlineAgent ? " What the online agent kept is deleted: its chats, and the numbers shoppers left for sold out pieces." : null}</DisconnectSheet>
       ) : null}
     </MoreSurface>
   );

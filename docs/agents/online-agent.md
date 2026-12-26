@@ -1,6 +1,6 @@
 # The online agent: how it works
 
-Status: **built for review, off for everyone.** The plan, the fee and the open decisions: [online-agent-plan.md](online-agent-plan.md).
+Status: **built for review, off for everyone.** The plan, the fee and the open decisions: [online-agent-plan.md](online-agent-plan.md). The box for a piece that is sold out uses the same theme block and has its own switch: [sold-out-pieces.md](sold-out-pieces.md).
 
 ```
 shop's Shopify page ── agent.js ──► POST /api/shop-chat ──► database: store, switch, chat, limits (one step)
@@ -64,7 +64,7 @@ A visitor is counted by a hash of the internet address. Its salt is deleted when
 - After 30 days only counts and what was asked for remain. The owner's own tries go after a day.
 - Cleaning runs once a day (`/api/online-agent/daily`, called by Vercel with `CRON_SECRET`) and when a new chat starts.
 - Disconnecting Shopify deletes what shoppers wrote at once and turns the agent off. Order lines already on the statement stay.
-- The store page asks once whether the agent is on. Nothing about the shopper is sent until she writes.
+- The store page asks once whether the agent is on. The chat sends nothing about the shopper until she writes. [Sold out pieces](sold-out-pieces.md) is a separate switch: it counts sold out sizes that are picked, without saying who.
 - OpenAI is asked not to store anything (`store: false`).
 
 ## The fee
