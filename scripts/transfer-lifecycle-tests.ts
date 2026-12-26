@@ -18,7 +18,7 @@ async function main(){const db=await productionFixtureDB();try{
  await db.exec(await readFile('supabase/migrations/048_production_committed_response.sql','utf8'));
  await db.exec(await readFile('supabase/migrations/097_godown_transfer_lifecycle.sql','utf8'));
  await db.exec(await readFile('supabase/migrations/20261122053021_production_transfer_completion.sql','utf8'));
- await db.exec(await readFile('supabase/migrations/20261225090000_production_transfer_write_offs.sql','utf8'));
+ await db.exec(await readFile('supabase/migrations/20261225090500_production_transfer_write_offs.sql','utf8'));
  const stocks:Stock[]=['in_stock','reserved','damaged'].map((status,index)=>({id:id(20+index),product_id:id(10+index),company_entity_id:id(3),location_id:id(6),quantity:6,sku:'CODE-'+index,barcode:'BAR-'+index,status,cost_price:50,selling_price:100,metadata:{unit:index===1?'m':'pcs',...(status==='reserved'?{reservation:'existing-order'}:status==='damaged'?{condition:'quality_hold'}:{})}}));
  for(const stock of stocks)await db.query('insert into inventory_units(id,product_id,company_entity_id,location_id,quantity,sku,barcode,status,cost_price,selling_price,metadata) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',[stock.id,stock.product_id,stock.company_entity_id,stock.location_id,stock.quantity,stock.sku,stock.barcode,stock.status,stock.cost_price,stock.selling_price,stock.metadata]);
  let document:Transfer={id:id(30),entity:id(3),reference:'TR-TEST',revision:0,status:'draft',from:id(6),to:id(7),date:'2026-11-18',lines:stocks.map((stock,index)=>({id:id(40+index),stockId:stock.id,productId:stock.product_id,name:'Fixture '+index,code:stock.sku,unit:stock.metadata.unit,quantity:2,received:0})),createdBy:id(4),createdAt:'',updatedAt:''};
