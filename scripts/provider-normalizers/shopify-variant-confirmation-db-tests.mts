@@ -9,7 +9,7 @@
  * (initdb refuses to run as root; run as an ordinary user.)
  *
  * The cluster is built as an upgrade: every migration before this one, a fictional existing business with products,
- * then 20261213100000_channel_variant_confirmation.sql. A fresh install (all migrations in order on an empty database) is
+ * then 20261213100000_channel_variant_confirmation.sql and everything after it. A fresh install (all migrations in order on an empty database) is
  * checked too.
  */
 import assert from "node:assert/strict";
@@ -60,12 +60,12 @@ assert.equal(shopVariants.length, 8);
 // ------------------------------------------------------------------ database
 const freshCluster = await startCluster("threadflo_variant_fresh");
 if (typeof freshCluster === "string") { console.log("SKIP " + freshCluster); process.exit(2); }
-const files = await migrationFiles(true);
-assert.deepEqual(files.slice(-3).map(file => file.name), [MIGRATION, SYNC_MIGRATION, PUBLICATION_MIGRATION]);
+const files = await migrationFiles(true), at = files.findIndex(file => file.name === MIGRATION), before = files.slice(0, at), after = files.slice(at);
+assert.ok(at > 0 && [MIGRATION, SYNC_MIGRATION, PUBLICATION_MIGRATION].every((name, i) => after[i].name === name));
 await check("fresh install: every migration including this one applies in order on an empty database", async () => {
   await freshCluster.client.query(PLATFORM);
   for (const f of files) await freshCluster.client.query(await migrationText(f));
-  const { rows } = await freshCluster.client.query("select count(*)::int n from pg_tables where schemaname='public' and tablename like 'channel_%'");
+  const { rows } = await freshCluster.client.query("select count(*)::int n from pg_tables where schemaname='public' and tablename like 'channel_%' and tablename not in ('channel_orders','channel_stock_levels')");
   assert.equal(rows[0].n, 8);
   return { migrations: files.length };
 });
@@ -86,8 +86,7 @@ let beforeUpgrade = "";
 
 await check("upgrade: the migration applies on top of an existing database with live products and changes none of them", async () => {
   await db.query(PLATFORM);
-  const added = new Set([MIGRATION, SYNC_MIGRATION, PUBLICATION_MIGRATION]);
-  for (const f of files.filter(file => !added.has(file.name))) await db.query(await migrationText(f));
+  for (const f of before) await db.query(await migrationText(f));
   await q("insert into auth.users(id,email) values ($1,'owner@synthetic.invalid'),($2,'admin@synthetic.invalid'),($3,'staff@synthetic.invalid'),($4,'owner2@synthetic.invalid')", [OWNER, ADMIN, STAFF, OWNER2]);
   await q("insert into businesses(id,name) values ($1,'Synthetic Cap Studio'),($2,'Another synthetic shop')", [BIZ, BIZ2]);
   await q("insert into business_groups(id,name,auth_business_id) values ($1,'Synthetic group',$2),($3,'Other group',$4)", [GROUP, BIZ, GROUP2, BIZ2]);
@@ -103,7 +102,7 @@ await check("upgrade: the migration applies on top of an existing database with 
   await q("insert into products(id,sku,title,category,status,business_group_id,metadata) values ($1,'OTHER-D','Trail Cap','Headwear','approved_for_sampling',$2,'{}')", [OTHER_DESIGN, GROUP2]);
   await q("insert into products(id,sku,title,category,status,business_group_id,parent_product_id,color,metadata) values ($1,'OTHER-OLV','Trail Cap Olive','Headwear','approved_for_sampling',$2,$3,'Olive','{\"colour\":\"Olive\"}')", [OTHER_PRODUCT, GROUP2, OTHER_DESIGN]);
   beforeUpgrade = await tableHash();
-  for (const f of files.filter(file => added.has(file.name))) await db.query(await migrationText(f));
+  for (const f of after) await db.query(await migrationText(f));
   assert.equal(await tableHash(), beforeUpgrade);
   return { productsHash: beforeUpgrade };
 });

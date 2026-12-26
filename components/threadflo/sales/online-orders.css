@@ -1,0 +1,25 @@
+/* Online orders. Figma 3074:1104, 3074:1214, 3074:1339, 3074:1456. */
+.tf-app .online-orders.so-screen { display: flex; flex-direction: column; background: var(--tf-card); }
+/* The order has its own footer in place of the module menu. */
+.tf-app .online-order.so-screen { height: 100dvh; }
+.tf-app .online-orders .so-body { padding: 12px 20px 24px; }
+.tf-app .online-orders .so-body h2, .tf-app.tf-approved .online-orders-peek h2 { font: 600 15px/22px var(--tf-font); margin: 10px 0 6px; }
+.tf-app .online-orders .final-sales-tabs { margin: 0 0 8px; }
+.tf-app .online-orders .tf-alert { margin: 0 0 8px; border: 0; background: var(--tf-primary-soft); }
+.tf-app .online-orders .tf-alert strong { font: 500 14px/21px var(--tf-font); }
+.tf-app .online-orders .tf-alert p { margin: 2px 0 0; }
+.tf-app .online-orders-update { width: 100%; min-height: 48px; margin: 0 0 8px; }
+.tf-app .online-orders-peek { margin: 0 0 16px; }
+.online-orders-heading { display: flex; align-items: center; justify-content: space-between; }
+.tf-app .online-orders-heading a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0 0 16px; font: 400 13px/18px var(--tf-font); color: var(--tf-muted); }
+.tf-app .online-orders-note { margin: 10px 0; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .online-orders-blank { display: flex; flex-direction: column; gap: 10px; }
+.tf-app .online-orders-blank p { margin: 0 0 8px; color: var(--tf-muted); }
+.tf-app .online-order-status { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 13px/20px var(--tf-font); color: var(--tf-muted); }
+.tf-app .online-order-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+.tf-app .online-order-status:not([data-status="to_send"])::before { background: var(--tf-border); }
+.tf-app .online-order-payment { margin: 0; }
+.tf-app .online-order-payment > div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font); }
+.tf-app .online-order-payment dd { margin: 0; }
+.tf-app .online-order-footer { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--tf-card); }
+.tf-app .online-order-footer .tf-button { width: 100%; min-height: 48px; }

@@ -20,6 +20,7 @@
     "test:agents:mapping-linking": "node --import tsx --test lib/agents/integrations/mapping-linking/mapping-linking.test.ts",
     "test:shopify:variants": "node --import tsx scripts/provider-normalizers/shopify-variant-mapping-tests.mts && node --import tsx scripts/provider-normalizers/shopify-variant-confirmation-db-tests.mts",
     "test:shopify:observations": "node --import tsx scripts/provider-normalizers/shopify-observation-sync-tests.mts",
+    "test:shopify:commerce": "node --import tsx scripts/shopify-read-now-tests.mts && node --import tsx scripts/shopify-commerce-read-tests.mts",
     "test:shopify:sync-runs": "node --import tsx scripts/provider-normalizers/shopify-sync-run-db-tests.mts",
     "test:shopify:correctness": "node --import tsx scripts/provider-normalizers/shopify-sync-correctness-db-tests.mts",
     "test:production:amendments:connected": "node --import tsx scripts/production-amendment-connected-tests.ts && node scripts/production-amendment-browser-tests.cjs && node --import tsx scripts/production-amendment-boundary-tests.ts && node --import tsx scripts/production-amendment-reissue-tests.ts",

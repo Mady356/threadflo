@@ -10,6 +10,9 @@
  */
 import { START_FROM_FILES_SWITCH, startFromFilesOn } from "@/lib/threadflo/start-from-files-switch";
 
+/** Reading a connected Shopify shop's orders, products and stock. The same switch lib/integrations/shopify/commerce-read.ts reads. */
+export const SHOP_ORDERS_SWITCH = "THREADFLO_SHOPIFY_COMMERCE";
+
 export const ASK_SWITCH = "INTELLIGENCE_ASK_ENABLED";
 
 /** The one line staff see, and the refusal the server sends, while Ask is off. */
@@ -21,7 +24,7 @@ export function askSwitchedOn(value: string | undefined = process.env.INTELLIGEN
 
 /** What the workspace bootstrap tells the browser. */
 export function workspaceFlags(env: Record<string, string | undefined> = process.env) {
-  return { ask: askSwitchedOn(env[ASK_SWITCH]), startFromFiles: startFromFilesOn(env[START_FROM_FILES_SWITCH]) };
+  return { ask: askSwitchedOn(env[ASK_SWITCH]), startFromFiles: startFromFilesOn(env[START_FROM_FILES_SWITCH]), shopOrders: env[SHOP_ORDERS_SWITCH] === "1" };
 }
 
 /** Things the Intelligence workspace does for a chat: asking, attaching, proposals from an answer, and looking after chats. */
