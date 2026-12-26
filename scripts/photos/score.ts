@@ -4,6 +4,7 @@
 //   npm run photos:read  -- "/path/to/folder"   the model reads every photo. OPENAI_VISION_MODEL=name tries another model
 //   npm run photos:read  -- "/path/to/folder" jev   Jev reads them instead. photos:score then shows how far its score can be trusted
 //   npm run photos:read  -- "/path/to/folder" claude-haiku-5-5   Claude reads them instead
+//   A colours.txt in the folder, one line per item the shop has saved, gives Jev the shop's own colour words, as in the app
 //   Each provider stops at 3 dollars a folder. PHOTO_SPEND_LIMIT=5 before a command changes that.
 //   npm run photos:score -- "/path/to/folder"   compares every model with the people
 // Reading sends the photos to OpenAI, TypeSafe (Jev) or Anthropic (Claude). The score holds counts only.
@@ -11,6 +12,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { registry } from "../../lib/smart-capture/validation";
 import { blankProfile } from "./profile";
+import { shopWords } from "../../lib/threadflo/shop-colours";
 import { sureness } from "./sureness";
 import { compare, judgePage, questions, report, type Answers } from "./judge";
 
@@ -41,13 +43,14 @@ async function main() {
   }
   const { readProductPhotos } = await import("../../lib/server/photo-reading"), { visionModel } = await import("../../lib/server/ai-model"), { claudeReader } = await import("./claude"), { limitSpending, SpendLimit } = await import("./spend");
   if (reader && !jev && !reader.startsWith("claude-")) throw Error("The reader is jev, or a Claude model such as claude-haiku-5-5. Leave it out for OpenAI.");
+  const colours = join(folder, "colours.txt"), words = jev && existsSync(colours) ? shopWords(readFileSync(colours, "utf8").split("\n").map((colour, item) => ({ item: String(item), colour }))) : null; if (words) console.log(`Jev chooses from: ${words.join(", ")}.`);
   const out = join(folder, `model-${(reader ?? visionModel()).replace(/[^a-z0-9.-]+/gi, "-")}.json`), scoresFile = join(folder, "scores-jev.json"), again = (path: string) => existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
   // Photos already read are kept, so a stopped run carries on and nothing is paid for twice.
   const read: Answers = again(out), scores = jev ? again(scoresFile) : {}, todo = photos.filter((p) => !read[p.file]), { spent } = limitSpending(folder); let failed = 0, stopped = "";
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let next = todo.shift(); next && !stopped; next = todo.shift()) {
       try {
-        const result = await readProductPhotos([{ assetId: "photo", bytes: readFileSync(join(folder, next.file)) }], blankProfile(next.category, ["photo"]), undefined, jev ? "jev" : reader ? claudeReader(reader) : "usual");
+        const result = await readProductPhotos([{ assetId: "photo", bytes: readFileSync(join(folder, next.file)) }], blankProfile(next.category, ["photo"]), undefined, jev ? "jev" : reader ? claudeReader(reader) : "usual", words);
         if ("scores" in result) scores[next.file] = result.scores;
         read[next.file] = Object.fromEntries(result.proposal.observations.map((o) => [o.attribute_key, [o.value].flat().map(String)]));
         writeFileSync(out, JSON.stringify(read, null, 1), { mode: 0o600 }); if (jev) writeFileSync(scoresFile, JSON.stringify(scores, null, 1), { mode: 0o600 });

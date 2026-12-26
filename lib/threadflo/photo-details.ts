@@ -1,5 +1,6 @@
 import type { ClothingProfile } from "@/lib/smart-capture/generated/clothing-profile";
-import { choicesIn, colourName, couldBe, newestReading } from "./photo-colour";
+import { choicesIn, couldBe, newestReading } from "./photo-colour";
+import { colourName, inShopWords, valueOf } from "./shop-colours";
 
 /** Kinds of work, in the reader's own terms and in shop words. "Look", because a photo cannot prove how something was made. */
 const WORK_NAMES: Record<string, string> = {
@@ -14,11 +15,11 @@ export const noteInWords = (note: string) => { const values = choicesIn(note); r
 /** What the photo suggests besides the main colour: up to three each, best first. Staff tap the right ones. Nothing here is recorded by itself. */
 export type PhotoDetails = { work: string[]; otherColours: string[] };
 export const MOST = 3;
-export function photoDetails(profile: ClothingProfile, assetId: string): PhotoDetails {
-  const main = newestReading(profile, assetId, "colour.primary")?.values[0];
+export function photoDetails(profile: ClothingProfile, assetId: string, words?: string[] | null): PhotoDetails {
+  const main = valueOf(newestReading(profile, assetId, "colour.primary")?.values[0] ?? "");
   return {
     work: (newestReading(profile, assetId, "work.appearance")?.values ?? []).map(workName).filter(Boolean).slice(0, MOST),
-    otherColours: (newestReading(profile, assetId, "colour.secondary")?.values ?? []).filter((v) => v !== main).map(colourName).slice(0, MOST),
+    otherColours: (newestReading(profile, assetId, "colour.secondary")?.values ?? []).filter((v) => v !== main).map((v) => inShopWords(v, words)).slice(0, MOST),
   };
 }
 

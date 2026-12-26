@@ -1,7 +1,8 @@
 import { CLASSIFICATION_ENDPOINT } from "@/lib/vision/category/classification-provider";
 import { providerImage } from "@/lib/vision/caps/jev";
-import { couldBe } from "@/lib/threadflo/photo-colour";
+import { couldBe, looksLike } from "@/lib/threadflo/photo-colour";
 import { MOST } from "@/lib/threadflo/photo-details";
+import { toldOf, valueOf } from "@/lib/threadflo/shop-colours";
 import type { PhotoAnswer, PhotoField } from "./photo-reading";
 
 /**
@@ -28,36 +29,38 @@ const NONE = "cannot_tell";
 /** Jev reads photos only for the one business named here, because its photos then go to TypeSafe as well as our usual provider. */
 export const jevReads = (businessId?: string) => Boolean(businessId && process.env.TYPESAFE_API_KEY?.trim() && process.env.THREADFLO_JEV_PHOTO_BUSINESS_ID?.trim() === businessId);
 
+const allowed = (field: PhotoField, words?: string[] | null) => field.key === MAIN && words ? [...words, "multicolour", "other"] : field.values;
+
 /**
  * One question per detail, for the value that stands out most. Asking yes or no for every value made Jev say yes far too
- * often on caps (docs/vision/reliability/README.md), and costs more.
+ * often on caps (docs/vision/reliability/README.md), and costs more. For the main colour Jev chooses from the shop's own words, if we have them.
  */
-export function jevQuestions(fields: PhotoField[], item?: string) {
+export function jevQuestions(fields: PhotoField[], item?: string, words?: string[] | null) {
   const about = `All photos show ONE product from an Indian ethnic-fashion shop.${item ? ` The shop recorded it as: ${item}. That is a fact, even if only folded or draped cloth shows.` : ""} Judge by appearance only. Ignore writing, price tags, people, props and the background.`;
   return Object.fromEntries(fields.map((f) => [f.id, {
     type: "choice",
-    instructions: `${about} ${f.line.slice(f.id.length + 2)} Choose the one that stands out most. Choose ${NONE} if the photos do not show it.${f.key === OTHER_COLOUR ? NOT_THE_MAIN : ""}`,
-    criteria: { ...Object.fromEntries(f.values.map((v) => [v, v.replaceAll("_", " ")])), [NONE]: "The photos do not show this clearly." },
+    instructions: `${about} ${f.line.slice(f.id.length + 2)} Choose the one that stands out most. Choose ${NONE} if the photos do not show it.${f.key === OTHER_COLOUR ? NOT_THE_MAIN : f.key === MAIN && words ? " Use the shop's own colour names." : ""}`,
+    criteria: { ...Object.fromEntries(allowed(f, words).map((v) => [v, f.key === MAIN && words ? toldOf(v) : v.replaceAll("_", " ")])), [NONE]: "The photos do not show this clearly." },
   }]));
 }
 
 export type JevScores = Record<string, { value: string; score: number; choices?: string[] }>;
 /** The same shape the usual reader returns, so every check and the review by a person stay the same. */
-export async function askJev(images: Buffer[], fields: PhotoField[], photoFor: (field: PhotoField) => number, item?: string, signal?: AbortSignal) {
+export async function askJev(images: Buffer[], fields: PhotoField[], photoFor: (field: PhotoField) => number, item?: string, signal?: AbortSignal, words?: string[] | null) {
   const key = process.env.TYPESAFE_API_KEY?.trim(); if (!key) throw new Error("Jev is not configured");
   const names = images.map((_, i) => `photo_${i + 1}`), prepared = await Promise.all(images.map(providerImage));
   const response = await fetch(CLASSIFICATION_ENDPOINT, {
     method: "POST", signal: AbortSignal.any([AbortSignal.timeout(45_000), ...(signal ? [signal] : [])]),
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "TypeSafe-Danger-Zone-Images": "true" },
-    body: JSON.stringify({ model: JEV_PHOTO_MODEL, state: { photos: names }, assets: Object.fromEntries(prepared.map((b, i) => [names[i], { type: "image", format: "jpg", data_base64: b.toString("base64") }])), questions: jevQuestions(fields, item) }),
+    body: JSON.stringify({ model: JEV_PHOTO_MODEL, state: { photos: names }, assets: Object.fromEntries(prepared.map((b, i) => [names[i], { type: "image", format: "jpg", data_base64: b.toString("base64") }])), questions: jevQuestions(fields, item, words) }),
   });
   if (!response.ok) throw new Error(`Jev unavailable (${response.status})`);
   const body = await response.json(), scores: JevScores = {};
   if (body?.model !== JEV_PHOTO_MODEL) throw new Error("Jev answered with a different model");
   const read = new Map(fields.map((field) => {
     const said = body.answers?.[field.id], score = said?.probabilities?.[said?.choice] ?? said?.confidence;
-    if (said?.type !== "choice" || !(said.choice === NONE || field.values.includes(said.choice)) || typeof score !== "number" || !(score >= 0 && score <= 1)) throw new Error("Jev gave an unusable answer");
-    const guesses = Object.entries((said.probabilities ?? {}) as Record<string, number>).filter(([v]) => field.values.includes(v) && v !== "other").sort((x, y) => y[1] - x[1]);
+    if (said?.type !== "choice" || !(said.choice === NONE || allowed(field, words).includes(said.choice)) || typeof score !== "number" || !(score >= 0 && score <= 1)) throw new Error("Jev gave an unusable answer");
+    const guesses = Object.entries((said.probabilities ?? {}) as Record<string, number>).filter(([v]) => allowed(field, words).includes(v) && v !== "other").sort((x, y) => y[1] - x[1]);
     return [field.id, { value: said.choice as string, score, guesses }];
   }));
   /** The short list staff choose from, best first, or nothing for a detail that is one plain suggestion. */
@@ -66,15 +69,15 @@ export async function askJev(images: Buffer[], fields: PhotoField[], photoFor: (
     if (field.key === MAIN) return score < JEV_SURE ? from(0.02) : undefined;
     if (!STAFF_PICK.has(field.key)) return undefined;
     const main = field.key === OTHER_COLOUR && fields.find((f) => f.key === MAIN && f.target.component_id === field.target.component_id);
-    return from(WORTH_SHOWING, main ? read.get(main.id)!.value : undefined);
+    return from(WORTH_SHOWING, main ? valueOf(read.get(main.id)!.value) : undefined);
   };
   const details = fields.flatMap((field) => {
     const { value, score } = read.get(field.id)!, choices = choicesFor(field), detail = { detail: field.id, photo: photoFor(field) };
     scores[field.id] = { value, score, ...(choices ? { choices } : {}) };
-    if (!choices) return value !== NONE && score >= JEV_MINIMUM ? [{ ...detail, values: [value], clear: score >= JEV_SURE, seen: "" }] : [];
+    if (!choices) return value !== NONE && score >= JEV_MINIMUM ? [{ ...detail, values: [valueOf(value)], clear: score >= JEV_SURE, seen: words && field.key === MAIN ? looksLike(value) : "" }] : [];
     if (!choices.length) return [];
     const alone = choices.length === 1 && field.key !== MAIN;
-    return [{ ...detail, values: [choices[0]], clear: alone && choices[0] === value && score >= JEV_SURE, seen: alone ? "" : couldBe(choices) }];
+    return [{ ...detail, values: [valueOf(choices[0])], clear: alone && choices[0] === value && score >= JEV_SURE, seen: alone ? "" : couldBe(choices) }];
   });
   const answer: PhotoAnswer = { product_visible: true, category: null, category_photo: null, details };
   return { answer, scores, model: JEV_PHOTO_MODEL };
