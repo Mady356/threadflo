@@ -430,7 +430,7 @@ const rows = [
       await expect(page.locator(".sales-v2-index-row")).toHaveCount(2);
       await shot("N13"); await shot("I01");
       assert.equal(await page.getByRole("button",{name:"Show outstanding"}).count(),0,"Founder decision: footer removed; the Outstanding filter remains");
-      await page.getByRole("button",{name:"Outstanding",exact:true}).click();
+      await page.getByRole("button",{name: "To collect", exact: true}).click();
       await expect(page.locator(".sales-v2-index-count")).toHaveText("Outstanding invoices");
       await expect(page.locator(".sales-v2-index-row")).toHaveCount(1);
       await shot("N18"); await shot("I02");
@@ -542,7 +542,7 @@ const rows = [
       page.getByText("Recent invoices", { exact: true }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Outstanding", exact: true })
+      .getByRole("button", { name: "To collect", exact: true })
       .click();
     await expect(
       page.getByText("Outstanding invoices", { exact: true }),

@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { materialRemaining, type Job } from "@/lib/production/workspace";
 import { countText, jobDaysLate } from "@/lib/production/presentation";
 import { receiveEligible } from "@/lib/production/receive-selection";
@@ -19,7 +20,7 @@ export function JobListCard({ job, worker, today, disabled, canReceive, open, re
   const amount = held.length ? job.inputs.length === 1 && job.inputs[0].unit !== "pcs" ? `${countText(held)} ${job.inputs[0].name}` : countText(held) : "";
   const identity = <span className="tf-directory-identity" data-attention={late > 0 && !selecting || undefined}>
     <strong>{[worker, job.process].filter(Boolean).join(" · ")}</strong>
-    <small>{[job.reference, amount && selecting ? `${countText(held)} with karigar` : amount, selecting ? "" : due].filter(Boolean).join(" · ")}</small>
+    <small>{[shortRefs(job.reference), amount && selecting ? `${countText(held)} with karigar` : amount, selecting ? "" : due].filter(Boolean).join(" · ")}</small>
   </span>;
   if (selecting) return (
     <button type="button" className="tf-directory-row production-job-select" role="checkbox"

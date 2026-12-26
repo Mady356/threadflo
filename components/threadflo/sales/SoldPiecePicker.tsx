@@ -136,8 +136,7 @@ export function SoldPiecePicker({
                 ? [
                     !singleProduct && snapshot.name,
                     variant,
-                    money(line.total),
-                    "original sold piece",
+                    "sold " + money(line.total),
                   ]
                 : [snapshot.name, variant, "sold " + money(line.total)]
               )

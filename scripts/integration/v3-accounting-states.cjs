@@ -146,7 +146,7 @@ async function prepare({ db, page, base, group, actor, branch, capture }) {
       .getByRole("button", { name: "Check again", exact: true })
       .click();
     await expect(
-      synced.getByText("Acknowledged by TallyPrime", { exact: true }),
+      synced.getByText("Received by TallyPrime", { exact: true }),
     ).toBeVisible();
     await capture("2965:34096");
     await synced.getByRole("link", { name: /View original record/ }).click();

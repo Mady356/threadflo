@@ -140,18 +140,18 @@ async function main() {
     await expect(created).toContainText("No stock yet");
     await capture(
       "2965:39150",
-      page.getByText("New godown saved", { exact: true }),
+      page.getByText("Overflow Godown saved", { exact: true }),
     );
     await created.click();
     await capture(
       "2965:39158",
       page.getByText("Unit 2 · Back entrance", { exact: true }),
     );
-    await button("Back to godowns").click();
+    await button("Back").click();
     await page.getByRole("button", { name: /Main Godown/ }).click();
     await capture(
       "2965:39167",
-      page.getByRole("heading", { name: "Linked movements" }),
+      page.getByRole("heading", { name: "Recent movements" }),
     );
     await expect(page.getByText(/Cotton kurta · Purchase/)).toBeVisible();
     await page.getByRole("button", { name: /Edit details/ }).click();
@@ -167,7 +167,7 @@ async function main() {
     await expect(
       page.getByText("Use the side entrance", { exact: true }),
     ).toBeVisible();
-    await button("Back to godowns").click();
+    await button("Back").click();
     await capture(
       "2965:39198",
       page.getByRole("button", { name: /Main Godown.*Use the side entrance/ }),
@@ -222,7 +222,7 @@ async function main() {
     await choose("Main Godown");
     await expect(productTitle).toBeVisible();
     await button("Scan item or reference").click();
-    const manual = page.getByPlaceholder("Type product, barcode, or supplier item code");
+    const manual = page.getByPlaceholder("Enter the printed code");
     await manual.fill(code);
     await manual.press("Enter");
     await expect(page.getByRole("textbox", { name: "Search items or code" })).toHaveValue(code);

@@ -172,9 +172,17 @@ export function InvoiceRegisterRecord({
               </div>
             </dl>
             <small>
-              {h.tax_inclusive ? "GST included." : "GST as invoiced."} Original
-              invoice remains unchanged after returns and corrections.
+              {h.tax_inclusive ? "GST included." : "GST as invoiced."} Returns
+              and corrections do not change this invoice.
             </small>
+            <a
+              className="tf-inline-add-action"
+              href={`/print/sales-visit/${record.id}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open or print PDF ›
+            </a>
           </article>
           {shareMessage && <p role="status">{shareMessage}</p>}
         </div>
@@ -302,7 +310,7 @@ export function InvoiceRegisterRecord({
             />
             {record.lines && (
               <div className="tf-review-value">
-                <span>Remaining returnable</span>
+                <span>Can still be returned</span>
                 <span>
                   {record.lines
                     .filter((l) => !l.snapshot.serviceOnly)

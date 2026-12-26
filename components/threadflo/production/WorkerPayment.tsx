@@ -86,8 +86,7 @@ export function WorkerPayment({
     [method, setMethod] = useState("Cash");
   const [date, setDate] = useState(accountingToday),
     [reference, setReference] = useState("");
-  const [review, setReview] = useState(false),
-    [receipt, setReceipt] = useState<PostedPayment | null>(null);
+  const [receipt, setReceipt] = useState<PostedPayment | null>(null);
   const pending = api.pendingCommand;
   const ownPending = pending?.action === "payment" && pending.id === job.id;
   const [editingMethod, setEditingMethod] = useState(false);
@@ -103,7 +102,7 @@ export function WorkerPayment({
     if (validReceipt(api.recovered, job, operation)) setReceipt(api.recovered);
   }, [api.recovered, job, operation]);
   async function confirm() {
-    if (!valid || !review || locked) return;
+    if (!valid || locked) return;
     const id = crypto.randomUUID();
     setOperation(id);
     rememberOperation(id);
@@ -134,21 +133,16 @@ export function WorkerPayment({
   const back = () => {
     if (!locked) {
       if (editingMethod) setEditingMethod(false);
-      else if (review) setReview(false);
       else close();
     }
   };
   return (
     <FullScreenTask
       title={
-        editingMethod
-          ? "Payment details"
-          : review
-            ? "Review payment"
-            : "Record payment"
+        editingMethod ? "Payment details" : "Record payment"
       }
       context={context}
-      node={review ? "2967:38697" : "2967:38652"}
+      node="2967:38652"
       className="checkout-native-task worker-payment"
       onBack={back}
       locked={locked}
@@ -160,20 +154,14 @@ export function WorkerPayment({
             onClick={
               editingMethod
                 ? () => setEditingMethod(false)
-                : review
-                  ? () => void confirm()
-                  : () => setReview(true)
+                : () => void confirm()
             }
           >
-            {editingMethod
-              ? "Done"
-              : review
-                ? "Confirm payment"
-                : "Review payment"}
+            {editingMethod ? "Done" : "Confirm payment"}
           </Button>
           {!editingMethod && (
             <Button disabled={locked} onClick={back}>
-              {review ? "Back" : "Cancel"}
+              Cancel
             </Button>
           )}
         </>
@@ -213,18 +201,6 @@ export function WorkerPayment({
             />
           </label>
         </>
-      ) : review ? (
-        <>
-          {valueRow("Paid to " + name, money(Number(paid)))}
-          {valueRow("Method", method)}
-          {date !== accountingToday() && valueRow("Payment date", date)}
-          {reference && valueRow("Reference", reference)}
-          {valueRow("Approved charges", money(approvedCharges(job)!))}
-          {Boolean(job.advanceApplied) &&
-            valueRow("Advance applied", money(job.advanceApplied!))}
-          {job.paid > 0 &&
-            valueRow("Payments already recorded", money(job.paid))}
-        </>
       ) : (
         <>
           {valueRow("Approved amount due", money(due))}
@@ -248,33 +224,23 @@ export function WorkerPayment({
         </>
       )}
       {!editingMethod &&
-        !review &&
         Boolean(job.advanceApplied) &&
         valueRow("Advance already applied", money(job.advanceApplied!))}
       {!editingMethod &&
-        !review &&
         job.paid > 0 &&
         valueRow("Payments already recorded", money(job.paid))}
       {!editingMethod &&
         valid &&
         valueRow(
-          review ? "Amount due after" : "Balance after payment",
+          "Balance after payment",
           money(amount(due - Number(paid))),
         )}
       {!editingMethod && (
         <p className="checkout-note">
-          {review
-            ? approvalPending > 0
-              ? "Pending approval remains " +
-                money(approvalPending) +
-                ". Payment does not approve that charge."
-              : "Confirm only after sending payment."
-            : "Record only after sending payment." +
-              (approvalPending > 0
-                ? " The " +
-                  money(approvalPending) +
-                  " pending approval is excluded."
-                : "")}
+          Record this after you have paid.
+          {approvalPending > 0
+            ? " " + money(approvalPending) + " is still waiting for approval."
+            : ""}
         </p>
       )}
       {!editingMethod && !valid && (

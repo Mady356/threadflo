@@ -48,14 +48,14 @@ exports.verify = async function ({
     page.getByRole("heading", { name: "Change order", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".sales-v2-order-revision")).toContainText(
-    issued.reference,
+    "JI-" + issued.reference.slice(-6),
   );
   await expect(page.locator(".sales-v2-order-revision")).toContainText(
     "3/4 sleeves",
   );
   const save = button(page, "Save change");
   const issueLink = page.getByRole("link", {
-    name: new RegExp(issued.reference),
+    name: new RegExp("JI-" + issued.reference.slice(-6)),
   });
   await expect(issueLink).toHaveAttribute("target", "_blank");
   const linkedURL = new URL(await issueLink.getAttribute("href"), base);

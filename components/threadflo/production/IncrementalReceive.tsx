@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { beginRefreshActivity } from "@/lib/pwa-refresh";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -826,7 +827,7 @@ export function IncrementalReceive({
         const held = job.inputs.map((input) => ({ unit: input.unit, quantity: materialRemaining(input) }));
         return (
           <section className="production-receive-job" key={job.id} data-article-receiving="">
-            {count > 1 ? <RecordLabel>{job.reference} · {worker(job)}</RecordLabel>
+            {count > 1 ? <RecordLabel>{shortRefs(job.reference)} · {worker(job)}</RecordLabel>
               : <p className="production-caption">{materialOnly ? "Nothing finished this time" : `${lines.length} ${lines.length === 1 ? "item" : "items"}${planned ? ` · ${planned} expected` : ""}`}</p>}
             {lines.map((line) => outputCard(job, line))}
             <InlineAddAction disabled={editing} onClick={() => addItem(job)}>{lines.length ? "+ Add another item" : "+ Add finished item"}</InlineAddAction>

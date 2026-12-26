@@ -430,10 +430,10 @@ export function ItemTaxProfile({
             )}
             {!reviewed && (
               <div>
-                <strong>Don’t guess a rate</strong>
+                <strong>Check before you invoice</strong>
                 <p>
-                  Classification and value/date conditions must be verified
-                  before issuing a statutory invoice.
+                  The HSN code and GST rate must be checked before a GST invoice
+                  is issued.
                 </p>
               </div>
             )}

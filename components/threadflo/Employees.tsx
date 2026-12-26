@@ -297,7 +297,7 @@ export function Employees() {
 
             {!profile && !createdDetail && <DirectoryRecord
               name="Work history"
-              detail="Linked work records and assignments"
+              detail="Work done and assigned"
               onClick={() => setHistory(true)}
             />}
           </div>

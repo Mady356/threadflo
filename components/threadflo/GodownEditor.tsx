@@ -134,7 +134,7 @@ export function GodownEditor({
     >
       <TaskHeader
         title={id ? "Edit godown" : "Add godown"}
-        context={id ? originalName : "Create a location for stored stock."}
+        context={id ? originalName : "A place where you keep stock"}
         onBack={onClose}
         backLabel="Back from godown"
         disabled={busy}

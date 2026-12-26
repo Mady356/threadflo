@@ -125,12 +125,11 @@ function ScopedRefundDetails({
               (l: SalesReturnDocument["snapshot"]["lines"][number]) =>
                 l.disposition === "Back to sale",
             )
-              ? "The original return already restocked " +
-                (document.snapshot.lines.length === 1 &&
+              ? document.snapshot.lines.length === 1 &&
                 document.snapshot.lines[0].quantity === 1
-                  ? "the piece."
-                  : "the pieces.")
-              : "The original return retains its recorded stock disposition.",
+                ? "The piece is already back in stock."
+                : "The pieces are already back in stock."
+              : "The refund does not change the stock.",
           accountReturn:
             salesAccountReturn(
               back,
@@ -288,7 +287,7 @@ function ScopedRefundDetails({
             ))}
             {!state.payables.length && !loading ? (
               <p>
-                No deferred refund payable is recorded for this invoice.
+                No refund due is recorded for this invoice.
                 Historical refund receipts keep their original payment status.
               </p>
             ) : null}
@@ -419,8 +418,7 @@ function RecordRefund({
     [rejected, setRejected] = useState(false),
     [restored, setRestored] = useState(false),
     [expanded, setExpanded] = useState(false);
-  const [review, setReview] = useState(false),
-    [advanced, setAdvanced] = useState(false),
+  const [advanced, setAdvanced] = useState(false),
     [editingAmount, setEditingAmount] = useState(false),
     [methodOpen, setMethodOpen] = useState(false);
   const intent = useRef<RefundIntent | null>(null),
@@ -544,13 +542,13 @@ function RecordRefund({
         <span>{value}</span>
       </div>
     );
-    const back = () => (review ? setReview(false) : onClose());
+    const back = () => onClose();
     return (
       <FullScreenTask
-        title={review ? "Review refund" : "Record refund"}
+        title="Record refund"
         context={returnReference + " · " + customer}
         className="checkout-native-task more-account-task"
-        node={review ? "2967:39557" : "2967:39517"}
+        node="2967:39517"
         onBack={back}
         locked={busy}
         footer={
@@ -558,30 +556,17 @@ function RecordRefund({
             <Button
               variant="primary"
               disabled={!restored || busy || invalid}
-              onClick={() => (review ? void save() : setReview(true))}
+              onClick={() => void save()}
             >
-              {review ? "Confirm refund" : "Review refund"}
+              Confirm refund
             </Button>
             <Button onClick={back} disabled={busy}>
-              {review ? "Back" : "Cancel"}
+              Cancel
             </Button>
           </>
         }
       >
-        {review ? (
-          <>
-            {valueRow("Refund paid", money(total))}
-            {valueRow("Method", row.method)}
-            {valueRow(
-              "Refund due after",
-              money(Math.round((payable.remaining - total) * 100) / 100),
-            )}
-            <p className="checkout-note">
-              No further stock movement is recorded.
-            </p>
-          </>
-        ) : (
-          <>
+        <>
             {valueRow("Refund due", money(payable.remaining))}
             <EditableField label="Amount paid">
               <input
@@ -621,7 +606,7 @@ function RecordRefund({
             )}
             {valueRow("Recipient", customer)}
             <p className="checkout-note">
-              Record only after sending payment. {stockNote}
+              Record this after you have paid. {stockNote}
             </p>
             <details className="sold-piece-search">
               <summary>Other payment details</summary>
@@ -630,7 +615,6 @@ function RecordRefund({
               </Button>
             </details>
           </>
-        )}
       </FullScreenTask>
     );
   }

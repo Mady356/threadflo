@@ -79,7 +79,7 @@
 .wf-design-photo input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .wf-design-photo:focus-within{outline:2px solid var(--tf-primary);outline-offset:2px}
 .wf-design-photo img{width:100%;height:100%;object-fit:contain}
-.wf-master-caption{text-transform:uppercase;font:400 11px/17px var(--tf-font);margin:18px 0 14px;color:var(--tf-muted)}
+.wf-master-caption{font:400 12px/17px var(--tf-font);margin:18px 0 14px;color:var(--tf-muted)}
 .wf-master-field{border:1px solid var(--tf-border);border-radius:12px;display:flex;flex-direction:column;gap:5px;padding:8px 11px;margin-bottom:10px;font:400 11px/17px var(--tf-font);color:var(--tf-muted)}
 .wf-master-field input,.wf-master-field select{border:0;background:none;font:400 14px/20px var(--tf-font);min-height:24px;color:var(--tf-ink);padding:0;width:100%}
 .wf-task-header {

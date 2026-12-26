@@ -305,7 +305,10 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
             </>
           }
         >
-          <small className="invoice-register-status">
+          <small
+            className="invoice-register-status"
+            data-attention={(payable && payable.remaining > 0) || undefined}
+          >
             {!payable
               ? "Refund history unavailable"
               : payable.remaining > 0
@@ -331,7 +334,8 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
                   {l.disposition === "Back to sale" ? "Restocked" : "Kept aside"}
                 </span>
                 <span>
-                  {focus.snapshot.location} · {l.quantity} {l.unit || "pcs"}
+                  {focus.snapshot.location} · {l.quantity}{" "}
+                  {l.quantity === 1 && (l.unit || "pcs") === "pcs" ? "pc" : l.unit || "pcs"}
                 </span>
               </div>
             </div>

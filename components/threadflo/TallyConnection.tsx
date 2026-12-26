@@ -114,7 +114,7 @@ export function TallyConnection({
       }
     >
       <section className="more-tally-status">
-        <p className="more-tally-indicator">{status}</p>
+        <p className="more-tally-indicator" data-attention={!connected || undefined}>{status}</p>
         {disconnected ? (
           <p className="more-caption">
             Open Threadflo Bridge on your Windows computer to connect your
@@ -127,7 +127,7 @@ export function TallyConnection({
               <strong>{company || "Not chosen yet"}</strong>
             </div>
             <div className="more-fact">
-              <span>Bridge device</span>
+              <span>Computer</span>
               <strong>{connection.deviceName || "Not paired"}</strong>
             </div>
             {offline ? (
@@ -142,7 +142,7 @@ export function TallyConnection({
                 )}
                 <DirectoryRecord
                   name="Waiting entries"
-                  detail="View saved delivery activity"
+                  detail="Saved here, sent when Tally opens"
                   href={manage}
                 />
               </>
@@ -163,8 +163,7 @@ export function TallyConnection({
                   </strong>
                 </div>
                 <p className="more-caption">
-                  Manage pairing, printers and ERP configuration on Threadflo
-                  Bridge for Windows.
+                  Set up printers and Tally on Threadflo Bridge for Windows.
                 </p>
                 {canReadInvoiceStatus && <DirectoryRecord
                   name="Check accounting status"
