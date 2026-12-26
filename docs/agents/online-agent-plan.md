@@ -54,8 +54,9 @@ Never tried: a real Shopify store, the real AI, a real order. The tests use a ma
 ## Before a real shopper sees it
 
 1. **Both founders agree** to the decisions below.
-2. **Measure the real AI**: one command, about ₹5, no store needed (`npm run online-agent:score`). Then try it on a Shopify test store with about 200 real questions in three languages, read by a person.
-3. **Merge the Shopify orders and stock reader (draft #189)** and match the shop's products. Without it the agent works, but cannot say what is in the shop or when it leaves.
+2. **Measure the real AI**: one command, about ₹5, no store needed (`npm run online-agent:score`). Then ask the example shop inside the app about 200 real questions in three languages, read by a person. A free Shopify test store does not work: it always has a password page, and the agent cannot read past it.
+3. **Merge the Shopify orders and stock reader (draft #189)** and match the shop's products, with one Threadflo item for each colour and size. Without it the agent works, but cannot say what is in the shop or when it leaves.
+   **Before the shop can install our Shopify app**, Shopify wants a list of the internet addresses we call from. Steps: [shopify/README.md](../../shopify/README.md).
 4. **Run one database migration**, set `THREADFLO_ONLINE_AGENT` to one shop's id, add an OpenAI key of its own and a timer secret, release the merchant app, and publish the theme block from the Shopify app.
 5. **One pilot shop, free, for a month.** 52degree already has a Shopify store. Count: chats, pieces put in the bag, pieces kept, wrong answers, and whether size returns fell.
 6. **Then the public Shopify app**, its review, and billing.
