@@ -46,10 +46,12 @@ function Tools({ id }: { id?: string }) {
   </details>;
 }
 
-export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0, logistics = 0 }: {
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0, sales = 0, logistics = 0 }: {
   selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
   /** What waits on a founder: Today's "Waiting on you". Shown beside Today wherever the founder is in HQ. */
   waiting?: number;
+  /** WhatsApp chats that wait for a reply or a follow-up. Shown beside Sales. */
+  sales?: number;
   /** Renewals, accounts and settings to look at. Shown beside Logistics. */
   logistics?: number;
 }) {
@@ -89,6 +91,8 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
           <Glyph name={icon} />{label}
           {key === "today" && waiting > 0 && <span className={styles.count} data-waiting={waiting}
             aria-label={waiting === 1 ? "1 thing waits on you" : waiting + " things wait on you"}>{waiting > 99 ? "99+" : waiting}</span>}
+          {key === "sales" && sales > 0 && <span className={styles.count} data-waiting={sales}
+            aria-label={sales === 1 ? "1 WhatsApp chat waits" : sales + " WhatsApp chats wait"}>{sales > 99 ? "99+" : sales}</span>}
           {key === "logistics" && logistics > 0 && <span className={styles.count} data-waiting={logistics}
             aria-label={logistics === 1 ? "1 thing to look at" : logistics + " things to look at"}>{logistics > 99 ? "99+" : logistics}</span>}
         </Link>)}</nav>

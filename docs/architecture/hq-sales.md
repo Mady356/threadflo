@@ -1,6 +1,6 @@
 # HQ Sales
 
-The founders' sales page, at `/internal/control-room/map?area=sales` (Sales, after Today in the top bar). Founders only, on the hosted HQ only. Design: Figma file `ma4D4N0ZqiLaChtxI3g50W`, page 13, frames 116 (Overview), 117 (WhatsApp) and 118 (Gmail).
+The founders' sales page, at `/internal/control-room/map?area=sales` (Sales, after Today in the top bar). Founders only, on the hosted HQ only. Design: Figma file `ma4D4N0ZqiLaChtxI3g50W`, page 13, frames 116 (Overview), 117 (WhatsApp), 118 (Gmail) and 120 (WhatsApp with the chats that wait).
 
 ## Decisions (Maadhavan, 25 December 2026)
 
@@ -10,6 +10,10 @@ This page replaces the board that [the earlier plan](../plans/hq-sales.md) descr
 2. **A founder may draft and send a reply from HQ.** This reverses "Read only. There is no send code" from the earlier plan. Nothing is sent without a founder pressing Send for that one reply.
 3. **A founder may ask HQ's AI for a suggested reply, on WhatsApp too.** This reverses "WhatsApp text never goes to AI" (23 December 2026), for one case only: the founder presses "Suggest a reply" on one open chat, and that chat's newest messages and that person's line of the sheet go to the model. Nothing else reads WhatsApp text, and nothing reads it without that press.
 
+Added on 26 December 2026:
+
+4. **WhatsApp belongs here, not on Today.** The chats that wait for a reply or a follow-up moved from Today to the WhatsApp tab.
+
 ## What is built
 
 - **Overview.** "What we send": links to the slides, the demo video and anything else in the kit (a link, never a file; a link with a sign-in or a key inside it is refused). "Who we have reached out to": the sheet, with Add a person, and an edit form a row opens.
@@ -18,6 +22,7 @@ This page replaces the board that [the earlier plan](../plans/hq-sales.md) descr
   - A WhatsApp chat is read from what HQ already stores for the founder's own linked number ([hq-whatsapp-mac](../../hq-whatsapp-mac/README.md), `supabase/hq/009_whatsapp.sql`), by the person's number. A founder sees only chats of accounts they may already view.
   - An email is read from what the founder's Gmail label "Threadflo" already sends to HQ ([hq-mail.md](hq-mail.md)), by the person's address. The newest conversation with that address is shown.
   - Sales stores no message. Removing a chat from tracking, or the label from a conversation, removes it here too.
+- **Waiting for a reply**, on top of the WhatsApp tab: every tracked chat that waits for a reply or a follow-up, on any number that lists the founder, whether or not the person is in the sheet, and a line when WhatsApp has stopped updating. Five rows, then "n more". Each opens the outreach page, and so does **All WhatsApp chats**. The rows and the rules behind them are the ones Today had ([hq-today.md](hq-today.md), `attentionItems` and `todayParts`), from the same read. Their number is beside **Sales** in the top bar. The tab shows that number or the sheet's own count of people waiting, whichever is larger, because one chat can be in both (`tabCount`). Nothing shows when WhatsApp is off or no number lists the founder.
 - **The reply area.** "Suggest a reply" (only when HQ's AI credit is set up and the other person has written), "Your draft" (kept for the founder who typed it, per person and channel; emptied means deleted), and Send.
 - **Send.**
   - Gmail: **Send from Gmail** sends the draft from the founder's own mailbox, as a reply in that conversation, within a minute (migration 022, [hq-mail.md](hq-mail.md), "Sending"). The reply area lists what was sent or is waiting, with "Take it back" while it waits. Where HQ cannot send (an older script, a conversation only the other founder labelled, 022 not run) it says why and offers "Copy for Gmail".
@@ -26,7 +31,7 @@ This page replaces the board that [the earlier plan](../plans/hq-sales.md) descr
 ## Not built yet
 
 - **Sending a WhatsApp message from HQ in one press.** The founders' numbers are linked through an unofficial connection that WhatsApp does not allow; it can restrict or ban a number, and automated sending raises that risk. This needs both founders to agree, since it is their own numbers, before any send code is added to the Mac connector.
-- Importing the Notion board, call notes, and Sales rows on Today (parts 3 to 5 of the earlier plan).
+- Importing the Notion board and call notes (parts 3 to 5 of the earlier plan). Its Sales rows on Today are not planned any more: Today keeps to to-dos.
 
 ## Rules
 

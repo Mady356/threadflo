@@ -14,7 +14,7 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-acces
 import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
 import work from "../control-room/map/hq-work.module.css";
 import { Glyph } from "../control-room/map/journey-icon";
-import { todayUrl } from "../control-room/map/journey-model";
+import { salesUrl } from "../control-room/map/journey-model";
 import hq from "../control-room/map/today.module.css";
 import { ConnectorKey } from "./connector-key";
 import { Contacts, type Outcome } from "./contacts";
@@ -85,7 +85,7 @@ export default async function Page() {
 
   return <HqFrame>
     <div className={`${hq.surface} ${work.hq} ${styles.page}`}>
-      <nav className={`${work.crumbs} ${styles.crumbs}`} aria-label="Path"><Link href={todayUrl} prefetch={false}>Today</Link><Glyph name="chevron-right" /><strong aria-current="page">WhatsApp outreach</strong></nav>
+      <nav className={`${work.crumbs} ${styles.crumbs}`} aria-label="Path"><Link href={salesUrl + "#whatsapp"} prefetch={false}>Sales</Link><Glyph name="chevron-right" /><strong aria-current="page">WhatsApp outreach</strong></nav>
       <header className={hq.head}><div><h1>WhatsApp outreach</h1>
         <p>{one ? `${one.label}. ` : ""}Who is waiting for a reply, read from the chats {mine ? "you track" : "the number’s owner tracks"}. HQ only reads: it never sends a message.</p></div></header>
       {loaded.map(({ account, data, log, pick }) => <div key={account.id}>

@@ -1,4 +1,4 @@
-/* HQ Sales (Figma page 13, frames 116–118). Built on overview.module.css (surface), hq-work.module.css (buttons, tags,
+/* HQ Sales (Figma page 13, frames 116–118 and 120). Built on overview.module.css (surface), hq-work.module.css (buttons, tags,
    calm) and the page frame and tabs of logistics.module.css. Tokens come from the HQ shell. */
 .sales { font-size: 14px; line-height: 21px; }
 .sales [role="tablist"] button { display: inline-flex; align-items: center; gap: 7px; }
@@ -87,6 +87,23 @@
 .problem { margin: 0; color: var(--hq-warn); font-size: 13px; font-weight: 600; }
 
 /* WhatsApp and Gmail */
+/* The tracked chats that wait for a reply (frame 120): the soft card of Today's "Waiting on you", where these rows used to be */
+.sales.sales .waiting { margin-top: 24px; padding: 14px 20px 6px; border-radius: 14px; background: var(--hq-hover); }
+.waiting header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.waiting header:only-child { padding-bottom: 8px; }
+.sales.sales .waiting h2 { margin: 0; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; }
+.sales.sales .waiting header a { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; }
+.waiting header a svg { width: 14px; height: 14px; }
+.waiting ul { margin: 0; padding: 0; list-style: none; }
+.sales.sales .waiting li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--hq-rule); }
+.sales.sales .waiting li:last-child { border-bottom: 0; }
+.waiting li > svg { width: 18px; height: 18px; color: var(--hq-accent); }
+.waiting li strong { display: block; color: var(--hq-ink); font-size: 14px; line-height: 21px; font-weight: 600; }
+.waiting li small { display: block; margin-top: 2px; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.sales.sales .waiting li > a { margin: 0; min-height: 36px; font-size: 12px; white-space: nowrap; }
+.sales.sales .waiting > .link { margin: 0 0 10px 32px; }
+.sales.sales .waiting + * { margin-top: 24px; }
+
 .sales.sales .chats { margin-top: 24px; }
 .chats { display: grid; grid-template-columns: 320px minmax(0, 1fr); margin-top: 24px; border: 1px solid var(--hq-rule); border-radius: 12px; overflow: hidden; background: var(--hq-paper); }
 .list { border-right: 1px solid var(--hq-rule); min-width: 0; }
@@ -145,6 +162,8 @@
 
 @media (max-width: 860px) {
   .chats { grid-template-columns: minmax(0, 1fr); }
+  .sales.sales .waiting li { grid-template-columns: 18px minmax(0, 1fr); }
+  .sales.sales .waiting li > a { grid-column: 2; justify-self: start; }
   .list { border-right: 0; border-bottom: 1px solid var(--hq-rule); }
   .list ul { display: flex; overflow-x: auto; }
   .sales.sales .list li button { min-width: 180px; border-bottom: 0; border-right: 1px solid var(--hq-rule); }

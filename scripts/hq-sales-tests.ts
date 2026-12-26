@@ -5,7 +5,7 @@ import { test } from "node:test";
 import type { NormalizedEvent } from "../lib/communication-lab/types";
 import type { MailHead } from "../lib/hq-mail/view";
 import { closenessLabel, closenessLevels, emailAddress, headline, kitKinds, phoneDigits, readDraft, readKit, readPerson, SalesError, salesMessages, salesTabOf, sheet,
-  suggestedReply, suggestInstructions, suggestRequest, waitingOn, whatsappChat, whatsappContacts, whatsappSendLink, type Person } from "../lib/hq-sales/view";
+  suggestedReply, suggestInstructions, suggestRequest, tabCount, waitingOn, whatsappChat, whatsappContacts, whatsappSendLink, type Person } from "../lib/hq-sales/view";
 
 const refused = (run: () => unknown, code: string) => assert.throws(run, (error: unknown) => error instanceof SalesError && error.code === code, code);
 const founders = ["mady", "advik"];
@@ -60,6 +60,8 @@ test("the sheet: last contact on each channel, and waiting means they wrote last
   assert.deepEqual(waitingOn(rows).map(row => row.name), ["Anita"]);
   assert.deepEqual(waitingOn(rows, "whatsapp").map(row => row.name), ["Kavya"]);
   assert.deepEqual(waitingOn(rows, "gmail").map(row => row.name), ["Anita"]);
+  // The WhatsApp tab also has the tracked chats that wait. Kavya can be one of them, so the two are never added up.
+  assert.deepEqual([tabCount(rows, "whatsapp"), tabCount(rows, "whatsapp", 5), tabCount([], "whatsapp", 5), tabCount(rows, "gmail", 5), tabCount([], "gmail")], [1, 5, 5, 1, 0]);
   assert.equal(headline(rows), "4 people in the sheet · 1 is waiting for your reply");
   assert.equal(headline([]), "Nobody in the sheet yet");
   assert.equal(closenessLabel(5), "5 of 5 · Ready today"); assert.equal(closenessLabel(null), "Not rated");

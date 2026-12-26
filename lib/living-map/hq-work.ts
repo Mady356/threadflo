@@ -76,7 +76,7 @@ export type WorkerOverviewView = { devices: WorkerDeviceView[]; jobs: WorkerJobV
   todos?: TodosView;
   /** Today: the Logistics entries and HQ settings that can need attention. Absent on older servers. */
   logistics?: LogisticsAttentionView;
-  /** Today: WhatsApp chats on a founder's own number that wait for a reply or a follow-up. Absent when WhatsApp is off. */
+  /** Sales: WhatsApp chats on a founder's own number that wait for a reply or a follow-up. Absent when WhatsApp is off. */
   whatsapp?: WhatsAppAttention[];
   /** Connections: WhatsApp accounts this founder may see, and whether HQ has a GitHub key. Absent on older servers. */
   connections?: ConnectionsView;

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { attentionCount, logisticsCount } from "@/lib/living-map/hq-today";
+import { attentionCount, logisticsCount, salesCount } from "@/lib/living-map/hq-today";
 import { manifestoFor } from "@/lib/living-map/manifesto";
 import { useWaitingBadge } from "../control-room/map/hq-notify";
 import { useWorkerQueue } from "../control-room/map/hq-work";
@@ -13,7 +13,7 @@ import workspace from "../control-room/map/workspace.module.css";
 
 const selection = journeyState(null, null);
 
-/** HQ's own header around the page, with the same founders, search and count as Today. Reads only; the page works without it. */
+/** HQ's own header around the page, with the same founders, search and counts as the rest of HQ. The page belongs to Sales. Reads only; the page works without it. */
 export function HqFrame({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState<MapSnapshot | null>(null);
@@ -35,6 +35,7 @@ export function HqFrame({ children }: { children: ReactNode }) {
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [router]);
   return <main className={workspace.workspace}>
-    <JourneyShell selection={selection} place="today" waiting={waiting} logistics={queue.status === "ready" && queue.data ? logisticsCount(queue.data) : 0} fixture={snapshot?.designFixture} snapshot={snapshot}>{children}</JourneyShell>
+    <JourneyShell selection={selection} place="sales" waiting={waiting} sales={queue.status === "ready" && queue.data ? salesCount(queue.data) : 0}
+      logistics={queue.status === "ready" && queue.data ? logisticsCount(queue.data) : 0} fixture={snapshot?.designFixture} snapshot={snapshot}>{children}</JourneyShell>
   </main>;
 }

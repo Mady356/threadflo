@@ -30,17 +30,17 @@ Periskope webhook ─┐ x-periskope-signature          Meta webhook ─┐ X-Hu
                                      │                                         │
             per-chat "who wrote when" (no text)                  rebuilt on read (lab engine)
                                      ▼                                         ▼
-               HQ Today: Needs attention                    /internal/communication-pilot (HQ)
+               HQ Sales: Waiting for a reply                /internal/communication-pilot (HQ)
 ```
 
 | Piece | Where |
 |---|---|
 | Providers (read-only) | `lib/communication-lab/providers/periskope.ts`, `meta-cloud.ts` |
 | Chat policy (allowlist / denylist, names, groups only when named) | `lib/communication-pilot/policy.ts` |
-| Outreach rules, shared by the page and Today | `lib/communication-pilot/outreach.ts` (`classify`) |
+| Outreach rules, shared by the page and Sales | `lib/communication-pilot/outreach.ts` (`classify`) |
 | HQ storage | `lib/communication-pilot/store.ts` (`SqlPilotStore`), `supabase/hq/009_whatsapp.sql` |
-| Webhooks, tracking, Today digest | `lib/communication-pilot/service.ts`, `app/api/internal/hq-whatsapp/*` |
-| Today rows | `lib/living-map/hq-today.ts` (kind `whatsapp`), founder API `GET /api/internal/hq-worker/founder` |
+| Webhooks, tracking, the rows for Sales | `lib/communication-pilot/service.ts`, `app/api/internal/hq-whatsapp/*` |
+| Rows on Sales | `lib/living-map/hq-today.ts` (kind `whatsapp`), founder API `GET /api/internal/hq-worker/founder` |
 | Page | `app/internal/communication-pilot/` (HQ host, founders only), inside HQ's own shell. Design: Figma page 13, frames `97 · WhatsApp outreach` (176:962, phone 176:1641, small states 177:962, group chat 182:1237), `98 · Set up` (176:1228), `99 · Stopped` (176:1385) |
 | Choosing people and groups | `hq-whatsapp-mac/picker.mjs` and `picker.html`, served on the owner's Mac. Frames `103` (182:962) and `104 · Choose on your Mac` (182:1061, done 182:1142) |
 | Admin CLI | `scripts/communication-pilot.ts` |
@@ -57,16 +57,16 @@ Both providers share **every** chat on the number. The account's policy decides 
 
 A chat the policy excludes leaves nothing behind: no text, message id or number, only counts in the delivery log. **Stop tracking**, then **Stop and delete**, removes the contact and everything stored from that chat.
 
-### HQ Today
+### HQ Sales
 
-The founder API adds `whatsapp` for the accounts that list the reading founder as a viewer. Each row says who wrote when; there is no text and no chat id. Today shows:
+The founder API adds `whatsapp` for the accounts that list the reading founder as a viewer. Each row says who wrote when; there is no text and no chat id. Since 26 December 2026 these rows are on Sales, on top of its WhatsApp tab, and counted beside Sales ([hq-sales.md](../../architecture/hq-sales.md)); they were on Today before. Sales shows:
 
 | Row | Shows when | Clears when | Action |
 |---|---|---|---|
 | Reply to *contact* (amber) | They wrote last, more than 24 hours ago | Anyone on that number replies | Open chats |
 | Follow up with *contact* | We wrote last, no answer for 3+ days | They reply, or we stop tracking them | Open chats |
 
-The rows sit after Slack questions and before Logistics. A contact the owner has not named shows as a masked number. A founder who isn't the number's owner sees "not your number".
+A stopped connection comes first, then replies, oldest wait first, then follow-ups. A contact the owner has not named shows as a masked number. A founder who isn't the number's owner sees "not your number".
 
 ## Setting up Advik (his own Mac, personal number)
 
@@ -77,7 +77,7 @@ Founders' decision, 22 Dec 2026: HQ's own connector ([hq-whatsapp-mac](../../../
 3. Set `THREADFLO_HQ_WHATSAPP=1` in Vercel (project `threadflo-hq`, **Preview**) and redeploy. No other setting is needed.
 4. He tracks his contacts in HQ, creates a connection key there, and runs setup on his Mac.
 
-How it works: Mac (drops untracked chats) > `/api/internal/hq-whatsapp/connector` (key for one account, stored as a hash) > the same chat policy, storage and Today rows as below. Message ids are scoped by chat and sender, so one contact cannot edit or delete another's message.
+How it works: Mac (drops untracked chats) > `/api/internal/hq-whatsapp/connector` (key for one account, stored as a hash) > the same chat policy, storage and rows on Sales as below. Message ids are scoped by chat and sender, so one contact cannot edit or delete another's message.
 
 ## Periskope (not in use)
 
@@ -112,6 +112,6 @@ Verified, synthetic only:
 Not verified:
 - Groups and the chat list with a real linked phone: what WhatsApp sends for them, and how far back.
 - A real Periskope or Meta delivery.
-- The HQ page and Today under a real founder session.
+- The HQ page and Sales under a real founder session.
 - Periskope's undocumented ack/deleted payloads.
 - Real Hinglish chats.

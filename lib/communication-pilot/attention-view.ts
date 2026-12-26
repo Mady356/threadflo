@@ -1,5 +1,5 @@
 /**
- * A WhatsApp row on HQ Today, as the founder API sends it. Plain words only: no message text,
+ * A WhatsApp row on HQ Sales, as the founder API sends it. Plain words only: no message text,
  * no chat ids, and a masked number for a contact the owner has not named.
  */
 export type WhatsAppAttention = {
