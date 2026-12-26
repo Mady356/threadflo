@@ -26,6 +26,7 @@ export function FulfilmentStockConflict({
   orderReference,
   back,
   resume,
+  hold: holdNow,
 }: {
   entity: string;
   orderId: string;
@@ -38,6 +39,11 @@ export function FulfilmentStockConflict({
     state: SalesOrderFulfilmentState,
     selection: FulfilmentSelection,
     view?: ConflictRecoveryView,
+  ) => void;
+  /** Hold the pieces that are still available, without reopening the list. */
+  hold?: (
+    state: SalesOrderFulfilmentState,
+    selection: FulfilmentSelection,
   ) => void;
 }) {
   const [state, setState] = useState<SalesOrderFulfilmentState | null>(null),
@@ -125,7 +131,7 @@ export function FulfilmentStockConflict({
     };
     return (
       <section
-        className="sales-v2-fulfilment sales-v2-piece-task sales-v2-stock-conflict sales-v3-reserve sales-v3-reservation-conflict"
+        className="sales-v2-fulfilment sales-v2-piece-task sales-v3-exact sales-v2-stock-conflict sales-v3-reserve sales-v3-reservation-conflict"
         data-figma-node="2957:29760"
       >
         <TaskHeader
@@ -151,7 +157,7 @@ export function FulfilmentStockConflict({
           ) : !verified ? (
             <h2>Current availability unverified</h2>
           ) : (
-            <p className="sales-v3-conflict-status" role="status">
+            <p className="sales-v3-conflict-status" role="status" data-attention>
               {unavailable.length === 1
                 ? "One piece is no longer available"
                 : unavailable.length
@@ -185,7 +191,7 @@ export function FulfilmentStockConflict({
                           .filter(Boolean)
                           .join(" · ")
                       : verified
-                        ? "Unavailable · select an alternative"
+                        ? "No longer available · choose another"
                         : "Availability unverified"
                   }
                   status=""
@@ -205,17 +211,25 @@ export function FulfilmentStockConflict({
           )}
           <p className="sales-v2-piece-safety">
             {verified && unavailable.length === 1
-              ? "No reservation was recorded for the unavailable piece."
-              : "No reservation was recorded by this operation."}
+              ? "Nothing was held. Choose another piece."
+              : "Nothing was held. Choose the pieces again."}
           </p>
         </div>
         <footer className="sales-v2-fulfilment-footer sales-v2-piece-footer">
           <Button
             variant="primary"
             disabled={loading || !verified || valid <= 0}
-            onClick={() => openSelection({ review: true })}
+            onClick={() =>
+              holdNow && state && verified && !loading
+                ? holdNow(state, selection)
+                : openSelection({ review: true })
+            }
           >
-            Review updated selection
+            {holdNow
+              ? pcs && valid > 0 && verified && !loading
+                ? `Hold ${valid} ${valid === 1 ? "piece" : "pieces"}`
+                : "Hold pieces"
+              : "Choose pieces"}
           </Button>
           <Button variant="secondary" onClick={back}>
             Back

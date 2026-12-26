@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useMemo } from "react";
 import { Sheet, Button, IconButton, TertiaryAction, Photo, money } from "../ui";
 import { visitTotals, type SalesVisit } from "@/lib/threadflo/sales-visit";
@@ -98,7 +99,7 @@ export function SalesCartSheet({
                           ? [line.pieceColour, line.pieceSize]
                               .filter(Boolean)
                               .join(" / ")
-                          : line.variant,
+                          : variantLabel(line.variant),
                         line.code,
                       ]
                         .filter(Boolean)
@@ -145,10 +146,10 @@ export function SalesCartSheet({
           disabled={busy || !quantity}
           onClick={onOrder}
         >
-          For later? Create a Sales Order ›
+          Not taking it today? Save as Sales Order ›
         </Button>
         <div className="sales-v2-subtotal">
-          <span>Estimated subtotal</span>
+          <span>Subtotal</span>
           <strong>
             {visit.document.lines.some((l) => l.priceKnown === false)
               ? "Price pending"
@@ -160,7 +161,7 @@ export function SalesCartSheet({
           disabled={busy || !quantity}
           onClick={onCheckout}
         >
-          Continue to invoice checkout
+          Go to checkout
         </Button>
       </Sheet>
     </div>

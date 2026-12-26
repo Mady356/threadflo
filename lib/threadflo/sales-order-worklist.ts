@@ -106,9 +106,12 @@ export function orderWorkSummary(
     typeof state.planned === "number" &&
     typeof state.unplanned === "number"
   )
-    return state.planned > 0
-      ? `${state.planned + state.unplanned} needed · ${state.planned} planned · ${state.unplanned} unplanned`
-      : `${quantity} · unplanned`;
+    return [
+      `${state.unplanned} custom ${state.unplanned === 1 ? "piece" : "pieces"} to plan`,
+      state.planned > 0 ? `${state.planned} planned` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   if (
     typeof state.planned === "number" &&
     state.planned > 0 &&
@@ -133,4 +136,18 @@ export function orderWorkSummary(
       `${state.needsPurchase === state.remaining ? "" : state.needsPurchase + " "}needs purchase`,
     );
   return `${quantity} · ${needs.join(" · ") || (state.readyToInvoice ? "ready to invoice" : "awaiting fulfillment")}`;
+}
+
+/** Short row text on the grouped Sales Orders list: "5 pcs · 1 to make". */
+export function orderRowSummary(order: SalesOrder, state?: OrderWorkState) {
+  const open = order.lines.reduce(
+      (n, l) => n + Math.max(0, l.quantity - l.invoiced - l.cancelled),
+      0,
+    ),
+    onlyCustom = order.lines.every((line) => line.kind === "custom"),
+    toMake = Number(state?.unplanned) || Number(state?.needsProduction) || 0,
+    pieces = onlyCustom
+      ? `${open} custom ${open === 1 ? "piece" : "pieces"}`
+      : `${open} pcs`;
+  return toMake > 0 && !onlyCustom ? `${pieces} · ${toMake} to make` : pieces;
 }

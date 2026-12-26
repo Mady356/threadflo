@@ -162,33 +162,33 @@ async function main() {
     await expect(reviewHeading).toBeVisible();
     // This uncertainty is a labelled fixture input, not a substituted OCR result.
     const beforeTaxConfirmation = (await db.query("select (select count(*) from inventory_units) stock,(select count(*) from accounting_transactions) ledger")).rows[0];
-    await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Continue to receive", exact: true })).toBeDisabled();
     await page.locator(".purchase-review-attention").getByRole("button").click();
     await expect(page.getByLabel("Cotton kurta HSN", { exact: true })).toHaveValue("6206");
     assert((await get(`/api/visual-decomposition/draft?key=${encodeURIComponent(key)}`)).doc.lines[0].ocrUnresolved);
     await page.getByRole("button", { name: "Confirm item details", exact: true }).click();
     await expect.poll(async () => Boolean((await get(`/api/visual-decomposition/draft?key=${encodeURIComponent(key)}`)).doc.lines[0].ocrUnresolved)).toBe(false);
     assert.deepEqual((await db.query("select (select count(*) from inventory_units) stock,(select count(*) from accounting_transactions) ledger")).rows[0], beforeTaxConfirmation, "Explicit tax confirmation alone creates no stock or ledger transaction");
-    await page.locator(".purchase-receiving-action").click();
+    await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
     await page.getByLabel("Received Cotton kurta", { exact: true }).fill("8");
     await page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true }).fill("0");
-    await expect(page.locator(".purchase-receiving-summary")).toHaveText("16 received · 4 pending");
+    await expect(page.locator(".purchase-receiving-summary")).toContainText("16 received · 4 pending");
     await page.getByRole("button", { name: "Done allocating Cotton kurta at location 1", exact: true }).click();
     await expect(page.getByRole("button", { name: "Edit Cotton kurta variant allocations at location 1", exact: true })).toHaveAttribute("aria-expanded", "false");
     await page.screenshot({ path: `${out}/node-2387-4286-390.png` });
-    await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
+    const receiveStep = page.getByRole("dialog", { name: "Received items", exact: true });
+    await expect(receiveStep.locator(".purchase-receiving-total strong")).toContainText("9,240");
+    await receiveStep.getByRole("button", { name: "Back to purchase", exact: true }).click();
     await page.screenshot({ path: `${out}/node-2387-4304-390.png` });
-    await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
-    const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
-    await expect(preview.locator(".purchase-summary-total strong")).toContainText("9,240");
-    await preview.getByRole("button", { name: "View purchase document", exact: true }).click();
-    await expect(preview.locator(".pi-net strong")).toContainText("9,240");
-    await page.screenshot({ path: `${out}/node-2387-3283-390.png` });
-    await preview.getByRole("button", { name: "Back to summary", exact: true }).click();
+    await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
     const submitted = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
-    await preview.getByRole("button", { name: "Confirm purchase", exact: true }).click();
+    await receiveStep.getByRole("button", { name: "Confirm purchase", exact: true }).click();
     const initialResponse = await submitted, recorded = await json(initialResponse), postIntent = initialResponse.request().postDataJSON();
     const purchase = recorded.purchaseId; assert(purchase);
+    const postedInvoice = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
+    await expect(postedInvoice.locator(".pi-net strong")).toContainText("9,240");
+    await page.screenshot({ path: `${out}/node-2387-3283-390.png` });
+    await postedInvoice.getByRole("button", { name: "Done", exact: true }).click();
     await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
     const invoice = async () => (await db.query("select id,total,created_by from purchase_entries where id=$1", [purchase])).rows[0];
     const pieces = async () => (await db.query("select id,barcode,cost_price,status,quantity,metadata from inventory_units where metadata->>'purchaseId'=$1 order by id", [purchase])).rows;
@@ -255,7 +255,7 @@ async function main() {
     await original.locator("footer").getByRole("button", { name: "Back to purchase", exact: true }).click();
     await expect(original).toHaveCount(0);
     await page.locator(".purchase-recorded-actions").getByRole("button", { name: "View ›", exact: true }).click();
-    const originalEntry = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+    const originalEntry = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
     await expect(originalEntry.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
     await page.screenshot({ path: `${out}/node-2387-7338-390.png` });
     await originalEntry.getByRole("button", { name: "Back to recorded purchase", exact: true }).click();
@@ -298,7 +298,7 @@ async function main() {
     await page.getByRole("link", { name: /^Return or adjust/ }).click();
     await page.getByRole("heading", { name: "Return or adjust", exact: true }).waitFor();
     await page.screenshot({ path: `${out}/node-2387-9266-390.png` });
-    await page.getByRole("button", { name: "Choose items & quantities", exact: true }).click();
+    await page.getByRole("button", { name: /^Return goods/ }).click();
     await page.getByRole("button", { name: "Scan invoice item", exact: true }).click();
     const scan = page.getByRole("dialog", { name: "Scan return item", exact: true });
     await expect(scan.getByRole("button", { name: "Use matched item", exact: true })).toBeDisabled();
@@ -463,17 +463,16 @@ async function main() {
       await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key: manualKey, businessId: me.businessId, savedAt: Date.now(), doc: prepared } }));
       await page.goto(`${base}/purchase/purchase-entry?draft=${manual.id}`);
       await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
-      await page.locator(".purchase-receiving-action").click();
+      await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
       if (kind === "existing") {
         await expect(page.getByLabel("Received Cotton kurta", { exact: true })).toHaveValue("12");
         await expect(page.getByLabel("Cotton kurta location 2", { exact: true })).toBeVisible();
       }
-      await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
-      await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
-      const manualView = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+      const manualView = page.getByRole("dialog", { name: "Received items", exact: true });
       const confirming = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
       await manualView.getByRole("button", { name: "Confirm purchase", exact: true }).click();
       const manualResponse = await confirming, manualRecord = await json(manualResponse), manualIntent = manualResponse.request().postDataJSON();
+      await page.getByRole("dialog", { name: "Purchase invoice", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
       await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
       await expect(page.getByRole("button", { name: /^Original supplier invoice/ })).toHaveCount(0);
       assert.equal((await post("/api/purchase-invoices/share-post", manualIntent)).purchaseId, manualRecord.purchaseId);
@@ -497,7 +496,7 @@ async function main() {
       await expect(sharing.getByRole("button", { name: "Share selected files", exact: true })).toBeDisabled();
       await sharing.getByRole("checkbox").check();
       await sharing.getByRole("button", { name: "Preview", exact: true }).click();
-      const sharedPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+      const sharedPreview = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
       await expect(sharedPreview.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
 
       await sharedPreview.getByRole("button", { name: "Back to recorded purchase", exact: true }).click();
@@ -517,8 +516,7 @@ async function main() {
         await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key: duplicateKey, businessId: me.businessId, savedAt: Date.now(), doc: duplicate } }));
         await page.goto(`${base}/purchase/purchase-entry?draft=${duplicate.id}`);
         await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
-        await page.locator(".purchase-receiving-action").click(); await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
-        await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+        await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
         const refusing = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
         await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
         const refusal = await refusing; assert.equal(refusal.status(), 409);
@@ -542,7 +540,7 @@ async function main() {
       }
       if (kind === "existing-single") { manualPurchases.push({ id: manualRecord.purchaseId, kind, total: expectedTotal }); continue; }
       await page.getByRole("link", { name: /^Return or adjust/ }).click();
-      await page.getByRole("button", { name: "Choose items & quantities", exact: true }).click();
+      await page.getByRole("button", { name: /^Return goods/ }).click();
       await page.getByPlaceholder("Search or scan pieces").fill(kind === "new" ? "White 6Y" : "Navy M");
       await page.getByRole("button", { name: "+ Add", exact: true }).click();
       const returnCount = kind === "new" ? 1 : 2;
@@ -669,7 +667,7 @@ async function main() {
     assert.equal(source.lines.reduce((sum:number,row:{quantity:number})=>sum+row.quantity,0),3);
     const three=page.getByRole("dialog",{name:"Return document",exact:true});
     await expect(three.locator("canvas")).toBeVisible({timeout:60000});
-    const fileUrl=await three.getByRole("link",{name:"Open original PDF"}).getAttribute("href");
+    const fileUrl=await three.getByRole("link",{name:"Open PDF"}).getAttribute("href");
     assert(fileUrl?.startsWith("blob:"));
     const bytes=await page.evaluate(async url=>Array.from(new Uint8Array(await(await fetch(url!)).arrayBuffer())),fileUrl);
     async function pdfText(data:number[]) {
@@ -700,7 +698,7 @@ async function main() {
     await page.getByRole("button",{name:/View purchase invoice/}).click();
     const archived=page.getByRole("dialog",{name:"Purchase invoice",exact:true});
     await expect(archived.locator("canvas")).toBeVisible({timeout:60000});
-    const invoiceUrl=await archived.getByRole("link",{name:"Open original PDF"}).getAttribute("href");
+    const invoiceUrl=await archived.getByRole("link",{name:"Open PDF"}).getAttribute("href");
     assert(invoiceUrl?.startsWith("blob:"));
     const invoiceBytes=await page.evaluate(async url=>Array.from(new Uint8Array(await(await fetch(url!)).arrayBuffer())),invoiceUrl);
     const archiveText=await pdfText(invoiceBytes);

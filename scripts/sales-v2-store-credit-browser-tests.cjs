@@ -477,7 +477,7 @@ const nodes = {
       "Selection and review cannot consume credit",
     );
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Sales invoice", level: 1, exact: true }),
@@ -516,7 +516,7 @@ const nodes = {
     await reset(original(true));
     await openOriginal();
     await expect(page.locator(".tf-store-credit-return-link")).toContainText(
-      "QC hold",
+      "Kept aside",
     );
     await shot("SC21");
     held = false;
@@ -530,7 +530,7 @@ const nodes = {
     ).toBeVisible();
     await shot("SC22");
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Sales invoice", level: 1, exact: true }),
@@ -573,7 +573,7 @@ const nodes = {
     historyMode = "loading";
     await openAccount();
     await expect(
-      page.getByText("Opening the original customer account…", { exact: true }),
+      page.getByText("Opening the customer account…", { exact: true }),
     ).toBeVisible();
     await shot("account-loading");
     historyMode = "ok";
@@ -696,7 +696,7 @@ const nodes = {
       .click();
     creditMode = "error";
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page
@@ -707,7 +707,7 @@ const nodes = {
     creditMode = "ok";
     used = true;
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(
       page.getByRole("dialog", {

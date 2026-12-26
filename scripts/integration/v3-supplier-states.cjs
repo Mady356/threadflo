@@ -325,7 +325,7 @@ async function main() {
     await expect(savedRow).toContainText("Embroidery");
     await capture("2965:34920", savedRow);
     await savedRow.click();
-    await expect(heading("Worker details")).toBeVisible();
+    await expect(heading("Job worker details")).toBeVisible();
     await expect(page.getByText("No work assigned", { exact: true })).toBeVisible();
     assert.equal(new URL(page.url()).pathname, workerPath);
     entry = await sairaForm();

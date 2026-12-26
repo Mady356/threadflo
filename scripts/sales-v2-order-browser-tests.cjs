@@ -204,6 +204,19 @@ const nativeFrames = JSON.parse(
               : { id: body.id, status: "stored" },
         });
       }
+      if (u.pathname === "/api/sales/fulfilment") {
+        // The one Sales Order page reads the order through the fulfilment projection.
+        if (u.searchParams.get("view") === "progress")
+          return route.fulfill({
+            json: { version: 1, snapshot: "b".repeat(32), order, total: 0, quantity: 0, handed: 0, returned: 0, containsUnrelatedItems: false, next: null, invoices: [] },
+          });
+        return route.fulfill({
+          json: {
+            version: 1, sourceProjectionVersion: 1, handoverCount: 0, order, preference: "together", revision: 1,
+            pieces: [], hasMore: false, reservations: [], invoices: [], advances: [], advanceUsage: [], overview: orderOverview,
+          },
+        });
+      }
       if (u.pathname === "/api/sales/visits")
         return route.fulfill({ json: { document: cart, status: "active" } });
       if (u.pathname === "/api/sales/customers")
@@ -379,26 +392,41 @@ const nativeFrames = JSON.parse(
         );
       }
     }
-    await page.goto(`${base}/sales/orders?id=${order.id}&saved=1`);
-    await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Plan production", exact: true }),
-    ).toBeVisible();
-    assert.equal(
-      await page
-        .locator('.sales-v2-order-details-footer [data-tf-action="primary"]')
-        .count(),
-      1,
-    );
-    await shot("saved-order-390");
-    const originalOrder = structuredClone(order);
-    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    // A saved order opens on the one Sales Order page (details and fulfilment together).
+    const orderPage = `/sales/orders/fulfilment?id=${order.id}&entity=${entity}`;
+    const screen = page.locator(".sales-v2-fulfilment-overview");
+    const openOrder = async (query = "") => {
+      await page.goto(`${base}/sales/orders?id=${order.id}${query}`);
+      await expect(page).toHaveURL(base + orderPage);
+      await expect(
+        page.getByRole("heading", { name: "Sales Order", exact: true }),
+      ).toBeVisible();
+    };
+    const itemDetail = (name) =>
+      screen.locator(".sales-v2-fulfilment-line").filter({ hasText: name }).locator("small");
+    await openOrder("&saved=1");
+    await expect(screen.locator(".sales-v2-order-context > span")).toHaveText("Open · 1 piece to make");
     await expect(
       page.getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
-    await shot("2464-14122-order-needs-planning-390");
+    assert.equal(
+      await page
+        .locator('.sales-v2-overview-footer [data-tf-action="primary"]')
+        .count(),
+      1,
+    );
+    await expect(screen.getByText("More details", { exact: true })).toHaveCount(0);
+    await shot("saved-order-390");
+    const originalOrder = structuredClone(order);
+    await openOrder();
+    await expect(itemDetail("Custom lehenga")).toHaveText("1 to make · not planned yet");
+    await expect(
+      page.getByRole("link", { name: "Create Production Order", exact: true }),
+    ).toHaveAttribute(
+      "href",
+      `/production?section=orders&entity=${entity}&sourceOrder=${order.id}&sourceContext=fulfilment`,
+    );
+    await shot("2957-28419-order-needs-planning-390");
     order.lines.find((l) => l.kind === "custom").quantity = 10;
     order.lines.find((l) => l.kind === "custom").name = "Embroidered kurtas";
     order.lines.find((l) => l.kind === "custom").estimatedRate = 2500;
@@ -417,14 +445,19 @@ const nativeFrames = JSON.parse(
       ],
       workState: { unplanned: 4 },
     };
-    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await openOrder();
+    // Partly planned: the rest can still be planned, and the planned work can be opened.
+    await expect(itemDetail("Embroidered kurtas")).toHaveText("4 to make · 6 planned");
     await expect(
-      page.getByRole("link", { name: "Plan remaining 4 pcs", exact: true }),
+      screen.locator("footer").getByRole("link", { name: "Create Production Order", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".sales-v2-order-progress small")).toHaveText(
-      "6 / 10 planned",
+    await expect(
+      screen.getByRole("link", { name: "Open Production Order", exact: true }),
+    ).toHaveAttribute(
+      "href",
+      `/production?section=orders&entity=${entity}&order=${id(1530)}&returnTo=${encodeURIComponent(orderPage)}`,
     );
-    await shot("2464-14260-order-partly-planned-390");
+    await shot("order-partly-planned-390");
     orderOverview = {
       ...orderOverview,
       plans: [
@@ -439,18 +472,15 @@ const nativeFrames = JSON.parse(
       ],
       workState: { unplanned: 0 },
     };
-    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await openOrder();
+    await expect(itemDetail("Embroidered kurtas")).toHaveText("10 planned · PRD-103 · PRD-108");
     await expect(
       page.getByRole("link", { name: "View Production Orders", exact: true }),
     ).toHaveAttribute(
       "href",
-      // returnTo added by bec40857/aa2252e0 so Production's Back returns to this order.
-      `/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
+      `/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}&returnTo=${encodeURIComponent(orderPage)}`,
     );
-    await expect(page.locator(".sales-v2-order-progress small")).toHaveText(
-      "10 / 10 planned",
-    );
-    await shot("2464-14308-order-fully-planned-390");
+    await shot("order-fully-planned-390");
     order = structuredClone(originalOrder);
     orderOverview = {
       ...orderOverview,
@@ -465,14 +495,15 @@ const nativeFrames = JSON.parse(
       ],
       workState: { unplanned: 0 },
     };
-    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await openOrder();
+    await expect(itemDetail("Custom lehenga")).toHaveText("1 planned · PRD-310");
     await expect(
-      page.getByRole("link", { name: "Open Production Order", exact: true }),
+      page.getByRole("link", { name: "View Production Order", exact: true }),
     ).toHaveAttribute(
       "href",
-      `/production?section=orders&entity=${entity}&order=${id(1530)}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
+      `/production?section=orders&entity=${entity}&order=${id(1530)}&returnTo=${encodeURIComponent(orderPage)}`,
     );
-    await shot("2464-14212-order-linked-plan-390");
+    await shot("order-linked-plan-390");
     order.lines = order.lines.filter((l) => l.kind === "ready");
     order.reference = "SO-2060";
     orderOverview = {
@@ -481,11 +512,14 @@ const nativeFrames = JSON.parse(
       advanceReceived: 0,
       workState: { unplanned: 0 },
     };
-    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await openOrder();
+    // Nothing is ready and nothing needs making: the page offers only Done.
+    await expect(screen.locator(".sales-v2-order-context > span")).toHaveText("Open");
+    await expect(screen.locator("footer a")).toHaveCount(1);
     await expect(
-      page.getByRole("link", { name: "Back to Sales Orders", exact: true }),
+      screen.locator("footer").getByRole("link", { name: "Done", exact: true }),
     ).toHaveAttribute("href", "/sales/orders");
-    await shot("2464-14877-order-ready-only-390");
+    await shot("order-ready-only-390");
     order = originalOrder;
     orderOverview = {
       version: 1,
@@ -514,10 +548,10 @@ const nativeFrames = JSON.parse(
       .getByRole("button", { name: "Change instructions", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Edit instructions", exact: true }),
+      page.getByRole("heading", { name: "Change instructions", exact: true }),
     ).toBeVisible();
     await page
-      .getByLabel("New instruction", { exact: true })
+      .getByLabel("New instructions", { exact: true })
       .fill("Change sleeves to 3/4 length");
     await shot("2464-14490-edit-instructions-390");
     await page
@@ -530,17 +564,17 @@ const nativeFrames = JSON.parse(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Make", exact: true }),
+      page.getByRole("button", { name: "Make it", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await shot("custom-make-390");
-    await page.getByRole("button", { name: "Source", exact: true }).click();
+    await page.getByRole("button", { name: "Buy it", exact: true }).click();
     await expect(
-      page.getByRole("button", { name: "Source", exact: true }),
+      page.getByRole("button", { name: "Buy it", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await shot("custom-source-390");
-    await page.getByRole("button", { name: "Make", exact: true }).click();
+    await page.getByRole("button", { name: "Make it", exact: true }).click();
     await page
-      .getByRole("button", { name: /^Details & attachments/ })
+      .getByRole("button", { name: /^Details and attachments/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Instructions", exact: true }),
@@ -669,36 +703,39 @@ const nativeFrames = JSON.parse(
       0,
       "Editing draft custom specs does not start Production or reserve anything",
     );
+    // The work is already with a karigar, so "Save change" first shows what is affected.
     await page
-      .getByRole("button", { name: "Review work impact", exact: true })
+      .getByRole("button", { name: "Save change", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", {
-        name: "Review changes",
-        exact: true,
-      }),
+      page.getByRole("heading", { name: "Change order", exact: true }),
     ).toBeVisible();
+    await expect(page.locator(".sales-issued-revision-status")).toHaveText(
+      "Work is with the karigar",
+    );
     const issuedWork = page.getByRole("link", { name: /JI-FICTIONAL-630/ });
-    await expect(issuedWork).toContainText("Karigar has instructions v1");
+    await expect(issuedWork).toContainText("Karigar has the first instructions");
     await expect(issuedWork).toHaveAttribute("href", "/production?" + new URLSearchParams({ entity, job: id(1506) }));
-    await expect(page.getByText("Requested revision", {exact:true})).toBeVisible();
+    await expect(page.getByText("Change asked for", {exact:true})).toBeVisible();
+    await expect(page.locator(".sales-issued-revision")).toContainText(
+      "karigar has not agreed yet",
+    );
+    await expect(page.locator(".sales-issued-revision-note")).toHaveText(
+      "The karigar must agree before the work changes.",
+    );
+    assert.equal(writes.filter((w) => w.action === "save").length, 0);
     await shot("2957-28805-production-impact-review-390");
     await page
       .getByRole("button", {
-        name: "Save revision & flag work",
+        name: "Save change",
         exact: true,
       })
       .click();
+    // A saved change goes straight back to the Sales Order.
+    await expect(page).toHaveURL(base + orderPage);
     await expect(
-      page.getByRole("heading", { name: "Revision saved", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
-    await shot("2464-14557-revision-saved-390");
-    await expect(
-      page.getByRole("link", { name: "View linked work", exact: true }),
-    ).toHaveAttribute(
-      "href",
-      `/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}&returnTo=${encodeURIComponent(`/sales/orders?id=${order.id}`)}`,
-    );
     assert.equal(writes.filter((w) => w.action === "save").length, 1);
     assert.deepEqual(
       writes
@@ -753,11 +790,9 @@ const nativeFrames = JSON.parse(
       .getByLabel("Search by name or phone", { exact: true })
       .fill("Aditi");
     await expect(page.locator(".sv-customer-results button")).toHaveCount(2);
+    await shot("2464-15520-O36-customer-search-results");
+    // One tap chooses the customer; there is no second confirm button.
     await page.locator(".sv-customer-results button").first().click();
-    await shot("2464-15520-O36-customer-chosen-staged");
-    await page
-      .getByRole("button", { name: "Use this customer", exact: true })
-      .click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".so-customer")).toContainText("Aditi Sharma");
     await shot("2464-15602-O37-customer-selected");
@@ -770,15 +805,17 @@ const nativeFrames = JSON.parse(
       workState: { unplanned: 0 },
     };
     await page
-      .getByRole("button", { name: "Save sales order", exact: true })
+      .getByRole("button", { name: "Save Sales Order", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Sales Order", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".sales-v2-order-details")).toContainText(
-      "2 ready-made pieces",
+    // The saved order opens on the one Sales Order page.
+    await expect(page).toHaveURL(
+      `${base}/sales/orders/fulfilment?id=${order.id}&entity=${entity}`,
     );
-    await shot("2464-15468-O35-ready-two-saved");
+    await expect(itemDetail("Ready-made")).toBeVisible();
+    await shot("O35-ready-two-saved");
     assert.equal(writes.filter((w) => w.action === "save").length, 2);
     order = {
       ...structuredClone(originalOrder),
@@ -796,17 +833,21 @@ const nativeFrames = JSON.parse(
       impacts: [],
       workState: { needsPurchase: 1, unplanned: 0 },
     };
+    // A sourced order opens on its waiting page; the full order page is one tap away.
     await page.goto(`${base}/sales/orders?id=${order.id}&saved=1`);
+    await expect(page.locator(".source-mixed-status")).toHaveText(
+      "Waiting for the supplier",
+    );
     await expect(
-      page.getByRole("link", { name: "View sourcing details", exact: true }),
+      page.getByRole("button", { name: "Choose received item", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /^Ready-made/ }),
     ).toHaveAttribute(
       "href",
-      `/sales/orders/fulfilment?id=${order.id}&entity=${entity}&view=source&line=${order.lines.find((l) => l.kind === "custom").id}`,
+      `/sales/orders/fulfilment?id=${order.id}&entity=${entity}&view=order`,
     );
-    await expect(page.locator(".sales-v2-order-progress")).toContainText(
-      "1 awaiting receipt",
-    );
-    await shot("2464-15322-O33-source-order-saved");
+    await shot("2957-28492-source-order-saved");
     await page.goto(base + "/manifest.json");
     const draft = {
       ...structuredClone(originalOrder),
@@ -834,16 +875,16 @@ const nativeFrames = JSON.parse(
       "3 designs · 4 pieces",
     );
     await shot("2957-28163-new-ready-custom");
-    await page.getByRole("button", { name: /Custom lehenga.*Make.*REF-LH12/ }).click();
+    await page.getByRole("button", { name: /Custom lehenga.*to make.*REF-LH12/ }).click();
     await expect(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Make", exact: true }),
+      page.getByRole("button", { name: "Make it", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await shot("O04-initial-order-custom-make");
     await page
-      .getByRole("button", { name: /^Details & attachments/ })
+      .getByRole("button", { name: /^Details and attachments/ })
       .click();
     await expect(
       page.getByRole("dialog", { name: "Instructions", exact: true }),
@@ -856,7 +897,7 @@ const nativeFrames = JSON.parse(
     await expect(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Source", exact: true }).click();
+    await page.getByRole("button", { name: "Buy it", exact: true }).click();
     await shot("O06-initial-order-custom-source");
     await page
       .getByRole("button", { name: "Save custom item", exact: true })
@@ -865,8 +906,8 @@ const nativeFrames = JSON.parse(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("button", {name:/Custom lehenga.*Source/}),
-    ).toContainText("Source · REF-LH12");
+      page.getByRole("button", {name:/Custom lehenga.*to buy/}),
+    ).toContainText("to buy · REF-LH12");
     await shot("2957-28234-source-editor");
     assert.equal(
       writes.filter((w) => w.action === "save").length,
@@ -945,11 +986,11 @@ const nativeFrames = JSON.parse(
     };
     await page.goto(`${base}/sales/orders?id=${order.id}&cancel=1`);
     await expect(
-      page.getByRole("button", { name: "Record cancellation", exact: true }),
+      page.getByRole("button", { name: "Cancel these items", exact: true }),
     ).toBeEnabled();
     await shot("2464-14591-O20-cancellation-review");
     await page
-      .getByRole("button", { name: "Record cancellation", exact: true })
+      .getByRole("button", { name: "Cancel these items", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Order cancellation", exact: true }),
@@ -1052,7 +1093,7 @@ const nativeFrames = JSON.parse(
       .getByRole("button", { name: "Show matching orders", exact: true })
       .click();
     await expect(
-      page.getByRole("link", {name: /Arjun Textiles/}).filter({hasText: "10 needed · 6 planned · 4 unplanned"}),
+      page.getByRole("link", {name: /Arjun Textiles/}).filter({hasText: "4 custom pieces to plan · 6 planned"}),
     ).toBeVisible();
     await expect(page.getByRole("heading", {name:"Needs production",exact:true})).toBeVisible();
     await shot("2956-27244-needs-production");

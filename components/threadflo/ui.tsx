@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 
 import Link from "next/link";
 import {
@@ -156,7 +157,7 @@ export function TaskHeader({
       {context ? (
         <div className="tf-task-context-title tf-task-identity">
           <h1>{title}</h1>
-          <p>{context}</p>
+          <p>{shortRefs(context)}</p>
         </div>
       ) : (
         <h1>{title}</h1>
@@ -355,15 +356,15 @@ export function PeopleIdentity({name,detail,heading=false}: {name:string;detail:
   const title = name.trim() || "Name not added";
   return <div className="wf-people-identity">
     <span aria-hidden="true">{title.split(/\s+/).slice(0,2).map(part => part[0]).join("")}</span>
-    <div>{heading ? <h2>{title}</h2> : <strong>{title}</strong>}<small>{detail}</small></div>
+    <div>{heading ? <h2>{title}</h2> : <strong>{title}</strong>}<small>{shortRefs(detail)}</small></div>
   </div>;
 }
 
 export function RecordIdentity({ name, detail }: { name: string; detail: string }) {
   return (
     <span className="tf-directory-identity">
-      <strong>{name}</strong>
-      <small>{detail}</small>
+      <strong>{shortRefs(name)}</strong>
+      <small>{shortRefs(detail)}</small>
     </span>
   );
 }

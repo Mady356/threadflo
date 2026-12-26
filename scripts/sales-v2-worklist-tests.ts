@@ -22,7 +22,7 @@ async function main(){
   // The matching source is beyond the first page under oldest sort. Filter first.
   page=await list({...emptyOrderWorkFilters,work:["production"],sort:"oldest"});assert.equal(page.orders.length,1);assert.equal(page.orders[0].id,make.id);assert.equal(page.summaries[make.id].needsProduction,10);
   await db.query("select plan_production_lines($1,$2,$3,$4,$5,'Fictional worklist plan','Manufacturing','',$6)",[id(1),id(2),id(3),id(9),randomUUID(),JSON.stringify([{orderId:make.id,lineId:make.lines[0].id,revision:make.revision,quantity:6}])]);
-  page=await list({...emptyOrderWorkFilters,work:["production"]});assert.equal(page.summaries[make.id].planned,6);assert.equal(page.summaries[make.id].unplanned,4);assert.equal(orderWorkSummary(make,page.summaries[make.id],true),"10 needed · 6 planned · 4 unplanned");
+  page=await list({...emptyOrderWorkFilters,work:["production"]});assert.equal(page.summaries[make.id].planned,6);assert.equal(page.summaries[make.id].unplanned,4);assert.equal(orderWorkSummary(make,page.summaries[make.id],true),"4 custom pieces to plan · 6 planned");
   assert.equal((await list({...emptyOrderWorkFilters,work:["purchase"]})).orders[0].id,purchase.id);
   assert.equal((await list(emptyOrderWorkFilters,"' OR 1=1 --")).orders.length,0);
   assert.equal((await list(emptyOrderWorkFilters,"%")).orders.length,0,"Search is literal, never a wildcard");

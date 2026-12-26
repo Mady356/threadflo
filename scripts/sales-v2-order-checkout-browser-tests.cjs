@@ -316,14 +316,14 @@ fs.mkdirSync(out, { recursive: true });
       const dialog = page.getByRole("dialog", { name: "Review invoice" });
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('.tf-order-review-note')).toHaveText(kind === "combined"
-        ? "Invoice issue does not record physical handover." : "Invoice issue is separate from physical handover.");
+        ? "The pieces will be marked as handed over to Aditi Sharma." : "The pieces will be marked as handed over to Aditi Sharma.");
       if (kind !== "combined") {
         await dialog.getByText("Order balance",{exact:true}).click();
         await expect(dialog.locator("details[open]")).toContainText(kind === "partial" ? "2 custom pieces stay uninvoiced. Advance ₹1,000" : "Prior SI-0101 and its ₹2,000 advance allocation");
         await dialog.getByText("Order balance",{exact:true}).click();
       }
       await expect(
-        dialog.getByRole("button", { name: "Finalize invoice" }),
+        dialog.getByRole("button", { name: "Issue invoice" }),
       ).toBeEnabled();
       await expect(dialog.locator('.tf-order-invoice-value').filter({hasText:"Invoice total"})).toContainText('₹'+f.total.toLocaleString('en-IN'));
       await shot(
@@ -411,7 +411,7 @@ fs.mkdirSync(out, { recursive: true });
       await expect(
         page
           .locator(".tf-order-checkout")
-          .getByRole("button", { name: "Reload original order" }),
+          .getByRole("button", { name: "Try again" }),
       ).toBeVisible();
       await expect(
         page
@@ -420,7 +420,7 @@ fs.mkdirSync(out, { recursive: true });
       ).toBeDisabled();
       await shot("source-" + mode);
       sourceMode = "";
-      await page.getByRole("button", { name: "Reload original order" }).click();
+      await page.getByRole("button", { name: "Try again" }).click();
       await expect(
         page
           .locator(".tf-order-checkout")
@@ -433,7 +433,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(
       page
         .getByRole("status")
-        .filter({ hasText: "Loading original Sales Order" }),
+        .filter({ hasText: "Opening the Sales Order" }),
     ).toBeVisible();
     await shot("source-loading");
     await expect(
@@ -463,7 +463,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Review tax details", exact: true }),
+      page.getByRole("heading", { name: "Tax details", exact: true }),
     ).toBeVisible();
     await shot("actual-order-tax-guard");
     assert.deepEqual(f.record.document.payments, originalTaxDraft.payments);
@@ -494,7 +494,7 @@ fs.mkdirSync(out, { recursive: true });
     await expect(
       page
         .getByRole("dialog", { name: "Review invoice", exact: true })
-        .getByRole("button", { name: "Finalize invoice", exact: true }),
+        .getByRole("button", { name: "Issue invoice", exact: true }),
     ).toBeEnabled();
     await shot("actual-order-tax-return-opens-native-review");
     assert.deepEqual(f.record.document.payments, originalTaxDraft.payments);
@@ -513,10 +513,10 @@ fs.mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
-    await page.getByRole("button", { name: "Finalize invoice" }).click();
+    await page.getByRole("button", { name: "Issue invoice" }).click();
     const pendingReview = page.getByRole("dialog", { name: "Review invoice" });
     await expect(
-      pendingReview.getByRole("button", { name: "Recording…" }),
+      pendingReview.getByRole("button", { name: "Issuing…" }),
     ).toBeDisabled();
     await expect(
       pendingReview.locator("footer").getByRole("button", { name: "Back", exact: true }),
@@ -561,21 +561,14 @@ fs.mkdirSync(out, { recursive: true });
     );
     await expect(
       page.getByRole("button", {
-        name: "Invoice 3 reserved pieces",
+        name: "Invoice 3 held pieces",
         exact: true,
       }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Invoice 3 reserved pieces", exact: true })
+      .getByRole("button", { name: "Invoice 3 held pieces", exact: true })
       .click();
-    await expect(page.locator('[data-figma-node="2472:9040"]')).toBeVisible();
-    await expect(page.getByText("Reserved for SO-2072 · eligible")).toHaveCount(
-      2,
-    );
-    await shot("F40", "2472:9040");
-    await page
-      .getByRole("button", { name: "Continue to checkout", exact: true })
-      .click();
+    // Held pieces go straight to checkout: no piece list in between.
     await expect(page.locator(".tf-order-checkout")).toBeVisible();
     assert.equal(
       writes.filter((w) => w.action === "confirm").length,
@@ -611,7 +604,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator('[data-figma-node="2470:9591"]')).toBeVisible();
     await shot("actual-order-known-stock-guard");
@@ -637,7 +630,7 @@ fs.mkdirSync(out, { recursive: true });
             "Actual operational UI with fictional intercepted HTTP; not persistence proof",
           differences: [
             "Native device status strip excluded",
-            "Finalize invoice does not fabricate future SI number",
+            "Issue invoice does not fabricate future SI number",
             "Full real source barcodes/names are not abbreviated",
             "Complex credit/adjustments use established complete checkout",
           ],

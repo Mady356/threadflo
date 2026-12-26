@@ -518,7 +518,7 @@ function record(n, wholesale) {
     ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
     await expect(
       page.getByRole("button", {
-        name: "Preview original issued tax invoice",
+        name: "Open the invoice",
         exact: true,
       }),
     ).toBeVisible();
@@ -545,7 +545,7 @@ function record(n, wholesale) {
     await shot("I05", "2475:9248");
     await page
       .getByRole("button", {
-        name: "Preview original issued tax invoice",
+        name: "Open the invoice",
         exact: true,
       })
       .click();
@@ -574,7 +574,7 @@ function record(n, wholesale) {
       page.getByLabel("Amount received", { exact: true }),
     ).toHaveValue("");
     await expect(
-      page.getByRole("button", { name: "Review payment", exact: true }),
+      page.getByRole("button", { name: "Confirm payment", exact: true }),
     ).toBeDisabled();
     await page
       .getByRole("button", { name: "Back to invoice", exact: true })
@@ -656,10 +656,10 @@ function record(n, wholesale) {
       page.getByRole("link", { name: /SI-2056 · Meera Textiles/ }),
     ).toHaveAttribute("href", `/sales/record-sale?visit=${wholesale.id}`);
     await page
-      .getByRole("button", { name: "Outstanding", exact: true })
+      .getByRole("button", { name: "To collect", exact: true })
       .click();
     await expect(
-      page.getByText("Outstanding invoices", { exact: true }),
+      page.getByText("To collect", { exact: true }),
     ).toBeVisible();
     await shot("invoice-index-outstanding-390");
     assert.equal(await page.locator(".sales-v2-index-row").count(), 1);

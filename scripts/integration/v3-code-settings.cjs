@@ -94,10 +94,10 @@ async function verifyCodeSettings({
     await expect(material).toContainText("CL-01 · v1");
     await closed("38886");
     await finished.click();
-    await capture("38896", button("Edit rule"));
+    await capture("38896", button("Change format"));
     await material.click();
-    await capture("38912", button("Edit rule"));
-    await button("Edit rule").click();
+    await capture("38912", button("Change format"));
+    await button("Change format").click();
     await capture("39035", combo("Part 1"));
     await combo("Part 1").selectOption("advanced");
     const options = page.getByRole("dialog", { name: "Advanced configuration" });
@@ -109,7 +109,7 @@ async function verifyCodeSettings({
     await button("Cancel").click();
     await find.click();
     const search = page.getByRole("textbox", {
-      name: "Enter exact item code or alias",
+      name: "Enter current or old code",
     });
     await capture("39007", search);
     await search.fill("CK18");
@@ -117,7 +117,7 @@ async function verifyCodeSettings({
     // Each candidate must remain selectable; no candidate may be silently chosen.
     const candidates = page.locator(".more-code-settings .tf-directory-row");
     await expect(candidates).toHaveCount(3);
-    await expect(candidates.filter({ hasText: "Retained alias" })).toHaveCount(
+    await expect(candidates.filter({ hasText: "Old code" })).toHaveCount(
       2,
     );
     await capture("39020", candidates.first());
@@ -125,18 +125,16 @@ async function verifyCodeSettings({
     await expect(search).toHaveValue("");
     await expect(candidates).toHaveCount(0);
     await finished.click();
-    await button("Edit rule").click();
-    await capture("38928", button("Review new version"));
-    await expect(button("Review new version")).toBeDisabled();
+    await button("Change format").click();
+    await capture("38928", button("Save new format"));
+    await expect(button("Save new format")).toBeDisabled();
     await combo("Separator").click();
     await capture("38948", option("Slash ( / )"));
     await option("Slash ( / )").click();
-    await capture("39053", button("Review new version"));
+    await capture("39053", button("Save new format"));
     await combo("Separator").click();
     await capture("39103", option("Slash ( / )"));
     await page.keyboard.press("Escape");
-    await button("Review new version").click();
-    await capture("38971", button("Save new version"));
     await page.route(
       "**/api/item-naming",
       async (route) => {
@@ -145,10 +143,10 @@ async function verifyCodeSettings({
       },
       { times: 1 },
     );
-    await button("Save new version").click();
+    await button("Save new format").click();
     await button("Check / retry original rule").click();
     await expect(
-      page.getByText("New version saved.", { exact: false }),
+      page.getByText("New format saved.", { exact: false }),
     ).toBeVisible();
     const updated = await body(await context.request.get(url));
     assert.equal(updated.revision, 2);
@@ -158,11 +156,11 @@ async function verifyCodeSettings({
     await finished.click();
     await expect(finished).toContainText("CK19/NV/L · v2");
     await expect(material).toContainText("CL-01 · v1");
-    await capture("38990", button("Edit rule"));
+    await capture("38990", button("Change format"));
     await finished.click();
     await closed("39073");
     await finished.click();
-    await button("Edit rule").click();
+    await button("Change format").click();
     await expect(combo("Separator")).toContainText("Slash");
     await expect(page.getByText("CK20/NV/M", { exact: true })).toBeVisible();
     await capture("39083", combo("Part 1"));
@@ -176,7 +174,7 @@ async function verifyCodeSettings({
     );
     assert.equal(lookup.rows.filter((x) => x.alias).length, 2);
     console.log(
-      "PASS 14 authenticated code policy states, versioned slash rule, safe ambiguous alias lookup and original operation retry. Existing product and barcode records are unchanged.",
+      "PASS 13 authenticated code policy states, versioned slash rule, safe ambiguous alias lookup and original operation retry. Existing product and barcode records are unchanged.",
     );
   } finally {
     await db.end();

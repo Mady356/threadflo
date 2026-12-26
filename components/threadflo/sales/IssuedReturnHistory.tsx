@@ -305,7 +305,10 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
             </>
           }
         >
-          <small className="invoice-register-status">
+          <small
+            className="invoice-register-status"
+            data-attention={(payable && payable.remaining > 0) || undefined}
+          >
             {!payable
               ? "Refund history unavailable"
               : payable.remaining > 0
@@ -328,10 +331,11 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
               </div>
               <div className="tf-review-value">
                 <span>
-                  {l.disposition === "Back to sale" ? "Restocked" : "QC hold"}
+                  {l.disposition === "Back to sale" ? "Restocked" : "Kept aside"}
                 </span>
                 <span>
-                  {focus.snapshot.location} · {l.quantity} {l.unit || "pcs"}
+                  {focus.snapshot.location} · {l.quantity}{" "}
+                  {l.quantity === 1 && (l.unit || "pcs") === "pcs" ? "pc" : l.unit || "pcs"}
                 </span>
               </div>
             </div>
@@ -359,7 +363,7 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
               new URLSearchParams({ accountReturn })
             }
           >
-            <RecordIdentity name="View return" detail="Issued document" />
+            <RecordIdentity name="View return" detail="Open the return" />
             <span aria-hidden="true">›</span>
           </Link>
           {(!payable || refundIssue) && (
@@ -401,7 +405,7 @@ function ScopedIssuedReturnHistory({ record, accountReturn }: HistoryProps) {
           Opening recorded refund history…
         </p>
       ) : null}
-      {sourceBusy ? <p role="status">Opening older original returns…</p> : null}
+      {sourceBusy ? <p role="status">Opening older returns…</p> : null}
       {next !== null ? (
         <Button
           variant="navigation"

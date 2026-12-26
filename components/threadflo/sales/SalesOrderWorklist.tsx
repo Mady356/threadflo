@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {useRouter,useSearchParams} from "next/navigation";
@@ -10,7 +11,7 @@ import {SalesNavigator} from "./SalesNavigator";
 import {SalesNewAction} from "./SalesSaleGuard";
 import {readServiceWorkPage,serviceStageLabel,type ServiceWorkRow} from "@/lib/threadflo/sales-service-worklist";
 import type {SalesOrder} from "@/lib/threadflo/sales-order";
-import {emptyOrderWorkFilters,orderSortOptions,orderWorkSummary,validOrderWorkFilters,workOptions,type OrderWorkFilters,type OrderWorkState} from "@/lib/threadflo/sales-order-worklist";
+import {emptyOrderWorkFilters,orderSortOptions,orderWorkSummary, orderRowSummary,validOrderWorkFilters,workOptions,type OrderWorkFilters,type OrderWorkState} from "@/lib/threadflo/sales-order-worklist";
 const Scanner=dynamic(()=>import("@/components/os/ProductCodeScannerDialog").then(m=>m.ProductCodeScannerDialog));
 export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) {
   const router=useRouter(),params=useSearchParams(),from=params.get("fromVisit")||"",
@@ -50,6 +51,16 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
   const reset=(value:OrderWorkFilters)=>{setOrders([]);setServices([]);setSummaries({});setOffset(0);setNext(null);setFilters(value);setSheet(null);};
   const activeFilters=filters.work.length+Number(filters.statuses.length===1&&filters.statuses[0]==="partial")+Number(Boolean(filters.customer))+Number(Boolean(filters.from||filters.to));
   const showFilterSummary = serviceView || activeFilters !== 1 || filters.work.length !== 1;
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+  const orderDaysLate=(order:SalesOrder)=>order.neededBy&&order.neededBy<today?Math.round((Date.parse(today)-Date.parse(order.neededBy))/86400000):0;
+  const shortDate=(value:string)=>new Date(`${value}T12:00:00Z`).toLocaleDateString("en-IN",{day:"numeric",month:"short",timeZone:"UTC"});
+  // Late first, then what can be invoiced today, then everything still being worked on.
+  const grouped=!serviceView&&!filters.work.length;
+  const orderGroups=grouped?[
+    {title:"Late",orders:orders.filter(order=>orderDaysLate(order)>0)},
+    {title:"Ready to invoice",orders:orders.filter(order=>!orderDaysLate(order)&&summaries[order.id]?.readyToInvoice)},
+    {title:"In progress",orders:orders.filter(order=>!orderDaysLate(order)&&!summaries[order.id]?.readyToInvoice)},
+  ]:[{title:"",orders}];
   const startNewSale = () => router.push(active ? `/sales?visit=${active}&startNew=1` : `/sales?visit=${crypto.randomUUID()}`);
   const relatedSales = (
     <details className="sales-order-related">
@@ -66,13 +77,16 @@ export function SalesOrderWorklist({entity,scope}:{entity:string;scope:string}) 
       {!serviceView && <SalesNavigator active="orders" sellHref={sellHref}/>}
       <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search Sales Orders" placeholder="Search Sales Orders" maxLength={100} value={query} onChange={event=>{setQuery(event.target.value);setOffset(0);setOrders([]);setServices([]);setSummaries({});}}/><button type="button" aria-label="Scan Sales Order reference" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
       <div className="sales-v2-order-tools">{showFilterSummary && filters.work.length>0?<div className="sales-v2-order-applied">{filters.work.map(value=><button type="button" key={value} aria-label={`Remove ${workOptions.find(([key])=>key===value)?.[1]} filter`} onClick={()=>reset({...filters,work:filters.work.filter(v=>v!==value)})}>{workOptions.find(([key])=>key===value)?.[1]} <span aria-hidden="true">×</span></button>)}</div>:null}<span className="tf-filter-tool"><IconButton icon="filter" label="Filter Sales Orders" aria-description={activeFilters ? `${activeFilters} active filters` : undefined} aria-haspopup="dialog" aria-expanded={sheet==="filter"} onClick={()=>setSheet("filter")}/>{showFilterSummary && activeFilters>0?<span className="final-filter-count">{activeFilters}</span>:null}</span><IconButton icon="sort" label="Sort Sales Orders" aria-haspopup="dialog" aria-expanded={sheet==="sort"} onClick={()=>setSheet("sort")}/></div>
-      <h2>{serviceView?"Customer alterations":filters.work.length===1?workOptions.find(([key])=>key===filters.work[0])?.[1]:"Open Sales Orders"}</h2>
+      {grouped?null:<h2>{serviceView?"Customer alterations":filters.work.length===1?workOptions.find(([key])=>key===filters.work[0])?.[1]:"Open Sales Orders"}</h2>}
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(n=>n+1)}>Retry</Button></div>:null}
-      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{row.reference} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orders.map(order=>(
-        <DirectoryRecord key={order.id} className="so-order-row" name={order.customer.name}
-          detail={[order.reference,orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production')].filter(Boolean).join(" · ")}
-          href={`/sales/orders?id=${order.id}`} />
-      ))}
+      {serviceView?services.map(row=><Link className="so-order-row" href={`/sales/services?id=${row.id}`} key={row.id}><div><strong>{row.customer}</strong><span>{shortRefs(row.reference)} ›</span></div><small>1 {row.garment} · Customer owned · {serviceStageLabel[row.stage]}</small></Link>):orderGroups.map(group=>group.orders.length?<div className="so-order-group" key={group.title}>
+        {grouped?<h3 className="tf-list-group-heading">{group.title}</h3>:null}
+        {group.orders.map(order=>{const late=orderDaysLate(order);return(
+        <DirectoryRecord key={order.id} className={"so-order-row"+(late>0?" tf-attention":"")} name={order.customer.name}
+          detail={[order.reference,grouped?orderRowSummary(order,summaries[order.id]):orderWorkSummary(order,summaries[order.id],filters.work.length===1&&filters.work[0]==='production'),!serviceView&&order.neededBy&&(grouped||!late)?`needed ${shortDate(order.neededBy)}`:"",late>0?`${late} ${late===1?"day":"days"} late`:""].filter(Boolean).join(" · ")}
+          value={group.title==="Ready to invoice"?"Invoice":undefined}
+          href={`/sales/orders/fulfilment?id=${order.id}&entity=${entity}`} />
+      );})}</div>:null)}
       {loading?<p role="status">Loading Sales Orders…</p>:!error&&!(serviceView?services:orders).length?<p className="sales-v2-orders-empty">{serviceView?(next!==null?"No customer alterations on this page. Continue to older orders.":query||activeFilters?"No matching customer alterations.":"No open customer alterations."):query||activeFilters?"No matching Sales Orders.":"No open Sales Orders."}</p>:null}
       {next!==null?<Button disabled={loading} onClick={()=>setOffset(next)}>Load more orders</Button>:null}
       {serviceView && !loading && !error && <div className="sales-v2-order-secondary"><Link href={active ? `/sales/orders?fromVisit=${active}` : "/sales/orders"}>All Sales Orders　›</Link></div>}

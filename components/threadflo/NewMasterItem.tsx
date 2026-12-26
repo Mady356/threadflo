@@ -481,10 +481,10 @@ export function NewMasterItem() {
                     {name} · {created.code || "Code pending"}
                   </p>
                 </section>
-                <p className="wf-master-caption">Design information</p>
+                <p className="wf-master-caption">Design details</p>
                 <dl className="wf-review-card">
                   <div className="wf-review-row">
-                    <dt>Business code</dt>
+                    <dt>Item code</dt>
                     <dd>{created.code || "Code pending"}</dd>
                   </div>
                   <div className="wf-review-row">
@@ -492,7 +492,7 @@ export function NewMasterItem() {
                     <dd>None added</dd>
                   </div>
                   <div className="wf-review-row">
-                    <dt>Owned stock</dt>
+                    <dt>Stock</dt>
                     <dd>0 {unit === "pcs" ? "pieces" : unit}</dd>
                   </div>
                 </dl>
@@ -507,10 +507,10 @@ export function NewMasterItem() {
                   className="wf-created-ready"
                   href={`/more/products/${created.id}`}
                 >
-                  <strong>Ready to use in Threadflo</strong>
+                  <strong>Ready to use</strong>
                   <span>
-                    The design is searchable. Inventory moves only when physical
-                    goods are received.
+                    You can find this design everywhere in the app. Stock is added
+                    when pieces are received.
                   </span>
                 </Link>
               </>
@@ -569,7 +569,7 @@ export function NewMasterItem() {
                   />
                 </label>
                 <label className="wf-master-field">
-                  Business item code
+                  Item code
                   <input
                     maxLength={160}
                     disabled={locked}
@@ -615,8 +615,8 @@ export function NewMasterItem() {
                 </label>
                 <small>Stock starts at zero</small>
                 <p className="wf-master-stock-note">
-                  A variant has a permanent code. Creating it does not create
-                  stock.
+                  The code cannot be changed later. Stock is added when pieces are
+                  received.
                 </p>
               </>
             ) : (
@@ -650,7 +650,7 @@ export function NewMasterItem() {
                   />
                 </label>
                 <label className="wf-master-field">
-                  Business code
+                  Item code
                   <input
                     maxLength={160}
                     placeholder="Optional · editable before saving"
@@ -696,8 +696,8 @@ export function NewMasterItem() {
                 <section className="wf-tax-callout">
                   <strong>Starting stock is zero</strong>
                   <p>
-                    Stock arrives through Purchase or Production, not when an
-                    item is saved.
+                    Stock is added when pieces are received in Purchase or
+                    Production.
                   </p>
                 </section>
               </>

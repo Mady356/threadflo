@@ -11,7 +11,7 @@ async function main() {
   const [configFile, output] = process.argv.slice(2);
   assert(configFile && output);
   const config = JSON.parse(await fs.readFile(configFile));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { branch, context, browser } = await openLocalOwner(configFile, "PlanningSources");
   const db = new Client({connectionString: config.DB_URL});
   try {
@@ -88,7 +88,7 @@ async function main() {
     for (const row of references) {
       const link = orders.filter({hasText:row.reference});
       await expect(link).toHaveAttribute("href","/sales/orders?id="+row.id);
-      await expect(link).toContainText("unplanned");
+      await expect(link).toContainText("to plan");
     }
     await capture("2956:27244");
     await page.getByRole("button",{name:"Filter Sales Orders",exact:true}).click();

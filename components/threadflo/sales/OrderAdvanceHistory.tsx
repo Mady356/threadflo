@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useState } from "react";
 import type { AdvanceManagementState } from "@/lib/threadflo/sales-advance-management";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
@@ -33,7 +34,7 @@ export function OrderAdvanceHistory({
         aria-label="Original advance balance"
       >
         <div>
-          <dt>Available unapplied advance</dt>
+          <dt>Advance not yet used</dt>
           <dd>{money(data.remaining)}</dd>
         </div>
         <div>
@@ -92,7 +93,7 @@ export function OrderAdvanceHistory({
           ([unit, count]) => (invoiced.get(unit) || 0) < count,
         );
         const detail = receipt
-          ? `Source ${data.order.reference}`
+          ? `From ${shortRefs(data.order.reference)}`
           : `${ordinal} ${partial ? "partial invoice" : "invoice"}`;
         return (
           <div key={event.id} className="advance-ledger-entry">

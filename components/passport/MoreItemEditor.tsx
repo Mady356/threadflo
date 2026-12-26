@@ -232,7 +232,7 @@ export function MoreItemEditor({
           </label>
         )}
         <label className="wf-master-field is-permanent">
-          {variant ? "Business item code" : "Business code"}
+          Item code
           <input
             readOnly
             value={
@@ -302,14 +302,10 @@ export function MoreItemEditor({
         )}
         <div className="more-edit-stock-note">
           <p>
-            {variant
-              ? "Available stock is read-only"
-              : "Stock cannot be edited here"}
+            Stock cannot be edited here
           </p>
           <small>
-            {variant
-              ? "Update details only; stock changes through actual receipts or movements."
-              : "Use receiving and stock movements to change actual inventory."}
+            Stock changes only when pieces are received, sold or moved.
           </small>
         </div>
         {error && <p role="alert">{error}</p>}

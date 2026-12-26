@@ -113,7 +113,7 @@ exports.finishRemaining = async function ({
     const original = page.locator(`a[href="/sales/orders?id=${orderId}&entity=${branch}"]`);
     await expect(original).toBeVisible();
     await expect(page.getByRole("heading",{name:"Production Order",exact:true})).toBeVisible();
-    await capture("2967:39915",page.getByRole("link",{name:new RegExp(slip.slip_number)}));
+    await capture("2967:39915",page.getByRole("link",{name:new RegExp("JI-" + slip.slip_number.slice(-6))}));
   }
   if (cancellation) {
     const { verifyCancellation } = require("./v3-sales-cancel-outstanding.cjs");
@@ -146,7 +146,7 @@ exports.finishRemaining = async function ({
       new URLSearchParams({ entity: branch, job: issued.id }),
   );
   await expect(detail.getByRole("link", { name: /Job Issue/ })).toContainText(
-    issued.reference,
+    "JI-" + issued.reference.slice(-6),
   );
   await expect(detail).toContainText("Workshop");
   await capture("2960:32952", receiveLink);
@@ -183,27 +183,16 @@ exports.finishRemaining = async function ({
     name: "Job Receive",
     exact: true,
   });
-  await button(receive, "Add finished item").click();
-  const picker = page.getByRole("dialog", {
-    name: "Add finished item",
-    exact: true,
-  });
-  await picker
-    .getByLabel("Original planned item")
-    .selectOption(planned.id + ":" + allocation.production_item_id);
+  await button(receive, "+ Choose item").click();
+  const picker = page.getByRole("dialog", { name: "Choose item", exact: true });
   await picker.getByPlaceholder("Search Item Master variant").fill(custom.name);
   await picker.getByRole("button", { name: new RegExp(custom.name) }).click();
-  await button(picker, "Add finished item").click();
+  await button(picker, "Use this item").click();
   await receive
     .getByLabel(custom.name + " received quantity", { exact: true })
     .fill("2");
   await receive.getByLabel("Cotton lining used", { exact: true }).fill("1");
-  await button(receive, "Review Job Receive").click();
-  const review = page.getByRole("dialog", {
-    name: "Review Job Receive",
-    exact: true,
-  });
-  await button(review, "Confirm Job Receive").click();
+  await button(receive, "Confirm Job Receive").click();
   await expect(
     page.getByRole("dialog", { name: "Job receipt", exact: true }),
   ).toBeVisible();
@@ -288,7 +277,7 @@ exports.finishRemaining = async function ({
         .locator("dd"),
     ).toHaveText(value);
   }
-  await capture("2960:32666", document.getByText("Handover pending."));
+  await capture("2960:32666", document.getByText("The customer will collect the pieces later."));
   await button(document, "Done").click();
   await expect(
     page.getByRole("link", { name: new RegExp(last.invoice_number) }),

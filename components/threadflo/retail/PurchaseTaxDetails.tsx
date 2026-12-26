@@ -31,7 +31,7 @@ export function PurchaseTaxDetails({
         className="purchase-return-content purchase-return-focused"
         data-figma-node="2387:3027"
       >
-        <strong>Pending validation · no purchase recorded</strong>
+        <strong>Not recorded yet</strong>
         <small>HSN or GST information missing</small>
         <section className="purchase-tax-review-line">
           <span>Item tax classification</span>
@@ -50,13 +50,13 @@ export function PurchaseTaxDetails({
         <section className="purchase-tax-review-line">
           <span>Purchase tax treatment</span>
           <small>Check applicable treatment for this purchase</small>
-          <small>Not assumed</small>
+          <small>Needs review</small>
         </section>
         <aside className="purchase-capture-help">
-          <strong>Do not invent a GST rate</strong>
+          <strong>Check the GST rate before recording</strong>
           <small>
-            Keep the purchase as a draft until item, supplier and applicable tax
-            information has been verified.
+            This purchase stays a draft until the item, supplier and tax details
+            are checked.
           </small>
         </aside>
       </div>

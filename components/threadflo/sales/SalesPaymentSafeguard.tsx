@@ -67,22 +67,22 @@ export function SalesPaymentSafeguard({
           </>
         }
       >
-        <p className="order-fulfilment-status">Could not confirm receipt</p>
+        <p className="order-fulfilment-status" data-attention>Not sure if it was saved</p>
         <div className="tf-review-value">
-          <span>Original payment</span>
-          <strong>{original || "Check original request"}</strong>
+          <span>Payment</span>
+          <strong>{(original || "Not known").replace(/ \d{4}$/, "")}</strong>
         </div>
         <p className="checkout-note">
-          Check whether a receipt already exists. Do not record the same payment
-          again before the outcome is known.
+          We could not confirm this payment was saved. Check before recording
+          it again.
         </p>
         {checkedAbsent && (
           <p role="status">
-            The latest authorised read found no completed original operation.
-            Retry sends the same saved request.
+            No saved payment was found. Trying again sends the same payment,
+            not a second one.
           </p>
         )}
-        {checking && <p role="status">Checking the original payment…</p>}
+        {checking && <p role="status">Checking the payment…</p>}
         {error &&
           !/Result uncertain|network|previous operation needs reconciliation/i.test(
             error,

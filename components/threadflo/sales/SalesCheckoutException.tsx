@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { RecoveryStock } from "@/lib/threadflo/sales-checkout-stock-recovery";
 import { checkoutRecoveryTarget } from "@/lib/threadflo/sales-checkout-stock-recovery";
@@ -57,7 +58,7 @@ export function SalesCheckoutException({
       (row) => row.place.id !== visit.document.h.godown && row.quantity > 0,
     ),
     variant =
-      target?.line.variant ||
+      variantLabel(target?.line.variant) ||
       [
         target?.line.pieceColour || target?.line.requestedColour,
         target?.line.pieceSize || target?.line.requestedSize,
@@ -105,8 +106,8 @@ export function SalesCheckoutException({
         disabled={busy}
       />
       <div className="sales-v2-exception-scroll">
-        <p className="invoice-register-status">
-          Stock changed before invoice issue
+        <p className="invoice-register-status" data-attention>
+          Stock changed before the invoice was issued
         </p>
         <div className="tf-directory-row checkout-stock-affected">
           <RecordIdentity
@@ -231,14 +232,14 @@ export function SalesCheckoutTaxException({
       data-figma-node="2956:29118"
     >
       <TaskHeader
-        title="Review tax details"
+        title="Tax details"
         context="Invoice not issued"
         onBack={back}
         backIcon="invoice"
         disabled={busy}
       />
       <div className="sales-v2-exception-scroll">
-        <p className="invoice-register-status">
+        <p className="invoice-register-status" data-attention={!valid || undefined}>
           {valid ? "Tax details verified" : "Tax details need attention"}
         </p>
         {groupCartLines(doc.lines).map((group) => (
@@ -253,7 +254,7 @@ export function SalesCheckoutTaxException({
               detail={
                 group.every(classified)
                   ? "Reviewed HSN or SAC recorded"
-                  : "HSN or SAC not verified"
+                  : "HSN or GST information missing"
               }
             />
             <span aria-hidden="true">›</span>
@@ -263,7 +264,7 @@ export function SalesCheckoutTaxException({
           <small>Place of supply</small>
           <span>{gstStates[place] || "Needs review"}</span>
         </button>
-        <p>Correct missing values before confirming the invoice.</p>
+        <p>Fill in what is missing before issuing the invoice.</p>
         <details>
           <summary>Tax and draft options</summary>
           {issues.map((issue, index) => (
@@ -280,7 +281,7 @@ export function SalesCheckoutTaxException({
       </div>
       <PrimaryActionBar flow>
         <Button variant="primary" disabled={busy || !valid} onClick={review}>
-          Save and review
+          Save and continue
         </Button>
         <Button disabled={busy} onClick={back}>
           Back to checkout

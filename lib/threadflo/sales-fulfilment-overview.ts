@@ -146,6 +146,10 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
           ),
         ))
       : null;
+  // Custom pieces still to be made: ordered, not invoiced, not yet received.
+  const toMake = sum(
+    make.map((l) => Math.max(0, open(l) - (available[l.id] || 0))),
+  );
   const planIds = [
     ...new Set(
       plans.flatMap((p) => (p.productionOrderId ? [p.productionOrderId] : [])),
@@ -182,11 +186,7 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
   if (handoverPending && pendingVisits.length)
     action = {
       kind: "link",
-      label: remaining
-        ? `Record handover of ${handoverPending}`
-        : handed
-          ? "Record final handover"
-          : `Record handover of ${word(handoverPending)}`,
+      label: `Hand over ${handoverPending} ${handoverPending === 1 ? "piece" : "pieces"}`,
       href:
         pendingVisits.length === 1
           ? `${base}&view=handover&visit=${pendingVisits[0]}`
@@ -209,8 +209,8 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     action = {
       kind: "link",
       label: invoiced
-        ? `Plan ${unplanned} custom pieces`
-        : `Plan production for ${unplanned}`,
+        ? "Create Production Order"
+        : "Create Production Order",
       href: planHref,
     };
   else if (remaining > 0 && held >= ready && planIds.length)
@@ -223,11 +223,11 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
       href: linkedPlanHref,
     };
   else if (remaining > 0 && ready > 0)
-    action = { kind: "reserve", label: `Reserve ${ready} ready pieces` };
+    action = { kind: "reserve", label: `Hold ${ready} ready pieces` };
   else if (remaining > 0 && unplanned)
     action = {
       kind: "link",
-      label: `Plan ${unplanned} custom pieces`,
+      label: "Create Production Order",
       href: planHref,
     };
   else if (remaining > 0 && planIds.length)
@@ -242,15 +242,12 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
   else if (source)
     action = {
       kind: "link",
-      label: "Match received item",
+      label: "Item received",
       href: `${base}&view=source&line=${source.id}`,
     };
   else if (remaining > 0)
-    action = {
-      kind: "link",
-      label: "Review saved order",
-      href: `/sales/orders?id=${order.id}`,
-    };
+    // Nothing to hold, invoice or plan yet: the page only offers Done.
+    action = { kind: "link", label: "Done", href: "/sales/orders" };
   if (order.status === "cancelled")
     action = {
       kind: "link",
@@ -271,30 +268,39 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     held === ready &&
     state.preference === "partial"
   )
-    action.label = `Invoice ${held} reserved pieces`;
+    action.label = `Invoice ${held} held pieces`;
   const pieceOnly = order.lines.every((l) => unitName(l.unit) === "pieces");
   if (!pieceOnly) {
-    if (action.kind === "reserve") action.label = "Reserve ready items";
+    if (action.kind === "reserve") action.label = "Hold ready items";
     else if (action.kind === "invoice") action.label = "Invoice ready items";
     else if (action.href === planHref) action.label = "Plan production";
     else if (action.href?.includes("view=handover"))
-      action.label = "Record handover";
+      action.label = "Hand over";
   }
   let status = "Open";
   if (order.status === "cancelled") status = "Cancelled";
   else if (!remaining && !handoverPending && handedKnown) status = "Complete";
-  else if (!remaining) status = "Fully invoiced";
+  else if (!remaining) status = "Invoiced · waiting for collection";
   else if (handoverPending) status = "Partially invoiced";
   else if (invoiced && ready >= remaining)
-    status = pieceOnly ? `Last ${remaining} ready` : "Remaining items ready";
+    status = !pieceOnly
+      ? "Remaining items ready"
+      : handed
+        ? `${handed} handed over · ${ready} ready`
+        : `Last ${remaining} ready`;
   else if (handed) status = "Partially handed over";
-  else if (ready >= remaining) status = "All ready";
-  else if (held && state.preference === "together")
-    status = planned ? "Partially ready" : "Held for together delivery";
-  else if (held && state.preference === "partial")
-    status = pieceOnly ? `Partial · ${held} held` : "Partial · items held";
-  else if (state.preference === "partial")
-    status = pieceOnly ? `${ready} eligible now` : "Partial delivery";
+  else if (ready >= remaining)
+    status = pieceOnly ? `All ${remaining} pieces ready` : "All ready";
+  else if (held)
+    status = pieceOnly
+      ? `${held} held · ${Math.max(0, remaining - Math.max(held, ready))} not ready`
+      : "Items held";
+  else if (state.preference === "partial" && ready > 0)
+    status = pieceOnly
+      ? `${ready} ready · ${remaining - ready} not ready`
+      : "Partial delivery";
+  else if (pieceOnly && toMake > 0)
+    status = `Open · ${toMake} ${toMake === 1 ? "piece" : "pieces"} to make`;
   const groups = [
     {
       key: "ready",
@@ -339,32 +345,48 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
         state,
         group.lines.map((l) => l.id),
       );
+      const billedReferences = [
+        ...new Set(
+          state.invoices
+            .filter((i) => group.lines.some((l) => l.id === i.lineId))
+            .map((i) => i.reference)
+            .filter(Boolean),
+        ),
+      ];
       let detail = billed
-        ? `${billed} invoiced · ${delivered === null ? "handover not verified" : `${delivered} handed over`}`
+        ? delivered === null
+          ? `${billed} invoiced`
+          : !remaining && handoverPending === 0 && billedReferences.length === 1
+            ? `${delivered} handed over · ${billedReferences[0]}`
+            : `${billed} invoiced · ${delivered ? `${delivered} handed over` : "to be collected"}`
         : reserved
-          ? `${reserved} reserved · ${state.preference === "partial" ? "eligible for partial invoice" : heldBarcodes?.length ? heldBarcodes.join(" / ") : "barcode details not loaded"}`
+          ? heldBarcodes?.length
+            ? `${reserved} held · ${heldBarcodes.join(" / ")}`
+            : `${reserved} held`
           : count
-            ? `${count} available · not reserved`
+            ? `${count} ready · not held`
             : group.key === "make"
               ? state.overview
-                ? `${state.reservations.length ? "Needs" : "Need"} Production · ${allocated} / ${quantity} planned`
-                : "Production plan not yet verified"
+                ? `${quantity} to make · not planned yet`
+                : `${quantity} to make`
               : group.lines[0].fulfilment === "Source"
-                ? "Awaiting received Purchase item"
-                : "No eligible physical pieces";
-      if (group.key === "make" && allocated && !billed)
+                ? "Waiting for the supplier"
+                : "No pieces ready yet";
+      if (group.key === "make" && allocated && !billed) {
+        const references = [
+          ...new Set(
+            plans
+              .filter((p) => group.lines.some((l) => l.id === p.lineId))
+              .map((p) => p.reference)
+              .filter(Boolean),
+          ),
+        ].join(" · ");
         detail = count
-          ? `${count} received · exact barcodes matched`
-          : `${
-              [
-                ...new Set(
-                  plans
-                    .filter((p) => group.lines.some((l) => l.id === p.lineId))
-                    .map((p) => p.reference)
-                    .filter(Boolean),
-                ),
-              ].join(" · ") || "Production"
-            } planned · ${allocated} pieces, no Job Receive`;
+          ? `${count} received`
+          : allocated < pending
+            ? `${pending - allocated} to make · ${allocated} planned`
+            : [`${allocated} planned`, references].filter(Boolean).join(" · ");
+      }
       if (group.key === "make" && count > 0 && !billed && state.sourceProjectionVersion === 1) {
         const received = state.pieces.filter(piece => group.lines.some(line =>
           piece.allocated_line === line.id && matchesOrderPiece(line, piece)));
@@ -407,6 +429,8 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
     held,
     planned,
     unplanned,
+    planHref,
+    linkedPlanHref,
     planIds,
     groups,
     status,

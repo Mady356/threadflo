@@ -273,7 +273,7 @@ function ScopedBusinessDetails({
                 />
               </div>
               <p className="more-caption">
-                Used as a starting location on new records. Existing stock and transactions stay unchanged.
+                New records start with this godown. Nothing already saved changes.
               </p>
             </fieldset>
           ) : (

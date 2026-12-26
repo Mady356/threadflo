@@ -46,6 +46,15 @@ function PickerRow({ title, detail, selected, onClick }: {
     <span><strong>{title}</strong><small>{detail}</small></span>
   </button>;
 }
+/** Tapping the supplier chooses it. There is no second "use selected" step. */
+function SupplierRow({ title, detail, current, disabled, onClick }: {
+  title: string; detail: string; current: boolean; disabled: boolean; onClick: () => void;
+}) {
+  return <button type="button" className="purchase-picker-row purchase-supplier-row" aria-current={current || undefined} disabled={disabled} onClick={onClick}>
+    <span><strong>{title}</strong><small>{detail}</small></span>
+    <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
+  </button>;
+}
 type Update = (fn: (doc: VoucherDocument) => void) => void;
 export type ManualInvoiceAttachment = { attach: (files: File[]) => void; pending: boolean; retry?: () => void };
 export function ManualPurchaseDetails({
@@ -181,7 +190,6 @@ export function PurchaseSupplier({
     [formFields, setFormFields] = useState<Record<string, string>>(retainedFields),
     [query, setQuery] = useState(""),
     [records, setRecords] = useState<Supplier[]>([]),
-    [selectedId, setSelectedId] = useState(String(doc.h.party || "")),
     [offset, setOffset] = useState(0),
     [more, setMore] = useState(false),
     [loading, setLoading] = useState(false),
@@ -225,11 +233,9 @@ export function PurchaseSupplier({
     setOffset(0);
     setRecords([]);
     setMore(false);
-    setSelectedId("");
     setError("");
     setLoading(true);
   }
-  const selectedSupplier = records.find(record => record.id === selectedId);
   function set(key: string, value: string) {
     const next = { ...formFields, [key]: value };
     setFormFields(next);
@@ -407,9 +413,9 @@ export function PurchaseSupplier({
             <PickerSearch label="Supplier name search" scanLabel="Scan supplier code" hint="Search suppliers" value={query} onChange={searchSuppliers}/>
             <h2>Suppliers</h2>
             {loading ? <small role="status">Loading suppliers…</small> : null}
-            {records.map(record => <PickerRow key={record.id} title={record.name}
+            {records.map(record => <SupplierRow key={record.id} title={record.name}
               detail={[record.location || record.gstin, "saved supplier"].filter(Boolean).join(" · ")}
-              selected={selectedId === record.id} onClick={() => setSelectedId(record.id)} />)}
+              current={doc.h.party === record.id} disabled={loading} onClick={() => choose(record)} />)}
             {!loading && !error && !records.length && query.trim() ? <small role="status">No matching suppliers.</small> : null}
             {more ? (
               <Button
@@ -437,12 +443,7 @@ export function PurchaseSupplier({
               : "Save supplier"}
           </Button>
         </PrimaryActionBar>
-      ) : (
-        <PrimaryActionBar flow>
-          <Button variant="primary" disabled={!selectedSupplier || loading || Boolean(error)}
-            onClick={() => selectedSupplier && choose(selectedSupplier)}>Use selected supplier</Button>
-        </PrimaryActionBar>
-      )}
+      ) : null}
     </ProductionFlow>
   );
 }

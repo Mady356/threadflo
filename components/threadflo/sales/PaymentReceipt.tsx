@@ -97,7 +97,7 @@ export function PaymentReceipt({
             The original receipt could not be verified. Its saved record is
             unchanged; do not record the payment again.
           </p>
-          <Button onClick={onInvoice}>View linked invoice</Button>
+          <Button onClick={onInvoice}>View invoice</Button>
         </div>
       </section>
     );
@@ -212,11 +212,8 @@ export function PaymentReceipt({
                 </div>
               )}
             </dl>
-            <small>
-              {originalSplit
-                ? display.footer
-                : "Issued sales invoice remains unchanged."}
-            </small>
+            {originalSplit ? <small>{display.footer}</small> : null}
+            <a className="tf-inline-add-action" href={endpoint} target="_blank" rel="noreferrer">Open or print PDF ›</a>
           </article>
         </div>
       ) : preview ? (
@@ -330,7 +327,7 @@ export function PaymentReceipt({
             {preview
               ? "Share / print receipt"
               : navigation.linkedInvoice
-                ? "View linked invoice"
+                ? "View invoice"
                 : "Share payment receipt"}
           </Button>
           <small>

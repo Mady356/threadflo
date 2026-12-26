@@ -350,7 +350,7 @@ function ScopedPartyAccount({
                 <span>
                   <strong>
                     {payable.remaining > 0
-                      ? "Refund payable"
+                      ? "Refund due"
                       : "Refund settled"}
                   </strong>
                   <small>

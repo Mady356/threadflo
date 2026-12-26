@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -440,12 +441,12 @@ function CustomerCustodyWorkspace() {
   if (c?.stage === "ready" && state && !state.invoice && !history && !sheet && !locked && !error) {
     const done = () => router.push("/sales/services");
     const eventLabels: Record<string,string> = { intake: "Received", issue: "Issued", receive: "Received back" };
-    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+    return <FullScreenTask title="Sales Order" context={state.reference + " · " + state.customer.name}
       node="2959:32824" className="checkout-native-task closed-garment-record" onBack={done}
       footer={<><Button variant="primary" onClick={() => setSheet("invoice")}>Service checkout</Button><Button onClick={done}>Done</Button></>}>
       <small className="invoice-register-status">Work received back from karigar</small>
       <div className="tf-directory-row"><RecordIdentity name={c.garment} detail="Customer-owned · 1 piece" /></div>
-      <h2>Custody history</h2>
+      <h2>Garment history</h2>
       {state.events.filter(event => eventLabels[event.action]).map(event => {
         const detail = event.action === "intake" ? "From " + state.customer.name : event.action === "issue"
           ? issueReference || "Issued to karigar" : "At " + location;
@@ -453,14 +454,14 @@ function CustomerCustodyWorkspace() {
           <RecordIdentity name={custodyDate(event.at) + " · " + eventLabels[event.action]} detail={detail} />
           <span aria-hidden="true">›</span></Link>;
       })}
-      <div className="tf-review-value"><span>Service quote</span><span>{money(c.quote)}</span></div>
+      <div className="tf-review-value"><span>Service charge</span><span>{money(c.quote)}</span></div>
     </FullScreenTask>;
   }
   if (c?.stage === "handed_over" && state?.invoice && invoiceSummary && handover && !history && !locked && !error && !invoiceError) {
     const done = () => router.push("/sales/services");
     const completeHistory = ["intake", "issue", "receive", "handover"].every(action =>
       state.events.some(event => event.action === action));
-    return <FullScreenTask title="Order details" context={state.reference + " · " + state.customer.name}
+    return <FullScreenTask title="Sales Order" context={state.reference + " · " + state.customer.name}
       className="checkout-native-task closed-garment-record" node="2959:33067" onBack={done}
       footer={<Button variant="primary" onClick={done}>Done</Button>}>
       <small className="invoice-register-status">Handed over · complete</small>
@@ -471,7 +472,7 @@ function CustomerCustodyWorkspace() {
         <span aria-hidden="true">›</span>
       </Link>
       <Link className="tf-directory-row" href={`/sales/services?id=${c.id}&history=1`}>
-        <RecordIdentity name="Custody history" detail={completeHistory ? "Received, issued, returned and handed over" : "View recorded custody events"} />
+        <RecordIdentity name="Garment history" detail={completeHistory ? "Received, issued, returned and handed over" : "View recorded custody events"} />
         <span aria-hidden="true">›</span>
       </Link>
     </FullScreenTask>;
@@ -579,7 +580,7 @@ function CustomerCustodyWorkspace() {
               />
             </label>
             <label className="sales-v2-custody-field">
-              <small>Quoted service</small>
+              <small>Service charge</small>
               <input
                 value={
                   editingQuote
@@ -634,13 +635,13 @@ function CustomerCustodyWorkspace() {
               }
             />
             <p className="sales-v2-custody-footnote">
-              Customer-owned · not available for sale
+              This garment belongs to the customer and is never shown for sale.
             </p>
           </>
         ) : c && state ? (
           <>
             <div className="sales-v2-custody-context">
-              <h2>{state.reference}</h2>
+              <h2>{shortRefs(state.reference)}</h2>
               <small>{status}</small>
               <p>
                 {state.customer.name}
@@ -719,7 +720,7 @@ function CustomerCustodyWorkspace() {
                 ? invoiceSummary
                   ? `${state.invoice.reference} · ${money(invoiceSummary.total)} ${invoiceSummary.status}`
                   : `${state.invoice.reference} · ${invoiceError ? "Invoice details unavailable" : "Opening saved invoice…"}`
-                : `Quoted service · ${money(c.quote)}`}
+                : `Service charge · ${money(c.quote)}`}
             </div>
             {c.stage === "handed_over" && !history ? (
               <Link
@@ -762,7 +763,7 @@ function CustomerCustodyWorkspace() {
             {history
               ? `${state?.reference} · history recorded`
               : isNew
-                ? `1 garment · ${money(Number(draft.quote) || 0)} quote`
+                ? `1 garment · ${money(Number(draft.quote) || 0)}`
                 : c?.stage === "with_karigar"
                   ? "1 piece with karigar"
                   : c?.stage === "ready"
@@ -800,7 +801,7 @@ function CustomerCustodyWorkspace() {
                 })
               }
             >
-              Receive &amp; save service
+              Take in garment
             </Button>
           ) : state?.invoice &&
             (c?.stage === "ready" || c?.stage === "handed_over") ? (
@@ -867,8 +868,7 @@ function CustomerCustodyWorkspace() {
           ) : sheet === "invoice" ? (
             <>
               <p>
-                Select the existing reviewed service SAC. No merchandise is
-                sold.
+                Choose the service. Nothing is sold from stock.
               </p>
               <select
                 aria-label="Reviewed service"

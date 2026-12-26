@@ -128,7 +128,7 @@ async function main() {
         option,
         capture,
       });
-      assert.equal(captures.length, 14);
+      assert.equal(captures.length, 13);
       return;
     }
     await go("/more/settings");

@@ -352,7 +352,7 @@ export function CustomerEditor({
       <p>This phone matches an existing customer.</p>
       {matches.map(match => <Button key={match.id} disabled={busy} onClick={()=>onSaved(match)}>Use {match.name} · {match.phone.slice(-4)}</Button>)}
     </div>}
-    <p className="production-caption">Retail sales can also remain Walk-in.</p>
+    <p className="production-caption">For a retail sale you can also leave it as Walk-in.</p>
     {error && <p role="alert">{error}</p>}{pending && <p role="status">Save not confirmed. Check the retained request before creating another customer.</p>}
   </FullScreenTask>;
   if (appearance === "sales-contact" && !customer)

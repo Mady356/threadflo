@@ -2,6 +2,7 @@ import type {
   Transfer,
   TransferAction,
   TransferDiscrepancy,
+  TransferWriteOff,
 } from "./transfers";
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -16,7 +17,10 @@ export type TransferIntent = {
   document: Transfer;
   arrivals?: { id: string; quantity: number }[];
   discrepancy?: TransferDiscrepancy;
+  writeOff?: TransferWriteOff;
 };
+const closed = (line: any) =>
+  Math.round((line.received + (line.writtenOff || 0)) * 1000) / 1000;
 export type RetainedTransfer = {
   version: 2;
   actor: string;
@@ -28,7 +32,7 @@ export function validTransferIntent(v: unknown): v is TransferIntent {
     !object(v) ||
     !uuid.test(v.entity) ||
     !uuid.test(v.operation) ||
-    !["save", "dispatch", "receive_now", "arrive", "discrepancy"].includes(
+    !["save", "dispatch", "receive_now", "arrive", "discrepancy", "write_off"].includes(
       v.action,
     ) ||
     !object(v.document)
@@ -61,7 +65,8 @@ export function validTransferIntent(v: unknown): v is TransferIntent {
         !quantity(l.quantity) ||
         l.quantity === 0 ||
         !quantity(l.received) ||
-        l.received > l.quantity ||
+        (l.writtenOff !== undefined && !quantity(l.writtenOff)) ||
+        closed(l) > l.quantity ||
         typeof l.unit !== "string" ||
         !l.unit,
     )
@@ -103,6 +108,24 @@ export function validTransferIntent(v: unknown): v is TransferIntent {
       ) ||
       new Set(v.discrepancy.lines.map((x: any) => x.id)).size !==
         v.discrepancy.lines.length)
+  )
+    return false;
+  if (
+    v.action === "write_off" &&
+    (!object(v.writeOff) ||
+      typeof v.writeOff.reason !== "string" ||
+      v.writeOff.reason.trim().length < 3 ||
+      !Array.isArray(v.writeOff.lines) ||
+      !v.writeOff.lines.length ||
+      v.writeOff.lines.some(
+        (x: any) =>
+          !object(x) ||
+          !quantity(x.quantity) ||
+          x.quantity === 0 ||
+          !d.lines.some((l: any) => l.id === x.id),
+      ) ||
+      new Set(v.writeOff.lines.map((x: any) => x.id)).size !==
+        v.writeOff.lines.length)
   )
     return false;
   return true;
@@ -162,9 +185,9 @@ export function transferAcknowledgement(
     (request.action === "receive_now" && d.status !== "arrived") ||
     (request.action === "dispatch" && d.status !== "in_transit") ||
     (request.action === "discrepancy" && d.status !== "in_transit") ||
-    (request.action === "arrive" &&
+    (["arrive", "write_off"].includes(request.action) &&
       d.status !==
-        (d.lines.every((line: any) => line.received === line.quantity)
+        (d.lines.every((line: any) => closed(line) === line.quantity)
           ? "arrived"
           : "in_transit"))
   )
@@ -179,7 +202,14 @@ export function transferAcknowledgement(
         l.quantity !== original.quantity ||
         l.unit !== original.unit ||
         !quantity(l.received) ||
-        l.received > l.quantity ||
+        closed(l) > l.quantity ||
+        (l.writtenOff || 0) !==
+          Math.round(
+            ((request.action === "arrive" || request.action === "discrepancy" || request.action === "write_off" ? original.writtenOff || 0 : 0) +
+              (request.action === "write_off"
+                ? request.writeOff?.lines.find((x) => x.id === l.id)?.quantity || 0
+                : 0)) * 1000,
+          ) / 1000 ||
         (["save", "dispatch"].includes(request.action) && l.received !== 0) ||
         (request.action === "receive_now" && l.received !== l.quantity) ||
         (request.action === "arrive" &&
@@ -190,7 +220,7 @@ export function transferAcknowledgement(
                 1000,
             ) /
               1000) ||
-        (request.action === "discrepancy" && l.received !== original.received)
+        (["discrepancy", "write_off"].includes(request.action) && l.received !== original.received)
       );
     })
   )
@@ -208,6 +238,15 @@ export function transferAcknowledgement(
       entries.at(-1)?.reason !== request.discrepancy?.reason.trim() ||
       JSON.stringify(entries.at(-1)?.lines) !==
         JSON.stringify(request.discrepancy?.lines.filter((x) => x.quantity > 0))
+    )
+      return null;
+  }
+  if (request.action === "write_off") {
+    const last = d.writeOffs?.at?.(-1);
+    if (
+      d.writeOffs?.length !== (request.document.writeOffs?.length || 0) + 1 ||
+      last?.id !== request.operation ||
+      last?.reason !== request.writeOff?.reason.trim()
     )
       return null;
   }

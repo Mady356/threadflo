@@ -182,7 +182,7 @@ async function main() {
     await expect(root.getByRole("checkbox")).toHaveCount(2);
     await expect(
       root.getByRole("button", {
-        name: "Continue with 0 issues",
+        name: "Continue with 0 jobs",
         exact: true,
       }),
     ).toBeDisabled();
@@ -199,7 +199,7 @@ async function main() {
     await expect(first).toBeChecked();
     await expect(
       root.getByRole("button", {
-        name: "Continue with 1 issue",
+        name: "Continue with 1 job",
         exact: true,
       }),
     ).toBeEnabled();
@@ -213,7 +213,7 @@ async function main() {
       .click();
     await expect(
       root.getByRole("button", {
-        name: "Continue with 2 issues",
+        name: "Continue with 2 jobs",
         exact: true,
       }),
     ).toBeEnabled();
@@ -221,7 +221,7 @@ async function main() {
     await expect(first).not.toBeChecked();
     await expect(
       root.getByRole("button", {
-        name: "Continue with 1 issue",
+        name: "Continue with 1 job",
         exact: true,
       }),
     ).toBeEnabled();
@@ -232,7 +232,7 @@ async function main() {
       .click();
     await expect(
       root.getByRole("button", {
-        name: "Continue with 0 issues",
+        name: "Continue with 0 jobs",
         exact: true,
       }),
     ).toBeDisabled();

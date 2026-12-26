@@ -94,6 +94,8 @@ The Site's source and private export are held outside this repository. Never com
 
 HQ deploys itself (set up 22 Dec 2026). The `threadflo-hq` Vercel project builds every push to `main` as a **Preview** deployment, and `hq.threadflo.in` is attached to that branch. Until the domain is switched it follows `claude/hq-worker-queue`, which also builds. `scripts/vercel-ignore-build.mjs` (vercel.json `ignoreCommand`) decides: threadflo-hq builds only those branches, and the merchant app skips them.
 
+HQ builds on a machine with 8 GB of memory, the merchant app on one with 16 GB. `npm run build` therefore gives the build half of the machine it runs on and prints the amount in the log. A fixed 8 GB limit, right for the merchant app, stopped every HQ build on 25 and 26 December 2026 ("Out of Memory" at the end of the log), and `hq.threadflo.in` kept showing the last good one. The biggest single need is the type check, 3.3 GB on 26 December 2026. If HQ's log ever says "JavaScript heap out of memory", that has outgrown 4 GB: leave the type check to the pull requests, which already do it, or give HQ a larger machine.
+
 Both projects share vercel.json, so two things keep a merge to `main` from putting the merchant app live. Keep both:
 
 1. The script skips `main` for every project except threadflo-hq.

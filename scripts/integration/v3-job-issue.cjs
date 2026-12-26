@@ -15,7 +15,7 @@ async function main() {
   const planCount = scenario === "one" ? 1 : 2;
   assert(configPath && output);
   const config = JSON.parse(await fs.readFile(configPath));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { branch, browser, context } = await openLocalOwner(
     configPath,
     "JobIssue",
@@ -53,7 +53,7 @@ async function main() {
         "Meera festive order",
         "Cotton kurta · Navy M",
         "CK18-NV-M",
-        2,
+        scenario === "one" ? 4 : 2,
         "pcs",
         6,
         "Embroidery and tassels",
@@ -166,7 +166,7 @@ async function main() {
     }
     if (scenario === "two") {
       await page.goto(base + "/production?section=orders");
-      const orders = page.getByRole("region", { name: "Active Production Orders" });
+      const orders = page.getByRole("region", { name: "Active orders" });
       for (const ref of refs) {
         const row = orders.getByRole("button").filter({ hasText: ref.name });
         await expect(row).toContainText("Planned");
@@ -183,10 +183,9 @@ async function main() {
       .getByRole("button", { name: /Karigar Search name or phone/ })
       .click();
     const karigar = page.getByRole("dialog", { name: "Select karigar" });
+    await capture("2940:22823", karigar.getByRole("button", { name: /Ramesh/ }));
     await karigar.getByRole("button", { name: /Ramesh/ }).click();
-    await expect(karigar.getByRole("button",{name:/Ramesh/})).toHaveAttribute("aria-pressed","true");
-    await capture("2940:22823",button(karigar,"Use selected karigar"));
-    await button(karigar, "Use selected karigar").click();
+    await expect(karigar).toHaveCount(0);
     await task.getByLabel("Issue date", { exact: true }).fill("2026-11-03");
     await task.getByLabel("Due date", { exact: true }).fill("2026-11-08");
     await capture(
@@ -210,7 +209,7 @@ async function main() {
     await first.click();
     await expect(first).toHaveAttribute("aria-pressed", "true");
     await button(orders, "Cancel").click();
-    await expect(button(task, "Add material")).toHaveCount(0);
+    await expect(button(task, "+ Add material")).toHaveCount(0);
     await orderSearch.click();
     await expect(add).toBeDisabled();
     for (const [i, row] of refs.entries()) {
@@ -220,9 +219,9 @@ async function main() {
       if (refs.length === 2 && i === 0) await capture("2941:26876", add);
     }
     await add.click();
-    await expect(button(task, "Add material")).toHaveCount(refs.length);
+    await expect(button(task, "+ Add material")).toHaveCount(refs.length);
     for (const [i, row] of refs.entries()) {
-      await button(task, "Add material").nth(i).click();
+      await button(task, "+ Add material").nth(i).click();
       const picker = page.getByRole("dialog", {
         name: "Add material",
         exact: true,
@@ -238,20 +237,17 @@ async function main() {
       );
     }
     await button(task, "Confirm Job Issue").click();
-    const recorded = page.getByRole("dialog", { name: "Job Issue recorded" });
-    await expect(recorded).toBeVisible();
-    await recorded.getByRole("button", { name: /Issue slip Preview/ }).click();
     const slip = page.getByRole("dialog", { name: "Issue slip", exact: true });
     const pdf = slip.getByRole("checkbox", { name: /Issue slip/ }),
       reference = slip.getByRole("checkbox", { name: /Reference-front.png/ });
     await expect(pdf).toBeChecked();
-    await expect(reference).not.toBeChecked();
+    await expect(reference).toBeChecked();
     await capture(
       planCount === 1 ? "2941:27090" : "2940:23017",
-      slip.getByRole("heading", { name: "Reference files" }),
+      slip.getByRole("heading", { name: "Send with the slip" }),
     );
     const printHref = await slip
-      .getByRole("link", { name: "Print / Save PDF" })
+      .getByRole("link", { name: /Open PDF/ })
       .getAttribute("href");
     const savedPdf = await context.request.get(base + printHref);
     assert.equal(savedPdf.status(), 200);
@@ -263,10 +259,11 @@ async function main() {
     assert.equal(savedImage.status(), 200);
     assert.deepEqual(await savedImage.body(), original);
     await pdf.uncheck();
-    await expect(button(slip, "Share selected files")).toBeDisabled();
+    await reference.uncheck();
+    await expect(button(slip, "Share")).toBeDisabled();
     await reference.check();
     await pdf.check();
-    await button(slip, "Share selected files").click();
+    await button(slip, "Share").click();
     const sheet = page.getByRole("dialog", {
       name: "Share selected files",
       exact: true,
@@ -279,7 +276,7 @@ async function main() {
     ).toBeEnabled();
     await page.keyboard.press("Escape");
     await button(slip, "Done").click();
-    await expect(recorded).toBeVisible();
+    await expect(slip).toHaveCount(0);
     for (const row of refs) {
       const stock = await db.query(
         "select quantity from inventory_units where id=$1 and company_entity_id=$2",
@@ -294,23 +291,22 @@ async function main() {
     assert.equal(jobs.rowCount, 1);
     assert.equal(jobs.rows[0].workspace.status, "active");
     assert.equal(jobs.rows[0].workspace.orderGroups.length, planCount);
-    await button(recorded, "Back to Jobs").click();
     if (scenario === "two") {
-      const row = page.locator(".production-job-row").filter({ hasText: jobs.rows[0].workspace.reference });
+      const row = page.locator(".production-job-row").filter({ hasText: "JI-" + jobs.rows[0].workspace.reference.slice(-6) });
       await expect(row).toContainText("Ramesh");
-      await expect(button(row, "Receive")).toBeEnabled();
+      await expect(row.getByRole("button", { name: /^Receive from Ramesh/ })).toBeEnabled();
       await page.getByRole("button", { name: "Scan job slip" }).locator("img").evaluate(image => image.decode());
       await capture("2940:22547", row);
     }
     if (planCount === 2) {
       await page.goto(base + "/production?" + new URLSearchParams({section:"orders", entity:branch, order:refs[0].plan}));
       const active = page.getByRole("dialog", { name:"Production Order", exact:true });
-      await expect(active.getByRole("heading",{name:"Issued work",exact:true})).toBeVisible();
+      await expect(active.getByRole("heading",{name:"With karigars",exact:true})).toBeVisible();
       await expect(active.getByRole("link",{name:/Ramesh/})).toHaveAttribute("href",new RegExp(jobs.rows[0].workspace.id));
       await capture("2941:26054", button(active, "Edit order"));
       await page.goto(base + "/production");
     }
-    await button(page, "Receive").first().click();
+    await page.getByRole("button", { name: /^Receive from Ramesh/ }).first().click();
     const receive = page.getByRole("dialog", { name: "Job Receive", exact: true });
     if (finished) {
       await require("./v3-production-output-locations.cjs").verify({context,base,db,group,branch,location,page,job:jobs.rows[0].workspace,refs,receive,capture});
@@ -321,7 +317,7 @@ async function main() {
         await expect(outcome.getByText(refs[0].qty + " input units used",{exact:true})).toBeVisible();
         await expect(outcome.getByRole("link",{name:/Embroidered kurta/i})).toBeVisible();
         await expect(outcome.getByRole("link",{name:/Tasselled dupatta/i})).toBeVisible();
-        const original = outcome.getByRole("link",{name:new RegExp(job.reference)});
+        const original = outcome.getByRole("link",{name:new RegExp("JI-" + job.reference.slice(-6))});
         await expect(original).toHaveAttribute("href",new RegExp(job.id));
         await capture("2965:38355",original);
         await original.click();
@@ -335,7 +331,7 @@ async function main() {
         await expect(issue).toHaveAttribute("href",new RegExp("/r/" + sources[0].slip));
         await expect(receiptLink).toHaveAttribute("href",new RegExp(sources[0].receipt));
         await expect(page.getByText("Loading linked work…",{exact:true})).toHaveCount(0);
-        await expect(receiptLink).toContainText("JR/" + sources[0].receipt.replaceAll("-","").toUpperCase());
+        await expect(receiptLink).toContainText("JR-" + sources[0].receipt.slice(-6).toUpperCase());
         await capture("2965:34822",receiptLink);
         await receiptLink.click();
         await expect(page).toHaveURL(new RegExp(sources[0].receipt));
@@ -352,18 +348,20 @@ async function main() {
     for (const [index, row] of refs.entries()) {
       await receive.getByRole("spinbutton", { name: row.item + " came back", exact: true }).fill(String(index ? row.qty : returned));
     }
-    if (planCount === 2) await capture("2940:23545", button(receive, "Review Job Receive"));
-    await button(receive, "Review Job Receive").click();
-    const review = page.getByRole("dialog", { name: "Review Job Receive", exact: true });
-    await expect(button(review, "Confirm Job Receive")).toBeEnabled();
-    await capture(planCount === 1 ? "2941:25280" : "2940:23904", button(review, "Confirm Job Receive"));
-    await button(review, "Confirm Job Receive").click();
+    // Expected items are filled in; this delivery brings back material only.
+    for (const input of await receive.getByRole("spinbutton", { name: /received quantity$/ }).all()) await input.fill("0");
+    if (planCount === 1) {
+      await receive.getByRole("button", { name: "+ Record lost or spoiled" }).click();
+      await page.getByLabel("Lost or spoiled quantity").fill("1");
+      await button(page, "Record 1 " + (refs[0].unit === "pcs" ? "pc" : refs[0].unit)).click();
+    }
+    if (planCount === 2) await capture("2940:23545", button(receive, "Confirm Job Receive"));
+    await button(receive, "Confirm Job Receive").click();
     const receipt = page.getByRole("dialog", { name: "Job receipt", exact: true });
-    await expect(receipt.getByText(planCount === 1 ? "Partial material return · job active" : "Source materials returned · no finished output", { exact: true })).toBeVisible();
-    await expect(receipt.getByText(refs[0].item + " returned", { exact: true })).toBeVisible();
+    await expect(receipt.locator(".production-record-status")).toBeVisible();
+    await expect(receipt.getByText(refs[0].item + " came back", { exact: true })).toBeVisible();
     await capture(planCount === 1 ? "2941:25808" : "2940:24289", button(receipt, "Done"));
-    const originalIssue = receipt.getByRole("link", { name: /Original Job Issue/ });
-    assert((await originalIssue.getAttribute("href")).includes(jobs.rows[0].workspace.id));
+    await expect(receipt.getByRole("button", { name: new RegExp("Job JI-" + jobs.rows[0].workspace.reference.slice(-6)) })).toBeVisible();
     await button(receipt, "Share receipt").click();
     const receiptSheet = page.getByRole("dialog").last();
     const prepareReceipt = receiptSheet.getByRole("button", { name: /^Prepare/ });
@@ -379,11 +377,46 @@ async function main() {
         [row.product, branch, location],
       );
       assert.equal(Number(stock.rows[0].available), row.opening - row.qty + returnedQuantity);
-      assert.equal(Number(stock.rows[0].held), row.qty - returnedQuantity);
+      assert.equal(Number(stock.rows[0].held), row.qty - returnedQuantity - (planCount === 1 ? 1 : 0));
     }
     const after = await db.query("select workspace from production_jobs where company_entity_id=$1", [branch]);
     assert.equal(after.rowCount, 1);
     assert.equal(after.rows[0].workspace.status, planCount === 1 ? "active" : "completed");
+    if (planCount === 1) {
+      // The rest was lost: anyone records it, and the owner approves what the karigar asked for.
+      await page.goto(base + "/production?" + new URLSearchParams({ job: after.rows[0].workspace.id, entity: branch }));
+      const work = page.getByRole("dialog", { name: "Job", exact: true });
+      await work.getByRole("button", { name: /Karigar’s rate/ }).click();
+      await page.getByLabel("Karigar’s rate in rupees").fill("500");
+      await page.getByLabel("Rate is for").selectOption("fixed");
+      await button(page, "Save rate").click();
+      const rate = work.getByRole("button", { name: /Karigar’s rate/ });
+      await expect(rate).toContainText("Asked for ₹500 for the whole job");
+      await rate.click();
+      await button(page, "Approve ₹500").click();
+      await expect(rate).toContainText("Approved · ₹500");
+      await work.getByRole("button", { name: /Lost or spoiled material/ }).click();
+      await page.getByLabel("Lost or spoiled quantity").fill(String(refs[0].qty - returned - 1));
+      await page.getByRole("button", { name: /^Record \d/ }).click();
+      await expect(work.locator(".production-record-status")).toHaveText("Completed · rate approved");
+      const closed = (await db.query("select workspace from production_jobs where id=$1", [after.rows[0].workspace.id])).rows[0].workspace;
+      assert.equal(closed.status, "completed");
+      assert.equal(closed.inputs[0].loss, refs[0].qty - returned);
+      assert.deepEqual(closed.writeOffs.map(row => [row.reason, row.quantity]), [["Spoiled in work", 1], ["Spoiled in work", refs[0].qty - returned - 1]]);
+      assert(closed.writeOffs.every(row => row.by && row.byName), "The person's name is kept with each loss");
+      for (const change of [
+        "workspace-'writeOffs'",
+        "jsonb_set(workspace,'{writeOffs,0,reason}','\"Edited\"')",
+        "jsonb_set(workspace,'{writeOffs}',(workspace->'writeOffs')-0)",
+        "jsonb_set(workspace,'{worker}','\"someone-else\"')",
+      ]) await assert.rejects(db.query(`update production_jobs set workspace=${change} where id=$1`, [closed.id]), /recorded_loss_locked|issued_instructions_locked/);
+      assert.deepEqual([closed.rate.rate, closed.rate.status, closed.quote], [500, "agreed", undefined]);
+      const gone = (await db.query("select status,metadata->>'condition' condition,sum(quantity) n from inventory_units where product_id=$1 and company_entity_id=$2 and quantity>0 group by 1,2", [refs[0].product, branch])).rows;
+      assert.equal(Number(gone.find(row => row.condition === "lost").n), refs[0].qty - returned);
+      assert.equal(gone.filter(row => row.status === "in_production").length, 0);
+      await expect(work.getByRole("link", { name: new RegExp("Pay Ramesh.*₹500") })).toBeVisible();
+      console.log("PASS signed-in rate asked and approved, remaining material written off with a name, job closed.");
+    }
     if (planCount === 2) {
       await page.goto(base + "/more/karigars");
       await page.getByRole("link", { name: /Ramesh/ }).click();

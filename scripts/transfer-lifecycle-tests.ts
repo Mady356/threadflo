@@ -18,6 +18,7 @@ async function main(){const db=await productionFixtureDB();try{
  await db.exec(await readFile('supabase/migrations/048_production_committed_response.sql','utf8'));
  await db.exec(await readFile('supabase/migrations/097_godown_transfer_lifecycle.sql','utf8'));
  await db.exec(await readFile('supabase/migrations/20261122053021_production_transfer_completion.sql','utf8'));
+ await db.exec(await readFile('supabase/migrations/20261225090500_production_transfer_write_offs.sql','utf8'));
  const stocks:Stock[]=['in_stock','reserved','damaged'].map((status,index)=>({id:id(20+index),product_id:id(10+index),company_entity_id:id(3),location_id:id(6),quantity:6,sku:'CODE-'+index,barcode:'BAR-'+index,status,cost_price:50,selling_price:100,metadata:{unit:index===1?'m':'pcs',...(status==='reserved'?{reservation:'existing-order'}:status==='damaged'?{condition:'quality_hold'}:{})}}));
  for(const stock of stocks)await db.query('insert into inventory_units(id,product_id,company_entity_id,location_id,quantity,sku,barcode,status,cost_price,selling_price,metadata) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',[stock.id,stock.product_id,stock.company_entity_id,stock.location_id,stock.quantity,stock.sku,stock.barcode,stock.status,stock.cost_price,stock.selling_price,stock.metadata]);
  let document:Transfer={id:id(30),entity:id(3),reference:'TR-TEST',revision:0,status:'draft',from:id(6),to:id(7),date:'2026-11-18',lines:stocks.map((stock,index)=>({id:id(40+index),stockId:stock.id,productId:stock.product_id,name:'Fixture '+index,code:stock.sku,unit:stock.metadata.unit,quantity:2,received:0})),createdBy:id(4),createdAt:'',updatedAt:''};
@@ -44,6 +45,20 @@ async function main(){const db=await productionFixtureDB();try{
  rows=await readStocks();assert.equal(rows.reduce((sum,row)=>sum+row.quantity,0),18);
  assert.equal(rows.filter(stock=>stock.status==='in_transit'&&stock.quantity>0).length,0,'Immediate receipt creates no in-transit balance');
  for(const original of stocks){const destination=rows.find(row=>row.id===document.lines.find(line=>line.productId===original.product_id)?.custodyId)!;assert.equal(destination.location_id,id(7));assert.equal(destination.status,original.status);assert.equal(destination.barcode,original.barcode);assert.equal(destination.metadata.reservation,original.metadata.reservation);}
+ // A missing piece is closed with a reason: it leaves stock, reaches neither place, and cannot be forged.
+ document={...document,id:id(90),revision:0,status:'draft',lines:[stocks[0]].map((stock,index)=>({id:id(91+index),stockId:stock.id,productId:stock.product_id,name:'Fixture',code:stock.sku,unit:'pcs',quantity:2,received:0}))};
+ document=(await commit(await prepare('dispatch'),0)).document;document=(await commit(await prepare('arrive',[{id:id(91),quantity:1}]))).document;
+ const op=randomUUID(),lost={op,...transferEffects(document,document,'write_off',[],await readStocks(),id(4),op,'2026-11-19T12:00:00Z',randomUUID,undefined,{reason:'Lost on the way',lines:[{id:id(91),quantity:1}]},'Fixture owner')};
+ const tamper=async(change:(value:typeof lost)=>void)=>{const copy=structuredClone(lost);copy.op=randomUUID();change(copy);await assert.rejects(commit(copy),/invalid_transfer_write_off/);};
+ await tamper(value=>{value.document.lines[0].received=2;});
+ await tamper(value=>{value.document.writeOffs!.at(-1)!.actor=id(5);});
+ await tamper(value=>{value.effect.stocks[1].after.status='in_stock';});
+ await tamper(value=>{value.effect.movements[0].to_location_id=id(7);});
+ await tamper(value=>{value.document.status='in_transit';});
+ const closed=await commit(lost);assert.deepEqual(await commit(lost,2),closed,'An exact retry changes nothing more');document=closed.document;assert.equal(document.status,'arrived');
+ rows=await readStocks();assert.equal(rows.filter(stock=>stock.status==='in_transit'&&stock.quantity>0).length,0);
+ assert.equal(rows.filter(stock=>stock.metadata.condition==='lost').reduce((sum,stock)=>sum+stock.quantity,0),1);
+ assert.equal(rows.reduce((sum,row)=>sum+row.quantity,0),18,'Every original piece is still accounted for');
  assert.throws(()=>transferEffects(null,{...document,id:id(80),revision:0,from:id(7),to:id(7)},'receive_now',[],rows,id(4),randomUUID(),'2026-11-18T12:00:00Z',randomUUID),/different source/);
  assert.throws(()=>transferEffects(null,{...document,id:id(81),revision:0,lines:document.lines.map(line=>({...line,quantity:99}))},'receive_now',[],rows,id(4),randomUUID(),'2026-11-18T12:00:00Z',randomUUID),/exceeds source stock/);
  assert.equal((await db.query<any>(`select has_function_privilege('authenticated','commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)','execute') ok`)).rows[0].ok,false);

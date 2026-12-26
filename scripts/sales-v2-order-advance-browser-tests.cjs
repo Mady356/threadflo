@@ -292,7 +292,7 @@ fs.mkdirSync(out, { recursive: true });
     await shot("I32-unavailable-not-zero-390", false);
     mode = "normal";
     await screen
-      .getByRole("button", { name: "Reload original balance" })
+      .getByRole("button", { name: "Check again" })
       .click();
     await expect(screen.locator(".advance-ledger-entry")).toHaveCount(3);
     mode = "malformed";
@@ -306,7 +306,7 @@ fs.mkdirSync(out, { recursive: true });
     held = new Promise((resolve) => (release = resolve));
     await open();
     await expect(screen.getByRole("status")).toContainText(
-      "Opening original order advance",
+      "Opening the advance",
     );
     await shot("I32-loading-390", false);
     held = null;
@@ -327,7 +327,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Show more advance events" })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
-      "Advance history changed",
+      "Nothing was saved",
     );
     await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     await shot("I32-concurrent-page-preserved-390", false);
@@ -338,7 +338,7 @@ fs.mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Show more advance events" })
       .click();
     await expect(screen.getByRole("alert")).toContainText(
-      "Advance history changed",
+      "Nothing was saved",
     );
     await expect(screen.locator(".advance-ledger-entry")).toHaveCount(40);
     mode = "normal";

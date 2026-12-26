@@ -7,9 +7,11 @@ import {
   productionShareAdapter,
   jobSlipUrl,
 } from "@/lib/share/adapters/production";
-import type { Job } from "@/lib/production/workspace";
+import { type Job } from "@/lib/production/workspace";
+import { countText } from "@/lib/production/presentation";
 import { Button, RecordIdentity } from "../ui";
 import { ProductionTask } from "./ProductionTask";
+import { RecordLabel, RecordLine, RecordSummary, RecordValue } from "./RecordParts";
 import "./production-issue.css";
 
 export function JobIssueSlip({
@@ -34,7 +36,7 @@ export function JobIssueSlip({
   const references =
     adapter.options.find((option) => option.id === "instructions")?.assets ||
     [];
-  const [selection, setSelection] = useState(["slip"]);
+  const [selection, setSelection] = useState(() => historical ? ["slip"] : ["slip", ...references.map((row) => row.id)]);
   const [sharing, setSharing] = useState<ShareAdapter | null>(null);
   const date = job.issueDate || businessDateOf(job.createdAt);
   const dateLabel = new Date(date + "T12:00:00").toLocaleDateString("en-IN", {
@@ -128,8 +130,7 @@ export function JobIssueSlip({
   return (
     <ProductionTask
       title="Issue slip"
-      context={historical ? undefined : job.reference + " · " + worker}
-      node={
+            node={
         historical
           ? "2965:39342"
           : job.orderGroups?.length === 1
@@ -139,7 +140,7 @@ export function JobIssueSlip({
       className={
         historical
           ? "production-issue-slip production-historical-slip"
-          : "production-issue-slip"
+          : "production-issue-slip production-record-page"
       }
       onBack={onClose}
       footer={
@@ -149,21 +150,15 @@ export function JobIssueSlip({
             disabled={!selection.length}
             onClick={openShare}
           >
-            Share selected files
+            {historical ? "Share selected files" : "Share"}
           </Button>
           <Button onClick={onClose}>Done</Button>
         </>
       }
     >
-      <section className="production-slip-document">
-        {historical ? (
-          <>
-            <strong>{entity.toUpperCase()}</strong>
-            <h2>JOB ISSUE · {job.reference}</h2>
-          </>
-        ) : (
-          <h2>{entity.toUpperCase()} · JOB ISSUE</h2>
-        )}
+      {historical ? <section className="production-slip-document">
+        <strong>{entity.toUpperCase()}</strong>
+        <h2>JOB ISSUE · {job.reference}</h2>
         <dl>
           <div>
             <dt>Issued to</dt>
@@ -178,8 +173,7 @@ export function JobIssueSlip({
             <dd>{dateLabel}</dd>
           </div>
         </dl>
-        {historical ? (
-          Array.from(
+        {Array.from(
             new Set(job.inputs.map((input) => input.orderGroupId)),
           ).map((id) => {
             const group = job.orderGroups?.find((row) => row.id === id);
@@ -211,34 +205,17 @@ export function JobIssueSlip({
                 </dl>
               </section>
             );
-          })
-        ) : (
-          <>
-            <h3>Items</h3>
-            <dl>
-              {job.inputs.map((input) => {
-                const group = job.orderGroups?.find(
-                  (row) => row.id === input.orderGroupId,
-                );
-                return (
-                  <div key={input.id}>
-                    <dt>
-                      {[group?.snapshot.reference, input.name]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </dt>
-                    <dd>
-                      {input.quantity} {input.unit}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </>
-        )}
+          })}
         {instructionText && <p>{instructionText}</p>}
-      </section>
-      {!historical && <h2>Reference files</h2>}
+      </section> : <>
+        <RecordSummary total name={[worker, job.process].filter(Boolean).join(" · ")} detail={[job.reference, source, dateLabel].join(" · ")}
+          left={`${countText(job.inputs)} given`} href={jobSlipUrl(job)} />
+        <RecordLabel>Items</RecordLabel>
+        {job.inputs.map((input) => <RecordValue key={input.id} value={`${input.quantity} ${input.unit === "pcs" && input.quantity === 1 ? "pc" : input.unit}`}
+          label={[input.name, job.orderGroups?.find((row) => row.id === input.orderGroupId)?.snapshot.reference].filter(Boolean).join(" · ")} />)}
+        {instructionText ? <><RecordLabel>Instructions</RecordLabel><RecordLine name={instructionText} detail="Same as the Production Order" /></> : null}
+        <RecordLabel>Send with the slip</RecordLabel>
+      </>}
       {files.map((file) => (
         <div key={file.id} className="production-slip-file">
           <label>
@@ -268,14 +245,14 @@ export function JobIssueSlip({
           )}
         </div>
       ))}
-      <a
+      {historical ? <a
         className="production-slip-print"
         href={jobSlipUrl(job)}
         target="_blank"
         rel="noreferrer"
       >
         Print / Save PDF
-      </a>
+      </a> : null}
       {sharing && (
         <ShareSheet adapter={sharing} onClose={() => setSharing(null)} />
       )}

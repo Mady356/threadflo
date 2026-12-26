@@ -77,7 +77,7 @@ export function InvoiceReview({
     const row=(label:string,value:string,key=label)=><div className="tf-review-value" key={key}><span>{label}</span><span>{value}</span></div>;
     const node=!wholesale?"2956:28630":allocation?.paid?"2956:28694":"2956:28777";
     return <FullScreenTask title="Review invoice" context={[visit.document.h.customer_name||"Walk-in",wholesale?"Wholesale":"Retail"].join(" · ")} onBack={back} locked={busy} node={node} className="checkout-native-task" footer={<>
-      <Button variant="primary" disabled={busy||!allocation||needsTaxReview||creditApprovalRequired||!visit.document.lines.length||!location} onClick={confirm}>{busy?"Recording…":visit.exchange?"Confirm exchange":"Finalize invoice"}</Button>
+      <Button variant="primary" disabled={busy||!allocation||needsTaxReview||creditApprovalRequired||!visit.document.lines.length||!location} onClick={confirm}>{busy?"Recording…":visit.exchange?"Confirm exchange":"Issue invoice"}</Button>
       <Button disabled={busy} onClick={back}>Back to checkout</Button></>}>
       <h2>Items</h2>
       {groups.map(lines=>{const line=lines[0],qty=lines.reduce((n,l)=>n+number(l.qty),0),amount=lines.reduce((n,l)=>n+(items.lines.find(t=>t.id===l.id)?.amount||0),0);
@@ -97,7 +97,7 @@ export function InvoiceReview({
       {row(methods?(wholesale?methods+" received":"Received · "+methods):"Received",money(allocation?.paid||0))}
       {change>0&&row("Cash change",money(change))}
       {row("Outstanding"+(due&&allocation?.remaining?" · "+due:""),money(allocation?.remaining??Math.max(0,totals.net-credit)))}
-      {wholesale&&!allocation?.paid&&allocation?.remaining ? <p className="production-caption">No payment receipt will be created.</p>:null}
+      {wholesale&&!allocation?.paid&&allocation?.remaining ? <p className="production-caption">No payment receipt is created until money is received.</p>:null}
       {needsTaxReview&&<p role="alert">Review configured HSN, rate and place of supply before issue.</p>}
       {creditApprovalRequired&&<p role="alert">Record the actual payment, or choose an identified customer with manager approval for the outstanding amount.</p>}
     </FullScreenTask>;
@@ -109,13 +109,13 @@ export function InvoiceReview({
     return <FullScreenTask title="Review invoice" context={[visit.document.h.custody_reference,visit.document.h.customer_name].filter(Boolean).join(" · ")}
       node="2959:32943" className="checkout-native-task" locked={busy} onBack={back} footer={<>
         <Button variant="primary" disabled={busy || !allocation || needsTaxReview || creditApprovalRequired || !location} onClick={confirm}>
-          {busy ? "Recording…" : "Finalize invoice"}</Button><Button disabled={busy} onClick={back}>Back</Button></>}>
+          {busy ? "Recording…" : "Issue invoice"}</Button><Button disabled={busy} onClick={back}>Back</Button></>}>
       <div className="tf-directory-row"><RecordIdentity name={line.name} detail="1 service · customer-owned garment" /><span>{money(totals.net)}</span></div>
       {row("Invoice total", money(totals.net))}
       {allocation?.allocations.length ? allocation.allocations.map(p => row("Received · " + p.mode, money(p.amount),p.id)) : row("Received",money(0))}
       {change > 0 && row("Cash change",money(change))}
       {row("Outstanding",allocation ? money(allocation.remaining) : "Review amount")}
-      <p className="production-caption">Records the service charge. Garment handover remains separate.</p>
+      <p className="production-caption">Hand the garment over after the invoice.</p>
       {(needsTaxReview || creditApprovalRequired) && <p role="alert">{needsTaxReview ? "Review the service SAC and place of supply before issue." : "Record the actual payment or obtain approval for the outstanding amount."}</p>}
     </FullScreenTask>;
   }
@@ -315,7 +315,7 @@ export function InvoiceReview({
           <>
             Item tax and place of supply verified before issue.
             <br />
-            <span>Item tax and place of supply verified before issue.</span>
+            <span>Item tax and place of supply are checked.</span>
           </>
         ) : wholesale ? (
           <>
@@ -442,7 +442,7 @@ export function InvoiceReview({
             ? "Recording…"
             : visit.exchange
               ? "Confirm exchange"
-              : "Finalize invoice"}
+              : "Issue invoice"}
         </Button>
         {!compact ? (
           <Button disabled={busy} onClick={back}>

@@ -107,7 +107,12 @@ export function InvoiceAccountingStatus({ visitId }: { visitId: string }) {
           </p>
         ) : (
           <>
-            <p className="more-tally-indicator">{label}</p>
+            <p
+              className="more-tally-indicator"
+              data-attention={(!synced && !queued) || undefined}
+            >
+              {label}
+            </p>
             {synced ? (
               <>
                 {invoice.company && (
@@ -118,7 +123,7 @@ export function InvoiceAccountingStatus({ visitId }: { visitId: string }) {
                 )}
                 <div className="more-fact">
                   <span>Voucher</span>
-                  <strong>Acknowledged by {data.provider}</strong>
+                  <strong>Received by {data.provider}</strong>
                 </div>
                 <DirectoryRecord
                   href={original}
@@ -132,27 +137,27 @@ export function InvoiceAccountingStatus({ visitId }: { visitId: string }) {
               <>
                 <div className="more-fact">
                   <span>Invoice</span>
-                  <strong>Recorded in Threadflo</strong>
+                  <strong>Saved in Threadflo</strong>
                 </div>
                 {invoice.company && !checking && (
                   <div className="more-fact">
-                    <span>ERP company</span>
+                    <span>Accounting company</span>
                     <strong>{invoice.company}</strong>
                   </div>
                 )}
                 {queued && (
                   <p className="more-caption">
-                    Delivery is pending for the selected accounting company.
+                    It is sent when the accounting software is open.
                   </p>
                 )}
                 {checking && (
                   <p className="more-caption">
-                    Bridge is checking the original voucher in this company.
+                    Checking the entry in the accounting software.
                   </p>
                 )}
                 {invoice.status === "not_queued" && (
                   <p className="more-caption">
-                    No delivery has been queued for this invoice.
+                    This invoice is not waiting to be sent.
                   </p>
                 )}
                 {invoice.error && <p role="alert">{invoice.error}</p>}

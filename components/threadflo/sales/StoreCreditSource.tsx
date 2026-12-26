@@ -149,7 +149,7 @@ export function StoreCreditReturnCard({
       <strong>{returnSourcePresentation(document, null).title}</strong>
       <small>
         {held
-          ? `QC hold · ${credit.reference} · ${money(credit.amount)} credit`
+          ? `Kept aside · ${credit.reference} · ${money(credit.amount)} credit`
           : mixed
             ? `Mixed dispositions · ${credit.reference} · ${money(credit.amount)} credit`
             : `${credit.reference} · ${money(credit.amount)} store credit${name ? ` · ${name}` : ""}`}
