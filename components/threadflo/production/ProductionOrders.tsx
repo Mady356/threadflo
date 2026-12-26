@@ -21,6 +21,7 @@ import {
 import { operationHash } from "@/lib/production/operation-hash";
 import { DemandPlanning } from "./DemandPlanning";
 import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
+import { startFromWhatsapp } from "@/lib/whatsapp/start";
 import type { UnplannedOrder } from "@/lib/production/demand-planning";
 import {
   validProductionPlan,
@@ -169,7 +170,8 @@ export function ProductionOrders({
   const params = useSearchParams(),
     wanted = params.get("order") || "",
     sourceWanted = params.get("sourceOrder") || "",
-    linkedSource = params.get("sourceOrderFilter") || "";
+    linkedSource = params.get("sourceOrderFilter") || "",
+    fromWhatsapp = params.get("fromWhatsapp") || "";
   const router = useRouter();
   const [salesDemandActive, setSalesDemandActive] = useState(
       Boolean(sourceWanted),
@@ -278,6 +280,38 @@ export function ProductionOrders({
     }
     ready.current = true;
   }, [cache, entity, user, resumeSalesDemand]);
+  // A job approved in WhatsApp starts a plan. An unfinished plan on this device is never replaced by it.
+  useEffect(() => {
+    if (!fromWhatsapp || !canWrite) return;
+    const controller = new AbortController();
+    try {
+      const kept =
+        localStorage.getItem(cache) || localStorage.getItem(cache + ":draft");
+      if (kept) {
+        const old = JSON.parse(kept);
+        if ((old.order || old.planDraft || old.draft)?.id !== fromWhatsapp)
+          setNotice(
+            "Finish this Production Order first. Then open the job from WhatsApp again.",
+          );
+        return;
+      }
+    } catch {
+      return; // The recovery above already explains an unreadable draft.
+    }
+    void startFromWhatsapp(fromWhatsapp, entity, controller.signal)
+      .then((start) => {
+        if (controller.signal.aborted) return;
+        if (start.plan) {
+          setDraft(start.plan);
+          setSelected({});
+          setView("form");
+        } else router.replace(start.href);
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason.message);
+      });
+    return () => controller.abort();
+  }, [fromWhatsapp, entity, cache, canWrite, router]);
   useEffect(() => {
     if (!request) return;
     const unload = (event: BeforeUnloadEvent) => {
@@ -559,9 +593,10 @@ export function ProductionOrders({
     setRefresh((value) => value + 1);
     // Leaving a linked detail: drop its params (keep section/entity/filters) so reload stays on the list.
     const url = new URL(window.location.href);
-    if (url.searchParams.has("order") || url.searchParams.has("returnTo")) {
+    if (url.searchParams.has("order") || url.searchParams.has("returnTo") || url.searchParams.has("fromWhatsapp")) {
       url.searchParams.delete("order");
       url.searchParams.delete("returnTo");
+      url.searchParams.delete("fromWhatsapp");
       opening.current = "";
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
     }
@@ -1055,6 +1090,7 @@ export function ProductionOrders({
           }
         >
           {error ? <p role="alert">{error}</p> : null}
+          {view === "form" && notice ? <p role="status">{notice}</p> : null}
           {request ? (
             <p className="production-caption">
               Planning outcome unconfirmed. Your original request is retained;

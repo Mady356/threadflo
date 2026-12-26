@@ -49,6 +49,7 @@ export const SUITES = [
   { name: 'living-map-metric-reads', area: 'Living Map metric reads', cmd: npm('test:living-map-metric-reads'), script: 'test:living-map-metric-reads' },
   { name: 'intelligence-v4', area: 'Intelligence answers (deterministic eval)', cmd: npm('test:intelligence:v4'), script: 'test:intelligence:v4' },
   { name: 'intelligence-ask-switch', area: 'Ask stays off unless switched on: no model call, nothing saved; reports unaffected', cmd: ['node', '--import', 'tsx', '--experimental-test-module-mocks', '--test', 'scripts/intelligence-ask-switch.test.ts', 'scripts/intelligence-ask-switch-route.test.ts'], requires: ['scripts/intelligence-ask-switch.test.ts', 'scripts/intelligence-ask-switch-route.test.ts'] },
+  { name: 'start-from-files', area: 'Import from the shop’s own Excel or CSV: off by default, values as written, no stock, the existing review is the only writer', cmd: ['node', '--import', 'tsx', '--experimental-test-module-mocks', '--test', 'scripts/start-from-files.test.ts', 'scripts/start-from-files-route.test.ts'], requires: ['scripts/start-from-files.test.ts', 'scripts/start-from-files-route.test.ts'] },
   // Intelligence stack (#85 onward). Skipped on branches that do not have them.
   { name: 'product-stock-forecast', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-forecast-tests.ts'), requires: ['scripts/product-stock-forecast-tests.ts'] },
   { name: 'product-stock-v2', area: 'Product & Stock agent', cmd: tsx('scripts/product-stock-v2-tests.ts'), requires: ['scripts/product-stock-v2-tests.ts'] },

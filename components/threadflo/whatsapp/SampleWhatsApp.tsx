@@ -13,7 +13,7 @@ export function SampleWhatsApp({ now = Date.now(), start, photos = (p) => p }: {
   useEffect(() => { held.current = rows; }, [rows]);
   const state = look(rows, SAMPLE_ME, now), tab = path.split("/")[0], bar = ["", "demand", "people", "more"].includes(tab);
   return <div className="tf-app tf-approved">
-    <div className="tf-route-content"><WhatsApp state={state} now={() => now} path={path} back={() => setTrail((t) => (t.length > 1 ? t.slice(0, -1) : [""]))} go={(p, replace) => setTrail((t) => (["", "demand", "people", "more"].includes(p) ? [p] : [...(replace ? t.slice(0, -1) : t), p]))}
+    <div className="tf-route-content"><WhatsApp state={state} finish={async () => { throw Error("In the app, this opens the form with what was said already filled in."); }} now={() => now} path={path} back={() => setTrail((t) => (t.length > 1 ? t.slice(0, -1) : [""]))} go={(p, replace) => setTrail((t) => (["", "demand", "people", "more"].includes(p) ? [p] : [...(replace ? t.slice(0, -1) : t), p]))}
       act={async (action) => { const next = apply(held.current, SAMPLE_ME, plan(held.current, SAMPLE_ME, action, now, () => `new${++id.current}`)); held.current = next; setRows(next); return look(next, SAMPLE_ME, now); }} /></div>
     {bar && <nav className="tf-tabbar" aria-label="Main navigation">{TABS.map(([href, label, Icon]) => <a key={href} role="link" tabIndex={0} className="tf-tab" aria-current={tab === href ? "page" : undefined} onClick={() => setTrail([href])} onKeyDown={(e) => { if (e.key === "Enter") setTrail([href]); }}><Icon size={20} strokeWidth={1.7} aria-hidden />{label}</a>)}</nav>}
   </div>;
