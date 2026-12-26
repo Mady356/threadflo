@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEGAL, LegalPage } from "../legal";
+import { LegalPage } from "../legal";
 
 export const metadata: Metadata = { title: "Terms of service · Threadflo" };
 
@@ -38,7 +38,7 @@ export default function Page() {
       <p>Do not misuse Threadflo, attempt to access other businesses&rsquo; data, interfere with the service, or use it for anything unlawful.</p>
 
       <h2>Fees</h2>
-      <p>[Describe pricing, or state that the pilot is free of charge.]</p>
+      <p>Fees are agreed with each shop in writing before they start.</p>
 
       <h2>Availability and liability</h2>
       <p>
@@ -51,7 +51,7 @@ export default function Page() {
       <p>You can stop using Threadflo and delete your account at any time. We may suspend accounts that break these terms, after notice where possible.</p>
 
       <h2>Law</h2>
-      <p>These terms are governed by the laws of India, and the courts of {LEGAL.jurisdiction} have jurisdiction.</p>
+      <p>These terms are governed by the laws of India, and Indian courts have jurisdiction.</p>
     </LegalPage>
   );
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { HQ_BRANCHES, HQ_PROJECT_ID, isJobBranch, shouldBuild } from "./vercel-ignore-build.mjs";
 
 const merchant = "prj_VZdXFhj6SAqKhp5uQNrq1XUnxfvu";
@@ -33,4 +34,13 @@ test("a push to main never builds the merchant app, even if Vercel calls it prod
     assert.equal(run({ VERCEL_PROJECT_ID: HQ_PROJECT_ID, VERCEL_GIT_COMMIT_REF, VERCEL_ENV }), 1);
   }
   assert.equal(run({ VERCEL_PROJECT_ID: merchant, VERCEL_GIT_COMMIT_REF: "codex/new-work", VERCEL_ENV: "preview" }), 1);
+});
+test("a build takes half of its machine's memory: HQ builds on 8 GB, the merchant app on 16 GB", () => {
+  const { build } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
+  const [, sum] = build.match(/^NODE_OPTIONS=--max-old-space-size=\$\(node -p '([^']+)'\) next build$/);
+  const gb = 2 ** 30, on = (machine, box) => runInNewContext(sum, { os: { totalmem: () => machine * gb }, process: { constrainedMemory: () => box && box * gb }, console: { error() {} } });
+  // With 8 GB allowed on its 8 GB machine, HQ's build was stopped for memory on 25 and 26 December 2026.
+  assert.deepEqual([on(8), on(16), on(64), on(64, 8)], [4096, 8192, 8192, 4096]);
+  const real = execFileSync("sh", ["-c", build.replace(/next build$/, "node -p process.env.NODE_OPTIONS")], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  assert.match(real, /^--max-old-space-size=\d{3,4}\n$/);
 });

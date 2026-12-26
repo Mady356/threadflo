@@ -5,6 +5,7 @@ import type { AppRole } from "@/lib/auth-types";
 import {
   assertMemberRemoval,
   assertRoleChange,
+  branchToGive,
   invitationExpiry,
   invitationIsOpen,
   isInviteRole,
@@ -395,6 +396,18 @@ async function ownerCount(businessId: string) {
   return count || 0;
 }
 
+async function keepABranch(businessId: string, userId: string, nextRole: AppRole) {
+  const admin = createSupabaseAdminClient(), failed = () => new AuthError("Could not change access. Try again.", 503);
+  const group = await admin.from("business_groups").select("id").or(`id.eq.${businessId},auth_business_id.eq.${businessId}`).maybeSingle();
+  if (group.error || !group.data) throw failed();
+  const branches = await admin.from("company_entities").select("id,is_active").eq("business_group_id", group.data.id).order("created_at").order("id");
+  if (branches.error) throw failed();
+  const given = await admin.from("entity_access").select("company_entity_id").eq("user_id", userId).in("company_entity_id", branches.data.map((branch) => branch.id));
+  if (given.error) throw failed();
+  const branch = branchToGive(nextRole, branches.data, given.data.map((row) => row.company_entity_id));
+  if (branch && (await admin.from("entity_access").insert({ user_id: userId, company_entity_id: branch, permissions: { view: true } })).error) throw failed();
+}
+
 export async function changeMemberRole(input: {
   actorId: string;
   actorRole: AppRole;
@@ -414,6 +427,8 @@ export async function changeMemberRole(input: {
     targetIsSelf: input.actorId === input.targetUserId,
   });
   if (!decision.ok) throw new AuthError(decision.error, 403);
+  // Before the change, so a failure here leaves the person as they were.
+  await keepABranch(input.businessId, input.targetUserId, input.nextRole);
   const { error } = await admin
     .from("user_profiles")
     .update({ role: input.nextRole, updated_at: new Date().toISOString() })
