@@ -20,7 +20,7 @@ export const JEV_SURE = 0.8;
 const MAIN = "colour.primary", OTHER_COLOUR = "colour.secondary";
 /** Staff tap every work and other colour that is right. Guesses Jev gave under a 5% chance matched another reader no more often than chance, so they are not shown. */
 const STAFF_PICK = new Set([OTHER_COLOUR, "work.appearance"]), WORTH_SHOWING = 0.1;
-/** Without this Jev gave the main colour again as the other colour on 198 of 230 photos; with it, on 16. */
+/** Without this Jev 1.14 gave the main colour again as the other colour on 198 of the 230 photos. With it 1.16 does so on about 10, and those guesses are dropped. */
 const NOT_THE_MAIN = " The main colour is the one covering most of the cloth. Do NOT give the main colour here. Give the next most visible colour, the one used for the border, the pallu, the pattern or the thread work. It must be a different colour from the main one.";
 
 const NONE = "cannot_tell";
