@@ -173,7 +173,7 @@ export function decideSubmission(input: {
 export function nextFoldPrompt(attempts: number): { action: "prompt" | "review"; message: string; attempts: number } {
   if (!Number.isInteger(attempts) || attempts < 0) throw new Error("Invalid correction counter");
   if (attempts < FOLD_PROMPT_LIMIT) {
-    return { action: "prompt", attempts: attempts + 1, message: "One more view can show cloth hidden by a fold. This is the only additional prompt." };
+    return { action: "prompt", attempts: attempts + 1, message: "Open one end so the pallu and border show, then take one more photo. You will not be asked again." };
   }
   return { action: "review", attempts, message: "Coverage unverified and review required." };
 }

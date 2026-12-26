@@ -56,7 +56,7 @@ test("a queued photo job is read here, saves suggestions once, and a failed read
     assert.equal(await dispatchInvoiceRun(run), true);
     assert.deepEqual([job.status, job.error, job.stages.at(-1)], ["needs_review", null, { id: "photo_reading", status: "ready" }]);
     assert.deepEqual(saved().observations.map((o) => [o.attribute_key, o.value, o.basis, o.producer.kind]), [["colour.primary", "maroon", "visual_inference", "model"]]);
-    assert.equal(saved().analysis_runs[0].prompt_version, "photo-reading-v1"); assert.equal(saved().review_events.length, 0);
+    assert.equal(saved().analysis_runs[0].prompt_version, "photo-reading-v2"); assert.equal(saved().review_events.length, 0);
     assert.equal(await dispatchInvoiceRun(run), false); assert.equal(asked, 2); // finished work is not paid for again
   } finally { globalThis.fetch = original; }
 });
