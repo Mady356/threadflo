@@ -8,7 +8,7 @@ import { access, failed } from "@/lib/server/instagram-http";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
-    const { businessId, userId } = await access(request), c = instagramConfig();
+    const { businessId, userId } = await access(request, "connect"), c = instagramConfig();
     if (!c.configured) return NextResponse.redirect(new URL("/more/integrations/instagram?error=not_configured", request.url));
     const state = generateOAuthState();
     (await cookies()).set("threadflo_instagram_oauth", [state, businessId, userId].join("|"), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 900 });

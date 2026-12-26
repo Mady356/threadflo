@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 export async function GET(request: Request) {
   const back = (query: string) => NextResponse.redirect(new URL(`/more/integrations/instagram${query}`, request.url));
-  let who; try { who = await access(request); } catch (e) { return failed(e); }
+  let who; try { who = await access(request, "connect"); } catch (e) { return failed(e); }
   try {
     const q = new URL(request.url).searchParams, jar = await cookies(), [expected = "", businessId = "", userId = ""] = (jar.get("threadflo_instagram_oauth")?.value ?? "").split("|");
     jar.delete("threadflo_instagram_oauth");

@@ -1,8 +1,22 @@
--- Instagram for a shop (docs/integrations/instagram.md): the account an owner connected, the buyers who wrote to it, and the
--- posts a person approved. Meta sends messages to Threadflo; Threadflo posts only what a person pressed Post on.
--- Only the app's server reads or writes these tables. Off for everyone unless THREADFLO_INSTAGRAM names the business.
+-- Instagram for a shop (docs/integrations/instagram.md): how the owner wants it to feel, the posts a person makes, the account
+-- they may connect, and the buyers who wrote to it. Threadflo posts only what a person pressed Post on.
+-- Only the app's server reads or writes these tables. Off for everyone until THREADFLO_INSTAGRAM_MAKE (making posts and
+-- sharing them from the phone) or THREADFLO_INSTAGRAM (connecting an account) names the business.
 -- Additive: nothing existing is touched.
 begin;
+
+-- The owner's directions. They work with nothing connected, and stay when an account is disconnected.
+create table public.instagram_styles (
+  business_id uuid primary key references public.businesses(id) on delete cascade,
+  words text not null default '' check (char_length(words) <= 1500),       -- as the owner typed them
+  understood jsonb check (understood is null or (jsonb_typeof(understood) = 'object' and pg_column_size(understood) < 4000)),
+  rules jsonb not null default '[]' check (jsonb_typeof(rules) = 'array' and jsonb_array_length(rules) <= 20),  -- "every time"
+  days jsonb not null default '[]' check (jsonb_typeof(days) = 'array' and jsonb_array_length(days) <= 5),      -- until a day
+  rev integer not null default 1,             -- goes up with each change, so two phones never undo each other
+  asked_on date, asked integer not null default 0 check (asked >= 0),  -- how often the AI was asked that day
+  updated_by uuid,
+  updated_at timestamptz not null default now()
+);
 
 create table public.instagram_accounts (
   business_id uuid primary key references public.businesses(id) on delete cascade,
@@ -62,9 +76,10 @@ create index instagram_messages_thread on public.instagram_messages(buyer_id, se
 -- Messages are deleted 30 days after they were sent.
 create index instagram_messages_old on public.instagram_messages(sent_at);
 
+-- A post belongs to the business and not to the account: it can be made, and shared from the phone, with nothing connected.
 create table public.instagram_posts (
   id uuid primary key default gen_random_uuid(),
-  business_id uuid not null references public.instagram_accounts(business_id) on delete cascade,
+  business_id uuid not null references public.businesses(id) on delete cascade,
   kind text check (kind in ('post','story','reel','slideshow')),
   caption text not null default '' check (char_length(caption) <= 2200),
   -- What the person chose, in private storage: {path, wide, tall} for each photo in order, or one video {path, type, size, ready}.
@@ -72,7 +87,8 @@ create table public.instagram_posts (
   video jsonb check (video is null or jsonb_typeof(video) = 'object'),
   -- draft: being put together.  queued: a person pressed Post.  preparing, publishing: one request is working on it.
   -- made: Instagram holds it, not yet up.  held: ready, and waits for a person.  unsure: Instagram did not say whether it went up.
-  step text not null default 'draft' check (step in ('draft','queued','preparing','made','publishing','held','posted','failed','unsure')),
+  -- making, ready: put together for the person to share from the phone. Threadflo cannot know whether it went up.
+  step text not null default 'draft' check (step in ('draft','making','ready','queued','preparing','made','publishing','held','posted','failed','unsure')),
   pressed_at timestamptz,      -- when a person pressed Post: a post is never put up long after that
   claimed_at timestamptz,
   tries integer not null default 0 check (tries between 0 and 100),
@@ -87,9 +103,11 @@ create table public.instagram_posts (
   posted_at timestamptz
 );
 create index instagram_posts_recent on public.instagram_posts(business_id, created_at desc);
+-- What nobody finished is deleted a day later.
+create index instagram_posts_left on public.instagram_posts(created_at) where step in ('draft','making','ready');
 
 do $$ declare t text; begin
-  foreach t in array array['instagram_accounts','instagram_buyers','instagram_messages','instagram_posts'] loop
+  foreach t in array array['instagram_styles','instagram_accounts','instagram_buyers','instagram_messages','instagram_posts'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to service_role', t);
@@ -133,6 +151,20 @@ begin
     answered_at = (select max(sent_at) from public.instagram_messages where buyer_id = v_buyer and own and deleted_at is null) where id = v_buyer;
 end $$;
 
+-- One more question to the AI today, unless the shop has reached the limit. Counted before asking, in one step.
+create function public.instagram_asked(p_business uuid, p_day date, p_most integer) returns boolean
+language plpgsql security invoker set search_path = '' as $$
+declare v_asked integer;
+begin
+  insert into public.instagram_styles(business_id, asked_on, asked) values (p_business, p_day, 1)
+    on conflict (business_id) do update set asked = case when public.instagram_styles.asked_on = p_day then public.instagram_styles.asked + 1 else 1 end, asked_on = p_day
+    where public.instagram_styles.asked_on is distinct from p_day or public.instagram_styles.asked < p_most
+    returning asked into v_asked;
+  return v_asked is not null;
+end $$;
+
+revoke all on function public.instagram_asked(uuid, date, integer) from public, anon, authenticated;
+grant execute on function public.instagram_asked(uuid, date, integer) to service_role;
 revoke all on function public.instagram_received(uuid, text, text, boolean, text, text, jsonb, timestamptz), public.instagram_unsent(uuid, text, text, timestamptz) from public, anon, authenticated;
 grant execute on function public.instagram_received(uuid, text, text, boolean, text, text, jsonb, timestamptz), public.instagram_unsent(uuid, text, text, timestamptz) to service_role;
 

@@ -6,7 +6,7 @@ import { summaryFor } from "@/lib/integrations/providers/store";
 import { shopifyConfig } from "@/lib/integrations/providers/shopify";
 import { razorpayConfig } from "@/lib/integrations/providers/razorpay";
 import { shiprocketConfig } from "@/lib/integrations/providers/shiprocket";
-import { instagramOn } from "@/lib/instagram/release";
+import { instagramMakeOn } from "@/lib/instagram/release";
 import { billInboxOn } from "@/lib/communications/bill-inbox";
 import { googleShopOn } from "@/lib/google-shop/release";
 import { delhiveryConfig } from "@/lib/integrations/providers/delhivery";
@@ -32,7 +32,9 @@ export async function GET() {
       summaryFor(user.businessId, "delhivery", delhiveryConfig().configured).catch(() => unavailable),
       summaryFor(user.businessId, "shiprocket", shiprocketConfig().configured).catch(() => unavailable),
     ]);
-    return NextResponse.json({ providers: { meta_ads: meta, shopify, razorpay, delhivery, shiprocket }, forwardBills: billInboxOn(), googleShop: googleShopOn(user.businessId), instagram: instagramOn(user.businessId) });
+    // Loaded only where it is on: it brings the photo tools with it.
+    const business = user.businessId ?? "", instagram = instagramMakeOn(business) ? await import("@/lib/server/instagram").then((m) => m.instagramRow(business)).catch(() => ({ username: "", value: "Open" })) : null;
+    return NextResponse.json({ providers: { meta_ads: meta, shopify, razorpay, delhivery, shiprocket }, forwardBills: billInboxOn(), googleShop: googleShopOn(user.businessId), instagram });
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
     return NextResponse.json({ error: "Connection status unavailable." }, { status: 500 });

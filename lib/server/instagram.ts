@@ -1,16 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { InstagramError, clientBusiness, container, containerState, conversation, conversations, exchange, giveBack, inspect, linkOf, listen, profile, publish, sendText, sharedAccounts, stopListening, type Fetch } from "@/lib/instagram/graph";
 import { STORY, cleanPhoto, fitPhoto, frameFor, PhotoProblem } from "@/lib/instagram/media";
-import { aboutLine, captionProblem, KEEP, kindsFor, leftToAnswer, PHOTOS_MOST, REPLY_MOST, said, VIDEO_MOST, VIDEO_TYPES, WEEK, type About, type InstagramChange, type InstagramView, type Kind, type Post, type PostKind, type Step, type Thread } from "@/lib/instagram/model";
-import { makeReel } from "@/lib/instagram/reel";
-import { instagramConfig, instagramOn, instagramReplyOn } from "@/lib/instagram/release";
+import { aboutLine, captionProblem, KEEP, kindsFor, leftToAnswer, PHOTOS_MOST, REPLY_MOST, said, VIDEO_MOST, VIDEO_TYPES, WEEK, WINDOW, type About, type InstagramChange, type InstagramRow, type InstagramView, type Kind, type Post, type Made, type PostKind, type Step, type Thread } from "@/lib/instagram/model";
+import { makeReel, type Look } from "@/lib/instagram/reel";
+import { instagramConfig, instagramMakeOn, instagramOn, instagramReplyOn, wordsAi } from "@/lib/instagram/release";
+import { GROUNDS, NO_STYLE, type StyleChange } from "@/lib/instagram/style";
 import type { Told } from "@/lib/instagram/webhook";
 import { decryptSecret, encryptSecret } from "@/lib/integrations/accounting/crypto";
 import { AuthError } from "@/lib/server/auth";
+import { changeStyle, readStyle, STYLE_CHANGES } from "@/lib/server/instagram-style";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 /**
  * A shop's Instagram account (docs/integrations/instagram.md): connecting it, keeping what buyers write, and putting up a
  * post a person pressed Post on. A post is published once: when Instagram gives no clear answer it stops and says so.
+ * With nothing connected a post can still be made here, and the person shares it from the phone.
  */
 export type Who = { businessId: string; userId: string };
 type DB = Pick<ReturnType<typeof createSupabaseAdminClient>, "from" | "rpc" | "storage">;
@@ -79,6 +82,7 @@ async function startListening(w: World, business: string, account: string, token
 async function forget(w: World, a: Account) {
   const posts = got<PostRow[]>(await w.db.from("instagram_posts").select("*").eq("business_id", a.business_id));
   if (!(await remove(w, posts.flatMap(filesOf)))) throw new AuthError("Some photos could not be deleted. Nothing was disconnected. Try again.", 503);
+  got(await w.db.from("instagram_posts").delete().eq("business_id", a.business_id).select("id"));
   got(await w.db.from("instagram_accounts").delete().eq("business_id", a.business_id).select("business_id"));
 }
 
@@ -135,24 +139,36 @@ const wordsOf = (kind: Kind | null, text: string | null) => said(kind ?? "other"
 
 // ---- looking ----
 const SEEN: Record<string, Step> = { draft: "draft", queued: "posting", preparing: "posting", made: "posting", publishing: "posting", held: "held", posted: "posted", failed: "failed", unsure: "unsure" };
-const NOTHING: InstagramView = { state: "unavailable", account: null, choices: [], paused: false, listening: false, trouble: "", canPost: false, canReply: false, canMakeVideo: false, waiting: [], posts: [], historyAt: null };
+const LISTED = ["queued", "preparing", "made", "publishing", "held", "posted", "failed", "unsure"];
+const NOTHING: InstagramView = { may: { make: false, write: false, connect: false }, style: NO_STYLE, state: "unavailable", account: null, choices: [], paused: false, listening: false, trouble: "", canPost: false, canReply: false, canMakeVideo: false, waiting: [], posts: [], historyAt: null };
 export async function readInstagram(w: World, business: string): Promise<InstagramView> {
-  const c = instagramConfig(); if (!c.configured) return NOTHING;
-  const a = await accountOf(w, business); if (!a) return { ...NOTHING, state: "not_connected" };
-  const base = { ...NOTHING, choices: a.choices, trouble: a.last_error ?? "" };
+  const c = instagramConfig(), open = c.configured && instagramOn(business), may = { make: instagramMakeOn(business), write: Boolean(wordsAi()), connect: open };
+  const here = { ...NOTHING, may, style: await readStyle(w.db, business, w.now()), canMakeVideo: Boolean(c.ffmpeg) }; await clearLeft(w);
+  if (!open) return here;
+  const a = await accountOf(w, business); if (!a) return { ...here, state: "not_connected" };
+  const base = { ...here, choices: a.choices, trouble: a.last_error ?? "" };
   if (!a.account_id) return { ...base, state: ended(w, a) ? "not_connected" : "choose" };
   await deleteOld(w);
   const [buyers, posts] = await Promise.all([
     w.db.from("instagram_buyers").select("*").eq("business_id", business).gte("asked_at", iso(w.now() - WEEK)).order("asked_at", { ascending: true }).limit(500),
-    w.db.from("instagram_posts").select("*").eq("business_id", business).neq("step", "draft").order("created_at", { ascending: false }).limit(20),
+    w.db.from("instagram_posts").select("*").eq("business_id", business).in("step", LISTED).order("created_at", { ascending: false }).limit(20),
   ]);
   const waiting = got<Buyer[]>(buyers).filter((b) => at(b.asked_at) > Math.max(at(b.answered_at), at(b.done_at))).map((b) => ({ id: b.id, name: nameOf(b), last: wordsOf(b.last_kind, b.last_text), kind: b.last_kind ?? ("other" as Kind), about: aboutLine(b.about), at: b.asked_at!, left: leftToAnswer(b.asked_at!, w.now()) }));
   return {
     ...base, state: ended(w, a) ? "expired" : "connected", account: { username: a.username ?? "", since: a.created_at }, paused: Boolean(a.paused_at), listening: a.listening, historyAt: a.history_at,
-    canPost: a.scopes.includes(POST), canReply: instagramReplyOn(business), canMakeVideo: Boolean(c.ffmpeg),
+    canPost: a.scopes.includes(POST), canReply: instagramReplyOn(business),
     // Those who can still be answered first, the shortest time left on top.
     waiting: [...waiting.filter((x) => x.left > 0), ...waiting.filter((x) => x.left <= 0).reverse()], posts: got<PostRow[]>(posts).map(seen),
   };
+}
+/** The row under Connections: nothing where it is off, and how many buyers wait once an account is connected. */
+export async function instagramRow(business: string, w: World = world()): Promise<InstagramRow | null> {
+  if (!instagramMakeOn(business)) return null;
+  const open = instagramConfig().configured && instagramOn(business), a = open ? await accountOf(w, business) : null;
+  if (!a?.account_id) return { username: "", value: open ? "Connect" : "Open" };
+  if (ended(w, a)) return { username: a.username ?? "", value: "Connect again" };
+  const n = got<Buyer[]>(await w.db.from("instagram_buyers").select("asked_at,answered_at,done_at").eq("business_id", business).gte("asked_at", iso(w.now() - WINDOW)).limit(500)).filter((b) => at(b.asked_at) > Math.max(at(b.answered_at), at(b.done_at))).length;
+  return { username: a.username ?? "", value: n ? `${n} to answer` : "Connected" };
 }
 const seen = (p: PostRow): Post => ({ id: p.id, kind: p.kind, caption: p.caption, photos: p.photos.length, video: Boolean(p.video), step: SEEN[p.step] ?? "failed", note: p.error ?? "", link: p.link, at: p.posted_at ?? p.created_at });
 export async function readThread(w: World, business: string, id: string): Promise<Thread> {
@@ -171,14 +187,17 @@ async function move(w: World, p: PostRow, from: string, set: Partial<PostRow>): 
 }
 async function draft(w: World, who: Who, id?: string): Promise<PostRow> {
   if (id) { const p = await postOf(w, who.businessId, id); if (p.step !== "draft") throw new AuthError("This post cannot be changed any more.", 409); return p; }
-  // Drafts nobody finished do not stay.
-  const left = got<PostRow[]>(await w.db.from("instagram_posts").select("*").eq("business_id", who.businessId).eq("step", "draft").lt("created_at", iso(w.now() - 24 * 60 * MINUTE)));
-  for (const p of left) if (await remove(w, filesOf(p))) got(await w.db.from("instagram_posts").delete().eq("id", p.id).eq("step", "draft").select("id"));
+  await clearLeft(w);
   return got<PostRow[]>(await w.db.from("instagram_posts").insert({ business_id: who.businessId, created_by: who.userId }).select("*"))[0];
+}
+/** What nobody finished, or shared from the phone, goes a day later: any shop's, whenever a shop looks here. */
+export async function clearLeft(w: World) {
+  const left = got<PostRow[]>(await w.db.from("instagram_posts").select("*").in("step", ["draft", "making", "ready"]).lt("created_at", iso(w.now() - 24 * 60 * MINUTE)).limit(50));
+  for (const p of left) if (await remove(w, filesOf(p))) got(await w.db.from("instagram_posts").delete().eq("id", p.id).eq("step", p.step).select("id"));
 }
 /** One photo, cleaned and kept in private storage until the post is up. The first makes the draft. */
 export async function addPhoto(w: World, who: Who, bytes: Buffer, id?: string): Promise<{ id: string }> {
-  await canPost(w, who.businessId);
+  if (!instagramMakeOn(who.businessId)) throw new AuthError("This is not available yet.", 404);
   const photo = await cleanPhoto(bytes).catch((e) => { throw new AuthError(e instanceof PhotoProblem ? e.message : "This photo cannot be opened.", 400); });
   const p = await draft(w, who, id); if (p.video || p.photos.length >= PHOTOS_MOST) throw new AuthError(`Choose up to ${PHOTOS_MOST} photos, or one video.`, 400);
   const path = `${who.businessId}/${p.id}/${randomUUID()}.jpg`; await store(w, path, photo.bytes, "image/jpeg");
@@ -191,6 +210,34 @@ async function canPost(w: World, business: string) { const r = await ready(w, bu
 async function lent(w: World, path: string) { const { data, error } = await w.db.storage.from(BUCKET).createSignedUrl(path, 3600); if (error || !data?.signedUrl) throw new InstagramError("The photo could not be prepared. Try again.", "transient", "storage_error", 503); return data.signedUrl; }
 async function load(w: World, path: string) { const { data, error } = await w.db.storage.from(BUCKET).download(path); if (error || !data) throw new InstagramError("The photo could not be opened. Try again.", "transient", "storage_error", 503); return Buffer.from(await data.arrayBuffer()); }
 
+/** The finished pictures, or the one video, of a post made from photos: in Instagram's shape and the owner's style. */
+async function finished(w: World, p: PostRow): Promise<Buffer[]> {
+  const photos = await Promise.all(p.photos.map((x) => load(w, x.path))), { understood } = await readStyle(w.db, p.business_id, w.now()), ground = understood?.ground ?? null;
+  if (p.kind === "slideshow") { const look: Look = { pace: understood?.pace ?? undefined, ground: ground && ground !== "photo" ? GROUNDS[ground].colour : undefined }; return [await w.reel(instagramConfig().ffmpeg, photos, look)]; }
+  const frame = p.kind === "story" ? STORY : frameFor(p.photos[0]), out: Buffer[] = [];
+  for (const x of p.kind === "story" ? photos.slice(0, 1) : photos) out.push((await fitPhoto(x, frame, ground ? GROUNDS[ground].colour : undefined)).bytes);
+  return out;
+}
+/** Puts a post together for the person to share from the phone. Safe to call twice: only one request does the work. */
+export async function makeFiles(w: World, business: string, id: string): Promise<void> {
+  const seen = await postOf(w, business, id); if (seen.step !== "making" || seen.claimed_at) return;
+  const mine = got<PostRow[]>(await w.db.from("instagram_posts").update({ claimed_at: iso(w.now()) }).eq("id", id).eq("step", "making").is("claimed_at", null).select("*"))[0]; if (!mine) return;
+  const files: string[] = [], type = mine.kind === "slideshow" ? "mp4" : "jpg";
+  try {
+    for (const bytes of await finished(w, mine)) { const path = `${business}/${id}/out/${randomUUID()}.${type}`; await store(w, path, bytes, type === "mp4" ? "video/mp4" : "image/jpeg"); files.push(path); }
+    if (!(await move(w, mine, "making", { step: "ready", files }))) await remove(w, files);
+  } catch (e) {
+    console.error("[instagram] making", e instanceof Error ? e.name : "unknown"); await remove(w, files);
+    await move(w, mine, "making", { step: "draft", claimed_at: null, error: e instanceof AuthError || e instanceof InstagramError || e instanceof PhotoProblem ? reason(e) : "This could not be made. Try again." });
+  }
+}
+export async function readMade(w: World, business: string, id: string): Promise<Made> {
+  let p: PostRow | null = await postOf(w, business, id);
+  if (p.step === "making" && p.claimed_at && w.now() - at(p.claimed_at) > STALE) p = (await move(w, p, "making", { step: "draft", claimed_at: null, error: "This took too long. Try again." })) ?? (await postOf(w, business, id));
+  if (p.step === "ready") return { step: "ready", note: "", files: await Promise.all(p.files.map(async (f) => ({ url: await lent(w, f), type: f.endsWith(".mp4") ? "video/mp4" as const : "image/jpeg" as const }))) };
+  return p.step === "making" ? { step: "making", note: "", files: [] } : { step: "stopped", note: p.error ?? "This could not be made. Try again.", files: [] };
+}
+
 /** Hands the photos or video to Instagram, which gets them ready. Nothing is up yet. */
 async function prepare(w: World, p: PostRow): Promise<{ main: string; files: string[] }> {
   const { account, token } = await canPost(w, p.business_id), c = app(), files: string[] = [], make = (fields: Record<string, unknown>) => container(c, token, account, fields, w.http);
@@ -198,10 +245,10 @@ async function prepare(w: World, p: PostRow): Promise<{ main: string; files: str
   const caption = p.kind === "story" || !p.caption ? {} : { caption: p.caption };
   try {
     if (p.video) return { main: await make({ media_type: p.kind === "story" ? "STORIES" : "REELS", video_url: await lent(w, p.video.path), ...caption }), files };
-    const photos = await Promise.all(p.photos.map((x) => load(w, x.path)));
-    if (p.kind === "slideshow") return { main: await make({ media_type: "REELS", video_url: await out(await w.reel(c.ffmpeg, photos), "mp4"), ...caption }), files };
-    if (p.kind === "story") return { main: await make({ media_type: "STORIES", image_url: await out((await fitPhoto(photos[0], STORY)).bytes, "jpg") }), files };
-    const frame = frameFor(p.photos[0]), urls: string[] = []; for (const x of photos) urls.push(await out((await fitPhoto(x, frame)).bytes, "jpg"));
+    const made = await finished(w, p);
+    if (p.kind === "slideshow") return { main: await make({ media_type: "REELS", video_url: await out(made[0], "mp4"), ...caption }), files };
+    if (p.kind === "story") return { main: await make({ media_type: "STORIES", image_url: await out(made[0], "jpg") }), files };
+    const urls: string[] = []; for (const x of made) urls.push(await out(x, "jpg"));
     if (urls.length === 1) return { main: await make({ image_url: urls[0], ...caption }), files };
     const children: string[] = []; for (const image_url of urls) children.push(await make({ image_url, is_carousel_item: true }));
     return { main: await make({ media_type: "CAROUSEL", children: children.join(","), ...caption }), files };
@@ -274,9 +321,19 @@ async function tooLate(w: World, p: PostRow) {
 export const unfinished = async (w: World, business: string) => got<{ id: string }[]>(await w.db.from("instagram_posts").select("id").eq("business_id", business).in("step", ["queued", "preparing", "made", "publishing"]).limit(5)).map((p) => p.id);
 
 // ---- changes ----
-export type Done = { post?: string; upload?: { id: string; bucket: string; path: string; token: string } };
+export type Done = { post?: string; make?: string; upload?: { id: string; bucket: string; path: string; token: string } };
 export async function changeInstagram(w: World, who: Who, c: InstagramChange): Promise<Done> {
   const business = who.businessId;
+  if (STYLE_CHANGES.has(c.do)) { await changeStyle(w, who, c as StyleChange); return {}; }
+  if (c.do === "make") {
+    if (!instagramMakeOn(business)) throw new AuthError("This is not available yet.", 404);
+    const p = await postOf(w, business, c.id); if (["making", "ready"].includes(p.step) && p.kind === c.kind) return { make: p.id };
+    if (p.step !== "draft") throw new AuthError("This post cannot be changed any more.", 409);
+    if (p.video || !kindsFor(p.photos.length, false, Boolean(instagramConfig().ffmpeg)).includes(c.kind)) throw new AuthError("This cannot be made from what you chose.", 400);
+    await move(w, p, "draft", { step: "making", kind: c.kind, claimed_at: null, error: null }); return { make: p.id };
+  }
+  // Everything else is about a connected account, except letting go of a post that was never put up.
+  if (!instagramOn(business) && c.do !== "cancel") throw new AuthError("This is not available yet.", 404);
   if (c.do === "choose") {
     const a = await accountOf(w, business), pick = a?.choices.find((x) => x.id === c.account); if (!a || !pick) throw new AuthError("Choose one of the accounts you shared.", 400);
     const r = await w.db.from("instagram_accounts").update({ account_id: pick.id, username: pick.username, choices: [], updated_at: iso(w.now()) }).eq("business_id", business).select("business_id");
@@ -321,7 +378,7 @@ export async function changeInstagram(w: World, who: Who, c: InstagramChange): P
     return { post: p.id };
   }
   if (c.do === "cancel") {
-    const p = await postOf(w, business, c.id); if (!["draft", "failed", "held", "unsure", "posted"].includes(p.step)) throw new AuthError("This is being posted now.", 409);
+    const p = await postOf(w, business, c.id); if (!["draft", "making", "ready", "failed", "held", "unsure", "posted"].includes(p.step)) throw new AuthError("This is being posted now.", 409);
     if (!(await remove(w, filesOf(p)))) throw new AuthError("The photos could not be deleted. Try again.", 503);
     got(await w.db.from("instagram_posts").delete().eq("id", p.id).eq("step", p.step).select("id")); return {};
   }

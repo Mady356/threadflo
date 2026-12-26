@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { keyFromEnv } from "@/lib/integrations/accounting/crypto";
+import { usableModel, visionModel } from "@/lib/server/ai-model";
 
 /** The video program that comes with the optional package ffmpeg-static. Missing where that package could not be installed. */
 const packaged = () => { const at = join(process.cwd(), "node_modules", "ffmpeg-static", "ffmpeg"); return existsSync(at) ? at : ""; };
@@ -14,6 +15,21 @@ const named = (business: string, setting: string | undefined) =>
  * and buyers' messages are other people's words, which each shop has to be told about first.
  */
 export const instagramOn = (business: string, setting = process.env.THREADFLO_INSTAGRAM) => named(business, setting);
+/**
+ * Making posts and reels without connecting anything: the shop shares them from the phone (THREADFLO_INSTAGRAM_MAKE).
+ *   unset or blank   off for everyone (the default)
+ *   business ids     on for those businesses, separated by commas
+ *   all              on for every business
+ * "all" is possible here, unlike above: nothing is read from Instagram, no buyer is involved and Meta has nothing to approve.
+ * A business that can connect can always do this too.
+ */
+export const instagramMakeOn = (business: string, make = process.env.THREADFLO_INSTAGRAM_MAKE, on = process.env.THREADFLO_INSTAGRAM) =>
+  Boolean(business.trim()) && ((make || "").trim().toLowerCase() === "all" || named(business, make) || named(business, on));
+/** The AI that writes words: the provider and key the app already reads bills with. Without a key, people write their own. */
+export const wordsAi = (env: NodeJS.ProcessEnv = process.env) => {
+  const key = env.OPENAI_API_KEY?.trim() ?? "";
+  return key ? { key, model: usableModel(env.THREADFLO_INSTAGRAM_MODEL) || visionModel() } : null;
+};
 /**
  * Answering a buyer from inside Threadflo. A second switch, off by default: until a founder decides otherwise, a person
  * reads here and answers in Instagram.

@@ -253,6 +253,7 @@
     "test:communication-pilot": "node --import tsx scripts/communication-pilot-tests.ts",
     "instagram:sample": "node scripts/instagram/sample-page.mjs",
     "test:instagram": "node --import tsx --test scripts/instagram/instagram.test.ts",
+    "instagram:words": "tsx scripts/instagram/try-words.ts",
     "test:hq-sales": "node --import tsx --test scripts/hq-sales-tests.ts",
     "test:google-shop": "node --import tsx --test scripts/google-shop/google-shop.test.ts",
     "test:hq-whatsapp-mac": "npm --prefix hq-whatsapp-mac test",

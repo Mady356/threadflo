@@ -3,6 +3,7 @@
  * post may hold. No database and no screen in here. Limits are Meta's own, read on 26 December 2026
  * (docs/integrations/instagram.md lists the pages).
  */
+import type { Style, StyleChange } from "./style";
 export type Kind = "text" | "photo" | "video" | "voice" | "file" | "share" | "story_reply" | "story_mention" | "reel" | "once" | "other" | "deleted";
 /** What a message was about, when Instagram says: the shop's own story, a post someone shared, or the advert that began the chat. */
 export type About = { story?: { id: string | null; url: string | null }; share?: string; ad?: string; product?: string };
@@ -30,7 +31,7 @@ export function leftWords(left: number): string {
 }
 
 export type PostKind = "post" | "story" | "reel" | "slideshow";
-export const KIND_NAME: Record<PostKind, string> = { post: "Post", story: "Story", reel: "Reel", slideshow: "Reel from these photos" };
+export const KIND_NAME: Record<PostKind, string> = { post: "Post", story: "Story", reel: "Reel", slideshow: "Reel" };
 export const CAPTION_MOST = 2200, TAGS_MOST = 30, MENTIONS_MOST = 20, PHOTOS_MOST = 10, REPLY_MOST = 1000;
 /** 100 MB: under Meta's own limits, and what the storage bucket accepts. */
 export const VIDEO_MOST = 100 * 1024 * 1024;
@@ -55,8 +56,12 @@ export type Step = "draft" | "posting" | "held" | "posted" | "failed" | "unsure"
 export type Post = { id: string; kind: PostKind | null; caption: string; photos: number; video: boolean; step: Step; note: string; link: string | null; at: string };
 export type Waiting = { id: string; name: string; last: string; kind: Kind; about: string; at: string; left: number };
 export type Line = { id: string; own: boolean; kind: Kind; text: string; about: string; at: string };
+/** What the shop may do here. Making works with nothing connected; connecting waits for Meta's yes and the shop's name in a switch. */
+export type May = { make: boolean; write: boolean; connect: boolean };
 export type InstagramView = {
-  /** unavailable: not switched on here. expired: Meta ended the sign-in. */
+  may: May;
+  style: Style;
+  /** unavailable: connecting is not open here. expired: Meta ended the sign-in. */
   state: "unavailable" | "not_connected" | "choose" | "connected" | "expired";
   account: { username: string; since: string } | null;
   choices: { id: string; username: string }[];
@@ -76,8 +81,15 @@ export type InstagramChange =
   | { do: "video"; id?: string; type: string; size: number }
   | { do: "ready"; id: string }
   | { do: "post"; id: string; kind: PostKind; caption: string }
+  /** Put it together for the person to share from the phone. */
+  | { do: "make"; id: string; kind: PostKind }
   | { do: "check" | "cancel"; id: string }
   | { do: "done"; buyer: string }
-  | { do: "reply"; buyer: string; text: string };
+  | { do: "reply"; buyer: string; text: string }
+  | StyleChange;
+/** What Connections shows for Instagram. */
+export type InstagramRow = { username: string; value: string };
+/** A post made to be shared from the phone. The links work for an hour. */
+export type Made = { step: "making" | "ready" | "stopped"; note: string; files: { url: string; type: "image/jpeg" | "video/mp4" }[] };
 export const POSTING: ReadonlySet<Step> = new Set<Step>(["posting"]);
 export const STEP_WORDS: Record<Step, string> = { draft: "Not posted yet", posting: "Posting…", held: "Ready, not posted", posted: "Posted", failed: "Not posted", unsure: "Check Instagram" };

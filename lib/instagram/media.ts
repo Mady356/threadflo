@@ -30,16 +30,18 @@ export function frameFor(first: Frame): Frame {
   const shape = Math.min(WIDEST, Math.max(TALLEST, first.wide / first.tall));
   return { wide: 1080, tall: 2 * Math.round(1080 / shape / 2) };
 }
-export async function fitPhoto(bytes: Buffer, frame: Frame): Promise<Fitted> {
-  const data = await sharp(bytes, { limitInputPixels: 80_000_000 }).resize({ width: frame.wide, height: frame.tall, fit: "contain", background: WHITE }).flatten({ background: WHITE }).jpeg({ quality: 88, chromaSubsampling: "4:2:0" }).toBuffer();
+/** `ground` is the colour behind a photo that does not fill the frame: white, unless the owner's style says otherwise. */
+export async function fitPhoto(bytes: Buffer, frame: Frame, ground = WHITE): Promise<Fitted> {
+  const data = await sharp(bytes, { limitInputPixels: 80_000_000 }).resize({ width: frame.wide, height: frame.tall, fit: "contain", background: ground }).flatten({ background: ground }).jpeg({ quality: 88, chromaSubsampling: "4:2:0" }).toBuffer();
   if (data.length > MOST_BYTES) throw new PhotoProblem("A photo is too large for Instagram.");
   return { bytes: data, wide: frame.wide, tall: frame.tall };
 }
 /**
  * One still of a reel made from photos: the whole photo in the middle of a tall frame, over a soft, darker copy of itself
- * that fills the edges. A little larger than the frame, so the slow zoom never shows a border.
+ * that fills the edges, or over a plain colour where the owner's style asks for one.
  */
-export async function reelStill(bytes: Buffer, frame: Frame): Promise<Buffer> {
+export async function reelStill(bytes: Buffer, frame: Frame, plain?: string): Promise<Buffer> {
+  if (plain) return (await fitPhoto(bytes, frame, plain)).bytes;
   const ground = await sharp(bytes).resize({ width: frame.wide, height: frame.tall, fit: "cover" }).blur(28).modulate({ brightness: 0.78 }).toBuffer();
   const whole = await sharp(bytes).resize({ width: frame.wide, height: frame.tall, fit: "inside" }).toBuffer();
   return sharp(ground).composite([{ input: whole, gravity: "centre" }]).jpeg({ quality: 90, chromaSubsampling: "4:2:0" }).toBuffer();
