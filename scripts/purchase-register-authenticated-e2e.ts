@@ -102,7 +102,7 @@ async function main() {
     await register.getByRole("link").first().click();
     await page.getByRole("link", { name: /Open purchase record/ }).click();
     await page.getByRole("button", { name: "View ›", exact: true }).click();
-    const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+    const preview = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
     await expect(preview.locator("article h1")).toHaveText("Purchase invoice");
     await capture("2965:39205", "The original posted purchase invoice displays its read-only paper, invoice amounts and share action.", preview);
     await checkInvoiceShare(page, preview, (dialog: Locator) => capture("2873:92213", "Authorized owner opened the saved invoice, handed the original PDF to a browser test adapter, downloaded identical bytes and returned to the invoice. Also verified the unsupported-device fallback.", dialog));

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-export default function InvoicePdfPreview({ src, label = "Invoice PDF" }: { src: string; label?: string }) {
+export default function InvoicePdfPreview({ src, label = "Invoice PDF", openLink = true }: { src: string; label?: string; openLink?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState("Loading invoice preview…");
   const [pageNumber,setPageNumber]=useState(1),[pageCount,setPageCount]=useState(1);
@@ -68,14 +68,14 @@ export default function InvoicePdfPreview({ src, label = "Invoice PDF" }: { src:
       />
       {status ? <p role="status">{status}</p> : null}
       {pageCount>1?<div className="pe-page-controls"><button disabled={pageNumber<=1} onClick={()=>{setStatus('Loading page…');setPageNumber(n=>n-1);}}>Previous page</button><span>{pageNumber} / {pageCount}</span><button disabled={pageNumber>=pageCount} onClick={()=>{setStatus('Loading page…');setPageNumber(n=>n+1);}}>Next page</button></div>:null}
-      <a
+      {openLink ? <a
         className="pe-pdf-original"
         href={src}
         target="_blank"
         rel="noopener noreferrer"
       >
         Open original PDF
-      </a>
+      </a> : null}
     </>
   );
 }

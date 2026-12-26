@@ -1,14 +1,34 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { recordShareAudit } from "@/components/share/ShareSheet";
 import { handOff } from "@/lib/share/native";
 import { preparePurchaseShare } from "@/lib/threadflo/purchase-share";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { PrimaryActionBar } from "../foundation";
-import { Button, Sheet } from "../ui";
+import { Button, Sheet, money } from "../ui";
 import "./purchase-document-share.css";
 
 type OpenDocument = { file: File; url: string; notice: string };
+
+export function documentDate(value: unknown) {
+  const date = new Date(`${value}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+/** The facts at phone size. The document itself is an A4 page and opens as a PDF. */
+export function PurchaseDocumentSummary({ title, detail, amount, url, failed }: {
+  title: string; detail: string; amount?: number; url?: string; failed?: boolean;
+}) {
+  return (
+    <section className="purchase-document-summary" aria-label="Document summary">
+      <strong>{title}</strong>
+      <small>{detail}</small>
+      <div>
+        <b>{typeof amount === "number" && Number.isFinite(amount) ? money(amount) : ""}</b>
+        {url ? <a href={url} target="_blank" rel="noopener noreferrer">Open PDF <span aria-hidden="true">›</span></a> : failed ? null : <small>Preparing PDF…</small>}
+      </div>
+    </section>
+  );
+}
 
 export function PurchaseDocumentActions({
   kind,
@@ -76,8 +96,6 @@ export function PurchaseDocumentActions({
           Share {kind}
         </Button>
         <Button
-          variant={kind === "invoice" ? "navigation" : "secondary"}
-          className={kind === "return" ? "purchase-document-back" : "purchase-summary-back"}
           onClick={onDone}
         >
           Done
@@ -106,10 +124,12 @@ export function PurchaseInvoiceActions({
   doc,
   invoice,
   onDone,
+  onPrepared,
 }: {
   doc: VoucherDocument;
   invoice?: File;
   onDone: () => void;
+  onPrepared?: (file: File | null) => void;
 }) {
   const [prepared, setPrepared] = useState<{
     doc: VoucherDocument;
@@ -117,6 +137,8 @@ export function PurchaseInvoiceActions({
   } | null>(null);
   const [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
+  const prepareDone = useRef(onPrepared);
+  prepareDone.current = onPrepared;
   useEffect(() => {
     let active = true;
     setError("");
@@ -139,15 +161,18 @@ export function PurchaseInvoiceActions({
       const file =
         invoice ||
         (await preparePurchaseShare(doc, false, new Map(), false)).invoice;
-      if (active) setPrepared({ doc, file });
+      if (!active) return;
+      setPrepared({ doc, file });
+      prepareDone.current?.(file);
     }
     void prepare().catch((failure) => {
-      if (active)
-        setError(
-          failure instanceof Error
-            ? failure.message
-            : "Unable to prepare the invoice.",
-        );
+      if (!active) return;
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Unable to prepare the invoice.",
+      );
+      prepareDone.current?.(null);
     });
     return () => {
       active = false;
@@ -156,8 +181,8 @@ export function PurchaseInvoiceActions({
   return (
     <>
       {error && (
-        <div role="alert">
-          {error}{" "}
+        <div role="alert" className="purchase-document-actions-error">
+          <span>{error}</span>
           <Button onClick={() => setRetry((n) => n + 1)}>
             Retry preparation
           </Button>

@@ -218,7 +218,6 @@ async function mailLink(email, subject) {
       await page.getByLabel("Invoice number").fill(invoice);
       await page.getByText("Search or add supplier").click();
       await page.getByText(DAY.supplier.name).click();
-      await page.getByRole("button", { name: "Use selected supplier" }).click();
       await page.getByText("Add invoice item").click();
       await page.getByText(design.code + " · Saved variant").click();
       const identity = page.waitForResponse(r => new URL(r.url()).pathname === "/api/purchase-invoices/identity");
@@ -244,14 +243,12 @@ async function mailLink(email, subject) {
         await sheet.waitFor({ state: "hidden" });
       }
       await page.getByRole("button", { name: "Apply item details" }).click();
-      await page.getByText("Received items").click();
-      await page.getByRole("button", { name: "Done", exact: true }).click();
       await page.getByText("Invoice and delivery details").click();
       await page.getByRole("button", { name: "Edit invoice details" }).click();
       await page.getByLabel("Buyer GSTIN").fill(owner.gstin);
       await page.getByRole("button", { name: "Done", exact: true }).click();
       if (reviewShot) await shot(page, reviewShot);
-      await page.getByRole("button", { name: "Review purchase entry" }).click();
+      await page.getByRole("button", { name: "Continue to receive" }).click();
       await page.getByRole("button", { name: "Confirm purchase" }).click();
       await page.getByText(/recorded|received|saved/i).first().waitFor();
       if (recordedShot) await shot(page, recordedShot);

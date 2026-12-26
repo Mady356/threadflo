@@ -231,12 +231,16 @@ function report(results) {
     }
     async function openPurchaseReview(page, id) {
       await page.goto(base + "/purchase/purchase-entry?draft=" + id);
-      await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
-      const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
-      const confirm = preview.getByRole("button", { name: "Confirm purchase", exact: true });
+      await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
+      const receive = page.getByRole("dialog", { name: "Received items", exact: true });
+      const confirm = receive.getByRole("button", { name: "Confirm purchase", exact: true });
       await confirm.waitFor();
-      return { preview, confirm };
+      return { receive, confirm };
     }
+    // Confirm opens the purchase invoice on top of the recorded purchase.
+    const recorded = async (page, options) => {
+      await page.getByRole("dialog", { name: "Purchase invoice", exact: true }).waitFor(options);
+    };
     const sharePosts = page => {
       const seen = [];
       page.on("request", request => {
@@ -254,7 +258,7 @@ function report(results) {
       const { confirm } = await openPurchaseReview(page, draft.id);
       // Two taps inside one frame, before React can re-render the button as busy.
       await confirm.evaluate(button => { button.click(); button.click(); });
-      await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      await recorded(page);
       await sleep(1500);
       const rows = await purchasesFor(bill);
       assert.equal(rows.length, 1, "one purchase");
@@ -296,11 +300,11 @@ function report(results) {
       assert.match(screen, /Not recorded/, "the screen says the purchase was not recorded");
       // Reopen the workflow: the draft must still be there.
       await page.reload();
-      await page.getByRole("button", { name: "Review purchase entry", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Continue to receive", exact: true }).waitFor();
       await shot(page, "purchase-precommit-reopened");
       const { confirm: again } = await openPurchaseReview(page, draft.id);
       await again.click();
-      await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      await recorded(page);
       const rows = await purchasesFor(bill);
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 3, q: 3 });
@@ -337,8 +341,8 @@ function report(results) {
       // Expected: the app checks the saved purchase itself and opens it, no second Confirm.
       let staffSaw = "", recovered = false;
       try {
-        await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor({ timeout: 15_000 });
-        staffSaw = said(await visibleText(page)) || "“Purchase recorded”";
+        await recorded(page, { timeout: 15_000 });
+        staffSaw = said(await visibleText(page)) || "“Purchase invoice”";
         recovered = true;
       } catch {
         staffSaw = said(await visibleText(page));
@@ -378,15 +382,15 @@ function report(results) {
       release();
       await sleep(1500);
       await shot(page, "purchase-after-refresh");
-      const recordedAlready = await page.getByRole("heading", { name: "Purchase recorded", exact: true }).isVisible().catch(() => false);
+      const recordedAlready = await page.getByRole("heading", { name: "Purchase recorded", exact: true, includeHidden: true }).isVisible().catch(() => false);
       let retried = false;
       if (!recordedAlready) {
-        const review = page.getByRole("button", { name: "Review purchase entry", exact: true });
+        const review = page.getByRole("button", { name: "Continue to receive", exact: true });
         if (await review.isVisible().catch(() => false)) {
           await review.click();
-          await page.getByRole("dialog", { name: "Purchase entry preview", exact: true }).getByRole("button", { name: "Confirm purchase", exact: true }).click();
+          await page.getByRole("dialog", { name: "Received items", exact: true }).getByRole("button", { name: "Confirm purchase", exact: true }).click();
           retried = true;
-          await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+          await recorded(page);
         }
       }
       const rows = await purchasesFor(bill);

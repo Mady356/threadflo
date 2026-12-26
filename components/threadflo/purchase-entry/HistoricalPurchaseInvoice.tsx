@@ -8,6 +8,10 @@ import {
 } from "@/components/share/ShareSheet";
 import { preparePurchaseShare } from "@/lib/threadflo/purchase-share";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
+import { calculate } from "@/lib/threadflo/voucher-config";
+import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
+import { receiptInvoicedSummary } from "@/lib/threadflo/purchase-receiving";
+import { documentDate, PurchaseDocumentSummary } from "../retail/PurchaseDocumentActions";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { Button, TaskHeader } from "../ui";
@@ -98,8 +102,14 @@ export function HistoricalPurchaseInvoice({
         backLabel="Back to purchase details"
       />
       <div className="purchase-archive-pages">
+        {!error && <PurchaseDocumentSummary
+          title={String(document.h.supplier_name || "Supplier")}
+          detail={[document.h.vchr || document.h.bill_no, documentDate(document.h.date), `${document.lines.length} ${document.lines.length === 1 ? "item" : "items"}`, receiptInvoicedSummary(document)].filter(Boolean).join(" · ")}
+          amount={calculate(document, invoiceInterstate(document)).net}
+          url={prepared?.url}
+        />}
         {prepared ? (
-          <PdfPreview src={prepared.url} label="Saved purchase invoice PDF" />
+          <PdfPreview src={prepared.url} label="Saved purchase invoice PDF" openLink={false} />
         ) : error ? (
           <div role="alert">
             <p>{error}</p>
@@ -119,7 +129,7 @@ export function HistoricalPurchaseInvoice({
         >
           Share invoice
         </Button>
-        <Button className="purchase-archive-done" onClick={onClose}>
+        <Button onClick={onClose}>
           Done
         </Button>
       </PrimaryActionBar>

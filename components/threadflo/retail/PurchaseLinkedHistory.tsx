@@ -8,7 +8,7 @@ import { PrimaryActionBar } from "../foundation";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { calculate, number, type VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { invoiceInterstate, hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
-import { receivingAllocations, receiptVariantSummary, receiptInvoicedSummary } from "@/lib/threadflo/purchase-receiving";
+import { receivingAllocations, receiptVariantSummary, receiptInvoicedSummary, receiptQuantity } from "@/lib/threadflo/purchase-receiving";
 import "./purchase-history.css";
 
 type Event = { id: string; at: string; title: string; detail: string; href: string; kind?: "receipt" | "return" | "correction" | "credit" };
@@ -25,9 +25,11 @@ const dateLabel = (value: string) => {
   });
 };
 
-export function PurchaseLinkedHistory({ purchaseId, onClose, document, locationName, original, extras }: {
+export function PurchaseLinkedHistory({ purchaseId, onClose, document, locationName, original, extras, canReturn = false, onPrintLabels }: {
   purchaseId: string; onClose: () => void; document?: VoucherDocument;
   locationName?: string; original?: () => void; extras?: ReactNode;
+  /** Actions are offered where the record was opened to read, not from inside a correction. */
+  canReturn?: boolean; onPrintLabels?: () => void;
 }) {
   const { user } = useAuth();
   const [viewInvoice, setViewInvoice] = useState(false);
@@ -62,6 +64,7 @@ export function PurchaseLinkedHistory({ purchaseId, onClose, document, locationN
     placeNames = allocatedPlaces.map(id => places.get(id)).filter(Boolean).join(" · ") || locationName,
     total = purchase?.total ?? (doc ? calculate(doc, invoiceInterstate(doc)).net : undefined),
     items = doc ? [...new Map(doc.lines.filter(line => line.pid).map(line => [line.pid, line])).values()] : [];
+  const receivedPieces = doc ? doc.lines.filter(line => (line.unit || "pcs") === "pcs").reduce((sum, line) => sum + receiptQuantity(line), 0) : 0;
   const related = events.filter(event => event.kind !== "receipt" && event.kind !== "credit");
   return <ProductionFlow label="Purchase record" onClose={onClose}>
     <TaskHeader title="Purchase record" onBack={onClose} backLabel="Back to purchase" />
@@ -74,6 +77,13 @@ export function PurchaseLinkedHistory({ purchaseId, onClose, document, locationN
         {doc.lines.map(line => <div key={line.id} className="purchase-record-line">
           <strong>{line.supplierCode || line.name}</strong><small>{[`${number(line.qty)} ${line.unit || "pcs"}`, receiptVariantSummary(line)].filter(Boolean).join(" · ")}</small>
         </div>)}
+        {onPrintLabels || canReturn ? <h2>Actions</h2> : null}
+        {canReturn ? <ActionLink variant="navigation" className="purchase-record-action" href={`/purchase/purchase-returns?purchase=${encodeURIComponent(purchaseId)}`}>
+          <span>Return or correct<small>Send goods back or fix an amount</small></span><span aria-hidden="true">›</span>
+        </ActionLink> : null}
+        {onPrintLabels ? <NavigationAction className="purchase-record-action" onClick={onPrintLabels}>
+          <span>Print labels<small>{receivedPieces ? `${receivedPieces} ${receivedPieces === 1 ? "piece" : "pieces"} · print again` : "Choose pieces to print"}</small></span><span aria-hidden="true">›</span>
+        </NavigationAction> : null}
         <h2>Documents</h2>
         {canShare(user?.role ?? null, "purchase", "document") && <NavigationAction className="purchase-record-action" onClick={() => setViewInvoice(true)}>
           <span>Purchase invoice<small>View or share</small></span><span aria-hidden="true">›</span>

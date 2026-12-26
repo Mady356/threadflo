@@ -25,6 +25,8 @@ import { SupplierPayments } from "../purchase-entry/SupplierPayments";
 import { ReceiveRemaining } from "./ReceiveRemaining";
 import type { Place } from "../PlaceSelect";
 import { ModuleNavigation } from "../ModuleNavigation";
+import { useAuth } from "@/lib/auth";
+import { canShare } from "@/lib/share/policy";
 import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
 import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
@@ -45,6 +47,7 @@ export function RecordedPurchase({
   locationFor,
   locations = [],
   onReceived,
+  justRecorded = false,
 }: {
   doc: VoucherDocument;
   photoFor: (line: VoucherLine) => string | undefined;
@@ -55,11 +58,13 @@ export function RecordedPurchase({
   locationFor?: (line: VoucherLine) => string;
   locations?: Place[];
   onReceived?: (doc: VoucherDocument) => void;
+  /** Confirm purchase opens the purchase invoice, ready to share. */
+  justRecorded?: boolean;
 }) {
-  const params = useSearchParams();
+  const params = useSearchParams(), { user } = useAuth();
   const [printing, setPrinting] = useState(false),
-    [viewing, setViewing] = useState(false),
-    [receiving, setReceiving] = useState(false),
+    [viewing, setViewing] = useState(justRecorded && canShare(user?.role ?? null, "purchase", "document")),
+    [receiving, setReceiving] = useState(params.get("receive") === "1" && doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty))),
     [pendingModule, setPendingModule] = useState<string | null>(null),
     [history, setHistory] = useState(params.get("history") === "1"),
     [query, setQuery] = useState(""),
@@ -259,7 +264,7 @@ export function RecordedPurchase({
           }}
         />
       ) : null}
-      {receiving && onReceived ? (
+      {receiving && onReceived && Number(doc.h.purchase_receiving_version) === 1 ? (
         <ReceiveRemaining
           doc={doc}
           locations={locations}
@@ -271,11 +276,8 @@ export function RecordedPurchase({
         <PurchaseEntryPreview
           doc={doc}
           location={locationName}
-          busy={false}
-          errors={[]}
           back={() => setViewing(false)}
           invoice={invoice}
-          readOnly
         />
       ) : null}
       {printing && doc.recordId ? (
@@ -293,6 +295,8 @@ export function RecordedPurchase({
           document={doc}
           locationName={locationName}
           onClose={() => setHistory(false)}
+          canReturn={Boolean(doc.recordId)}
+          onPrintLabels={doc.recordId ? () => { setHistory(false); setPrinting(true); } : undefined}
           original={original ? () => { setHistory(false); original(); } : undefined}
           extras={<>{compactManual ? receiptInspection : null}{doc.recordId ? <SupplierPayments purchaseId={doc.recordId} /> : null}</>}
         />

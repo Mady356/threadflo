@@ -35,6 +35,7 @@ export const SUITES = [
   { name: 'app-checks-payment-reminder', area: 'overdue invoice reminder: same balance as the screen, silent otherwise', cmd: nodeTest('scripts/app-checks-payment-reminder-tests.ts'), requires: ['scripts/app-checks-payment-reminder-tests.ts'] },
   { name: 'app-checks-catalogue', area: 'wholesale catalogue: who may see it, what is left out, prices with GST', cmd: nodeTest('scripts/app-checks-catalogue-tests.ts'), requires: ['scripts/app-checks-catalogue-tests.ts'] },
   { name: 'purchase-item-search', area: 'an item or piece code finds its original invoices, within one store', cmd: tsx('scripts/purchase-item-search-tests.ts'), requires: ['scripts/purchase-item-search-tests.ts'] },
+  { name: 'purchase-to-receive', area: 'recorded purchases with goods still to arrive', cmd: tsx('scripts/purchase-to-receive-tests.ts'), requires: ['scripts/purchase-to-receive-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'google-shop', area: 'the shop on Google: only chosen items, no counts, costs or codes, and never half a file', cmd: npm('test:google-shop'), script: 'test:google-shop' },
   { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },
