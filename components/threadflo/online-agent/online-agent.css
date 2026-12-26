@@ -1,0 +1,20 @@
+/* The online agent's few own shapes. Everything else is the Connections pieces. */
+.oa > .more-body > section { display: flex; flex-direction: column; gap: var(--tf-space-2); }
+.oa .cx-row-plain .tf-directory-value { white-space: nowrap; }
+.oa-steps { list-style: decimal; display: flex; flex-direction: column; gap: 14px; margin: 4px 0 8px; padding-left: 22px; font: 400 15px/22px var(--tf-font); color: var(--tf-ink); }
+.oa-steps b { font-weight: 600; }
+.oa-talk { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 12px; }
+.oa-talk > div { align-self: flex-start; max-width: 86%; padding: 8px 12px; border-radius: 14px; background: var(--tf-primary-soft); }
+.oa-talk > .oa-them { align-self: flex-end; background: var(--tf-paper); }
+.oa-talk small { font: 500 11px/15px var(--tf-font); color: var(--tf-muted); }
+.oa-talk p { margin: 0; font: 400 14px/20px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; white-space: pre-line; }
+.oa-talk span { display: block; margin-top: 4px; font: 500 13px/18px var(--tf-font); color: var(--tf-ink); }
+.oa-chart { width: 100%; border-collapse: separate; border-spacing: 6px; margin: 0 -6px; }
+.oa-chart th { font: 500 12px/17px var(--tf-font); color: var(--tf-muted); text-align: left; padding: 0 4px; }
+.tf-app .oa-chart input { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); background: var(--tf-card); color: var(--tf-ink); font: 500 16px/20px var(--tf-font); }
+.tf-app .oa-chart input:focus { border-color: var(--tf-primary-dark); outline: 0; }
+/* The chat fills what is left under the title, so it scrolls on its own like it does on the store. */
+.oa:has(.oa-try) > .more-body { padding: 0; overflow: hidden; }
+.oa-try { flex: 1; min-height: 480px; height: calc(100dvh - 160px - var(--tf-nav-offset, 0px)); }
+.oa-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 500 15px/20px var(--tf-font); color: var(--tf-ink); }
+.oa-check input { flex: none; width: 22px; height: 22px; accent-color: var(--tf-primary-dark); }
