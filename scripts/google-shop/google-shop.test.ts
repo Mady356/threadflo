@@ -70,7 +70,7 @@ async function shop() {
     create table clothing_profiles(id uuid primary key, business_id uuid, entity_id uuid, target_type text, target_id text, line_id text, document jsonb);
     create table capture_assets(id uuid primary key, business_id uuid, entity_id uuid, line_id text, mode text default 'product', status text default 'stored', target_type text, target_id text, original_path text, removal_requested_at timestamptz, metadata jsonb);
     create table product_profile_bindings(profile_id uuid, business_id uuid, entity_id uuid, product_id uuid, draft_id text, line_id text);`);
-  for (const f of ["20261213030000_sales_catalogue_stock_summary", "20261225230000_google_shop"]) await pg.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
+  for (const f of ["20261213030000_sales_catalogue_stock_summary", "20261226030000_google_shop"]) await pg.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
   const item = (n: string, title: string, more: Record<string, unknown> = {}) => pg.query(`insert into products(id,business_group_id,current_entity_id,title,parent_product_id,category,fabric,color,price,metadata) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [n, GROUP, more.entity ?? MAIN, title, more.parent ?? null, more.category ?? null, more.fabric ?? null, more.colour ?? null, more.price ?? null, more.meta ?? {}]);
   const stock = (n: string, quantity: number, more: Record<string, unknown> = {}) => pg.query("insert into inventory_units(product_id,location_id,quantity,selling_price,status,metadata) values($1,$2,$3,$4,$5,$6)", [n, more.at ?? FLOOR, quantity, more.price ?? null, more.status ?? "in_stock", more.meta ?? {}]);
   const photo = async (n: string, a: number, more: Record<string, any> = {}) => {

@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
+  "crons": [{ "path": "/api/online-agent/daily", "schedule": "47 20 * * *" }],
   "git": {
     "deploymentEnabled": {
       "hq-production": false,

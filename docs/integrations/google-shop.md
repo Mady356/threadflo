@@ -1,6 +1,6 @@
 # Show a shop's stock on Google
 
-**More → Connections → Google.** Off until `THREADFLO_GOOGLE_SHOP` names the business. Needs one database change: `20261225230000_google_shop.sql` (two new tables, nothing existing is touched).
+**More → Connections → Google.** Off until `THREADFLO_GOOGLE_SHOP` names the business. Needs one database change: `20261226030000_google_shop.sql` (two new tables, nothing existing is touched).
 
 Someone nearby searches Google for "maroon silk saree". Google can show them a piece this shop has: its photo, its price and that it is in the shop today. Google calls this **free local listings**. It is free and is offered in India.
 

@@ -35,6 +35,8 @@ const HQ_WHATSAPP_ROUTES = ["/api/internal/hq-whatsapp/meta", "/api/internal/hq-
 const HQ_MAIL_ROUTE = "/api/internal/hq-mail/gmail";
 // "Show your shop on Google": Google opens these without a session. Each holds a long random part, checked by its route.
 const GOOGLE_SHOP_FILE = /^\/shop-feed\/[A-Za-z0-9_-]{43}\/(?:products|stock)\.xml$/, GOOGLE_SHOP_PHOTO = /^\/shop-photo\/[0-9a-f]{32}\/[0-9a-f]{8}\.jpg$/;
+// The online agent on shops' own Shopify pages: shoppers have no session. The route checks the store, the chat and the limits itself.
+const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile"];
 // A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
 const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 
@@ -174,6 +176,9 @@ async function handleRequest(request: NextRequest) {
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if ((GOOGLE_SHOP_FILE.test(pathname) || GOOGLE_SHOP_PHOTO.test(pathname)) && ["GET", "HEAD"].includes(request.method)) return NextResponse.next();
+  if (SHOP_CHAT_ROUTES.includes(pathname)) return NextResponse.next();
+  // The daily clean-up is called by Vercel's timer. The route checks the secret itself.
+  if (pathname === "/api/online-agent/daily") return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   // This loopback-only route authenticates connector credentials in its handler.
   if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&
@@ -265,7 +270,8 @@ async function handleRequest(request: NextRequest) {
 export async function middleware(request: NextRequest) {
   const response = await handleRequest(request);
   const { pathname } = request.nextUrl;
-  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname) && !GOOGLE_SHOP_PHOTO.test(pathname)
+  // The shop-chat routes and the photos for Google say for themselves how long an answer may be kept.
+  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname) && !SHOP_CHAT_ROUTES.includes(pathname) && !GOOGLE_SHOP_PHOTO.test(pathname)
     && !isMarketingHost(request.headers.get("host"))) {
     response.headers.set("Cache-Control", "private, no-store");
   }
