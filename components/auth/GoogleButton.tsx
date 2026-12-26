@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/threadflo/ui";
 import { useAuth } from "@/lib/auth";
 import { insideAnotherApp } from "@/lib/auth/google";
+import "./start.css";
 
-/** Google requires its own mark on this button before launch: see "Sign in with Google" in docs/AUTH_PRODUCTION.md. */
+/**
+ * Google's own button, light theme: its logo, colours, font and spacing are fixed by its branding rules, which it
+ * checks before showing our name on its page. Do not restyle it. https://developers.google.com/identity/branding-guidelines
+ */
 export function GoogleButton({ next, disabled = false }: { next?: string | null; disabled?: boolean }) {
   const auth = useAuth();
   const [busy, setBusy] = useState(false);
@@ -22,6 +25,8 @@ export function GoogleButton({ next, disabled = false }: { next?: string | null;
   }
   return <>
     {error ? <p className="tf-start-error" role="alert">{error}</p> : null}
-    <Button variant="primary" loading={busy} disabled={disabled} onClick={() => void start()}>{busy ? "Opening Google…" : "Continue with Google"}</Button>
+    <button type="button" className="tf-google" disabled={disabled || busy} aria-busy={busy || undefined} onClick={() => void start()}>
+      <img src="/icons/google-g.png" width="20" height="20" alt="" /><span>{busy ? "Opening Google…" : "Continue with Google"}</span>
+    </button>
   </>;
 }

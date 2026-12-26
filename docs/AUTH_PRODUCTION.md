@@ -50,8 +50,9 @@ Turning it on, in this order:
 1. Google Cloud: create an OAuth client of type Web application. Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Scopes: email and profile only. Publish the consent screen: while it is in testing, only listed test accounts can sign in. Google shows the app name and logo only after it has checked them.
 2. Supabase dashboard, Authentication, Providers: enable Google with that client id and secret. The secret is kept there only, never in GitHub, Vercel or this document.
 3. Apply `20261226040000_google_staff_invitations.sql`.
-4. Replace the plain "Continue with Google" button with Google's own (its branding rules require the G mark). One component: `components/auth/GoogleButton.tsx`.
-5. Set the variable and rebuild. Try it on an Android phone and an iPhone, including a link opened from WhatsApp.
+4. Set the variable and rebuild. Try it on an Android phone and an iPhone, including a link opened from WhatsApp.
+
+The button is Google's light one, from its own artwork and font (`components/auth/GoogleButton.tsx`). Google checks it before showing our name on its page, so do not restyle it.
 
 How people get in:
 

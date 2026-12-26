@@ -23,5 +23,10 @@
 .tf-facts dt { flex: none; }
 .tf-facts dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .tf-auth-google { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
-.tf-app .tf-auth-google .tf-button { width: 100%; min-height: 48px; }
 .tf-app .tf-start-note a { color: var(--tf-primary-dark); text-decoration: underline; }
+/* Google's button. Its rules fix these values: white, #747775 line, #1F1F1F Google Sans Medium 14/20, 12-10-12 spacing. */
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans/google-sans-latin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+.tf-app .tf-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #747775; border-radius: 12px; background: #fff; color: #1f1f1f; font: 500 14px/20px "Google Sans", sans-serif; }
+.tf-app.tf-approved :is(.tf-google, .tf-google span) { font-family: "Google Sans", var(--tf-font), sans-serif; }
+.tf-app .tf-google img { flex: none; width: 20px; height: 20px; }
+.tf-app .tf-google:focus-visible { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
