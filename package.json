@@ -118,6 +118,7 @@
     "bills:score": "node --import tsx scripts/bills/score.ts score",
     "whatsapp:sample": "node scripts/whatsapp/sample-page.mjs",
     "test:google-joining": "node --import tsx --test scripts/google-joining.test.ts",
+    "test:buying-prices": "node --import tsx --test scripts/buying-prices.test.ts",
     "test:whatsapp-part": "node --import tsx --test scripts/whatsapp/whatsapp.test.ts",
     "test:vyapar-import": "node --import tsx --test scripts/vyapar/vyapar.test.ts",
     "online-agent:sample": "node scripts/online-agent/sample-page.mjs",

@@ -14,6 +14,7 @@ import { workerPartyTypes } from "@/lib/production/workers";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { reviewedOutputIdentities, verifyOutputIdentityReview } from "./production-output-identities";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
+import { costsFor, seesBuyingPrices } from "@/lib/buying-prices";
 import {
   applyProduction,
   validWorkerAmount,
@@ -395,7 +396,7 @@ export async function productionHomePage(
     productionProjectedRows("inventory_locations", { company_entity_id: context.permittedEntities }, "id,name,company_entity_id,location_type", "name"),
     productionProjectedRows("company_entities", { id: context.permittedEntities }, "id,name,entity_type", "name"),
   ]);
-  return {
+  return costsFor(a.role, {
     ...page,
     permissions: productionPermissions(a,entity,context),
     jobs: [...(page.drafts || []), ...(page.jobs || [])],
@@ -406,7 +407,7 @@ export async function productionHomePage(
     events: [],
     issues: [],
     receipts: [],
-  };
+  });
 }
 
 /** Bounded projection: aggregates are computed in PostgreSQL, not from a partial client page. */
@@ -437,9 +438,9 @@ export async function productionWorkerPage(a: OperationalActor, entity: string,
   productionProjectedRows("inventory_locations", { company_entity_id: access.permittedEntities }, "id,name,company_entity_id,location_type", "name"),
   productionProjectedRows("company_entities", { id: access.permittedEntities }, "id,name,entity_type", "name"),
  ]);
- return { ...page, jobs: [...(page.drafts || []), ...(page.jobs || [])], locations, entities, timezone, today,
+ return costsFor(a.role, { ...page, jobs: [...(page.drafts || []), ...(page.jobs || [])], locations, entities, timezone, today,
   permissions: productionPermissions(a,entity,access),
-  stocks: [], moves: [], receipts: [], issues: [], events: [] };
+  stocks: [], moves: [], receipts: [], issues: [], events: [] });
 }
 
 export async function productionJobDetail(
@@ -484,7 +485,7 @@ export async function productionJobDetail(
   }));
   if (Array.from(stocksById.values()).some((stock) => !context.permittedEntities.includes(stock.company_entity_id)))
     throw new AuthError("This job has goods at a location you cannot access", 403);
-  return {
+  return costsFor(a.role, {
     job,
     jobs: [job],
     stocks: Array.from(stocksById.values()),
@@ -492,12 +493,14 @@ export async function productionJobDetail(
     workers,
     locations,
     entities,
-    events: eventsDesc.reverse(),
+    // How a manager split the finished cost over the pieces is typed into the finalize step, so it is in that step's history.
+    events: eventsDesc.reverse().map((event) => event.event_type !== "finalize" || seesBuyingPrices(a.role) ? event
+      : { ...event, event_data: { ...event.event_data, payload: { ...event.event_data?.payload, allocations: undefined } } }),
     issues: issuesDesc.reverse(),
     receipts: receiptsDesc.reverse(),
     legacy: [],
     moves: [],
-  };
+  });
 }
 
 export async function productionStockSearch(
@@ -530,7 +533,7 @@ export async function productionStockSearch(
     const { product: _product, ...stock } = row;
     return { ...stock, quantity: Number(stock.quantity), metadata: stock.metadata || {} };
   });
-  return { stocks, products: Array.from(products.values()), next: result.next };
+  return costsFor(a.role, { stocks, products: Array.from(products.values()), next: result.next });
 }
 
 export async function productionWorkerSearch(
@@ -576,7 +579,7 @@ export async function productionProductSearch(
         if (error || !data) throw new AuthError("Product search is unavailable. Apply migration 036.", 503);
         return data;
       });
-  return { products: result.rows || [], next: result.next };
+  return costsFor(a.role, { products: result.rows || [], next: result.next });
 }
 export async function productionOperation(
   a: OperationalActor,
@@ -614,7 +617,7 @@ export async function productionOperation(
   return row?.status === "committed"
     ? {
         status: "committed",
-        result: row.response_snapshot,
+        result: costsFor(a.role, row.response_snapshot),
         hash: row.request_hash,
       }
     : { status: "unresolved" };
@@ -964,7 +967,7 @@ export async function productionCommand(
     );
   }
   await notifyCommunications(a, c, committed);
-  return committed;
+  return costsFor(a.role, committed);
 }
 
 /** No mutation: future identities become physical stock only at confirmed CAS. */
