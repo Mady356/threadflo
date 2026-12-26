@@ -89,9 +89,9 @@ test("the switch is on only for the exact value 1, and the bootstrap says off by
   assert.equal(START_FROM_FILES_SWITCH, "THREADFLO_START_FROM_FILES");
   assert.equal(workspaceFlags({}).startFromFiles, false);
   assert.equal(workspaceFlags({ THREADFLO_START_FROM_FILES: "true" }).startFromFiles, false);
-  assert.deepEqual(workspaceFlags({ THREADFLO_START_FROM_FILES: "1" }), { ask: false, startFromFiles: true });
+  assert.deepEqual(workspaceFlags({ THREADFLO_START_FROM_FILES: "1" }), { ask: false, startFromFiles: true, shopOrders: false });
   assert.doesNotMatch(readFileSync("lib/threadflo/start-from-files-switch.ts", "utf8"), /process\.env\.NEXT_PUBLIC/);
-  assert.match(readFileSync("lib/workspace-bootstrap.tsx", "utf8"), /flags\?: \{ ask\?: boolean; startFromFiles\?: boolean \}/);
+  assert.match(readFileSync("lib/workspace-bootstrap.tsx", "utf8"), /flags\?: \{[^}]*\bstartFromFiles\?: boolean/);
 });
 
 test("the header row is found under title rows, and the person can choose another", () => {

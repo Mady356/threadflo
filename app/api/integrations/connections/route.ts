@@ -8,6 +8,7 @@ import { shopifyCommerceEnabled } from "@/lib/integrations/shopify/commerce-read
 import { razorpayConfig } from "@/lib/integrations/providers/razorpay";
 import { shiprocketConfig } from "@/lib/integrations/providers/shiprocket";
 import { billInboxOn } from "@/lib/communications/bill-inbox";
+import { googleShopOn } from "@/lib/google-shop/release";
 import { delhiveryConfig } from "@/lib/integrations/providers/delhivery";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function GET() {
       summaryFor(user.businessId, "delhivery", delhiveryConfig().configured).catch(() => unavailable),
       summaryFor(user.businessId, "shiprocket", shiprocketConfig().configured).catch(() => unavailable),
     ]);
-    return NextResponse.json({ providers: { meta_ads: meta, shopify, razorpay, delhivery, shiprocket }, forwardBills: billInboxOn(), shopOrders: shopifyCommerceEnabled() });
+    return NextResponse.json({ providers: { meta_ads: meta, shopify, razorpay, delhivery, shiprocket }, forwardBills: billInboxOn(), shopOrders: shopifyCommerceEnabled(), googleShop: googleShopOn(user.businessId) });
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
     return NextResponse.json({ error: "Connection status unavailable." }, { status: 500 });

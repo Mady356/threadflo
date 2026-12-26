@@ -1,6 +1,7 @@
 "use client";
 import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { SalesTransportEvidence } from "./SalesTransportEvidence";
+import { EwayRow } from "../eway/EwayRow";
 import {SalesCartSheet} from './SalesCartSheet';
 import './sales-v2.css';
 import {invoiceBalance} from '@/lib/threadflo/sales-finance';
@@ -99,7 +100,7 @@ const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
 );
 
-export function SalesWorkspace() {
+export function SalesWorkspace({ ewayBill = false }: { ewayBill?: boolean } = {}) {
   const workspace = useSalesWorkspace(),
     auth = useAuth(),
     query = useSearchParams(),
@@ -175,12 +176,12 @@ export function SalesWorkspace() {
   return (
     <Workspace
       key={`${auth.user.businessId}:${auth.user.id}:${initial.document.h.company_entity_id}:${initial.id}`}
-      initial={initial}
+      initial={initial} ewayBill={ewayBill}
       scope={`${auth.user.businessId}:${auth.user.id}:${initial.document.h.company_entity_id}`}
     />
   );
 }
-function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
+function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: string; ewayBill: boolean }) {
   const params = useSearchParams(),
     openedAction = useRef(false),
     returnToCollection = useRef(false),pieceScanIntent=useRef<string|null>(null);
@@ -917,6 +918,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             details={() => setInvoicePanel({id: visit.id, view: "details"})}
             share={() => setSharedInvoiceId(visit.id)}
           />:null}
+          {ewayBill && issued && !issuedService && !invoiceHistory && !invoiceDetails && !invoicePreview && !params.get('context') && visit.document.h.supply_mode === 'delivery' && <EwayRow id={visit.id} status={visit.document.h.eway_status}/>}
           {issued && !newlyIssued && !issuedService && !invoiceHistory && !invoiceDetails && !invoicePreview && !['return','exchange','correction'].includes(params.get('context')||'') && (
             <details className="sales-v2-invoice-actions"><summary>Invoice actions</summary><div className="sv-issued-actions">
               {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>

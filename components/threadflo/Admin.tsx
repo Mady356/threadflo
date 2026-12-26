@@ -21,7 +21,7 @@ import {
   NavigationRow,
 } from "./ui";
 
-export function AdminPage({ kind, id }: { kind: string; id?: string }) {
+export function AdminPage({ kind, id, vyapar }: { kind: string; id?: string; vyapar?: boolean }) {
   const s = useOSStore(),
     access = useOSAccess();
   const [filter, setFilter] = useState("All people"),
@@ -49,7 +49,7 @@ export function AdminPage({ kind, id }: { kind: string; id?: string }) {
     );
   if (kind === "import-export")
     return (
-      <ListImport key={s.activeUserId + ":" + s.activeEntityId} entity={s.activeEntityId} actor={s.activeUserId}
+      <ListImport key={s.activeUserId + ":" + s.activeEntityId} entity={s.activeEntityId} actor={s.activeUserId} vyapar={vyapar}
         canImport={{ items: access.functionAccess.includes("item_master_create"),
           supplier: access.functionAccess.includes("manage_people"), customer: access.functionAccess.includes("manage_people") }}>
         <ImportExport entity={s.activeEntityId} />
