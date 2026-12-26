@@ -21,3 +21,7 @@ export const REASON_TEXT: Record<string, string> = {
   owner_rejected: "Not a Threadflo item",
 };
 export const reasonText = (code: string) => REASON_TEXT[code] ?? code.replace(/_/g, " ");
+
+const ORDER = ["color", "colour", "size"];
+/** A Shopify item's options as the shop writes them: "Olive / M", colour first. Empty for an item without options. */
+export const optionText = (o: Record<string, string>) => Object.entries(o).sort(([a], [b]) => (ORDER.indexOf(a) + 1 || 9) - (ORDER.indexOf(b) + 1 || 9)).map(([, v]) => v).filter(v => v && v !== "Default Title").join(" / ");

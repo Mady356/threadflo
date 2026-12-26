@@ -73,55 +73,57 @@ export function mapShopifyVariants(state: DestinationState, catalogue: Threadflo
 }
 
 export type SuggestionContext = {
-  catalogue: ThreadfloVariant[]; active: ThreadfloVariant[];
+  /** Active Threadflo variants by normalised design name, and all of them by normalised SKU. */
+  byDesign: Map<string, ThreadfloVariant[]>; bySku: Map<string, ThreadfloVariant[]>;
   /** [account, normalised SKU] JSON -> how many Shopify variants in that shop carry it. */
   shopSkuCount: Map<string, number>;
-  /** normalised SKU -> how many Threadflo variants carry it. */
-  threadfloSkuCount: Map<string, number>;
   /** Threadflo variants already confirmed for another Shopify variant of this shop: never proposed again. */
-  taken?: Set<string>;
+  taken?: Pick<ReadonlySet<string>, "has" | "size">;
 };
 export type Suggestion = { status: "proposed" | "ambiguous" | "unmatched"; threadfloVariant: string | null; candidates: string[]; reasons: string[] };
 
-export function suggestionContext(catalogue: ThreadfloVariant[], shopVariants: Array<{ account: string; sku: string | null }>, taken?: Set<string>): SuggestionContext {
-  const shopSkuCount = new Map<string, number>();
+/** Everything about the two catalogues that one variant's suggestion looks up, worked out once for all of them. */
+export function suggestionContext(catalogue: ThreadfloVariant[], shopVariants: Array<{ account: string; sku: string | null }>, taken?: SuggestionContext["taken"]): SuggestionContext {
+  const shopSkuCount = new Map<string, number>(), byDesign = new Map<string, ThreadfloVariant[]>(), bySku = new Map<string, ThreadfloVariant[]>();
   for (const v of shopVariants) {
     const sku = label(v.sku);
     if (sku) shopSkuCount.set(JSON.stringify([v.account, sku]), (shopSkuCount.get(JSON.stringify([v.account, sku])) ?? 0) + 1);
   }
-  const threadfloSkuCount = new Map<string, number>();
-  for (const t of catalogue) if (label(t.sku)) threadfloSkuCount.set(label(t.sku), (threadfloSkuCount.get(label(t.sku)) ?? 0) + 1);
-  return { catalogue, active: catalogue.filter(t => !t.archived), shopSkuCount, threadfloSkuCount, taken };
+  const add = (index: Map<string, ThreadfloVariant[]>, key: string, t: ThreadfloVariant) => { const list = index.get(key); if (list) list.push(t); else index.set(key, [t]); };
+  for (const t of catalogue) {
+    if (label(t.sku)) add(bySku, label(t.sku), t);
+    if (!t.archived) add(byDesign, label(t.design), t);
+  }
+  return { byDesign, bySku, shopSkuCount, taken };
 }
 
 /** The matching rule from the header, for one Shopify variant. Options keys must already be normalised with label(). */
 export function suggestVariant(input: { account: string; product: string | null; options: Record<string, string>; sku: string | null },
   ctx: SuggestionContext): Suggestion {
   const { account, product, options, sku } = input;
-  const { catalogue, shopSkuCount, threadfloSkuCount } = ctx;
-  const active = ctx.taken?.size ? ctx.active.filter(t => !ctx.taken!.has(t.id)) : ctx.active;
   const reasons: string[] = [];
   const colourOption = Object.entries(options).find(([k]) => COLOUR.has(k))?.[1] ?? null;
   const sizeOption = Object.entries(options).find(([k]) => SIZE.has(k))?.[1] ?? null;
-  const designs = [...new Set(active.filter(t => label(t.design) === label(product)).map(t => t.designId))];
-  if (designs.length > 1) reasons.push("design_name_not_unique");
-  let byName = designs.length === 1 ? active.filter(t => t.designId === designs[0]) : [];
+  const named = (ctx.byDesign.get(label(product)) ?? []).filter(t => !ctx.taken?.has(t.id));
+  const designs = new Set(named.map(t => t.designId));
+  if (designs.size > 1) reasons.push("design_name_not_unique");
+  let byName = designs.size === 1 ? named : [];
   if (byName.length) {
     if (colourOption) byName = byName.filter(t => label(t.colour) === label(colourOption));
     else if (byName.length > 1) reasons.push("no_colour_option");
     if (sizeOption) byName = byName.filter(t => label(t.size) === label(sizeOption));
     else if (byName.some(t => label(t.size))) byName = byName.filter(t => !label(t.size)).length ? byName.filter(t => !label(t.size)) : byName;
-  } else if (!designs.length) reasons.push("no_threadflo_design_named_like_this_product");
+  } else if (!designs.size) reasons.push("no_threadflo_design_named_like_this_product");
 
   const skuKey = label(sku);
   let bySku: ThreadfloVariant[] | null = null;
   if (skuKey) {
-    if ((shopSkuCount.get(JSON.stringify([account, skuKey])) ?? 0) > 1) reasons.push("sku_repeated_in_shop");
-    else if ((threadfloSkuCount.get(skuKey) ?? 0) > 1) reasons.push("sku_repeated_in_threadflo");
-    else {
-      const hit = catalogue.filter(t => label(t.sku) === skuKey);
-      if (hit.length === 1) bySku = hit[0].archived ? [] : hit;
-      if (hit.length === 1 && hit[0].archived) reasons.push("sku_names_an_archived_variant");
+    const hit = ctx.bySku.get(skuKey) ?? [];
+    if ((ctx.shopSkuCount.get(JSON.stringify([account, skuKey])) ?? 0) > 1) reasons.push("sku_repeated_in_shop");
+    else if (hit.length > 1) reasons.push("sku_repeated_in_threadflo");
+    else if (hit.length === 1) {
+      bySku = hit[0].archived ? [] : hit;
+      if (hit[0].archived) reasons.push("sku_names_an_archived_variant");
     }
   }
 
