@@ -18,6 +18,7 @@ import { invoiceReadMessage } from '@/lib/threadflo/invoice-read-message';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { canShareAny } from "@/lib/share/policy";
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
+import { mayCheckPurchases } from '@/lib/threadflo/purchase-to-check';
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
 import {InvoiceSource} from './InvoiceSource';
@@ -86,6 +87,10 @@ type Props = {
   update: (fn: (doc: VoucherDocument) => void) => void;
   onRead: (result: Record<string, unknown>) => void;
   onPost: () => Promise<VoucherDocument | null>;
+  /** Purchase staff send a finished purchase to the owner or a manager, who saves it. */
+  onSend?: () => Promise<void>;
+  /** Set while the owner or a manager checks a purchase this person prepared. */
+  preparedBy?: string;
   onReceiptSaved?: (doc:VoucherDocument)=>void;
   onPhotoAttached: (row:PurchasePhoto) => void;
   initialSource?: string | null;
@@ -344,7 +349,8 @@ export function PurchaseEntry(p: Props) {
     errors.push(
       "Finish uploading the saved invoice before posting. You can save this draft and leave.",
     );
-  if (!posted && !["owner", "admin", "manager"].includes(auth.user?.role || ""))
+  const sending = retailFlow && !posted && Boolean(p.onSend) && !mayCheckPurchases(auth.user?.role);
+  if (!posted && !sending && !mayCheckPurchases(auth.user?.role))
     errors.push(
       "An owner or manager must post this purchase. Save the draft for review.",
     );
@@ -866,6 +872,7 @@ export function PurchaseEntry(p: Props) {
     const endActivity = beginRefreshActivity();
     setNotice("");
     try {
+      if (sending) return await p.onSend!();
       const result = posted ? doc : await p.onPost();
       if (!result) return;
       setShowPostedDetails(false);
@@ -1160,6 +1167,7 @@ export function PurchaseEntry(p: Props) {
         </div>
       ) : null}
       {detailNeedsRetry?<button type="button" className="pe-link" onClick={()=>void purchasePhotos(photoScope).then(async rows=>{await Promise.all(rows.filter(row=>isDesignDetail(row)&&row.status!=='stored'&&doc.lines.some(l=>l.id===row.lineId)).map(uploadItem));const remaining=await purchasePhotos(photoScope);setDetailNeedsRetry(remaining.some(row=>isDesignDetail(row)&&row.status!=='stored'));}).catch(()=>setNotice('Retained details unavailable. Keep browser data and retry.'))}>Retry retained design details · overview kept</button>:null}
+      {p.preparedBy && !locked ? <p className="purchase-to-check-note" role="status">Prepared by {p.preparedBy}. Check it, change what is wrong, then confirm it.</p> : null}
       {matchError ? (
         <div className="pe-notice" role="alert">
           {matchError}
@@ -1194,7 +1202,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {retailFlow?<RetailPurchaseReview invoice={bundle?.invoice} receiving={receivingDraft === doc.id} setReceiving={open => setReceivingDraft(open ? doc.id : null)} manualAttachment={{attach: files => void saveInvoice(files, true), pending: working || Boolean(invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "pending"), retry: invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "failed" ? () => void sendInvoice(invoiceUpload) : pending.current && notice ? () => void saveInvoice(pending.current!, true) : undefined}} onContextChange={setReviewContext} onLocationCreated={src.retry} sourcePages={photoPageCount} hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} postNotice={p.error} leave={p.onClose} share={()=>setSharing(true)}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview invoice={bundle?.invoice} receiving={receivingDraft === doc.id} setReceiving={open => setReceivingDraft(open ? doc.id : null)} manualAttachment={{attach: files => void saveInvoice(files, true), pending: working || Boolean(invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "pending"), retry: invoiceUpload?.invoiceSourceOnly && invoiceUpload.status === "failed" ? () => void sendInvoice(invoiceUpload) : pending.current && notice ? () => void saveInvoice(pending.current!, true) : undefined}} onContextChange={setReviewContext} onLocationCreated={src.retry} sourcePages={photoPageCount} hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} sending={sending} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} postNotice={p.error} leave={p.onClose} share={()=>setSharing(true)}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{
@@ -1394,7 +1402,7 @@ export function PurchaseEntry(p: Props) {
           </div>
         </Sheet>
       ) : null}
-      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{retailFlow&&doc.recordId&&['owner','admin'].includes(auth.user?.role||'')?<><AccountingStatus purchaseId={doc.recordId}/><SupplierPayments purchaseId={doc.recordId}/></>:null}{retailFlow&&doc.recordId&&(posted||doc.h.purchase_stage==='received')?<AskThreadfloLink id={doc.recordId} kind="purchase"/>:null}{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
+      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{retailFlow&&doc.recordId&&['owner','admin'].includes(auth.user?.role||'')?<><AccountingStatus purchaseId={doc.recordId}/><SupplierPayments purchaseId={doc.recordId}/></>:null}{retailFlow&&doc.recordId&&(posted||doc.h.purchase_stage==='received')?<AskThreadfloLink id={doc.recordId} kind="purchase"/>:null}{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&!p.preparedBy&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
       {discard?<DiscardDraft draftKey={draftKey} id={doc.id} label={String(doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(false)} onDone={()=>{window.location.assign('/purchase');}}/>:null}
       {removeLine?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="remove-line-title" className="pe-confirm"><span className="pe-danger-icon"><Trash2/></span><h2 id="remove-line-title">Delete this item?</h2><strong>{doc.lines.find(l=>l.id===removeLine)?.name}</strong><p>This removes the line from this purchase draft, not from Item Master. The invoice total and original evidence are retained.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setRemoveLine(null)}>Cancel</button><button className="pe-danger" onClick={()=>{p.update(d=>{d.lines=d.lines.filter(l=>l.id!==removeLine);d.history.unshift({title:'Draft item removed',detail:'Source invoice and expected total retained.'});});setRemoveLine(null);setEditor(null);}}>Delete item</button></div></section></div>:null}
       {sharing && retailFlow ? <PurchaseShareFiles doc={doc} bundle={bundle} prepare={()=>prepareShare(doc)} sourceFiles={invoiceUpload?.invoiceFiles} onClose={()=>setSharing(false)} /> : sharing ? (

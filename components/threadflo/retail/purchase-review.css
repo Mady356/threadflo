@@ -290,6 +290,9 @@
   bottom: auto;
   transform: none;
 }
+/* Purchase staff prepare a purchase and the owner or a manager checks it: one line for either of them. */
+.purchase-to-check-note { margin:0; color:var(--tf-muted); font:var(--tf-type-support); }
+.wf-purchase-task > .purchase-to-check-note { padding:8px var(--tf-gutter); }
 .purchase-recorded-content {
   flex: 1;
   min-height: 0;

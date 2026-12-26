@@ -12,20 +12,23 @@ import {searchPurchaseWorklist} from '@/lib/server/purchase-home-search';
 import {withDraftTotals} from '@/lib/server/purchase-draft-totals';
 import {openPurchaseReceipts} from '@/lib/server/purchase-open-receipts';
 import {enrichPurchaseRecords} from '@/lib/server/purchase-records-summary';
+import {purchasesToCheck} from '@/lib/server/purchase-to-check';
 /** Read-only paginated worklist. POST keeps local IDs out of URL/logs. */
 export async function POST(request: Request) {
   try {
     const actor = await requireOperationalActor();
     assertOperationRole(actor.role, 'purchase_inward');
-    const {entity, stage, offset = 0, localIds = [], search = '', returnsOnly=false, recordsOnly=false, toReceive=false} = await (await boundedBody(request, 65536)).json();
+    const {entity, stage, offset = 0, localIds = [], search = '', returnsOnly=false, recordsOnly=false, toReceive=false, toCheck=false} = await (await boundedBody(request, 65536)).json();
     if(typeof returnsOnly!=='boolean'||returnsOnly&&stage==='draft')throw new AuthError('Invalid return list.',400);
     if(typeof recordsOnly!=='boolean'||recordsOnly&&(stage==='draft'||returnsOnly))throw new AuthError('Invalid Purchase records list.',400);
     if(typeof toReceive!=='boolean'||toReceive&&stage!=='posted')throw new AuthError('Invalid receiving list.',400);
+    if(typeof toCheck!=='boolean'||toCheck&&stage!=='draft')throw new AuthError('Invalid checking list.',400);
     if(typeof search!=='string'||search.length>100)throw new AuthError('Invalid purchase search.',400);
     if (typeof entity !== 'string' || !UUID.test(entity) || !['draft','received','posted'].includes(stage) || !Number.isInteger(offset) || offset < 0 || offset > 100000 || !Array.isArray(localIds) || localIds.length > 500 || localIds.some(id => typeof id !== 'string' || id.length > 100)) throw new AuthError('Invalid worklist page.', 400);
     const db = createSupabaseAdminClient();
     await assertCaptureAccess(db, actor, entity, 'invoice');
     if(toReceive)return NextResponse.json({toReceive:await openPurchaseReceipts(db,actor,entity)},{headers:{'Cache-Control':'private, no-store'}});
+    if(toCheck)return NextResponse.json({toCheck:await purchasesToCheck(db,actor,entity)},{headers:{'Cache-Control':'private, no-store'}});
     const result = search.trim()?{data:await searchPurchaseWorklist(db,actor,entity,stage,search,offset),error:null}:await db.rpc('purchase_worklist_page', {p_business: actor.businessId, p_actor: actor.userId, p_entity: entity, p_stage: stage, p_offset: offset, p_local_ids: localIds});
     if (result.error) throw new AuthError('Purchase summaries unavailable. Apply migration 049 and retry. Device drafts are retained.', 503);
     if(recordsOnly)return NextResponse.json({...result.data,receipts:await enrichPurchaseRecords(db,actor,entity,result.data.receipts||[])},{headers:{'Cache-Control':'private, no-store'}});

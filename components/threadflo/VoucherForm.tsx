@@ -28,6 +28,8 @@ import { OperationFlow } from "./OperationFlow";
 import { PurchaseInvoiceScreen } from "./PurchaseInvoiceScreen";
 import { PurchaseEntry } from './purchase-entry/PurchaseEntry';
 import {DuplicatePurchase,type DuplicateInvoice} from './purchase-entry/DuplicatePurchase';
+import { SentToCheck } from './purchase-entry/SentToCheck';
+import { sentToCheck } from '@/lib/threadflo/purchase-to-check';
 import { PURCHASE_RETURN_VISIBLE } from '@/lib/threadflo/purchase-entry';
 import { purchaseDraftId } from '@/lib/threadflo/purchase-drafts';
 import { storePurchaseSource, normalizeSupplierName } from '@/lib/threadflo/purchase-source';
@@ -90,7 +92,9 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   saveQueue.current=save;await save;
  }
  const purchaseId=formKey==='pe'&&!recordId?purchaseDraftId(query.get('draft')):null;
- const draftKey=`threadflo:draft:v1:${src.businessId}:${auth.user?.id||src.userId}:${src.activeEntityId}:${recordId?`record:${recordId}`:purchaseId?`pe:${purchaseId}`:formKey}`;
+ // The owner or a manager checking a purchase works on its author's saved copy, never on a second one.
+ const by=purchaseId?query.get('by'):null,author=by===(auth.user?.id||src.userId)?null:by;
+ const draftKey=`threadflo:draft:v1:${src.businessId}:${author||auth.user?.id||src.userId}:${src.activeEntityId}:${recordId?`record:${recordId}`:purchaseId?`pe:${purchaseId}`:formKey}`;
  useLayoutEffect(()=>{
   if(mounted.current||recordId||!formKey||!src.ready)return;
   if(formKey==='pe'&&!src.isSyntheticDemo&&(!validPurchaseBranch(src.activeEntityId)||!src.entities.some(e=>e.id===src.activeEntityId)))return;
@@ -114,6 +118,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
     // into a blank form. Keep restoration bounded, with explicit safe retry.
     const draftResponse = await fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`,{signal:AbortSignal.timeout(30000)});
     if (draftResponse.ok) {const body=await draftResponse.json();if(body.discarded){keepDraft.current=false;localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);router.replace('/purchase');return;}remote=body;remoteDraftChecked.current=true;}
+    else if(author&&[403,404,409].includes(draftResponse.status)){const body=await draftResponse.json().catch(()=>null);localStorage.removeItem(draftKey);setRestoreError(body?.error||'This purchase is no longer waiting to be checked.');setDraftReady(true);return;}
    } catch { /* The form is already open. */ }
    if(formKey==='pe'&&purchaseId&&!source&&!localSavedAt.current&&!remote?.doc&&!edited.current){setRestoreError('Could not open this saved purchase. Retry without clearing browser data.');setDraftReady(true);return;}
    setRestoreError('');setDraftReady(true);
@@ -153,8 +158,9 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   const found=documents.find(d=>d.id===orig||d.recordId===orig);if(!found)return;
   setDoc(current=>{if(!current||current.confirmed||current.h.orig)return current;return seedOriginal(s,current,found);});
  },[recordId,s.operationalHydrated,query,s,documents]);
+ const sent=Boolean(doc&&!author&&!doc.confirmed&&doc.h.purchase_stage!=='received'&&sentToCheck(doc));
  useEffect(()=>{
-  if(!doc||restoreError||doc.confirmed||!keepDraft.current||(!draftReady&&!edited.current))return;
+  if(!doc||restoreError||doc.confirmed||sent||!keepDraft.current||(!draftReady&&!edited.current))return;
   if(doc.form==='pe'&&!localSavedAt.current&&!hasPurchaseContent(doc)){setSaveStatus('Not saved');return;}
   if(!remoteDraftChecked.current&&!edited.current&&syncAttempt===0){setSaveStatus(localSavedAt.current?"On device":"Not saved");setDraftError("Could not check cloud drafts. Your existing local copy is unchanged. Retry cloud save when available.");return;}
   let cancelled=false;setSaveStatus("Saving…");
@@ -170,7 +176,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    });
   },400);
   return()=>{cancelled=true;clearTimeout(timer)};
- },[doc,draftKey,src.businessId,draftReady,syncAttempt,restoreError]);
+ },[doc,draftKey,src.businessId,draftReady,syncAttempt,restoreError,sent]);
  useEffect(()=>{
   const retry=()=>setSyncAttempt(value=>value+1);
   window.addEventListener("online",retry);
@@ -207,6 +213,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const f=F[doc.form],ro=Boolean(doc.confirmed),tabName=f.tabs[tab],inter=isInterstate(s,doc),totals=calculate(doc,inter),party=s.parties.find(p=>p.id===doc.h.party);
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));
  if(!allowed)return <Screen title={f.name} back="/" detail><Alert title="This form is not available for your role" tone="watch">Your permissions control the forms and records you can open.</Alert></Screen>;
+ if(sent)return <SentToCheck doc={doc} busy={busy} error={error} onTakeBack={()=>void takeBack()} onClose={()=>router.push('/purchase')}/>;
  const defaultBack=doc.form==="pe"||doc.form==="pr"?"/purchase":doc.form==="si"||doc.form==="sr"?"/sales":"/production";
  const returnContext=query.get('return')||'';
  const back=/^(?:\/more(?:\/[a-zA-Z0-9_/-]*)?|\/sales\/history)(?:\?[^#]*)?$/.test(returnContext)?returnContext:defaultBack;
@@ -297,6 +304,8 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    // Finish an in-flight draft save before posting updates its source snapshot.
    // Queued Purchase autosaves stay paused under the same posting lock.
    await saveQueue.current.catch(()=>undefined);
+   // Item photos are matched to the author's saved copy, so save it as it was checked.
+   if(author)await ensurePhotoDraftSaved();
    // Persist the same identity before any business write; unknown outcomes are
    // reconciled by lifecycle on reopen and by the transactional RPC on retry.
    const outgoing=stripTransientPhotos(doc,src.businessId);
@@ -321,6 +330,35 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    try{localStorage.setItem(draftKey,JSON.stringify({savedAt:Date.now(),doc:posted}));}catch{/* The server record is already posted; local cache failure must not imply it failed. */}
    src.afterCommit();return posted;
   }catch(e){setError(`${e instanceof Error?e.message:'Posting response unavailable.'} Retry with this same purchase; do not start another.`);return null;}
+  finally{saving.current=false;setBusy(false);}
+ }
+ async function toCheck(send:boolean){
+  const response=await fetch('/api/purchase-invoices/to-check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft:doc!.id,send}),signal:AbortSignal.timeout(20000)}).catch(()=>{throw Error('Connection lost. Your draft is kept. Try again.');});
+  const result=await readJsonResponse(response);if(!response.ok)throw Error(typeof result.error==='string'?result.error:'Could not reach Threadflo. Your draft is kept. Try again.');
+ }
+ /** Purchase staff finish here: the owner or a manager checks the same draft and saves it. */
+ async function sendToCheck(){
+  if(!doc||saving.current)return;saving.current=true;setBusy(true);setError('');
+  try{
+   // The person checking sees the photos from the cloud, not from this phone.
+   const photos=(await purchasePhotos(`${src.businessId}:${auth.user?.id||src.userId}:${doc.h.company_entity_id}:${doc.id}`)).filter(row=>row.target.mode==='product'&&!row.productPhoto?.attached&&doc.lines.some(line=>line.id===row.lineId));
+   if(photos.length)throw Error(photos.some(row=>row.status==='failed')?'An item photo did not upload. Go back, take it again, then send.':'An item photo is still uploading. Wait a moment, then send.');
+   try{await ensurePhotoDraftSaved();await toCheck(true);}
+   catch(e){
+    // The answer can be lost after the purchase was sent: ask before telling staff it was not.
+    const saved=await fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`,{cache:'no-store'}).then(response=>response.ok?response.json():null).catch(()=>null);
+    if(!sentToCheck(saved?.doc))throw e;
+   }
+   // The author's copy is now in the cloud only, so this phone cannot save an older one over it.
+   keepDraft.current=false;try{localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);}catch{/* The mark on the saved copy is what counts. */}
+   router.push('/purchase?sent=1');
+  }catch(e){setError(e instanceof Error?e.message:'Could not send it. Your draft is kept.');}
+  finally{saving.current=false;setBusy(false);}
+ }
+ async function takeBack(){
+  if(saving.current)return;saving.current=true;setBusy(true);setError('');
+  try{await toCheck(false);mounted.current=false;localSavedAt.current=0;setDoc(null);setDraftReady(false);setRestoreAttempt(value=>value+1);}
+  catch(e){setError(e instanceof Error?e.message:'Could not take it back. Try again.');}
   finally{saving.current=false;setBusy(false);}
  }
  const addProduct=(pid:string)=>{const p=s.products.find(item=>item.id===pid);if(!p)return;update(d=>{const existing=d.lines.find(l=>l.pid===pid);if(existing)existing.qty=number(existing.qty)+1;else d.lines.push(withMaster(productLine(s,p,d.form),p));});setToast("Item added");};
@@ -390,7 +428,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const saleEntry=doc.form==="si"?s.saleEntries.find(x=>x.id===(doc.recordId||doc.id)&&!x.sales_visit_id):undefined;
  const saleEntity=saleEntry?s.companyEntities.find(e=>e.id===saleEntry.company_entity_id):undefined;
  const saleForShare=saleEntry?{sale:saleEntry,lines:s.saleLines.filter(l=>l.sale_entry_id===saleEntry.id),productTitle:(id:string)=>s.products.find(p=>p.id===id)?.title||"Item",shop:{name:saleEntity?.legal_name||s.businessGroup.name,gstin:saleEntity?.gstin||null}}:null;
-return <>{duplicateInvoices.length?<DuplicatePurchase invoices={duplicateInvoices} onClose={()=>setDuplicateInvoices([])} onChoose={(mode,ids)=>{update(d=>{d.h.duplicate_resolution=mode;d.h.duplicate_purchase_ids=JSON.stringify(ids);});setDuplicateInvoices([]);setError("");setToast("Recording separately creates an additional purchase with its own stock and accounting effects. Review and confirm again.");}}/>:null}{doc.form==="pe"?<PurchaseEntry key={recordId||doc.id} doc={doc} source={src} busy={busy} error={error} draftError={draftError} saveStatus={saveStatus} ensureDraftSaved={ensurePhotoDraftSaved} update={update} initialSource={query.get('source')} onRead={applyCapturedInvoice} onPost={sharePostInvoice} onReceiptSaved={receiveSaved} onPhotoAttached={row=>setDoc(current=>{if(!current)return current;const i=current.lines.findIndex(l=>l.id===row.lineId&&l.photoUploadId===row.id);if(i<0||!row.asset||!row.productPhoto?.attached)return current;const copy=structuredClone(current);Object.assign(copy.lines[i],{photo:row.asset.url,visualImageId:row.asset.id,clothingProfileId:row.productPhoto.profileId,visualUploadStatus:'stored'});return copy;})} onClose={()=>{if(doc.confirmed)clearDraft();void closeInvoice();}} onRetryDraft={()=>setSyncAttempt(value=>value+1)}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
+return <>{duplicateInvoices.length?<DuplicatePurchase invoices={duplicateInvoices} onClose={()=>setDuplicateInvoices([])} onChoose={(mode,ids)=>{update(d=>{d.h.duplicate_resolution=mode;d.h.duplicate_purchase_ids=JSON.stringify(ids);});setDuplicateInvoices([]);setError("");setToast("Recording separately creates an additional purchase with its own stock and accounting effects. Review and confirm again.");}}/>:null}{doc.form==="pe"?<PurchaseEntry key={recordId||doc.id} doc={doc} source={src} busy={busy} error={error} draftError={draftError} saveStatus={saveStatus} ensureDraftSaved={ensurePhotoDraftSaved} update={update} initialSource={query.get('source')} onRead={applyCapturedInvoice} onPost={sharePostInvoice} onSend={sendToCheck} preparedBy={author?String(doc.h.sent_to_check_by||'Purchase staff'):undefined} onReceiptSaved={receiveSaved} onPhotoAttached={row=>setDoc(current=>{if(!current)return current;const i=current.lines.findIndex(l=>l.id===row.lineId&&l.photoUploadId===row.id);if(i<0||!row.asset||!row.productPhoto?.attached)return current;const copy=structuredClone(current);Object.assign(copy.lines[i],{photo:row.asset.url,visualImageId:row.asset.id,clothingProfileId:row.productPhoto.profileId,visualUploadStatus:'stored'});return copy;})} onClose={()=>{if(doc.confirmed)clearDraft();void closeInvoice();}} onRetryDraft={()=>setSyncAttempt(value=>value+1)}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
  {localExit?<Sheet title="Draft saved on this device" onClose={()=>setLocalExit(false)}><p>{draftError}</p><p className="tf-sub">You can leave without receiving stock or posting accounts. Reopen this purchase using the same browser, account and branch. Do not clear site data until cloud sync succeeds.</p><Button variant="primary" onClick={leaveWithLocalDraft}>Leave with draft on this device</Button><Button disabled={busy} onClick={()=>void closeInvoice()}>Retry cloud save & leave</Button><Button onClick={()=>setLocalExit(false)}>Keep editing</Button></Sheet>:null}
  <input ref={files} className="tf-file" type="file" accept={doc.h.source_method==="Take photo"?"image/*":"image/*,application/pdf"} capture={doc.h.source_method==="Take photo"||doc.source==="photo"?"environment":undefined} onChange={e=>{const file=e.target.files?.[0];if(file)void capture(file);e.target.value=""}}/>
  {doc.form==='pe'&&doc.h.pending_invoice_reading?<Sheet title="Review the new invoice reading" onClose={()=>{setPendingCapture(null);update(d=>{delete d.h.pending_invoice_reading;});}}><p>Your current supplier, items, photos and corrections have not changed. Applying this reading replaces the editable invoice fields and item lines; the previous draft and photo references stay in history.</p><details><summary>Compare new extraction</summary><pre style={{whiteSpace:'pre-wrap',maxHeight:260,overflow:'auto'}}>{JSON.stringify((()=>{try{const raw=JSON.parse(String(doc.h.pending_invoice_reading));return {supplier:raw.supplier_name,invoice:raw.invoice_number,total:raw.total,items:raw.line_items};}catch{return {};}})(),null,2)}</pre></details><Button onClick={()=>update(d=>{delete d.h.pending_invoice_reading;})}>Keep current invoice</Button><Button variant="primary" onClick={()=>{let raw:Record<string,unknown>;try{raw=JSON.parse(String(doc.h.pending_invoice_reading));}catch{return;}update(d=>{let previous:unknown[]=[];try{previous=JSON.parse(String(d.h.invoice_review_history||'[]'));}catch{}d.h.invoice_review_history=JSON.stringify([...previous,{h:{...d.h,pending_invoice_reading:undefined,invoice_review_history:undefined},lines:d.lines,sourceTotal:d.sourceTotal,capturedPurchaseLines:d.capturedPurchaseLines,extractedInvoice:d.extractedInvoice,at:new Date().toISOString()}]);delete d.h.pending_invoice_reading;});setPendingCapture(null);applyCapturedInvoice({...raw,accept_replacement:true});}}>Apply new reading</Button></Sheet>:null}
