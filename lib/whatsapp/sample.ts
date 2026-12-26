@@ -8,7 +8,7 @@ export function sampleRows(now: number): Rows {
   const staff = (design: string | null, topic: string | null, who: string, days: number, more: Partial<AskRow> = {}): AskRow => ({ ...ask(design, topic, who, days, more), user_id: "colleague", person: undefined, phone: undefined, words: undefined, wants: undefined });
   const many = (design: string, count: number, booked = 0) => Array.from({ length: count }, (_, i) => ask(design, null, `${design} buyer ${i + 1}`, 1 + (i % 5), { booked: i < booked, words: "Price?" }));
   return {
-    linked: true, people: 4, parts: { purchase: false, production: false, sales: false },
+    linked: true, people: 4, parts: { purchase: false, production: false, sales: false }, can: { purchase: true, production: true, sales: true }, made: [],
     items: [
       item("purchase", { kind: "purchase", person: "Kiran Fabrics", role: "supplier", data: { title: "Purchase from Kiran Fabrics", source: "chat", lines: [{ who: "You", me: true, text: "60 m cambric bhej do, 300 ka rate" }, { who: "Kiran Fabrics", text: "Ok ji, kal dispatch kar dunga" }], fields: [{ label: "Cotton cambric", value: "60 m", key: "quantity" }, { label: "Rate", value: "₹300 a metre", key: "rate" }, { label: "Total", value: "₹18,000", key: "total" }, { label: "Expected", value: "Tomorrow" }] } }),
       item("order", { kind: "order", person: "Meera Textiles", role: "buyer", design_id: "maroon", said_at: ago(2 * H), data: { title: "Order for Meera: 4 maroon lehengas", source: "message", photo: photo("maroon-lehenga"), lines: [{ who: "Meera Textiles", text: "Is the maroon lehenga still there? Book 4 for me." }], fields: [{ label: "Quantity", value: "4 pieces" }, { label: "Price", value: null }] } }),
