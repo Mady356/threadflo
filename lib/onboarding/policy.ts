@@ -54,6 +54,15 @@ export function assertRoleChange(input: {
   return { ok: true };
 }
 
+/**
+ * Sales, Purchase and Production see only the branches they are given, so someone moved there from wider access would see
+ * none and be locked out. They get the first branch, the same as a person who is let in with that access.
+ */
+export function branchToGive(nextRole: AppRole, branches: { id: string; is_active?: boolean | null }[], given: string[]) {
+  if (["owner", "admin", "manager"].includes(nextRole) || branches.some((branch) => given.includes(branch.id))) return null;
+  return branches.find((branch) => branch.is_active !== false)?.id || null;
+}
+
 export function assertMemberRemoval(input: {
   actorRole: AppRole;
   targetRole: AppRole;
