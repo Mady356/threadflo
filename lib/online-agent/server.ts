@@ -5,9 +5,9 @@ import { appUrl } from "@/lib/marketing";
 import { saleableUnit } from "@/lib/threadflo/retail-workflow";
 import { openaiModel } from "./model";
 import { agentShops } from "./release";
-import { dayOf, hostOf, MOST, said, waLink, type Line, type Settings } from "./rules";
+import { dayOf, hostOf, MOST, said, storable, waLink, type Line, type Settings } from "./rules";
 import { PRODUCT, shopifyShop, type Place, type Shop } from "./shop";
-import { reply, Unanswered, type Card, type Floor, type Model, type OnFloor } from "./talk";
+import { reply, Unanswered, type Card, type Floor, type Model, type OnFloor, type Reply } from "./talk";
 
 /** The generated types do not know these tables yet. */
 type DB = any;
@@ -21,10 +21,14 @@ const refuse = (code: string): never => { const [status, message] = NO[code] ?? 
 export const hashOf = (key: string) => createHash("sha256").update(`online-agent:${key}`).digest("hex");
 const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
 const newRef = () => Array.from({ length: 12 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
-/** One home or phone. An IPv6 home owns a whole /64, so its last half says nothing. */
-export const visitorOf = (ip: string | null) => { const v = (ip ?? "").split(",")[0].trim().toLowerCase(); return v.includes(":") ? v.split(":").slice(0, 4).join(":") : v || "unknown"; };
+/** One home or phone. An IPv6 home owns a whole /64, so only its first half counts, written out in full. */
+export function visitorOf(ip: string | null) {
+  const v = (ip ?? "").split(",")[0].trim().toLowerCase(); if (!v.includes(":")) return v || "unknown";
+  const [left, right] = v.split("::"), head = left ? left.split(":") : [], tail = right ? right.split(":") : [];
+  return [...head, ...(right === undefined ? [] : Array(Math.max(0, 8 - head.length - tail.length)).fill("0")), ...tail].slice(0, 4).map((h) => h.replace(/^0+(?=.)/, "")).join(":");
+}
 
-/** Pieces free to sell for each size the owner has matched to a Threadflo item. A match Shopify has since changed is not used. */
+/** Pieces free to sell for each size the owner has matched to a Threadflo item. A match Shopify has since changed is not used, and a piece with a karigar or on its way is not in the shop. */
 export function floorOf(db: DB, business: string, shop: string): Floor {
   const here = { business_id: business, provider: "shopify", provider_account_id: shop }, got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error || !r.data) throw Error("Stock could not be read"); return r.data; };
   return async (products) => {
@@ -34,15 +38,17 @@ export function floorOf(db: DB, business: string, shop: string): Floor {
     const matched = got<{ external_variant_id: string; product_id: string; decided_fingerprint: string }[]>(await db.from("channel_variant_mappings").select("external_variant_id,product_id,decided_fingerprint").match({ ...here, decision: "confirmed" }).in("external_variant_id", seen.map((v) => v.external_variant_id)));
     const items = new Map(matched.map((m) => [m.external_variant_id, m])), ids = [...new Set(matched.map((m) => m.product_id))]; if (!ids.length) return out;
     const group = (await db.from("business_groups").select("id").or(`auth_business_id.eq.${business},id.eq.${business}`).maybeSingle()).data?.id ?? business;
-    const units = got<{ product_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(await db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids })), free = new Map<string, number>();
-    for (const u of units) if (saleableUnit(u)) free.set(u.product_id, (free.get(u.product_id) ?? 0) + Number(u.quantity));
+    const units = got<{ product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(await db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids })), free = new Map<string, number>();
+    const places = [...new Set(units.map((u) => u.location_id).filter(Boolean))], away = new Set(places.length ? got<{ id: string }[]>(await db.from("inventory_locations").select("id").in("id", places).in("location_type", ["external_party", "transit"])).map((l) => l.id) : []);
+    for (const u of units) if (saleableUnit(u) && !away.has(u.location_id)) free.set(u.product_id, (free.get(u.product_id) ?? 0) + Number(u.quantity));
     for (const v of seen) { const m = items.get(v.external_variant_id); if (m?.decided_fingerprint === v.fingerprint) out.set(v.external_product_id, [...(out.get(v.external_product_id) ?? []), { variant: v.external_variant_id, label: Object.values(v.options).join(" / ") || "One size", pieces: free.get(m.product_id) ?? 0 }]); }
     return out;
   };
 }
 export type Outside = { db: DB; model: (label: string) => Model; shop: (domain: string, place: Place, signal: AbortSignal) => Shop; floor: (business: string, shop: string) => Floor };
 export function outside(db = database()): Outside {
-  const key = process.env.OPENAI_API_KEY?.trim();
+  // Its own key, with its own monthly limit at OpenAI. The app's other key also reads bills, and a flood of strangers must not use that up.
+  const key = process.env.THREADFLO_ONLINE_AGENT_KEY?.trim();
   return {
     db, floor: (business, shop) => floorOf(db, business, shop),
     model: (label) => { if (!key) return refuse("down"); return openaiModel({ key, label }); },
@@ -67,21 +73,27 @@ export async function answerShopper(ask: Asked, out = outside(), now = Date.now(
   if (got.no) refuse(got.no);
   const chat = got as { chat: string; ref: string; talk: Line[]; business: string; shop: string; domains: string[]; settings: Settings; called: string | null };
   const line = (who: Line["who"], text: string, pieces?: Line["pieces"]): Line => ({ who, text, at: new Date(now).toISOString(), ...(pieces?.length ? { pieces } : {}) });
-  const note = (lines: Line[], more: { wanted?: unknown; person?: boolean; cost: number }) => call("online_agent_said", { p_chat: chat.chat, p_lines: lines, p_wanted: more.wanted ?? null, p_person: more.person ?? false, p_cost: more.cost, p_day: day });
+  /** The cost has to be counted even when the words cannot be stored, or the day's limit would not hold. */
+  const note = async (lines: Line[], more: { shown?: string[]; wanted?: unknown; person?: boolean; cost: number }) => {
+    const args = { p_chat: chat.chat, p_lines: storable(lines), p_shown: more.shown ?? [], p_wanted: storable(more.wanted ?? null), p_person: more.person ?? false, p_cost: more.cost, p_hold: MOST.hold, p_day: day };
+    const { error } = await out.db.rpc("online_agent_said", args); if (!error) return;
+    console.error("online agent: words not stored", error.code ?? ""); const again = await out.db.rpc("online_agent_said", { ...args, p_lines: [], p_wanted: null }); if (again.error) console.error("online agent: cost not stored", again.error.code ?? "");
+  };
+  let r: Reply;
   try {
     const signal = AbortSignal.timeout(27_000), product = ask.product && PRODUCT.test(ask.product) ? ask.product : null;
-    const r = await reply({ say, talk: chat.talk, product, shopName: chat.called || chat.settings.name, settings: chat.settings, now }, { model: out.model(`online-agent:${chat.business}`), shop: out.shop(chat.domains[0], ask.place ?? {}, signal), floor: out.floor(chat.business, chat.shop) }, signal);
-    if (r.stopped.length) console.warn("online agent: a reply was held back:", r.stopped.join(","));
-    await note([line("shopper", say), line("agent", r.text, r.pieces.map((p) => ({ id: p.id, title: p.title, price: p.price })))], { wanted: r.wanted, person: r.person, cost: r.cost }).catch(() => undefined);
-    const about = r.pieces[0]?.title ?? chat.talk.flatMap((l) => l.pieces ?? []).pop()?.title;
-    return { chat: key, ref: chat.ref, say: r.text, pieces: r.pieces, choices: r.choices, whatsapp: r.person ? waLink(chat.settings.whatsapp, about ? `Hi, I was looking at "${about}" on your website.` : "Hi, I have a question about your website.") : null };
+    r = await reply({ say, talk: chat.talk, product, shopName: chat.called || chat.settings.name, settings: chat.settings, now }, { model: out.model(`online-agent:${chat.business}`), shop: out.shop(chat.domains[0], ask.place ?? {}, signal), floor: out.floor(chat.business, chat.shop) }, signal);
   } catch (e) {
     // The chat is freed and what it cost is counted, so a bad minute at the AI provider neither blocks a shopper nor hides a cost.
-    await note([line("shopper", say)], { cost: e instanceof Unanswered ? e.cost : 0 }).catch(() => undefined);
+    await note([line("shopper", say)], { cost: e instanceof Unanswered ? e.cost : 0 });
     if (e instanceof Refused) throw e;
     if (!(e instanceof Unanswered)) console.error("online agent:", (e as Error).message);
     return refuse("down");
   }
+  if (r.stopped.length) console.warn("online agent: a reply was held back:", r.stopped.join(","));
+  await note([line("shopper", say), line("agent", r.text, r.pieces.map((p) => ({ id: p.id, title: p.title, price: p.price })))], { shown: r.pieces.map((p) => p.id), wanted: r.wanted, person: r.person, cost: r.cost });
+  const about = r.pieces[0]?.title ?? chat.talk.flatMap((l) => l.pieces ?? []).pop()?.title;
+  return { chat: key, ref: chat.ref, say: r.text, pieces: r.pieces, choices: r.choices, whatsapp: r.person ? waLink(chat.settings.whatsapp, about ? `Hi, I was looking at "${about}" on your website.` : "Hi, I have a question about your website.") : null };
 }
 export async function pieceAdded(ask: { chat: string; host: string }, db = database()) { const on = agentShops(); if (on.length) await db.rpc("online_agent_added", { p_on: on, p_host: ask.host, p_key_hash: hashOf(ask.chat) }); }
 export async function agentCard(shop: string, db = database()): Promise<{ on: false } | { on: true; name: string; whatsapp: string | null }> {

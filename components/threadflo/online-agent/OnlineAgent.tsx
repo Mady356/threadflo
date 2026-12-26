@@ -28,7 +28,7 @@ export function OnlineAgent(props: Props) {
   if (name === "try") return <Try {...props} />;
   if (name === "asked") return <Frame {...props} title="Asked for, not found"><p className="cx-status">What shoppers wanted in the last 30 days that your store did not have.</p>{state.asked.map((a) => <Asked key={a.name} {...a} />)}</Frame>;
   if (name === "chats" && at) { const talk = state.talks.find((t) => t.id === at); return <Frame {...props} title="Chat" context={talk && when(talk.when)}>{talk ? <><p className="cx-status">{talk.outcome}</p><div className="oa-talk">{talk.lines.map((l, i) => <div key={i} className={l.who === "shopper" ? "oa-them" : ""}><small>{l.who === "shopper" ? "Shopper" : "Agent"}</small><p>{l.text}</p>{l.pieces?.map((p) => <span key={p.id}>{p.title} · {p.price}</span>)}</div>)}</div></> : <p className="cx-status">This chat has been deleted.</p>}</Frame>; }
-  if (name === "chats") return <Frame {...props} title="What it said"><p className="cx-status">Chats are kept for 30 days. Phone numbers and emails are removed before they are stored.</p>{state.talks.length ? state.talks.map((t) => <RecordRow key={t.id} title={t.first} detail={`${day(t.when)} · ${t.outcome}`} onClick={() => go(`chats:${t.id}`)} />) : <p className="cx-status">No shopper has asked anything yet.</p>}</Frame>;
+  if (name === "chats") return <Frame {...props} title="What it said"><p className="cx-status">The latest 60 chats. Each is deleted 30 days after its last message. Phone numbers and emails are removed before they are stored.</p>{state.talks.length ? state.talks.map((t) => <RecordRow key={t.id} title={t.first} detail={`${day(t.when)} · ${t.outcome}`} onClick={() => go(`chats:${t.id}`)} />) : <p className="cx-status">No shopper has asked anything yet.</p>}</Frame>;
   if (name === "orders") return <Orders {...props} />;
   return <Home {...props} />;
 }
@@ -47,8 +47,8 @@ function Frame({ title, context, back, footer, error, children }: Pick<Props, "b
   useEffect(() => { if (error) top.current?.scrollIntoView({ block: "center" }); }, [error]);
   return <MoreSurface title={title} context={context} onBack={back} operationalHeader className="cx-screen oa" footer={footer}>{error ? <div ref={top}><Notice tone="error" title="Not done">{error}</Notice></div> : null}{children}</MoreSurface>;
 }
-const Asked = ({ name, shoppers, detail }: State["asked"][number]) => <RecordRow title={name} detail={detail || "No size or budget given"} value={some(shoppers, "shopper")} chevron={false} />;
-const Fee = ({ state }: { state: State }) => <Notice title="Free while we test it">Later, {percent(state.terms.share)} of a piece a shopper puts in the bag from the chat and keeps, at most {rupees(state.terms.most)} a piece. Nothing for a piece that comes back. We ask you again before anything is charged.</Notice>;
+const Asked = ({ name, chats, detail }: State["asked"][number]) => <RecordRow title={name} detail={detail || "No size or budget given"} value={some(chats, "chat")} chevron={false} />;
+const Fee = ({ state }: { state: State }) => <Notice title="Free while we test it">Later, {percent(state.terms.share)} of a piece a shopper puts in the bag from the chat and keeps, at most {rupees(state.terms.most)} a piece. Nothing for a piece that comes back within three weeks of being sent. We ask you again before anything is charged.</Notice>;
 
 function Start({ state, go, back }: Props) {
   return <Frame title="Online agent" back={back} footer={<Button variant="primary" disabled={!state.connected} onClick={() => go("settings")}>Set it up</Button>}>
@@ -56,6 +56,7 @@ function Start({ state, go, back }: Props) {
     <Heading>An assistant on your online store</Heading>
     <p className="cx-status">Shoppers ask about a piece, their size or when it leaves. It answers from your Shopify store and your stock in Threadflo, in English, Hindi or Hinglish, and shows pieces they can put in the bag.</p>
     <Notice title="It never does these">It does not change your store, give a discount, take payment or message anyone first. When it is not sure, it sends the shopper to you.</Notice>
+    <Notice title="What is read and kept">Threadflo reads your orders to find pieces sold from the chat, without any customer’s details. What shoppers write is answered by OpenAI, which is asked not to keep it. You can read the chats for 30 days, then they are deleted.</Notice>
     <Fee state={state} />
   </Frame>;
 }
@@ -82,7 +83,7 @@ function Home({ state, go, back, act }: Props) {
 }
 
 function SettingsForm({ state, back, act, go }: Props) {
-  const s = state.settings, { busy, error, run } = useAct(act), [f, setF] = useState({ name: s.name, whatsapp: s.whatsapp ? `+${s.whatsapp}` : "", readyDays: s.readyDays === null ? "" : String(s.readyDays), madeDays: s.madeDays === null ? "" : String(s.madeDays), limit: String(state.terms.month / 100) });
+  const s = state.settings, { busy, error, run } = useAct(act), [f, setF] = useState({ name: s.name, whatsapp: s.whatsapp ? `+${s.whatsapp}` : "", readyDays: s.readyDays === null ? "" : String(s.readyDays), madeFor: s.madeFor, madeDays: s.madeDays === null ? "" : String(s.madeDays), limit: String(state.terms.month / 100) });
   const field = (key: keyof typeof f, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => <input value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} {...props} />;
   const save = () => run({ do: "save", settings: { ...f, charts: s.charts }, limit: Number(f.limit.replace(/[^\d.]/g, "")) }, () => (state.set ? back() : go("", true)));
   return <Frame title="Settings" back={back} error={error} footer={<Button variant="primary" loading={busy} onClick={save}>Save</Button>}>
@@ -91,7 +92,8 @@ function SettingsForm({ state, back, act, go }: Props) {
     <p className="cx-status">When the agent is not sure, the shopper can message you there. Leave it blank to offer no number.</p>
     <Heading>When a piece leaves the shop</Heading>
     <ConnectField label="In the shop: leaves within how many days">{field("readyDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
-    <ConnectField label="Made to order: leaves within how many days">{field("madeDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
+    <ConnectField label="Pieces you make after an order, by words in the name">{field("madeFor", { maxLength: 120, placeholder: "lehenga, sherwani" })}</ConnectField>
+    <ConnectField label="Those leave within how many days">{field("madeDays", { inputMode: "numeric", placeholder: "Blank: it promises nothing" })}</ConnectField>
     <p className="cx-status">It says this only for pieces you have matched to Threadflo, because only those have a real stock count.</p>
     <Heading>Fee</Heading>
     <ConnectField label="Most you would pay in a month, in rupees">{field("limit", { inputMode: "numeric" })}</ConnectField>

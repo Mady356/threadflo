@@ -11,19 +11,21 @@ export type Settings = {
   name: string;
   /** Digits with the country code. Blank: the shop gives no number, so "Talk to a person" is not offered. */
   whatsapp: string;
-  /** Days until a piece that is in the shop leaves it, and until one still to be made leaves it. Blank: nothing is promised. */
+  /** Days until a piece that is in the shop leaves it. Blank: nothing is promised. */
   readyDays: number | null;
+  /** The pieces this shop makes after an order, by words in their names ("lehenga, sherwani"), and the days until one leaves. */
+  madeFor: string;
   madeDays: number | null;
   charts: Chart[];
 };
-export const EMPTY: Settings = { name: "", whatsapp: "", readyDays: null, madeDays: null, charts: [] };
+export const EMPTY: Settings = { name: "", whatsapp: "", readyDays: null, madeFor: "", madeDays: null, charts: [] };
 
 /** One line of a chat, as stored. `pieces` are the ones shown under the agent's words. */
 export type Line = { who: "shopper" | "agent"; text: string; at: string; pieces?: { id: string; title: string; price: string }[] };
 export type Wanted = { what: string; colour: string; detail: string };
 
 /** What one shop may cost Threadflo in a day, in millionths of a US dollar (USD 1, about ₹93), and how much one chat or one visitor may ask. */
-export const MOST = { dayCost: 1_000_000, dayOpens: 600, visitorOpens: 60, visitorAsks: 400, chatAsks: 40 };
+export const MOST = { /** Kept back for each question until its real cost is known. */ hold: 10_000, /** What one AI call counts when it was cut off and nobody can say what it cost. */ unknown: 2_500, dayCost: 1_000_000, dayOpens: 600, visitorOpens: 60, visitorAsks: 400, chatAsks: 40 };
 export const LONGEST = 500;
 
 export class NotRight extends Error {}
@@ -35,7 +37,12 @@ export const monthStart = (now: number, back = 0) => { const [y, m] = dayOf(now)
 export const dayText = (at: number | string) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: ZONE });
 export const leavesBy = (days: number, now: number) => dayText(now + days * DAY);
 
-const text = (value: unknown, most: number) => (typeof value === "string" ? value.normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim().slice(0, most) : "");
+/** The first letters of a text, never half an emoji: the database refuses half of one, and then nothing would be written down. */
+export const cut = (t: string, most: number) => whole(t.slice(0, most));
+const whole = (t: string) => t.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]|\u0000/g, "");
+/** Everything on its way into the database, made safe to store. */
+export const storable = <T>(value: T): T => JSON.parse(JSON.stringify(value), (_, v) => (typeof v === "string" ? whole(v) : v));
+const text = (value: unknown, most: number) => (typeof value === "string" ? cut(value.normalize("NFC").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim(), most).trim() : "");
 const days = (value: unknown, what: string) => {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
@@ -78,30 +85,35 @@ export function chartOf(value: unknown): Chart {
 export function settingsOf(value: unknown): Settings {
   const v = (value ?? {}) as Record<string, unknown>, name = text(v.name, 40);
   if (!name) throw new NotRight("Give the agent a name shoppers will see.");
-  const charts = (Array.isArray(v.charts) ? v.charts : []).slice(0, 12).map(chartOf);
-  return { name, whatsapp: phoneOf(v.whatsapp), readyDays: days(v.readyDays, "Ready pieces"), madeDays: days(v.madeDays, "Pieces made to order"), charts };
+  const charts = (Array.isArray(v.charts) ? v.charts : []).slice(0, 12).map(chartOf), madeFor = text(v.madeFor, 120), madeDays = days(v.madeDays, "Pieces made to order");
+  if (madeDays !== null && !madeFor) throw new NotRight("Say which pieces you make after an order, like lehenga or sherwani.");
+  return { name, whatsapp: phoneOf(v.whatsapp), readyDays: days(v.readyDays, "Ready pieces"), madeFor, madeDays, charts };
 }
 
+/** Whether one of the owner's words ("kurta, suit") is in a piece's name. */
+export const isFor = (title: string, words: string) => { const t = ` ${title.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, " ")} `; return words.toLowerCase().split(",").map((w) => w.trim()).filter(Boolean).some((w) => t.includes(` ${w}`)); };
 /** The chart for a piece, by the words the owner gave. Two charts for one piece is a doubt, so neither is used. */
-export function chartFor(title: string, charts: Chart[]): Chart | null {
-  const t = ` ${title.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, " ")} `;
-  const fits = charts.filter((c) => c.words.toLowerCase().split(",").map((w) => w.trim()).filter(Boolean).some((w) => t.includes(` ${w}`)));
-  return fits.length === 1 ? fits[0] : null;
-}
+export function chartFor(title: string, charts: Chart[]): Chart | null { const fits = charts.filter((c) => isFor(title, c.words)); return fits.length === 1 ? fits[0] : null; }
 
-const DIGITS = "०१२३४५६७८९";
-const latin = (t: string) => t.replace(/[०-९]/g, (d) => String(DIGITS.indexOf(d)));
-/** Hindi digits as 0 to 9, and 4,999 or 1,25,000 without the commas. "36,30,38" stays three measurements. */
-export const plainDigits = (t: string) => latin(t).replace(/\b\d{1,3}(?:,\d{2,3})*,\d{3}\b/g, (n) => n.replaceAll(",", ""));
-/** "10000-15000" is a budget, not a phone number. */
-const isRange = (m: string) => { const g = m.split(/\D+/).filter(Boolean); return g.length === 2 && g.every((n) => n.length <= 6 && Number(n) % 50 === 0); };
+/** Where 0 stands in each Indian script, and in Arabic and Persian. */
+const ZEROS = [0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0660, 0x06f0];
+const latin = (t: string) => t.replace(/\p{Nd}/gu, (d) => { const code = d.codePointAt(0)!, zero = ZEROS.find((z) => code >= z && code < z + 10); return zero ? String(code - zero) : d; });
+const thousands = (t: string) => t.replace(/\b\d{1,3}(?:,\d{2,3})*,\d{3}\b/g, (n) => n.replaceAll(",", ""));
+/** Any script's digits as 0 to 9, and 4,999 or 1,25,000 without the commas. "36,30,38" stays three measurements. */
+export const plainDigits = (t: string) => thousands(latin(t));
+/** An Indian mobile however it is spaced, or any run of nine or more digits (cards, accounts). "65,000 - 90,000" is a budget, and "36 30 38 40 42" is a body. */
+function findsSomeone(m: string) {
+  const groups = thousands(m).split(/\D+/).filter(Boolean), all = groups.join("");
+  if (groups.length === 2 && groups.every((n) => n.length <= 6 && Number(n) % 50 === 0)) return false;
+  return /^(?:0|91|0091)?[6-9]\d{9}$/.test(all) || groups.some((g) => g.length >= 9) || (all.length >= 12 && groups.some((g) => g.length >= 4));
+}
 /** Phone, card and bank numbers, emails and payment ids go before anything is stored or sent to the AI. Measurements, budgets and pincodes stay. */
 export const mask = (t: string) => t
   .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email removed]")
   .replace(/\b[\w.-]{2,}@[a-z]{2,}\b/gi, "[payment id removed]")
-  .replace(/\+?\d(?:[\s().-]?\d){9,18}/g, (m) => (isRange(m) || !/\d{4}/.test(m) ? m : "[number removed]"));
+  .replace(/\+?\d(?:[\s().,/-]{0,3}\d){8,22}/g, (m) => (findsSomeone(m) ? "[number removed]" : m));
 /** What a shopper typed, as it is kept and used. */
-export const said = (value: unknown) => mask(latin(text(value, 1000))).slice(0, LONGEST);
+export const said = (value: unknown) => cut(mask(latin(text(value, 1000))), LONGEST);
 
 /** The page a request came from. Blank unless it is an ordinary secure address, so nothing else can match a store. */
 export function hostOf(origin: string | null) { try { const url = new URL(origin ?? ""); return url.protocol === "https:" && !url.port ? url.hostname.toLowerCase() : ""; } catch { return ""; } }

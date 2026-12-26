@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { SHOP_DOMAIN } from "@/lib/integrations/providers/shopify";
 import { hostOf } from "@/lib/online-agent/rules";
 import { agentCard, answerShopper, pieceAdded, Refused, visitorOf } from "@/lib/online-agent/server";
-import { boundedBody } from "@/lib/server/vision-storage";
+import { boundedBody, VisionError } from "@/lib/server/vision-storage";
 
 /**
  * The online agent's public door, called by the small script on a shop's own Shopify pages (shopify/extensions/online-agent).
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(told, { headers });
   } catch (e) {
-    const refused = e instanceof Refused ? e : null;
+    const refused = e instanceof Refused ? e : e instanceof VisionError ? new Refused("That message is too long.", e.status, "long") : null;
     if (!refused) console.error("shop-chat:", (e as Error).message);
     return NextResponse.json({ error: refused?.message ?? "I could not answer just now. Try again.", code: refused?.code ?? "down" }, { status: refused?.status ?? 500, headers });
   }

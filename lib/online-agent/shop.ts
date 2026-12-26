@@ -4,6 +4,8 @@
  * so nothing is kept here at all: every answer reads the store again.
  * https://shopify.dev/docs/agents/catalog/storefront-catalog and https://shopify.dev/docs/agents/ask
  */
+import { cut } from "./rules";
+
 export type Option = { name: string; values: { label: string; /** Can be bought now. Null: the store did not say. */ on: boolean | null }[] };
 export type Piece = { id: string; handle: string; title: string; about: string; image: string | null; low: number; high: number; currency: string; options: Option[] };
 /** What the agent needs from a store. The made-up shop in sample.ts is one too. */
@@ -18,9 +20,9 @@ export type Place = { country?: string; currency?: string; language?: string };
 
 export const PRODUCT = /^gid:\/\/shopify\/Product\/\d{1,20}$/;
 const HANDLE = /^[a-z0-9\u0080-\uffff][a-z0-9\u0080-\uffff_-]{0,254}$/i;
-const clean = (value: unknown, most: number) => String(value ?? "")
+const clean = (value: unknown, most: number) => cut(String(value ?? "")
   .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-  .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim().slice(0, most);
+  .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim(), most);
 const picture = (url: unknown) => { try { const u = new URL(String(url)); return u.protocol === "https:" ? u.href : null; } catch { return null; } };
 type Loose = Record<string, any>;
 

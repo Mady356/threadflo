@@ -131,6 +131,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
     ) : null}
     <Heading>Threadflo will read</Heading>
     {p.reads.map(([label, value]) => <Value key={label} label={label} value={value} />)}
+    {provider === "shopify" && onlineAgent ? <Value label="Orders, once you turn on the online agent" value="Only pieces sold from its chat. No customer details" /> : null}
     <Notice title={p.notice[0]}>{p.notice[1]}</Notice>
   </>);
 }

@@ -1,17 +1,18 @@
 /*
  * Threadflo's online agent on a shop's own Shopify pages. It draws a small button and a chat, and nothing else on the page changes.
- * No cookies and no tracking: nothing is sent until the shopper writes. The chat stays in this tab only.
+ * No cookies and no tracking. The page asks once whether the shop has the agent on; nothing is sent about the shopper until she writes.
+ * The chat stays in this tab.
  * The shopper puts a piece in the bag herself. That line carries a short code (_threadflo_chat), so the shop can see the chat helped.
  * Everything from the network is written as plain text, never as HTML.
  */
 (() => {
   const API = "https://app.threadflo.in/api/shop-chat";
   const WORDS = {
-    en: { ask: "Ask us", ai: "AI assistant", close: "Close chat", write: "Write a message", send: "Send", busy: "Writing", hello: "Hello! Ask me about a piece, your size, or when it leaves the shop. English, Hindi or Hinglish.", care: "An AI answers and can be wrong. Please don't share phone, address or card details.", person: "Message the shop",
-      size: "Choose a size", one: "Choose one", add: "Add to bag", adding: "Adding…", added: "In your bag", bag: "View bag", see: "See this piece", gone: "Sold out online", again: "Try again", failed: "That did not work. Check your internet and try again.", notAdded: "It could not be added here. Open the piece and try there.",
+    en: { ask: "Ask us", ai: "AI assistant", close: "Close chat", write: "Write a message", send: "Send", busy: "Writing", hello: "Hello! Ask me about a piece, your size, or when it leaves the shop. English, Hindi or Hinglish.", care: "An AI answers and can be wrong. The shop can read this chat for 30 days. Please don't share your phone, address or card.", person: "Message the shop",
+      size: "Choose a size", one: "Choose one", add: "Add to bag", adding: "Adding…", added: "In your bag", bag: "View bag", see: "See this piece", more: "More on its page", gone: "Sold out online", again: "Try again", failed: "That did not work. Check your internet and try again.", notAdded: "It could not be added here. Open the piece and try there.",
       ready: "In the shop now. Leaves by {d}.", here: "In the shop now.", made: "Made after you order. Leaves the shop by {d}.", shopHas: "{s} is sold out online, but the shop has one.", ask4: "Ask for it", start: ["Something for a wedding", "Kurta under ₹3,000", "Can I exchange?"], page: ["Which size for me?", "When will it leave the shop?", "How do I wash this?"], no: {} },
-    hi: { ask: "पूछिए", ai: "AI सहायक", close: "चैट बंद करें", write: "संदेश लिखिए", send: "भेजें", busy: "लिख रहे हैं", hello: "नमस्ते! किसी कपड़े, अपने साइज़ या कब निकलेगा, इसके बारे में पूछिए। हिंदी, Hinglish या English में।", care: "जवाब AI देता है और गलत हो सकता है। फ़ोन, पता या कार्ड की जानकारी न लिखें।", person: "दुकान से बात करें",
-      size: "साइज़ चुनिए", one: "एक चुनिए", add: "बैग में डालें", adding: "डाल रहे हैं…", added: "बैग में है", bag: "बैग देखें", see: "यह कपड़ा देखें", gone: "ऑनलाइन खत्म", again: "फिर कोशिश करें", failed: "यह नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।", notAdded: "यहाँ से नहीं जुड़ा। कपड़े का पेज खोलकर कोशिश करें।",
+    hi: { ask: "पूछिए", ai: "AI सहायक", close: "चैट बंद करें", write: "संदेश लिखिए", send: "भेजें", busy: "लिख रहे हैं", hello: "नमस्ते! किसी कपड़े, अपने साइज़ या कब निकलेगा, इसके बारे में पूछिए। हिंदी, Hinglish या English में।", care: "जवाब AI देता है और गलत हो सकता है। दुकान यह चैट 30 दिन तक पढ़ सकती है। फ़ोन, पता या कार्ड न लिखें।", person: "दुकान से बात करें",
+      size: "साइज़ चुनिए", one: "एक चुनिए", add: "बैग में डालें", adding: "डाल रहे हैं…", added: "बैग में है", bag: "बैग देखें", see: "यह कपड़ा देखें", more: "और इसके पेज पर", gone: "ऑनलाइन खत्म", again: "फिर कोशिश करें", failed: "यह नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।", notAdded: "यहाँ से नहीं जुड़ा। कपड़े का पेज खोलकर कोशिश करें।",
       ready: "दुकान में है। {d} तक निकलेगा।", here: "दुकान में है।", made: "ऑर्डर के बाद बनेगा। {d} तक निकलेगा।", shopHas: "{s} ऑनलाइन खत्म है, पर दुकान में एक है।", ask4: "इसके लिए पूछें", start: ["शादी के लिए कुछ", "₹3,000 तक कुर्ता", "क्या बदल सकते हैं?"], page: ["मेरा साइज़ कौन सा है?", "यह कब निकलेगा?", "इसे कैसे धोएँ?"],
       no: { off: "यह सहायक अभी उपलब्ध नहीं है।", busy: "एक पल, पिछला जवाब लिखा जा रहा है।", slow: "आज के लिए बहुत संदेश हो गए। दुकान आपकी मदद कर सकती है।", resting: "सहायक आज आराम कर रहा है। दुकान आपकी मदद कर सकती है।", down: "अभी जवाब नहीं दे सका। फिर कोशिश करें।" } },
   };
@@ -73,7 +74,7 @@ form{display:flex;gap:8px;padding:10px 12px 6px;border-top:1px solid #ececec}inp
           note.textContent = n ? (n.by ? (n.kind === "ready" ? t.ready : t.made).replace("{d}", day(n.by)) : n.kind === "ready" ? t.here : "") : ""; add.disabled = false; add.textContent = t.add;
         };
         if (only) { sizes.remove(); if (only.available) show(only); else add.textContent = t.gone; }
-        else { sizes.append(...all.slice(0, 24).map((v) => h("button", { type: "button", "aria-pressed": "false", "data-id": v.id, disabled: !v.available, onclick: () => show(v) }, v.title))); const some = all.some((v) => v.available); add.textContent = some ? (/size/i.test((d.options && (d.options[0].name || d.options[0])) || "size") ? t.size : t.one) : t.gone; }
+        else { sizes.append(...all.slice(0, 24).map((v) => h("button", { type: "button", "aria-pressed": "false", "data-id": v.id, disabled: !v.available, onclick: () => show(v) }, v.title))); const some = all.some((v) => v.available); if (all.length > 24) sizes.after(h("a", { class: "more", href: url, target }, t.more)); add.textContent = some ? (/size/i.test((d.options && (d.options[0].name || d.options[0])) || "size") ? t.size : t.one) : t.gone; }
         const picked = p.pick && all.filter((v) => v.available && v.title.split(" / ").includes(p.pick)); if (picked && picked.length === 1) show(picked[0]);
         // Sold out on the website, yet one is in the shop: worth a message.
         const hidden = all.find((v) => !v.available && p.notes[v.id] && p.notes[v.id].kind === "ready");
@@ -120,7 +121,8 @@ form{display:flex;gap:8px;padding:10px 12px 6px;border-top:1px solid #ececec}inp
     }
     function shut() { panel.hidden = true; launch.hidden = false; launch.setAttribute("aria-expanded", "false"); launch.focus(); }
     launch.onclick = open; panel.onkeydown = (e) => { if (e.key === "Escape" && !o.into) shut(); };
-    const box = h("div", { class: `box${o.side === "left" ? " left" : ""}${o.into ? " in" : ""}`, style: `--c:${colour};--on:${over(colour)};--line:${over(colour) === "#fff" ? colour : "#1d1d1f"};--lift:${Math.min(160, Math.max(0, Number(o.lift) || 0)) + 16}px;${o.into ? "height:100%" : ""}` }, o.into ? null : launch, panel), host = h("div", { id: "threadflo-agent-root", lang, style: o.into ? "display:block;height:100%" : "" });
+    const box = h("div", { class: `box${o.side === "left" ? " left" : ""}${o.into ? " in" : ""}`, style: `--c:${colour};--on:${over(colour)};--line:${over(colour) === "#fff" ? colour : "#1d1d1f"};--lift:${Math.min(160, Math.max(0, Number(o.lift) || 0)) + 16}px;${o.into ? "height:100%" : ""}` }, o.into ? null : launch, panel), // Written on the element itself: many themes, Shopify's own Dawn among them, hide every empty div, and this one looks empty from outside.
+      host = h("div", { id: "threadflo-agent-root", lang, style: `display:block!important${o.into ? ";height:100%" : ""}` });
     host.attachShadow({ mode: "open" }).append(h("style", {}, CSS), box); (o.into || document.body).append(host); box.style.setProperty("--font", getComputedStyle(o.into || document.body).fontFamily);
     // With the keyboard up, the chat uses only what is left of the screen.
     const view = window.visualViewport; if (view && !o.into) view.addEventListener("resize", () => { box.style.setProperty("--view", `${Math.round(view.height - 8)}px`); down(); });

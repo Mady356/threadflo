@@ -174,6 +174,8 @@ async function handleRequest(request: NextRequest) {
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if (SHOP_CHAT_ROUTES.includes(pathname)) return NextResponse.next();
+  // The daily clean-up is called by Vercel's timer. The route checks the secret itself.
+  if (pathname === "/api/online-agent/daily") return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   // This loopback-only route authenticates connector credentials in its handler.
   if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&

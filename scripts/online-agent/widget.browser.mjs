@@ -2,7 +2,7 @@
 // Shopify's own addresses (products/….js, cart/add.js) and Threadflo's are answered here, so nothing leaves this machine.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire } from "node:module"; // Shopify's own theme, Dawn, hides every empty box on the page, so the made-up store does too.
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 
 const script = readFileSync("shopify/extensions/online-agent/assets/agent.js", "utf8"), folder = process.argv[2];
@@ -10,10 +10,10 @@ const NOTES = { 11: { kind: "ready", by: "2026-12-27" }, 12: { kind: "made", by:
 const lehenga = { id: "gid://shopify/Product/1", handle: "maroon-lehenga", title: "Maroon Silk Lehenga Set", image: null, price: "₹12,500", notes: NOTES };
 const product = { id: 1, title: lehenga.title, options: [{ name: "Size" }], variants: [{ id: 11, title: "S", price: 1250000, available: true }, { id: 12, title: "M", price: 1299950, available: true }, { id: 13, title: "L", price: 1250000, available: false }] };
 const facts = (o) => JSON.stringify({ shop: "kesar-lane.myshopify.com", root: "/", product: null, language: "en", country: "IN", currency: "INR", colour: "#7A1F2B", side: "right", lift: 0, ...o });
-const page = (o, extra = "") => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Georgia,serif;margin:0;padding:24px}*{color:#070!important;font-size:30px}button{background:#0f0!important}</style></head><body><h1>Kesar Lane</h1><p>A made-up store.</p>${extra}<script type="application/json" id="threadflo-agent">${facts(o)}</script><script>${script}</script></body></html>`;
+const page = (o, extra = "") => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Georgia,serif;margin:0;padding:24px}*{color:#070!important;font-size:30px}button{background:#0f0!important}a:empty,ul:empty,dl:empty,div:empty,section:empty{display:none}</style></head><body><h1>Kesar Lane</h1><p>A made-up store.</p>${extra}<script type="application/json" id="threadflo-agent">${facts(o)}</script><script>${script}</script></body></html>`;
 
 const browser = await chromium.launch(), seen = []; let passed = 0;
-async function visit({ on = true, options = {}, device = {}, answers = [], extra } = {}) {
+async function visit({ on = true, options = {}, device = {}, answers = [], extra, item = product } = {}) {
   const context = await browser.newContext({ viewport: { width: 1100, height: 760 }, ...device }), tab = await context.newPage(), log = { posts: [], bag: [], errors: [] }; let n = 0;
   tab.on("pageerror", (e) => log.errors.push(String(e))); tab.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) log.errors.push(m.text()); });
   await context.route("**/*", async (route) => {
@@ -23,7 +23,7 @@ async function visit({ on = true, options = {}, device = {}, answers = [], extra
       assert.equal(route.request().method(), "POST"); const body = JSON.parse(route.request().postData()); log.posts.push({ body, headers: route.request().headers() }); if (body.added) return json({ ok: true });
       const a = answers[Math.min(n++, answers.length - 1)]; if (a === "cut") return route.abort(); return a.error ? json(a, a.status ?? 429) : json({ chat: "k".repeat(32), ref: "abcdefgh2345", pieces: [], choices: [], whatsapp: null, ...a });
     }
-    if (url.pathname === "/products/maroon-lehenga.js") return json(product);
+    if (url.pathname === "/products/maroon-lehenga.js") return json(item);
     if (url.pathname === "/cart/add.js") { log.bag.push(JSON.parse(route.request().postData())); return json(log.bag.length > 1 ? { status: 422 } : { items: [] }, log.bag.length > 1 ? 422 : 200); }
     if (url.pathname.endsWith(".js")) return json({}, 404);
     return route.fulfill({ contentType: "text/html", body: page(options, extra) });
@@ -52,6 +52,11 @@ await check("no internet, a limit and an agent switched off are each said plainl
   const { tab, chat, log, context } = await visit({ answers: ["cut", { say: "Hello." }, { error: "That is a lot of messages for one day. The shop can still help you.", code: "slow" }, { error: "This assistant is not available right now.", code: "off", status: 404 }] }), write = async (w) => { await chat.getByRole("textbox").fill(w); await tab.keyboard.press("Enter"); };
   await chat.getByRole("button", { name: "Ask us" }).click(); await write("hi"); await chat.getByText("Check your internet").waitFor(); await chat.getByRole("button", { name: "Try again" }).click(); await chat.getByText("Hello.", { exact: true }).waitFor(); assert.equal(await chat.locator(".me").count(), 1); assert.equal(log.posts.length, 2);
   await write("more"); await chat.getByText("a lot of messages").waitFor(); await write("more"); await chat.getByText("not available right now").waitFor(); assert.equal(await chat.getByRole("button", { name: "Try again" }).count(), 0); await context.close();
+});
+await check("a piece with more colours and sizes than fit says where the rest are, and the shopper is told who reads the chat", async () => {
+  const many = { ...product, variants: Array.from({ length: 30 }, (_, i) => ({ id: 100 + i, title: `Colour ${i + 1}`, price: 1250000, available: true })) }, { tab, chat, log, context } = await visit({ answers: [{ say: "Here.", pieces: [lehenga] }], item: many });
+  await chat.getByRole("button", { name: "Ask us" }).click(); assert.match(await chat.locator(".foot").innerText(), /The shop can read this chat for 30 days/); await chat.getByRole("textbox").fill("hi"); await tab.keyboard.press("Enter");
+  assert.equal(await chat.getByRole("link", { name: "More on its page" }).getAttribute("href"), "/products/maroon-lehenga"); assert.equal(await chat.locator(".sizes button").count(), 24); assert.deepEqual(log.errors, []); await context.close();
 });
 await check("a phone, in Hindi, on a product page", async () => {
   const { tab, chat, log, context } = await visit({ device: devices["Pixel 7"], options: { language: "hi", product: 9001, side: "left", lift: 64, colour: "#F2D7A0" }, answers: [{ say: "यह देखिए।", pieces: [{ ...lehenga, pick: "M" }], whatsapp: "https://wa.me/919800000001?text=x" }] });

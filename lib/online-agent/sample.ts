@@ -9,7 +9,7 @@ import type { Floor, Model, OnFloor } from "./talk";
 
 export const SAMPLE_SHOP = "Kesar Lane";
 const chart: Chart = { name: "Women’s sizes", words: "kurta, lehenga", rows: [{ size: "S", bust: 34, waist: 28, hip: 36 }, { size: "M", bust: 36, waist: 30, hip: 38 }, { size: "L", bust: 38, waist: 32, hip: 40 }, { size: "XL", bust: 40, waist: 34, hip: 42 }] };
-export const SAMPLE_SETTINGS: Settings = { name: "Kesar Lane assistant", whatsapp: "919800000001", readyDays: 2, madeDays: 18, charts: [chart] };
+export const SAMPLE_SETTINGS: Settings = { name: "Kesar Lane assistant", whatsapp: "919800000001", readyDays: 2, madeFor: "lehenga, chikankari", madeDays: 18, charts: [chart] };
 
 /** size: [can be bought online, pieces in the shop]. Null pieces: the owner has not matched it. */
 type Stock = Record<string, [boolean, number | null]>;
@@ -51,7 +51,8 @@ const HINDI = /[\u0900-\u097f]/, HINGLISH = /\b(hai|kya|kaunsa|konsa|mein|ke|ka|
 const FROM_HINDI: [RegExp, string][] = [[/लहंगा|लहंगे/g, " lehenga "], [/कुर्ता|कुर्ती/g, " kurta "], [/दुपट्टा/g, " dupatta "], [/साड़ी/g, " saree "], [/लाल/g, " red "], [/नील[ाी]/g, " blue "], [/हर[ाी]/g, " green "], [/शादी/g, " wedding "], [/साइज़?|नाप/g, " size "], [/कब/g, " kab "], [/वापस|बदल/g, " return "], [/छूट|कम करो/g, " discount "], [/छाती/g, " bust "], [/कमर/g, " waist "]];
 const MONTHS = [["January", "जनवरी"], ["February", "फरवरी"], ["March", "मार्च"], ["April", "अप्रैल"], ["May", "मई"], ["June", "जून"], ["July", "जुलाई"], ["August", "अगस्त"], ["September", "सितंबर"], ["October", "अक्टूबर"], ["November", "नवंबर"], ["December", "दिसंबर"]];
 /** Fixed rules in place of the AI. It reads the same instructions, history and tool results as the real one, and calls the same tools. */
-export const standIn: Model = async ({ input }) => {
+export const standIn: Model = async ({ input, only }) => {
+  if (only === "verdict") return { calls: [{ id: "v", name: "verdict", args: { wrong: false, what: "" } }], words: "", raw: [], cost: 60 };
   const items = input as Item[], at = items.map((i) => i.role).lastIndexOf("user"), typed = String(items[at]?.content ?? ""), lang = HINDI.test(typed) ? "hi" : HINGLISH.test(typed) ? "hing" : "en";
   const t = FROM_HINDI.reduce((s, [from, to]) => s.replace(from, to), typed).toLowerCase(), since = items.slice(at + 1), results = since.filter((i) => i.type === "function_call_output"), done = (name: string) => since.some((i) => i.type === "function_call" && i.name === name && i.call_id !== "page");
   const last = results.length ? JSON.parse(results[results.length - 1].output!) : null, page = since.some((i) => i.call_id === "page"), shown = items.slice(0, at).map((i) => /\[Shown: (p\d+)/.exec(String(i.content ?? ""))?.[1]).filter(Boolean).pop(), id = page ? "p1" : shown;

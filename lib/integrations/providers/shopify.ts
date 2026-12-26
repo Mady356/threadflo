@@ -156,6 +156,7 @@ export async function disconnect(businessId: string, http: Fetch = fetch) {
     revokedAtProvider = res.ok;
   } catch { /* the token may already be invalid; deleting our copy below still ends the connection */ }
   await deleteRow(businessId, "shopify");
+  await (await import("@/lib/online-agent/owner")).forgetAgent(businessId);
   return { revokedAtProvider };
 }
 /** Questions to the connected store for the rest of the app. Reading only: anything but a query is refused, and the token stays in this file. */
@@ -164,7 +165,7 @@ export async function storeReader(businessId: string, http: Fetch = fetch) {
   const row = await loadRow(businessId, "shopify");
   if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
   return { shop: row.account_id, name: row.account_name, scopes: row.granted_scope, query: async <T>(text: string, variables: Record<string, unknown> = {}): Promise<T> => {
-    if (!/^query\s/.test(text)) throw new ProviderError("Threadflo only reads from Shopify", "read_only", 500);
+    if (!/^query\s/.test(text) || /\bmutation\b/i.test(text)) throw new ProviderError("Threadflo only reads from Shopify", "read_only", 500);
     return admin<T>(row.account_id, await freshToken((await loadRow(businessId, "shopify")) ?? row, http), text, http, variables);
   } };
 }

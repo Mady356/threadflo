@@ -1,5 +1,6 @@
-/** The AI behind the online agent: OpenAI's Responses API, the same provider and key the app already reads bills with. */
+/** The AI behind the online agent: OpenAI's Responses API, the provider the app already reads bills with, on a key of its own. */
 import { reasoningFor, usableModel } from "@/lib/server/ai-model";
+import { MOST } from "./rules";
 import type { Model } from "./talk";
 
 /** Dollars for a million tokens: read (at the dearer price for text also put in the cache), read from cache, written. https://developers.openai.com/api/docs/pricing, 24 December 2026. */
@@ -9,8 +10,9 @@ export const DEFAULT_AGENT_MODEL = "gpt-6-luna";
 export const agentModel = () => usableModel(process.env.THREADFLO_ONLINE_AGENT_MODEL) || DEFAULT_AGENT_MODEL;
 /** Millionths of a dollar, rounded up. A model with no listed price counts as the dearest one, so the daily limit still holds. */
 export function costOf(model: string, usage: { input_tokens?: number; output_tokens?: number; input_tokens_details?: { cached_tokens?: number } } | undefined) {
-  const [read, cached, written] = PRICES[model] ?? [5, 5, 30], all = usage?.input_tokens ?? 0, hit = Math.min(all, usage?.input_tokens_details?.cached_tokens ?? 0);
-  return Math.ceil((all - hit) * read + hit * cached + (usage?.output_tokens ?? 0) * written);
+  if (!usage) return MOST.unknown;
+  const [read, cached, written] = PRICES[model] ?? [5, 5, 30], all = usage.input_tokens ?? 0, hit = Math.min(all, usage.input_tokens_details?.cached_tokens ?? 0);
+  return Math.ceil((all - hit) * read + hit * cached + (usage.output_tokens ?? 0) * written);
 }
 export class AgentDown extends Error {}
 type Item = { type?: string; call_id?: string; name?: string; arguments?: string; content?: { type?: string; text?: string }[] };
@@ -28,7 +30,7 @@ export function openaiModel({ key, model = agentModel(), label, http = fetch }: 
       payload = await response.json();
     } catch (e) { throw e instanceof AgentDown ? e : new AgentDown("The AI provider could not be reached"); }
     const output = payload.output ?? [], words = output.filter((i) => i.type === "message").flatMap((i) => i.content ?? []).filter((c) => c.type === "output_text").map((c) => c.text ?? "").join(" ");
-    const calls = output.filter((i) => i.type === "function_call" && i.call_id && i.name).map((i) => { let args = {}; try { args = JSON.parse(i.arguments || "{}"); } catch { /* cut short: treated as empty */ } return { id: i.call_id!, name: i.name!, args }; });
+    const calls = output.filter((i) => i.type === "function_call" && i.call_id && i.name).map((i) => { let args: Record<string, unknown> = {}; try { args = Object(JSON.parse(i.arguments || "{}")); } catch { /* cut short: treated as empty */ } return { id: i.call_id!, name: i.name!, args }; });
     // Nothing is kept at the provider (store: false), so what goes back on the next step is written out in full, without its ids.
     return { calls, words, cost: costOf(model, payload.usage), raw: [...(words ? [{ role: "assistant", content: words }] : []), ...calls.map((c) => ({ type: "function_call", call_id: c.id, name: c.name, arguments: JSON.stringify(c.args) }))] };
   };

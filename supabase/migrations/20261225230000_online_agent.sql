@@ -14,6 +14,7 @@ create table public.online_agents (
  fee_most integer not null check (fee_most >= 0),                 -- paise, for one piece
  month_most integer not null check (month_most >= 0),             -- paise, for one month
  orders_to timestamptz,                                           -- the newest order change already read
+ orders_cursor text check (char_length(orders_cursor) <= 2000),   -- where a reading that ran out of time carries on
  orders_at timestamptz,                                           -- when orders were last read
  updated_at timestamptz not null default now()
 );
@@ -27,6 +28,7 @@ create table public.online_agent_chats (
  asks integer not null default 0, adds integer not null default 0, person boolean not null default false,
  talk jsonb not null default '[]' check (jsonb_typeof(talk) = 'array' and pg_column_size(talk) < 200000), -- emptied after 30 days
  wanted jsonb check (jsonb_typeof(wanted) = 'object'),              -- what the shop did not have
+ shown text[] not null default '{}',                                -- the pieces it showed: only these can bring a fee
  cost integer not null default 0,                                   -- AI cost in millionths of a dollar. Threadflo's, never shown to the shop
  unique (business_id, ref)
 );
@@ -63,7 +65,8 @@ do $$ declare t text; begin
  end loop;
 end $$;
 
--- Counts one step against today's limits. Null means go on; otherwise why not.
+-- Counts one step against today's limits. Null means go on; otherwise why not. A question holds a little money before the AI is
+-- asked, so many at once cannot run past the limit, and one that never finishes stays counted.
 create function public.online_agent_count(p_business uuid, p_day date, p_ip text, p_open boolean, p_most jsonb) returns text
 language plpgsql security invoker set search_path = '' as $$
 declare today public.online_agent_days; visitor public.online_agent_days; n integer := p_open::integer;
@@ -75,17 +78,37 @@ begin
   values (p_business, p_day, encode(sha256(convert_to(today.salt || p_ip, 'UTF8')), 'hex'), n, 1 - n)
   on conflict (business_id, day, who) do update set opens = d.opens + excluded.opens, asks = d.asks + excluded.asks returning * into visitor;
  if visitor.opens > (p_most->>'visitorOpens')::integer or visitor.asks > (p_most->>'visitorAsks')::integer then return 'slow'; end if;
- update public.online_agent_days set opens = opens + n, asks = asks + 1 - n where business_id = p_business and day = p_day and who = '';
+ update public.online_agent_days set opens = opens + n, asks = asks + 1 - n, cost = cost + (1 - n) * (p_most->>'hold')::integer where business_id = p_business and day = p_day and who = '';
  return null;
 end $$;
 
--- What was said goes after 30 days, the owner's own tries after a day, and yesterday's visitor hashes at once.
+-- What was said goes 30 days after the last message, the owner's own tries after a day. Yesterday's visitor hashes go at once,
+-- and so does the salt they were made with, so they can never be turned back into an address.
 create function public.online_agent_clean(p_business uuid, p_day date) returns void
 language sql security invoker set search_path = '' as $$
  delete from public.online_agent_days where business_id = p_business and ((who <> '' and day < p_day) or day < p_day - 60);
- delete from public.online_agent_chats where business_id = p_business and trial and opened_at < now() - interval '1 day';
+ update public.online_agent_days set salt = null where business_id = p_business and who = '' and day < p_day and salt is not null;
+ delete from public.online_agent_chats where business_id = p_business and trial and last_at < now() - interval '1 day';
  update public.online_agent_chats set talk = '[]' where business_id = p_business and last_at < now() - interval '30 days' and talk <> '[]';
 $$;
+-- The store is no longer connected: the agent is off, and everything shoppers wrote is deleted now. The statement stays.
+create function public.online_agent_stop(p_business uuid) returns void
+language sql security invoker set search_path = '' as $$
+ update public.online_agents set live = false, orders_cursor = null where business_id = p_business;
+ delete from public.online_agent_chats where business_id = p_business and trial;
+ update public.online_agent_chats set talk = '[]', wanted = null where business_id = p_business and (talk <> '[]' or wanted is not null);
+ delete from public.online_agent_days where business_id = p_business and who <> '';
+ update public.online_agent_days set salt = null where business_id = p_business and salt is not null;
+$$;
+-- Once a day, for every shop that ever had an agent, whether or not it still does.
+create function public.online_agent_daily(p_day date) returns void
+language plpgsql security invoker set search_path = '' as $$
+declare a record;
+begin
+ for a in select o.business_id, exists (select 1 from public.provider_connections c where c.business_id = o.business_id and c.provider = 'shopify' and c.account_id = o.shop) connected from public.online_agents o loop
+  if a.connected then perform public.online_agent_clean(a.business_id, p_day); else perform public.online_agent_stop(a.business_id); end if;
+ end loop;
+end $$;
 
 -- The agent that may answer here: switched on for this business, live on this store and asked from the store's own address,
 -- or the owner's own try. The store must still be connected, so disconnecting Shopify ends the agent at once.
@@ -136,30 +159,35 @@ language sql security invoker set search_path = '' as $$
   and exists (select 1 from public.online_agent_here(p_on, c.business_id, null, p_host, false));
 $$;
 
--- Puts down what was said and what it cost. The cost counts even when no answer came.
-create function public.online_agent_said(p_chat uuid, p_lines jsonb, p_wanted jsonb, p_person boolean, p_cost integer, p_day date) returns void
+-- Puts down what was said and shown, and swaps the money held for what it really cost. The cost counts even when no answer came.
+create function public.online_agent_said(p_chat uuid, p_lines jsonb, p_shown text[], p_wanted jsonb, p_person boolean, p_cost integer, p_hold integer, p_day date) returns void
 language plpgsql security invoker set search_path = '' as $$
 declare b uuid;
 begin
- update public.online_agent_chats set talk = talk || p_lines, wanted = coalesce(p_wanted, wanted), person = person or p_person, cost = cost + p_cost, busy_until = null
+ update public.online_agent_chats set talk = talk || p_lines, shown = array(select distinct unnest(shown || p_shown) limit 200), wanted = coalesce(p_wanted, wanted), person = person or p_person, cost = cost + p_cost, busy_until = null
   where id = p_chat returning business_id into b;
- update public.online_agent_days set cost = cost + p_cost where business_id = b and day = p_day and who = '';
+ update public.online_agent_days set cost = greatest(cost + p_cost - p_hold, 0) where business_id = b and day = p_day and who = '';
 end $$;
 
 -- Writes what Shopify says about each ordered piece. A settled piece never changes, and a month never passes the shop's limit.
-create function public.online_agent_settle(p_business uuid, p_rows jsonb, p_month timestamptz, p_now timestamptz, p_orders_to timestamptz) returns void
+-- A piece counts only if this shop's own chat showed it, and it was ordered after that chat opened and within 30 days of it. No
+-- more pieces of one kind count than were put in the bag from the chat, so a line made longer later brings no extra fee.
+create function public.online_agent_settle(p_business uuid, p_rows jsonb, p_month timestamptz, p_now timestamptz, p_orders_to timestamptz, p_cursor text) returns void
 language plpgsql security invoker set search_path = '' as $$
-declare a public.online_agents; r jsonb; c uuid; spent bigint; one integer;
+declare a public.online_agents; r jsonb; c uuid; pieces integer; spent bigint; one integer;
 begin
- select * into a from public.online_agents where business_id = p_business for update;
+ select * into a from public.online_agents where business_id = p_business for no key update;
  if not found then return; end if;
  select coalesce(sum(fee), 0) into spent from public.online_agent_sales where business_id = p_business and settled_at >= p_month;
  for r in select value from jsonb_array_elements(p_rows) order by value->>'orderedAt', value->>'line' loop
-  -- Only this shop's own chat, opened before the order, and never the owner's own try.
-  select id into c from public.online_agent_chats where business_id = p_business and ref = r->>'ref' and not trial and opened_at <= (r->>'orderedAt')::timestamptz;
-  if c is null then select chat_id into c from public.online_agent_sales where business_id = p_business and line_id = r->>'line'; end if;
+  c := null; pieces := 1;
+  select h.id, greatest(h.adds, 1) into c, pieces from public.online_agent_sales s join public.online_agent_chats h on h.id = s.chat_id where s.business_id = p_business and s.line_id = r->>'line';
+  if c is null then
+   select h.id, greatest(h.adds, 1) into c, pieces from public.online_agent_chats h where h.business_id = p_business and h.ref = r->>'ref' and not h.trial and r->>'product' = any(h.shown)
+    and (r->>'orderedAt')::timestamptz between h.opened_at and h.last_at + interval '30 days';
+  end if;
   continue when c is null;
-  one := case when r->>'state' = 'kept' then greatest(least((r->>'fee')::bigint, a.month_most - spent), 0) else 0 end;
+  one := case when r->>'state' = 'kept' then greatest(least((r->>'feeEach')::bigint * least((r->>'kept')::integer, pieces), a.month_most - spent), 0) else 0 end;
   insert into public.online_agent_sales as s (business_id, line_id, chat_id, order_id, order_name, title, ordered_at, sent_at, quantity, kept, each_paise, paid, coming_back, cancelled, state, why, settles_on, fee, settled_at)
    values (p_business, r->>'line', c, r->>'order', r->>'name', r->>'title', (r->>'orderedAt')::timestamptz, (r->>'sentAt')::timestamptz, (r->>'quantity')::integer, (r->>'kept')::integer, (r->>'each')::bigint,
     (r->>'paid')::boolean, (r->>'returning')::boolean, (r->>'cancelled')::boolean, r->>'state', r->>'why', (r->>'settlesOn')::date, one, case when r->>'state' <> 'waiting' then p_now end)
@@ -168,7 +196,7 @@ begin
    where s.settled_at is null;
   if found then spent := spent + one; end if;
  end loop;
- update public.online_agents set orders_to = greatest(orders_to, p_orders_to), orders_at = p_now where business_id = p_business;
+ update public.online_agents set orders_to = greatest(orders_to, p_orders_to), orders_cursor = p_cursor, orders_at = p_now where business_id = p_business;
 end $$;
 do $$ declare f regprocedure; begin
  for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'online\_agent\_%' loop
