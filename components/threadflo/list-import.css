@@ -81,3 +81,53 @@
 .tf-app:has(.tf-import-task) > .tf-tabbar {
   display: none;
 }
+
+/* Your own Excel or CSV: the step before the review, in the same screen style. Figma 3180:3069 (proposed). */
+.tf-own-file .tf-stack { gap: 8px; }
+.tf-app .tf-own-file h2 { margin: 0; color: var(--tf-ink); font: var(--tf-type-section); }
+.tf-app .tf-own-file .tf-alert ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+
+.tf-own-file .tf-field { flex-wrap: wrap; gap: 0 12px; }
+.tf-own-file .tf-field select { width: 52%; text-overflow: ellipsis; }
+.tf-own-file .tf-field small {
+  flex: 1 0 100%;
+  padding: 0 0 12px;
+  color: var(--tf-warning);
+  font: 400 12px/17px var(--tf-font);
+}
+
+.tf-own-file-list { list-style: none; margin: 0; padding: 0; }
+.tf-own-file-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tf-border);
+  font: 400 13px/20px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+
+.tf-own-file-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.tf-own-file-tick input { width: 20px; height: 20px; flex: none; accent-color: var(--tf-primary); }
+
+.tf-own-file-preview {
+  overflow-x: auto;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+}
+.tf-own-file-preview table { border-collapse: collapse; min-width: 100%; font: var(--tf-type-support); }
+.tf-own-file-preview th,
+.tf-own-file-preview td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--tf-border);
+  text-align: left;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tf-own-file-preview th { color: var(--tf-muted); font: inherit; }
+.tf-own-file-preview tr:last-child td { border-bottom: 0; }

@@ -353,6 +353,7 @@
     "test:agents:karigar-khata": "node --import tsx --test scripts/karigar-khata.test.ts",
     "test:agents:materials-plan": "node --import tsx --test scripts/materials-plan.test.ts",
     "test:agents:ad-calendar": "node --import tsx --test scripts/ad-calendar.test.ts",
+    "test:start-from-files": "node --import tsx --experimental-test-module-mocks --test scripts/start-from-files.test.ts scripts/start-from-files-route.test.ts",
     "test:agents:merchant-onboarding": "node --import tsx --test lib/intelligence/merchant-onboarding/merchant-onboarding.test.ts",
     "test:agents:rto-risk": "node --import tsx --test scripts/rto-risk.test.mjs",
     "test:agents:alterations": "node --import tsx --test scripts/alterations.test.mjs",
