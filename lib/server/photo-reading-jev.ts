@@ -1,20 +1,18 @@
 import { CLASSIFICATION_ENDPOINT } from "@/lib/vision/category/classification-provider";
 import { CLASSIFICATION_MODEL } from "@/lib/vision/category/classification";
 import { providerImage } from "@/lib/vision/caps/jev";
+import { couldBe } from "@/lib/threadflo/photo-colour";
 import type { PhotoAnswer, PhotoField } from "./photo-reading";
 
-/** Below this the answer is left out. */
+/** Below this an answer is left out, except main colour, where staff are asked instead. */
 export const JEV_MINIMUM = 0.5;
 /**
- * At or above this Jev's answer stands. Below it the deeper model is asked. On 111 cap photos (12 Dec 2026, checked against AI
- * labels) main colour was right 62 of 64 times at 0.8 or more, and 33 of 47 below. photos:score picks the number for garments.
+ * At or above this Jev's answer is one suggestion. Below it staff get a short choice. On 230 shop photos (26 Dec 2026) main colour
+ * was right 107 of 120 times at 0.7 or more and 71 of 110 below. A second model got only 77 of those 110, so a person is asked, not a model.
  */
-export const JEV_SURE = 0.8;
-/**
- * Only main colour sends a photo to the deeper model. It costs nearly as much for one detail as for all, so what saves money is
- * photos that never reach it. On those cap photos 54% would have skipped it with colour alone, 17% with three details, none with all 18.
- */
-export const WORTH_ASKING = new Set(["colour.primary"]);
+export const JEV_SURE = 0.7;
+const ASK_STAFF = "colour.primary", CHOICES = 3;
+
 const NONE = "cannot_tell";
 
 /** Jev reads photos only for the one business named here, because its photos then go to TypeSafe as well as our usual provider. */
@@ -33,7 +31,7 @@ export function jevQuestions(fields: PhotoField[], item?: string) {
   }]));
 }
 
-export type JevScores = Record<string, { value: string; score: number }>;
+export type JevScores = Record<string, { value: string; score: number; choices?: string[] }>;
 /** The same shape the usual reader returns, so every check and the review by a person stay the same. */
 export async function askJev(images: Buffer[], fields: PhotoField[], photoFor: (field: PhotoField) => number, item?: string, signal?: AbortSignal) {
   const key = process.env.TYPESAFE_API_KEY?.trim(); if (!key) throw new Error("Jev is not configured");
@@ -50,9 +48,15 @@ export async function askJev(images: Buffer[], fields: PhotoField[], photoFor: (
     const said = body.answers?.[field.id], score = said?.probabilities?.[said?.choice] ?? said?.confidence;
     if (said?.type !== "choice" || !(said.choice === NONE || field.values.includes(said.choice)) || typeof score !== "number" || !(score >= 0 && score <= 1)) throw new Error("Jev gave an unusable answer");
     scores[field.id] = { value: said.choice, score };
+    if (field.key !== ASK_STAFF || score >= JEV_SURE) continue;
+    const likely = Object.entries((said.probabilities ?? {}) as Record<string, number>).filter(([v, p]) => field.values.includes(v) && v !== "other" && p >= 0.02).sort((a, b) => b[1] - a[1]).slice(0, CHOICES).map(([v]) => v);
+    if (likely.length) scores[field.id].choices = likely;
   }
-  const details = fields.filter((f) => scores[f.id].value !== NONE && scores[f.id].score >= JEV_MINIMUM)
-    .map((f) => ({ detail: f.id, values: [scores[f.id].value], photo: photoFor(f), clear: scores[f.id].score >= JEV_SURE, seen: "" }));
+  const details = fields.flatMap((f) => {
+    const { value, score, choices } = scores[f.id];
+    if (choices) return [{ detail: f.id, values: [choices[0]], photo: photoFor(f), clear: false, seen: couldBe(choices) }];
+    return value !== NONE && score >= JEV_MINIMUM ? [{ detail: f.id, values: [value], photo: photoFor(f), clear: score >= JEV_SURE, seen: "" }] : [];
+  });
   const answer: PhotoAnswer = { product_visible: true, category: null, category_photo: null, details };
   return { answer, scores, model: CLASSIFICATION_MODEL };
 }

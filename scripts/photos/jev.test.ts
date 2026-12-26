@@ -9,7 +9,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { validateSchema } from "../../lib/vision/contracts";
 import { photoSchema } from "../../lib/server/photo-reading";
-import { cascade, merge, skipped } from "./cascade";
+import { readForShop } from "../../lib/server/photo-reading";
+import { appendVisual } from "../../lib/smart-capture/profile";
+import { photoColour } from "../../lib/threadflo/photo-colour";
+import { sureness } from "./sureness";
 import { claudeReader, claudeSchema } from "./claude";
 import { blankProfile } from "./profile";
 import { limitSpending, SpendLimit } from "./spend";
@@ -44,29 +47,37 @@ test("Jev's answers become the same suggestions; unsure ones are left out and a 
   } finally { globalThis.fetch = before.fetch; if (before.key === undefined) delete process.env.TYPESAFE_API_KEY; else process.env.TYPESAFE_API_KEY = before.key; }
 });
 
-test("Jev first: the deeper model is asked only when main colour is unsure, and only about that", async () => {
-  const before = { fetch: globalThis.fetch, jev: process.env.TYPESAFE_API_KEY, open: process.env.OPENAI_API_KEY }; process.env.TYPESAFE_API_KEY = process.env.OPENAI_API_KEY = "test-only";
+test("a sure colour is one suggestion; an unsure one becomes a short choice for staff, best guess first", async () => {
+  const before = { fetch: globalThis.fetch, key: process.env.TYPESAFE_API_KEY }; process.env.TYPESAFE_API_KEY = "test-only";
   try {
-    const bytes = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(), asked: string[] = []; let sure = 0.95;
-    globalThis.fetch = async (url, init) => {
-      if (String(url).includes("typesafe")) return new Response(JSON.stringify({ model: "jev-1.14.0", answers: says({ "colour.primary": ["red", sure], "motif.family": ["paisley", 0.55] }), usage: { input_tokens: 5000 } }));
-      asked.push(JSON.parse(String(init?.body)).instructions); const id = /^(d\d+): colour primary/m.exec(asked.at(-1)!)![1];
-      return new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify({ product_visible: true, category: null, category_photo: null, details: [{ detail: id, values: ["maroon"], photo: 1, clear: true, seen: "maroon body" }] }) }] }] }));
-    };
-    const read = async () => { const r = await readProductPhotos([{ assetId: "a", bytes }], saree, undefined, "jev_first"); return [r.model, Object.fromEntries(r.proposal.observations.map((o) => [o.attribute_key, o.value]))]; };
-    assert.deepEqual(await read(), ["jev-1.14.0", { "colour.primary": "red", "motif.family": ["paisley"] }]); assert.equal(asked.length, 0);
-    sure = 0.6; const [model, details] = await read(); assert.match(String(model), /^jev-1\.14\.0\+/); assert.deepEqual(details, { "colour.primary": "maroon", "motif.family": ["paisley"] });
-    assert.equal(asked.length, 1); assert.equal(asked[0].match(/^d\d+: /gm)!.length, 1);
-  } finally { globalThis.fetch = before.fetch; for (const [k, v] of [["TYPESAFE_API_KEY", before.jev], ["OPENAI_API_KEY", before.open]] as const) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    const bytes = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(); let spread: Record<string, number> = { maroon: 0.9, red: 0.1 };
+    globalThis.fetch = async () => { const answers: any = says({}), choice = Object.keys(spread)[0]; answers[fields.find((f) => f.key === "colour.primary")!.id] = { type: "choice", choice, confidence: spread[choice], probabilities: spread }; return new Response(JSON.stringify({ model: "jev-1.14.0", answers })); };
+    const shown = async () => { const { proposal, model } = await readProductPhotos([{ assetId: "a", bytes }], saree, undefined, "jev"); return photoColour(appendVisual(saree, proposal, { id: "run", model, assetIds: ["a"], at: "2026-12-26T00:00:00.000Z" }), "a"); };
+    assert.deepEqual(await shown(), { sure: true, colours: ["Maroon"] });
+    spread = { maroon: 0.45, gold_tone: 0.01, pink: 0.2, red: 0.3, other: 0.03, cannot_tell: 0.01 }; assert.deepEqual(await shown(), { sure: false, colours: ["Maroon", "Red", "Pink"] });
+    // Unable to tell, but not certain of that either: staff still get the likely colours.
+    spread = { cannot_tell: 0.4, gold_tone: 0.35, beige: 0.25 }; assert.deepEqual(await shown(), { sure: false, colours: ["Gold", "Beige"] });
+    spread = { cannot_tell: 0.97, red: 0.03 }; assert.equal(await shown(), null); assert.equal(photoColour(saree, "a"), null);
+  } finally { globalThis.fetch = before.fetch; if (before.key === undefined) delete process.env.TYPESAFE_API_KEY; else process.env.TYPESAFE_API_KEY = before.key; }
 });
 
-test("the cut-off report mixes saved answers, and is judged on photos that did not choose it", () => {
-  const files = Array.from({ length: 60 }, (_, i) => `saree ${i}.jpg`), key = "colour.primary", good = (i: number) => i % 3 > 0;
-  const scores = Object.fromEntries(files.map((f, i) => [f, { [key]: { value: good(i) ? "red" : "blue", score: good(i) ? 0.92 : 0.65 } }]));
-  const people = [Object.fromEntries(files.map((f) => [f, { [key]: ["red", "maroon"] }]))], deeper = Object.fromEntries(files.map((f, i) => [f, { [key]: [i % 10 ? "maroon" : "green"] }]));
-  assert.deepEqual(merge(scores, deeper, 0.8)[files[1]], { [key]: ["red"] }); assert.deepEqual(merge(scores, deeper, 0.8)[files[3]], { [key]: ["maroon"] }); assert.equal(skipped(scores, files, 0.8), 40);
-  const c = cascade(people, scores, deeper, { [key]: "Main colour" }); assert.equal(c.cutoff, 0.7); assert.ok(c.photos > 10 && c.photos < 50 && c.mixed!.rate >= c.alone.rate);
-  assert.deepEqual(merge({ x: { [key]: { value: "cannot_tell", score: 0.9 } } }, { x: { [key]: ["red"] } }, 0.8), { x: {} });
+test("when Jev does not answer, the usual reader does; other shops never reach Jev", async () => {
+  const before = { ...process.env }, real = globalThis.fetch, warn = console.warn, went: string[] = []; console.warn = () => {};
+  Object.assign(process.env, { TYPESAFE_API_KEY: "test-only", OPENAI_API_KEY: "test-only", THREADFLO_JEV_PHOTO_BUSINESS_ID: "shop" });
+  try {
+    const bytes = await sharp({ create: { width: 400, height: 500, channels: 3, background: "#7a1f2b" } }).jpeg().toBuffer(); let up = true;
+    globalThis.fetch = async (url) => {
+      const jev = String(url).includes("typesafe"); went.push(jev ? "jev" : "usual"); if (jev) return new Response(JSON.stringify({ model: "jev-1.14.0", answers: says({ "colour.primary": ["red", 0.9] }) }), { status: up ? 200 : 503 });
+      return new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify({ product_visible: true, category: null, category_photo: null, details: [] }) }] }] }));
+    };
+    const read = (shop: string) => readForShop(shop, [{ assetId: "a", bytes }], saree);
+    assert.equal((await read("shop")).model, "jev-1.14.0"); up = false; assert.notEqual((await read("shop")).model, "jev-1.14.0"); await read("other"); assert.deepEqual(went, ["jev", "jev", "usual", "usual"]);
+  } finally { process.env = before; globalThis.fetch = real; console.warn = warn; }
+});
+
+test("the report separates sure answers from the ones staff are asked about", () => {
+  const k = "colour.primary", text = sureness([{ a: { [k]: ["red"] }, b: { [k]: ["blue"] }, c: { [k]: ["pink"] } }], { a: { [k]: { value: "red", score: 0.9 } }, b: { [k]: { value: "teal", score: 0.5, choices: ["teal", "blue"] } }, c: { [k]: { value: "pink", score: 0.6, choices: ["pink"] } } });
+  assert.match(text, /0\.7 or more: right 1 of 1/); assert.match(text, /asked on 2 of 3.*first choice is right on 1 of 2.*one of the choices on 2 of 2/);
 });
 
 test("spending is counted per provider and stops before the limit; an unknown price is refused", async () => {

@@ -23,6 +23,7 @@ import type { Place } from "../PlaceSelect";
 import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import "./purchase-return.css";
 import { PurchaseReceivingLocation } from "./PurchaseReceivingLocation";
+import { ColourFromPhoto } from "./ColourFromPhoto";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog),
 );
@@ -736,6 +737,10 @@ export function PurchaseItemPreparation({
           {field("supplierCode", "Supplier article *")}
           {field("colour", "Colour")}
           {field("size", "Size")}
+          {typeof line.visualImageId === "string" && line.visualImageId ? (
+            <ColourFromPhoto entity={String(doc.h.company_entity_id || "")} photo={line.visualImageId} value={String(line.colour ?? "")}
+              onChoose={colour => update(value => { const row = value.lines.find(line => line.id === id); if (row) row.colour = colour; })} />
+          ) : null}
           {field("hsn", "HSN *")}
           {field("qty", `Quantity (${line.unit || "pcs"}) *`, "number")}
           {doc.h.purchase_manual_entry ? <>

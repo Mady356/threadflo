@@ -2,7 +2,7 @@
 // Name each photo by what it is: "saree 1.jpg", "kurta-blue.png", "lehenga 3.jpg".
 //   npm run photos:judge -- "/path/to/folder"   makes judge.html. People answer there first, and put the saved file in the folder
 //   npm run photos:read  -- "/path/to/folder"   the model reads every photo. OPENAI_VISION_MODEL=name tries another model
-//   npm run photos:read  -- "/path/to/folder" jev   Jev reads them instead. photos:score then shows whether "Jev first" would work
+//   npm run photos:read  -- "/path/to/folder" jev   Jev reads them instead. photos:score then shows how far its score can be trusted
 //   npm run photos:read  -- "/path/to/folder" claude-haiku-5-5   Claude reads them instead
 //   Each provider stops at 3 dollars a folder. PHOTO_SPEND_LIMIT=5 before a command changes that.
 //   npm run photos:score -- "/path/to/folder"   compares every model with the people
@@ -11,6 +11,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { registry } from "../../lib/smart-capture/validation";
 import { blankProfile } from "./profile";
+import { sureness } from "./sureness";
 import { compare, judgePage, questions, report, type Answers } from "./judge";
 
 export const categoryOf = (file: string) => Object.keys(registry.category_regions).filter((c) => c !== "unknown").find((c) => file.toLowerCase().startsWith(c)) ?? null;
@@ -35,13 +36,7 @@ async function main() {
     if (!people.length) throw Error("No people-….json in that folder. Run photos:judge first."); if (!models.length) throw Error("No model-….json in that folder. Run photos:read first.");
     const labels = Object.fromEntries(photos.flatMap((p) => p.questions.map((q) => [q.id, q.label])));
     console.log(models.map((f) => report(f.slice(6, -5), compare(people, load(join(folder, f)), labels))).join("\n\n"));
-    if (!existsSync(join(folder, "scores-jev.json"))) return;
-    const { cascade } = await import("./cascade"), scores = JSON.parse(readFileSync(join(folder, "scores-jev.json"), "utf8")), rate = (t: { right: number; said: number; rate: number }) => `${t.right} of ${t.said} (${Math.round(t.rate * 100)}%)`;
-    for (const f of models.filter((m) => m !== "model-jev.json")) {
-      const c = cascade(people, scores, load(join(folder, f)), labels);
-      console.log(`\nJev first, ${f.slice(6, -5)} when unsure`); for (const t of c.table) console.log(`  sure from ${t.cutoff}: right ${rate(t)}, never needs the deeper model ${t.skipped} of ${t.of}`);
-      console.log(c.cutoff === null ? "  No cut-off matched the deeper model alone." : `  Cut-off ${c.cutoff}, chosen on half the photos. On the other ${c.photos}: right ${rate(c.mixed!)}, against ${rate(c.alone)} alone; ${c.skipped} never needed the deeper model.`);
-    }
+    if (existsSync(join(folder, "scores-jev.json"))) console.log(sureness(people, JSON.parse(readFileSync(join(folder, "scores-jev.json"), "utf8"))));
     return;
   }
   const { readProductPhotos } = await import("../../lib/server/photo-reading"), { visionModel } = await import("../../lib/server/ai-model"), { claudeReader } = await import("./claude"), { limitSpending, SpendLimit } = await import("./spend");
