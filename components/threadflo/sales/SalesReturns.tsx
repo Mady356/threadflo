@@ -358,7 +358,7 @@ function ScopedSalesReturns() {
       );
     }
   }
-  if (query.get("visit") && !record) return <section className="tf-minimal-return"><TaskHeader title="Return goods" back={`/sales?visit=${query.get("visit")}&context=return`} /><div className="tf-minimal-return-scroll">{loading ? <p role="status">Loading original invoice…</p> : <><p className="tf-minimal-return-notice" role="alert">{error || "The original invoice is unavailable. No return was submitted."}</p><Button disabled={busy} onClick={() => { setLoading(true); setError(""); setAttempt(value => value + 1); }}>Reload original invoice</Button></>}</div></section>;
+  if (query.get("visit") && !record) return <section className="tf-minimal-return"><TaskHeader title="Return goods" back={`/sales?visit=${query.get("visit")}&context=return`} /><div className="tf-minimal-return-scroll">{loading ? <p role="status">Loading invoice…</p> : <><p className="tf-minimal-return-notice" role="alert">{error || "The original invoice is unavailable. No return was submitted."}</p><Button disabled={busy} onClick={() => { setLoading(true); setError(""); setAttempt(value => value + 1); }}>Reload invoice</Button></>}</div></section>;
   if(record&&!done)return <MinimalReturnForm reason={reason} setReason={setReason} accountReturn={mixedAccountReturn ? accountReturn : null} record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} valueIssue={projection.issue} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
   return (
     <div className="sv-return">
@@ -423,9 +423,9 @@ function ScopedSalesReturns() {
                   onClick={() => void open(r.id)}
                 />
               ))}
-            {loading && <p role="status">Loading original sales…</p>}
+            {loading && <p role="status">Loading sales…</p>}
             {!loading && !rows.length && (
-              <Empty title="Find the original sale">
+              <Empty title="Find the sale">
                 <p>
                   Only authorised saved sales appear here. No sample customer
                   has been selected.

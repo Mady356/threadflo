@@ -1,191 +1,66 @@
 "use client";
-import type { Transfer } from "@/lib/production/transfers";
 
-type Props = {
+import type { Transfer, TransferLine } from "@/lib/production/transfers";
+import { DirectoryRecord } from "../ui";
+import { RecordLabel, RecordLine, RecordStatus, RecordSummary } from "./RecordParts";
+
+const day = (value: string) => new Date(value.length > 10 ? value : `${value}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const amount = (n: number, unit: string) => `${n.toLocaleString("en-IN")} ${unit === "pcs" && n === 1 ? "pc" : unit}`;
+
+export function TransferRecordDetails({ document, route, to, sent, received, outstanding, writtenOff, barcodes, missing, canAct, reportLabel, onWriteOff, onReport, onHistory }: {
   document: Transfer;
-  from: string;
+  route: string;
   to: string;
-  status: string;
+  sent: string;
   received: string;
   outstanding: string;
+  writtenOff: string;
   barcodes: Map<string, string>;
+  missing: { line: TransferLine; barcode?: string; quantity: number }[];
+  canAct: boolean;
   reportLabel?: string;
-  canReport: boolean;
+  onWriteOff: (line: string) => void;
   onReport: () => void;
   onHistory: () => void;
-};
-
-export function TransferRecordDetails({
-  document,
-  from,
-  to,
-  status,
-  received,
-  outstanding,
-  barcodes,
-  reportLabel,
-  canReport,
-  onReport,
-  onHistory,
-}: Props) {
-  const groups = new Map<
-    string,
-    { name: string; code: string; quantity: number; unit: string }
-  >();
+}) {
+  const items = new Map<string, { name: string; code: string; quantity: number; unit: string }>();
   for (const line of document.lines) {
-    const key = JSON.stringify([
-      line.productId,
-      line.name,
-      line.code,
-      line.unit,
-    ]);
-    const group = groups.get(key);
-    if (group) group.quantity += line.quantity;
-    else
-      groups.set(key, {
-        name: line.name,
-        code: line.code,
-        quantity: line.quantity,
-        unit: line.unit,
-      });
+    const key = JSON.stringify([line.productId, line.name, line.code, line.unit]);
+    const row = items.get(key);
+    if (row) row.quantity += line.quantity;
+    else items.set(key, { name: line.name, code: line.code, quantity: line.quantity, unit: line.unit });
   }
-  const reports = document.discrepancies ?? [];
-  const inTransit = document.status === "in_transit";
-  const reportEntries = reports.map((entry) => (
-    <section className="transfer-report-entry" key={entry.id}>
-      <h2>Discrepancy</h2>
-      {entry.lines
-        .filter((row) => row.quantity > 0)
-        .map((row) => {
-          const line = document.lines.find((line) => line.id === row.id);
-          const code = barcodes.get(row.id);
-          return (
-            <div key={row.id}>
-              <span>{code ? "Piece" : "Item"}</span>
-              <span>
-                {code || line?.name || row.id}
-                {!code && line ? " · " + row.quantity + " " + line.unit : ""}
-              </span>
-            </div>
-          );
-        })}
-      <div>
-        <span>Reason</span>
-        <span className="transfer-report-reason">{entry.reason}</span>
-      </div>
-      {entry.attachmentIds?.map((id, index) => (
-        <a
-          key={id}
-          target="_blank"
-          rel="noreferrer"
-          href={
-            "/api/production/transfers/media?" +
-            new URLSearchParams({
-              entity: document.entity,
-              transfer: document.id,
-              id,
-            })
-          }
-        >
-          Open original discrepancy photo {index + 1}
-        </a>
-      ))}
-      <details>
-        <summary>Report details</summary>
-        <small>
-          Recorded {entry.at.slice(0, 10)} by {entry.actor}
-        </small>
-      </details>
-    </section>
-  ));
-  return (
-    <section className="transfer-saved-record transfer-document">
-      <p className="transfer-operational-status">{status}</p>
-      <div>
-        <span>From</span>
-        <span>{from}</span>
-      </div>
-      <div>
-        <span>To</span>
-        <span>{to}</span>
-      </div>
-      <h2>Items</h2>
-      {[...groups.entries()].map(([key, group]) => (
-        <div key={key}>
-          <span>
-            {group.name}
-            <small>
-              {[
-                group.code,
-                group.quantity.toLocaleString("en-IN") +
-                  " " +
-                  (group.unit === "pcs" && group.quantity === 1
-                    ? "pc"
-                    : group.unit),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-          </span>
-        </div>
-      ))}
-      <div>
-        <span>Received</span>
-        <span>{received}</span>
-      </div>
-      <div>
-        <span>Outstanding</span>
-        <span>{outstanding}</span>
-      </div>
-      <button type="button" onClick={onHistory}>
-        <span>
-          Stock movement history<small>View linked record</small>
-        </span>
-        <img
-          src="/approved/icons/people-chevron.svg"
-          width={16}
-          height={16}
-          alt=""
-        />
-      </button>
-      {reportLabel && (
-        <button type="button" disabled={!canReport} onClick={onReport}>
-          <span>
-            Report discrepancy<small>{reportLabel}</small>
-          </span>
-          <img
-            src="/approved/icons/people-chevron.svg"
-            width={16}
-            height={16}
-            alt=""
-          />
-        </button>
-      )}
-      {reports.length > 0 &&
-        (inTransit ? (
-          reportEntries
-        ) : (
-          <details className="transfer-past-reports">
-            <summary>Discrepancy history</summary>
-            {reportEntries}
-          </details>
-        ))}
-      {!inTransit && reports.length > 0 && (
-        <p className="production-caption">
-          All transferred items were received at {to}.
-        </p>
-      )}
-      {inTransit &&
-        (reports.length > 0 ||
-          !document.lines.some((line) => line.received > 0)) && (
-          <p className="production-caption">
-            {reports.length
-              ? "Unreceived goods remain unavailable until reconciled."
-              : document.lines.every((line) => line.unit === "pcs")
-                ? "Pieces are unavailable at both locations while in transit."
-                : "Material stays unavailable at both locations until arrival is confirmed."}
-          </p>
-        )}
-    </section>
-  );
+  const closed = document.status === "arrived", losses = document.writeOffs || [], reports = document.discrepancies || [];
+  const some = document.lines.some((line) => line.received > 0);
+  const lastReason = reports.at(-1)?.reason.split("\n")[0].toLowerCase();
+  const nameOf = (id: string) => barcodes.get(id) || document.lines.find((line) => line.id === id)?.name || "Item";
+  const unitOf = (id: string) => document.lines.find((line) => line.id === id)?.unit || "pcs";
+  const status = closed ? losses.length ? `${some ? `${received} received · ` : ""}${writtenOff} written off` : `Received at ${to}`
+    : missing.length ? `${outstanding} missing${lastReason ? ` · ${lastReason}` : ""}`
+      : some ? `${outstanding} still to receive` : `On the way · ${outstanding} to receive`;
+  return <>
+    <RecordSummary name={route} detail={`${document.reference} · ${closed ? "" : "sent "}${day(document.date)}`}
+      left={closed && !losses.length ? `${sent} moved` : `${sent} sent`} right={closed ? losses.length ? "Closed" : "Completed" : some ? `${received} received` : "0 received"} />
+    <RecordStatus attention={!closed}>{status}</RecordStatus>
+    <RecordLabel>Items</RecordLabel>
+    {[...items.entries()].map(([key, row]) => <RecordLine key={key} name={row.name} detail={row.code} value={amount(row.quantity, row.unit)} />)}
+    {missing.map(({ line, barcode, quantity }) => <RecordLine key={line.id} name={line.unit === "pcs" ? "Missing piece" : "Missing"} detail={[barcode, line.name].filter(Boolean).join(" · ")} value={amount(quantity, line.unit)} />)}
+    {losses.flatMap((entry) => entry.lines.map((row) => <RecordLine key={entry.id + row.id} name="Written off" detail={`${nameOf(row.id)} · ${entry.reason.toLowerCase()}`} value={amount(row.quantity, unitOf(row.id))} />))}
+    {losses.map((entry) => <RecordLine key={entry.id} name={entry.actorName ? `Recorded by ${entry.actorName}` : "Recorded"} detail={[day(entry.at), entry.note].filter(Boolean).join(" · ")} />)}
+    {!closed && (missing.length || reportLabel) ? <>
+      <RecordLabel>Actions</RecordLabel>
+      {missing.map(({ line, barcode }) => <DirectoryRecord key={line.id} name="Write off missing piece" disabled={!canAct} onClick={() => onWriteOff(line.id)}
+        detail={missing.length > 1 ? barcode || line.name : "If it will not be found"} />)}
+      {reportLabel ? <DirectoryRecord name="Report missing piece" detail={reportLabel} disabled={!canAct} onClick={onReport} /> : null}
+    </> : null}
+    <RecordLabel>Related activity</RecordLabel>
+    <DirectoryRecord name="Stock movement" detail="See what changed at each place" onClick={onHistory} />
+    {reports.map((entry, index) => <details className="production-material-details" key={entry.id}>
+      <summary><span className="tf-directory-identity"><strong>Missing report{reports.length > 1 ? ` ${index + 1}` : ""}</strong><small>{day(entry.at)} · {entry.reason.split("\n")[0]}</small></span></summary>
+      {entry.lines.filter((row) => row.quantity > 0).map((row) => <RecordLine key={row.id} name={nameOf(row.id)} detail="Reported missing" value={amount(row.quantity, unitOf(row.id))} />)}
+      {entry.reason.includes("\n") ? <p className="production-caption">{entry.reason.split("\n").slice(1).join(" ")}</p> : null}
+      {entry.attachmentIds?.map((id, photo) => <DirectoryRecord key={id} newTab name={`Photo ${photo + 1}`} detail="Open"
+        href={`/api/production/transfers/media?${new URLSearchParams({ entity: document.entity, transfer: document.id, id })}`} />)}
+    </details>)}
+  </>;
 }

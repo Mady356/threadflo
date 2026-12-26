@@ -243,13 +243,12 @@ function CheckoutSalesCustomer({
   const matches = customers;
   if (appearance === "checkout" && !creating) return (
     <FullScreenTask title="Choose customer" node="2956:28555" className="checkout-native-task" onBack={close} footer={<>
-      <Button variant="primary" disabled={!selected || busy} onClick={()=>{if(selected) select(selected);}}>Use selected customer</Button>
       <Button disabled={busy} onClick={close}>Cancel</Button>
     </>}>
       <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search by name or phone" placeholder="Search name or phone" value={query} onChange={e=>setQuery(e.target.value)}/><button type="button" aria-label="Scan customer" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button></div>
       <h2>Matches</h2>
       {error && <p role="alert">{error} <Button onClick={()=>void load(query)}>Retry search</Button></p>}
-      <div className="checkout-contact-results" aria-busy={loading}>{matches.map(c=><button type="button" key={c.id} className="tf-directory-row checkout-contact-choice" aria-pressed={selected?.id===c.id} onClick={()=>setSelected(c)}>
+      <div className="checkout-contact-results" aria-busy={loading}>{matches.map(c=><button type="button" key={c.id} className="tf-directory-row checkout-contact-choice" aria-pressed={selected?.id===c.id} disabled={busy} onClick={()=>{setSelected(c);select(c);}}>
         <span aria-hidden="true" className="checkout-choice-dot"/><RecordIdentity name={c.name} detail={c.phone ? "Phone · •••• "+c.phone.slice(-4) : "No phone added"}/>
       </button>)}</div>
       {loading ? <p role="status">Loading customers…</p> : !matches.length && !error && <p>No matching customers.</p>}
@@ -287,7 +286,11 @@ function CheckoutSalesCustomer({
             <button
               key={c.id}
               aria-pressed={selected?.id === c.id}
-              onClick={() => setSelected(c)}
+              disabled={busy}
+              onClick={() => {
+                setSelected(c);
+                select(c);
+              }}
             >
               <strong>{c.name}</strong>
               <small>
@@ -361,23 +364,6 @@ function CheckoutSalesCustomer({
             </Button>
           </>
         )}
-        {!creating ? (
-          <footer className="tf-customer-choice-footer">
-            <strong>
-              {selected ? `Selected · ${selected.name}` : "Choose a customer"}
-            </strong>
-            <Button
-              variant="primary"
-              disabled={!selected}
-              onClick={() => {
-                if (selected) select(selected);
-              }}
-            >
-              Use this customer
-            </Button>
-            <small>Customer name required · phone optional</small>
-          </footer>
-        ) : null}
       </Sheet>
     </div>
   );

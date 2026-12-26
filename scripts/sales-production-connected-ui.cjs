@@ -218,7 +218,7 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         .getByLabel("Requested changes", { exact: true })
         .fill("Original customer " + index + " instructions");
       await sheet.getByRole("button", { name: "Make", exact: true }).click();
-      await sheet.getByLabel("Quoted price", { exact: true }).fill("1050");
+      await sheet.getByLabel("Price", { exact: true }).fill("1050");
       await sheet
         .getByRole("button", { name: /Reference design.*Edit/ })
         .click();
@@ -252,10 +252,10 @@ const save = () => fs.writeFileSync(traceFile, JSON.stringify(trace, null, 2));
         .click();
       await shot("SO-" + index + "-before-save");
       await page
-        .getByRole("button", { name: "Save sales order", exact: true })
+        .getByRole("button", { name: "Save Sales Order", exact: true })
         .click();
       await expect(
-        page.getByRole("heading", { name: "Order details", exact: true }),
+        page.getByRole("heading", { name: "Sales Order", exact: true }),
       ).toBeVisible();
       const order = (
         await db.query(

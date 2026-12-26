@@ -11,7 +11,7 @@ async function main() {
   const [configFile, output] = process.argv.slice(2);
   assert(configFile && output);
   const config = JSON.parse(await fs.readFile(configFile));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assert(["127.0.0.1:55722", "127.0.0.1:56072"].includes(new URL(config.DB_URL).host));
   const { branch, context, browser } = await openLocalOwner(
     configFile,
     "Advance",

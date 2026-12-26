@@ -55,15 +55,17 @@ export function PurchaseReturnReason({
         ) : (
           <>
             {common.map((reason) => (
-              <Button
+              <button
+                type="button"
+                className="purchase-sheet-row"
                 key={reason}
                 aria-pressed={reason === value}
                 onClick={() => onSave(reason)}
               >
                 {reason}
-              </Button>
+              </button>
             ))}
-            <Button onClick={() => setCustom(true)}>Other reason</Button>
+            <button type="button" className="purchase-sheet-row" onClick={() => setCustom(true)}>Other reason</button>
           </>
         )}
         <Button onClick={onClose}>Cancel</Button>

@@ -58,7 +58,6 @@ async function main() {
     await d.getByRole("button", { name: fixture.supplier.name + " saved supplier" }).waitFor({ timeout: T });
     const suppliers = (await d.getByRole("button", { name: / saved supplier$/ }).allInnerTexts()).map((t) => t.split("\n")[0]).sort();
     await d.getByRole("button", { name: fixture.supplier.name + " saved supplier" }).click();
-    await d.getByRole("button", { name: "Use selected supplier" }).click();
     await page.waitForFunction(() => !document.querySelector('[aria-label="Add invoice item"]')?.hasAttribute("disabled"), null, { timeout: T });
     await page.getByRole("button", { name: "Add invoice item" }).click();
     const sheet = page.getByRole("dialog", { name: "Select saved item" });

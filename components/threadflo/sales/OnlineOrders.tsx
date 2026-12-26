@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -20,8 +20,8 @@ async function read<T>(values: Record<string, string>, signal: AbortSignal): Pro
   return body as T;
 }
 
-/** The newest online orders on Sales Orders. Without a connected shop, or when they cannot be read, the page is as it was. */
-export function OnlineOrdersToSend({ entity }: { entity: string }) {
+/** The newest online orders on Sales Orders. Without a connected shop, or when they cannot be read, the page is as it was. `next` is the heading that then keeps the shop's own orders apart from these. */
+export function OnlineOrdersToSend({ entity, next }: { entity: string; next?: ReactNode }) {
   const on = useWorkspaceBootstrap().data?.flags?.shopOrders === true, [page, setPage] = useState<OnlinePage | null>(null), [now, setNow] = useState(() => new Date());
   useEffect(() => {
     setPage(null);
@@ -34,11 +34,11 @@ export function OnlineOrdersToSend({ entity }: { entity: string }) {
   // Nothing reads the shop by itself, so on most mornings this is from the day before. It must not sound like today.
   const notice = onlineNotice(page.shop, now), when = page.shop.updatedAt ? dayTime(page.shop.updatedAt, now).replace(/^(?:Today|Yesterday)/, word => word.toLowerCase()) : "";
   const note = notice ? `${page.shop.failed ? "Couldn’t update from Shopify. " : ""}${page.total ? "Last read" : "None to send when last read,"} ${when}. New ones may be missing.` : page.total ? "" : "None to send";
-  return <section className="online-orders-peek" aria-label="Online orders to send">
+  return <><section className="online-orders-peek" aria-label="Online orders to send">
     <div className="online-orders-heading"><h2>Online orders to send</h2><Link href={list} aria-label={`See all online orders, ${page.total} to send`}>See all</Link></div>
     {note ? <p className="online-orders-note">{note}</p> : null}
     {page.orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={shortDetail(order)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
-  </section>;
+  </section>{next}</>;
 }
 
 const empty: Record<Exclude<OnlineShop["state"], "ready">, [string, string]> = {

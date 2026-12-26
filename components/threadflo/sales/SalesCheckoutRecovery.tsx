@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useEffect, useRef, useState } from "react";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import { saleTax } from "@/lib/tax/sales";
@@ -143,7 +144,7 @@ export function SalesCheckoutRecovery({
     choices = here ? retainedCheckoutChoice(visit, error, here) : [],
     quantity = choices.reduce((sum, choice) => sum + choice.quantity, 0),
     variant = String(
-      target?.line.variant ||
+      variantLabel(target?.line.variant) ||
         [
           target?.line.requestedColour || target?.line.pieceColour,
           target?.line.requestedSize || target?.line.pieceSize,

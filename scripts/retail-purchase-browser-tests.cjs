@@ -341,15 +341,7 @@ let browser;
       throw e;
     });
   await expect(
-    page.getByRole("button", { name: "Review purchase entry", exact: true }),
-  ).toBeDisabled();
-  await page.getByRole("button", { name: /^Received items/ }).click();
-  await page
-    .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Done", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Review purchase entry", exact: true }),
+    page.getByRole("button", { name: "Continue to receive", exact: true }),
   )
     .toBeEnabled({ timeout: 15000 })
     .catch(async (e) => {
@@ -399,45 +391,35 @@ let browser;
     await page.getByRole("heading", { name: /colour count/i }).count(),
     0,
   );
-  await page.getByRole("button", { name: /^Received items/ }).click();
-  await page.getByLabel("Received Corrected design", { exact: true }).fill("9");
-  await page.screenshot({ path: out + "/purchase-short-390.png" });
-  await page
-    .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Done", exact: true })
-    .click();
   await page.getByRole('button', {name:'Apply item details',exact:true}).click();
   await expect(page.getByRole('button',{name:'Edit Corrected design',exact:true})).toHaveAttribute('aria-expanded','false');
   await expect(
-    page.getByRole("button", { name: "Review purchase entry", exact: true }),
+    page.getByRole("button", { name: "Continue to receive", exact: true }),
   ).toBeEnabled();
-  await expect(
-    page.getByRole("button", { name: /^Received items/ }),
-  ).toContainText("9 of 11");
-  await page.getByRole("button", { name: /^Received items/ }).click();
-  await page
-    .getByLabel("Received Corrected design", { exact: true })
-    .fill("11");
-  await page
-    .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Done", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Review purchase entry", exact: true })
-    .click();
-  assert.equal(commits, 0, "Opening preview has no posting effects");
-  await expect(
-    page.getByRole("dialog", { name: "Purchase entry preview", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Back to items", exact: true }).click();
-  assert.equal(commits, 0, "Back to edit preserves draft without posting");
-  await page
-    .getByRole("button", { name: "Review purchase entry", exact: true })
-    .click();
-  await page.screenshot({ path: out + "/purchase-preview-390.png" });
-  await page
-    .getByRole("button", { name: "Confirm purchase", exact: true })
-    .click();
+  const receive = page.getByRole("dialog", { name: "Received items", exact: true }),
+    received = receive.getByLabel("Received Corrected design", { exact: true });
+  await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
+  await expect(receive).toContainText("Step 2 of 2 · Receive");
+  assert.equal(commits, 0, "Opening step 2 has no posting effects");
+  await received.fill("9");
+  await expect(receive.locator(".purchase-receiving-summary")).toContainText("9 received · 2 pending");
+  await page.screenshot({ path: out + "/purchase-short-390.png" });
+  await receive.getByRole("button", { name: "Back to purchase", exact: true }).click();
+  await expect(receive).toHaveCount(0);
+  assert.equal(commits, 0, "Back to step 1 preserves the draft without posting");
+  await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
+  await expect(received).toHaveValue("9");
+  await received.fill("11");
+  await page.screenshot({ path: out + "/purchase-receive-390.png" });
+  // The goods are confirmed by this one press, and it records exactly once.
+  await receive.getByRole("button", { name: "Confirm purchase", exact: true }).dblclick();
+  const recordedInvoice = page.getByRole("dialog", { name: "Purchase invoice", exact: true });
+  await recordedInvoice.waitFor();
+  await expect(recordedInvoice.getByRole("button", { name: "Share invoice", exact: true })).toBeVisible();
+  await expect(recordedInvoice.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
+  await page.screenshot({ path: out + "/purchase-invoice-390.png" });
+  assert.equal(commits, 1, "One confirmation records one purchase");
+  await recordedInvoice.getByRole("button", { name: "Done", exact: true }).click();
   await page
     .getByRole("button", { name: "Share purchase files", exact: true })
     .waitFor();
@@ -540,7 +522,7 @@ let browser;
   });
   await expect(page.locator(".retail-error")).toContainText(lookupError);
   await expect(
-    page.getByRole("button", { name: "Review purchase entry", exact: true }),
+    page.getByRole("button", { name: "Continue to receive", exact: true }),
   ).toBeDisabled();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: out + "/purchase-naming-unavailable.png" });
@@ -567,7 +549,7 @@ let browser;
     .getByRole("button", { name: "Retry item lookup", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Review purchase entry", exact: true }),
+    page.getByRole("button", { name: "Continue to receive", exact: true }),
   ).toBeEnabled();
   assert.equal(
     commits,
@@ -613,17 +595,17 @@ let browser;
     await page.evaluate(({ key, fixture }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc: fixture })), { key, fixture });
     await page.goto(base + "/purchase/purchase-entry?draft=" + fixture.id, { waitUntil: "domcontentloaded" });
     await page.locator(".retail-purchase").waitFor({ timeout: 20000 });
-    await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Continue to receive", exact: true })).toBeEnabled();
     return fixture;
   }
 
   // Phase A: a PUT that is already in flight must settle before business POST.
   await openOrderingDraft("INFLIGHT", { holdPut: true, holdPost: true });
   await expect.poll(() => Boolean(orderingPhase.putHeld)).toBe(true);
-  await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+  await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
   await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
-  const waitingPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
-  await expect(waitingPreview.locator(".tf-primary")).toBeDisabled();
+  const waitingReceipt = page.getByRole("dialog", { name: "Received items", exact: true });
+  await expect(waitingReceipt.locator(".tf-primary")).toBeDisabled();
   try {
     const heldEvents = await orderingEvents();
     orderingProof.push({ phase: "inflight-put-held", events: heldEvents });
@@ -634,7 +616,7 @@ let browser;
     orderingPhase.putGate.resolve();
     orderingPhase.postGate.resolve();
   }
-  await page.getByRole("button", { name: "Share purchase files", exact: true }).waitFor();
+  await page.getByRole("dialog", { name: "Purchase invoice", exact: true }).waitFor();
   const finishedPut = await orderingEvents(),
     putSettled = finishedPut.findIndex((event) => event.kind === "PUT" && event.event === "settled"),
     postDispatched = finishedPut.findIndex((event) => event.kind === "POST" && event.event === "dispatch");
@@ -662,7 +644,7 @@ let browser;
   await orderingNote.getByRole("button", { name: "Save note", exact: true }).click();
   await orderingArticle.click();
   await expect(orderingArticle).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+  await page.getByRole("button", { name: "Continue to receive", exact: true }).click();
   await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
   await expect.poll(() => Boolean(orderingPhase.postStarted)).toBe(true);
   try {
@@ -675,7 +657,7 @@ let browser;
   } finally {
     orderingPhase.postGate.resolve();
   }
-  await page.getByRole("button", { name: "Share purchase files", exact: true }).waitFor();
+  await page.getByRole("dialog", { name: "Purchase invoice", exact: true }).waitFor();
   await page.clock.runFor(1000);
   const afterPost = await orderingEvents();
   assert.equal(afterPost.filter((event) => event.kind === "PUT" && event.event === "dispatch").length, 0,

@@ -26,3 +26,6 @@
 .purchase-records-list > article { min-width:0; }
 .purchase-register-value { flex:none; font:var(--tf-type-action); text-align:right; }
 .purchase-records-workspace .ph-empty-state { border:0; border-radius:0; padding:14px 0; }
+.purchase-home-open small { color:var(--tf-warning); }
+.ph-empty { margin:0; }
+.tf-app .purchase-home-open + .purchase-draft-heading { border-top:0; padding-top:4px; }

@@ -1,505 +1,136 @@
 "use client";
 
-import {
-  LinkedReceiptRows,
-  linkedReceiptOutputs,
-  ReceiptDetails,
-} from "./LinkedReceiptRows";
 import { useState } from "react";
 import type { AmendmentPiece } from "@/lib/production/amendments";
 import "./production-issue.css";
 import { ShareSheet } from "@/components/share/ShareSheet";
 import { productionReceiptShareAdapter } from "@/lib/share/adapters/production";
-import {
-  grouped,
-  materialRemaining,
-  type Command,
-  type Job,
-} from "@/lib/production/workspace";
-import { Button, DirectoryRecord, RecordIdentity } from "../ui";
+import { materialRemaining, type Command, type Job } from "@/lib/production/workspace";
+import { countText } from "@/lib/production/presentation";
+import { Button, DirectoryRecord } from "../ui";
 import { ProductionTask } from "./ProductionTask";
+import { RecordLabel, RecordStatus, RecordSummary, RecordValue } from "./RecordParts";
+import { PieceLabelsSheet, type LabelPiece } from "./PieceLabelsSheet";
+import { rateSummary } from "./KarigarSheets";
 import type { ProductionData } from "./useProduction";
 
-type Receipt = {
-  job: Job;
-  receipt: { id: string; reference: string; date: string };
-};
+type Receipt = { job: Job; receipt: { id: string; reference: string; date: string } };
 type Allocation = { location: string; quantity: number };
-type Material = {
-  inputId: string;
-  used: number;
-  unused: number;
-  allocations: Allocation[];
-};
-type Output = {
-  id: string;
-  name: string;
-  unit: string;
-  quantity: number;
-  stage: string;
-  allocations: Allocation[];
-};
+type Material = { inputId: string; used: number; unused: number; lost?: number; lossReason?: string; allocations: Allocation[] };
+type Output = { id: string; name: string; unit: string; quantity: number; stage: string; productId?: string; allocations: Allocation[] };
+type Piece = { id: string; barcode: string };
 
-function ReceiptLink({
-  title,
-  detail,
-  href,
-}: {
-  title: string;
-  detail: string;
-  href: string;
-}) {
-  return (
-    <a
-      className="tf-directory-row"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-    >
-      <RecordIdentity name={title} detail={detail} />
-      <img
-        src="/approved/icons/people-chevron.svg"
-        alt=""
-        width="16"
-        height="16"
-      />
-    </a>
-  );
-}
+export const jobReceiptUrl = (job: Pick<Job, "id" | "entity">, receipt: string) =>
+  `/api/share/production/jobs/${job.id}/receipt?${new URLSearchParams({ entity: job.entity, receipt })}`;
+const amount = (n: number, unit: string) => `${n} ${unit === "pcs" && n === 1 ? "pc" : unit}`;
 
-/** The server acknowledgement and matching retained request identify this receipt and its stock effects. */
-export function RecordedJobReceipt({
-  records,
-  commands,
-  declinedPieces,
-  data,
-  onDone,
-}: {
+/** The server's reply and the matching request identify this receipt and what it did to stock. */
+export function RecordedJobReceipt({ records, commands, declinedPieces, data, onDone, onOpenJob }: {
   records: Receipt[];
   commands: Command[];
   declinedPieces?: AmendmentPiece[];
   data: ProductionData;
   onDone: () => void;
+  onOpenJob?: (job: Job, rate?: boolean) => void;
 }) {
-  const [sharing, setSharing] = useState(false);
-  const first = records[0],
-    multiple = records.length > 1;
-  const readWorker = (job: Job) =>
-    data.workers.find((worker) => worker.id === job.worker)?.name || "Worker";
-  const place = (location: string) =>
-    data.locations.find((row) => row.id === location)?.name ||
-    "Location unavailable";
+  const [sharing, setSharing] = useState(false), [labels, setLabels] = useState(false);
+  const first = records[0], multiple = records.length > 1;
+  const karigar = (job: Job) => data.workers.find((worker) => worker.id === job.worker)?.name || "Karigar";
+  const place = (location: string) => data.locations.find((row) => row.id === location)?.name || "Location unavailable";
   const groups = records.map(({ job, receipt }) => {
     const payload = commands.find((command) => command.id === job.id)?.payload;
     const outputs: Output[] = payload?.outputs || [];
-    const materials: Material[] = payload?.materials || [];
-    const quantities = materials.flatMap((row) => {
+    const materials = ((payload?.materials || []) as Material[]).flatMap((row) => {
       const input = job.inputs.find((item) => item.id === row.inputId);
       if (!input) return [];
-      const returnedPiece = row.unused === 1 && input.quantity === 1
-        ? declinedPieces?.find(piece => piece.stockId === input.stockId && piece.itemId === input.orderItemId)
-        : undefined;
-      return [{ ...row, input, returnedPiece }];
+      const piece = row.unused === 1 && input.quantity === 1
+        ? declinedPieces?.find((piece) => piece.stockId === input.stockId && piece.itemId === input.orderItemId) : undefined;
+      return [{ ...row, input, piece }];
     });
-    const remaining = job.inputs
-      .map((input) => ({
-        quantity: materialRemaining(input),
-        unit: input.unit,
-      }))
-      .filter((row) => row.quantity > 0);
-    const barcodes: string[] =
-      payload?.identityReview?.outputs?.flatMap(
-        (out: { pieces: { barcode: string }[] }) =>
-          out.pieces.map((piece) => piece.barcode),
-      ) || [];
-    const destinations = new Set(
-      outputs.flatMap((out) =>
-        out.allocations
-          .filter((row) => row.quantity > 0)
-          .map((row) => row.location),
-      ),
-    );
-    return {
-      job,
-      receipt,
-      outputs,
-      quantities,
-      allInputsKnown: quantities.length === materials.length,
-      remaining,
-      barcodes,
-      split: destinations.size > 1,
-    };
+    const pieces = ((payload?.identityReview?.outputs || []) as { outputId: string; pieces: Piece[] }[]).flatMap((row) => {
+      const output = outputs.find((line) => line.id === row.outputId);
+      const product = data.products.find((line) => line.id === output?.productId);
+      const code = job.outputs.find((line) => line.id === row.outputId)?.code || String(product?.business_product_code || "");
+      return row.pieces.map((piece): LabelPiece => ({ ...piece, name: output?.name || "Item", code, product: output?.productId || "" }));
+    });
+    return { job, receipt, outputs, materials, pieces,
+      remaining: job.inputs.map((input) => ({ quantity: materialRemaining(input), unit: input.unit })).filter((row) => row.quantity > 0) };
   });
-  const primary = groups[0],
-    materialOnly = !primary.outputs.length,
-    partial = primary.job.status !== "completed";
-  const linked =
-    !multiple && !partial && !primary.remaining.length
-      ? linkedReceiptOutputs(
-          first.job,
-          commands.find((command) => command.id === first.job.id),
-        )
-      : [];
-  const identifiedReturn = !multiple && materialOnly && partial &&
-    primary.quantities.some(row => row.returnedPiece) &&
-    primary.quantities.every(row => !row.unused || Boolean(row.returnedPiece));
-  const finished = grouped(primary.outputs);
-  // Aggregate only the retained command for this receipt. Mixed-unit or work-in-progress
-  // receipts keep their individual material records and original units.
-  const materialUnits = new Set(
-    primary.quantities.map(({ input }) => input.unit),
-  );
-  const materialUnit = primary.quantities[0]?.input.unit;
-  const summarize =
-    !multiple &&
-    !linked.length &&
-    !materialOnly &&
-    materialUnits.size === 1 &&
-    primary.outputs.every((output) => output.stage === "finished") &&
-    primary.allInputsKnown;
-  const used = primary.quantities.reduce((sum, row) => sum + row.used, 0);
-  const returned = primary.quantities.reduce((sum, row) => sum + row.unused, 0);
-  const status = multiple
-    ? `${records.length} linked issue receipts recorded`
-    : materialOnly
-      ? partial
-        ? "Partial material return · job active"
-        : "Source materials returned · no finished output"
-      : partial
-        ? "Partial receipt · job remains active"
-        : summarize && primary.outputs.every((output) => output.unit === "pcs")
-          ? `Complete · ${finished.replace(/ pcs$/, " finished pieces")}`
-          : `Complete · ${finished} received`;
-  const node = multiple
-    ? "2940:24340"
-    : materialOnly
-      ? partial
-        ? "2941:25808"
-        : "2940:24289"
-      : primary.split
-        ? "2941:26816"
-        : partial
-          ? "2940:24225"
-          : "2940:24161";
-  const context =
-    first.receipt.reference +
-    " · " +
-    (multiple
-      ? `${records.length} Job Issues`
-      : materialOnly && partial
-        ? first.job.reference
-        : readWorker(first.job));
-  const label = multiple ? "Share receipt files" : "Share receipt";
+  const outputs = groups.flatMap((group) => group.outputs), pieces = groups.flatMap((group) => group.pieces);
+  const materials = groups.flatMap((group) => group.materials);
+  const materialOnly = !outputs.length, partial = groups.some((group) => group.job.status !== "completed");
+  const lost = materials.filter((row) => Number(row.lost) > 0);
+  const spoiled = lost.every((row) => /spoiled/i.test(row.lossReason || ""));
+  const back = materials.filter((row) => row.unused > 0);
+  const remaining = groups.flatMap((group) => group.remaining);
+  const split = outputs.some((row) => row.allocations.filter((line) => line.quantity > 0).length > 1);
+  const status = [
+    partial ? remaining.length ? `${countText(remaining)} still with karigar` : "Job still open"
+      : materialOnly ? "Nothing finished · job complete" : multiple ? records.length === 2 ? "Both jobs complete" : `${records.length} jobs complete` : "Job complete",
+    lost.length ? `${countText(lost.map((row) => ({ quantity: row.lost!, unit: row.input.unit })))} ${spoiled ? "spoiled" : "lost"}` : "",
+  ].filter(Boolean).join(" · ");
+  const node = multiple ? "2940:24340" : lost.length ? "3128:41056" : materialOnly ? partial ? "2941:25808" : "2940:24289"
+    : split ? "2941:26816" : partial ? "2940:24225" : "2940:24161";
+  const date = new Date(first.receipt.date + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const orders = [...new Map(records.flatMap(({ job }) => (job.orderGroups || []).map((group) => [group.orderId, group] as const))).values()];
+  const sales = [...new Map(orders.flatMap(({ snapshot }) => snapshot.sourceAllocations?.length
+    ? snapshot.sourceAllocations.map((row) => [row.orderId, row.reference] as const)
+    : snapshot.sourceOrderId ? [[snapshot.sourceOrderId, snapshot.sourceReference || "Sales Order"] as const] : [])).entries()];
+  const entity = first.job.entity;
   return (
-    <ProductionTask
-      title="Job receipt"
-      context={
-        linked.length
-          ? [
-              first.job.reference,
-              ...new Set(linked.map((row) => row.plan.reference)),
-            ].join(" · ")
-          : context
-      }
-      onBack={onDone}
-      node={linked.length ? "2957:29871" : node}
-      className={
-        "production-issue-slip production-job-receipt" +
-        (summarize ? " production-finished-receipt" : "")
-      }
-      footer={
-        <>
-          <Button variant="primary" onClick={() => setSharing(true)}>
-            {label}
-          </Button>
-          <Button onClick={onDone}>Done</Button>
-        </>
-      }
-    >
-      <p className="production-receipt-status">
-        {linked.length
-          ? "Complete · " + finished.replace(/ pcs$/, " finished pieces")
-          : status}
-      </p>
-      {linked.length > 0 && (
-        <LinkedReceiptRows
-          rows={linked}
-          entity={first.job.entity}
-          place={place}
-          recorded
-        />
-      )}
-      <ReceiptDetails
-        collapsed={Boolean(linked.length)}
-        summary="Receipt details and original records"
-      >
-        {groups.map(
-          ({
-            job,
-            receipt,
-            outputs,
-            quantities,
-            remaining,
-            barcodes,
-            split,
-          }) => {
-            const document = !multiple && !split && !(materialOnly && partial);
-            const entity =
-              data.entities.find((row) => row.id === job.entity)?.name ||
-              "Business";
-            const date = new Date(
-              receipt.date + "T12:00:00",
-            ).toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            });
-            return (
-              <section
-                key={receipt.id}
-                className={
-                  document
-                    ? "production-slip-document"
-                    : "production-receipt-lines"
-                }
-              >
-                <h2>
-                  {multiple
-                    ? `${job.reference} · ${readWorker(job)}`
-                    : document
-                      ? `${entity.toUpperCase()} · JOB RECEIPT`
-                      : split
-                        ? "Finished items by location"
-                        : "Returned source pieces"}
-                </h2>
-                {document && (
-                  <>
-                    <dl>
-                      <div>
-                        <dt>Original issue</dt>
-                        <dd>
-                          {summarize ? (
-                            <a
-                              href={`/production?job=${job.id}&entity=${job.entity}`}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {job.reference}
-                            </a>
-                          ) : (
-                            job.reference
-                          )}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Date</dt>
-                        <dd>{date}</dd>
-                      </div>
-                      {!materialOnly && (
-                        <div>
-                          <dt>Karigar</dt>
-                          <dd>{readWorker(job)}</dd>
-                        </div>
-                      )}
-                    </dl>
-                    <h3>Items</h3>
-                  </>
-                )}
-                <dl>
-                  {outputs.flatMap((out) =>
-                    out.allocations
-                      .filter((row) => row.quantity > 0)
-                      .map((row, index) => (
-                        <div key={out.id + ":" + index}>
-                          <dt>
-                            {out.name}
-                            {out.stage === "wip" ? " · WIP" : ""}
-                            {split ? ` · ${place(row.location)}` : ""}
-                          </dt>
-                          <dd>
-                            {row.quantity} {out.unit}
-                          </dd>
-                        </div>
-                      )),
-                  )}
-                  {summarize && !split && !partial && (
-                    <div>
-                      <dt>Source materials used</dt>
-                      <dd>
-                        {Number(used.toFixed(3))} {materialUnit}
-                      </dd>
-                    </div>
-                  )}
-                  {summarize && !split && returned > 0 && (
-                    <div>
-                      <dt>Source materials returned</dt>
-                      <dd>
-                        {Number(returned.toFixed(3))} {materialUnit}
-                      </dd>
-                    </div>
-                  )}
-                  {!summarize &&
-                    quantities.flatMap(
-                      ({ input, used, unused, allocations, returnedPiece }) => [
-                        used > 0 && (
-                          <div key={input.id + ":used"}>
-                            <dt>{input.name} used</dt>
-                            <dd>
-                              {used} {input.unit}
-                            </dd>
-                          </div>
-                        ),
-                        unused > 0 &&
-                          (allocations.length
-                            ? allocations
-                            : [{ location: job.source, quantity: unused }]
-                          )
-                            .filter((row) => row.quantity > 0)
-                            .map((row, index) => (
-                              <div key={input.id + ":back:" + index}>
-                                <dt>{returnedPiece?.barcode || input.name + " returned"}</dt>
-                                <dd>
-                                  {row.quantity} {returnedPiece ? "pc" : input.unit} ·{" "}
-                                  {place(row.location)}
-                                </dd>
-                              </div>
-                            )),
-                      ],
-                    )}
-                  {remaining.length > 0 && (
-                    <div>
-                      <dt>Still with worker</dt>
-                      <dd>{grouped(remaining)}</dd>
-                    </div>
-                  )}
-                  {!outputs.length && (
-                    <div>
-                      <dt>Finished output</dt>
-                      <dd>0 pcs</dd>
-                    </div>
-                  )}
-                </dl>
-                {summarize && split && (
-                  <>
-                    <h2>Source materials</h2>
-                    <dl>
-                      <div>
-                        <dt>Used</dt>
-                        <dd>
-                          {Number(used.toFixed(3))} {materialUnit}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Returned</dt>
-                        <dd>
-                          {Number(returned.toFixed(3))} {materialUnit}
-                        </dd>
-                      </div>
-                    </dl>
-                  </>
-                )}
-                {!summarize && barcodes.length > 0 && (
-                  <details>
-                    <summary>Exact output barcodes</summary>
-                    <p>{barcodes.join(" · ")}</p>
-                  </details>
-                )}
-              </section>
-            );
-          },
-        )}
-        {identifiedReturn && <p className="production-caption">Returned pieces are back at the receiving location. A new linked Job Issue can use those pieces.</p>}
-        <ReceiptDetails collapsed={multiple || identifiedReturn} summary="Original records">
-        {(!summarize || primary.split || partial) &&
-          records.map(({ job }) => (
-            <ReceiptLink
-              key={job.id}
-              title="Original Job Issue"
-              detail={
-                summarize
-                  ? [
-                      job.reference,
-                      ...(partial
-                        ? ["active"]
-                        : (job.orderGroups || []).map(
-                            (group) => group.snapshot.reference,
-                          )),
-                    ].join(" · ")
-                  : job.reference
-              }
-              href={`/production?job=${job.id}&entity=${job.entity}`}
-            />
-          ))}
-        <ReceiptDetails
-          collapsed={
-            summarize &&
-            (partial || primary.split) &&
-            Boolean(first.job.orderGroups?.length)
-          }
-          summary="Production orders"
-        >
-          {[
-            ...new Map(
-              records.flatMap(({ job }) =>
-                (job.orderGroups || []).map(
-                  (group) => [group.orderId, group] as const,
-                ),
-              ),
-            ).values(),
-          ].map((group) => (
-            <ReceiptLink
-              key={group.orderId}
-              title="Production order"
-              detail={group.snapshot.reference}
-              href={`/production?section=orders&order=${group.orderId}&entity=${first.job.entity}`}
-            />
-          ))}
-        </ReceiptDetails>
-        </ReceiptDetails>
-        {summarize && (
-          <details className="production-receipt-detail">
-            <summary>
-              Material details
-              {primary.barcodes.length ? " and output barcodes" : ""}
-            </summary>
-            <dl>
-              {primary.quantities.map(
-                ({ input, used, unused, allocations }) => (
-                  <div key={input.id}>
-                    <dt>{input.name}</dt>
-                    <dd>
-                      {used} {input.unit} used · {unused} {input.unit} returned
-                    </dd>
-                    {allocations
-                      .filter((row) => row.quantity > 0)
-                      .map((row, index) => (
-                        <dd key={index}>
-                          {row.quantity} {input.unit} · {place(row.location)}
-                        </dd>
-                      ))}
-                  </div>
-                ),
-              )}
-            </dl>
-            {primary.barcodes.length > 0 && (
-              <p>{primary.barcodes.join(" · ")}</p>
-            )}
-          </details>
-        )}
-      </ReceiptDetails>
-      {multiple && (
-        <DirectoryRecord
-          name="Linked receipt files"
-          detail={records.map((row) => row.receipt.reference).join(" · ")}
-          onClick={() => setSharing(true)}
-        />
-      )}
-      {sharing && (
-        <ShareSheet
-          adapter={productionReceiptShareAdapter(records)}
-          onClose={() => setSharing(false)}
-        />
-      )}
+    <ProductionTask title="Job receipt" onBack={onDone} node={node} className="production-record-page production-job-receipt"
+      footer={<>
+        <Button variant="primary" onClick={() => setSharing(true)}>Share receipt</Button>
+        <Button onClick={onDone}>Done</Button>
+      </>}>
+      <RecordSummary total
+        name={[...new Set(records.map(({ job }) => karigar(job)))].join(", ")}
+        detail={[multiple ? records.map((row) => row.receipt.reference).join(", ") : first.receipt.reference, multiple ? `${records.length} jobs` : first.job.reference, date].join(" · ")}
+        left={materialOnly ? back.length ? `${countText(back.map((row) => ({ quantity: row.unused, unit: row.input.unit })))} came back` : "Nothing finished" : `${countText(outputs)} received`}
+        {...(multiple ? { onOpen: () => setSharing(true) } : { href: jobReceiptUrl(first.job, first.receipt.id) })} />
+      <RecordStatus>{status}</RecordStatus>
+      <RecordLabel>Items</RecordLabel>
+      {groups.flatMap(({ job, outputs, materials }) => {
+        const prefix = multiple ? `${job.reference} · ` : "";
+        return [
+          ...outputs.flatMap((out) => out.allocations.filter((row) => row.quantity > 0).map((row, index) => (
+            <RecordValue key={`${out.id}:${index}`} label={`${prefix}${out.name}${out.stage === "wip" ? " · needs more work" : ""}`}
+              value={multiple ? amount(row.quantity, out.unit) : `${amount(row.quantity, out.unit)} · ${place(row.location)}`} />
+          ))),
+          ...materials.filter((row) => row.unused > 0).flatMap((row) =>
+            (row.allocations.length ? row.allocations : [{ location: job.source, quantity: row.unused }]).filter((line) => line.quantity > 0).map((line, index) => (
+              <RecordValue key={`${row.inputId}:back:${index}`} label={prefix + (row.piece?.barcode || `${row.input.name} came back`)}
+                value={`${amount(line.quantity, row.input.unit)} · ${place(line.location)}`} />
+            ))),
+          ...materials.filter((row) => Number(row.lost) > 0).map((row) => {
+            const by = job.writeOffs?.filter((entry) => entry.inputId === row.inputId).at(-1)?.byName;
+            return <RecordValue key={`${row.inputId}:lost`} label={prefix + (row.lossReason || "Lost or spoiled")}
+              value={`${amount(row.lost!, row.input.unit)} ${row.input.name}${by ? ` · by ${by}` : ""}`} />;
+          }),
+        ];
+      })}
+      {materials.some((row) => row.used > 0) ? (
+        <details className="production-material-details">
+          <summary><span className="tf-directory-identity"><strong>Material used</strong><small>{countText(materials.map((row) => ({ quantity: row.used, unit: row.input.unit })))}</small></span></summary>
+          {materials.filter((row) => row.used > 0).map((row) => <RecordValue key={row.inputId} label={row.input.name} value={amount(row.used, row.input.unit)} />)}
+        </details>
+      ) : null}
+      {pieces.length || (!multiple && !materialOnly && onOpenJob) || (materialOnly && partial) ? <RecordLabel>Actions</RecordLabel> : null}
+      {pieces.length ? <DirectoryRecord name="Print labels" detail={`${pieces.length} new ${pieces.length === 1 ? "piece" : "pieces"}`} onClick={() => setLabels(true)} /> : null}
+      {!multiple && !materialOnly && onOpenJob ? <DirectoryRecord name="Karigar’s rate" detail={rateSummary(first.job)}
+        onClick={() => onOpenJob(first.job, first.job.rate.status !== "agreed" || Boolean(first.job.quote))} /> : null}
+      {materialOnly && partial ? <DirectoryRecord name="Give out again" detail={`Start a new job with ${back.length === 1 ? "this piece" : "these pieces"}`}
+        href={`/production/job-issue?${new URLSearchParams({ entity })}`} /> : null}
+      <RecordLabel>Documents</RecordLabel>
+      {records.map(({ job }) => onOpenJob
+        ? <DirectoryRecord key={job.id} name="Job" detail={job.reference} onClick={() => onOpenJob(job)} />
+        : <DirectoryRecord key={job.id} name="Job" detail={job.reference} href={`/production?${new URLSearchParams({ job: job.id, entity: job.entity })}`} />)}
+      {orders.map((group) => <DirectoryRecord key={group.orderId} name="Production Order" detail={[group.snapshot.reference, group.snapshot.name].filter(Boolean).join(" · ")}
+        href={`/production?${new URLSearchParams({ section: "orders", order: group.orderId, entity })}`} />)}
+      {sales.map(([id, reference]) => <DirectoryRecord key={id} name="Sales Order" detail={reference}
+        href={`/sales/orders?${new URLSearchParams({ id, entity })}`} />)}
+      {labels ? <PieceLabelsSheet job={first.job.id} title={multiple ? `${records.length} jobs` : first.receipt.reference} pieces={pieces} onClose={() => setLabels(false)} /> : null}
+      {sharing ? <ShareSheet adapter={productionReceiptShareAdapter(records)} onClose={() => setSharing(false)} /> : null}
     </ProductionTask>
   );
 }

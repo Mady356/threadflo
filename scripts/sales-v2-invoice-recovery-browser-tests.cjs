@@ -628,7 +628,7 @@ const rows = [
     readMode = "absent";
     await resetPending();
     await expect(
-      page.getByRole("status").filter({hasText:"Confirmation interrupted"}),
+      page.getByRole("status").filter({hasText:"Connection lost while issuing"}),
     ).toBeVisible();
     await shot("T19");
     assert.equal(
@@ -717,7 +717,7 @@ const rows = [
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator(".tf-invoice-safeguard")).toBeVisible();
     assert.equal(writes.length, 0);
@@ -731,7 +731,7 @@ const rows = [
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator(".tf-invoice-safeguard")).toBeVisible();
     await expect.poll(() => writes.length).toBe(1);
@@ -755,7 +755,7 @@ const rows = [
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Finalize invoice", exact: true })
+      .getByRole("button", { name: "Issue invoice", exact: true })
       .click();
     await expect(page.locator(".sales-v2-invoice-record")).toBeVisible();
     assert.equal(commits, 1);

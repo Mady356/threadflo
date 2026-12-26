@@ -36,7 +36,7 @@ function CapturedPage({
       >
         {url ? <img src={url} alt="" /> : null}
         <span>
-          Captured invoice<small>Captured page {index + 1}</small>
+          Page {index + 1}
         </span>
       </button>
       <div>
@@ -109,11 +109,11 @@ export function InvoiceCaptureLayout({
         title="Scan invoice"
         onBack={onClose}
         backDisabled={busy || unsaved || Boolean(pendingPhoto)}
-        action={flash}
       />
       <div className="purchase-invoice-camera-content">
         <div className="purchase-invoice-viewfinder">
           {children}
+          <div className="purchase-viewfinder-flash">{flash}</div>
           <button
             type="button"
             className="tf-camera-shutter"
@@ -124,22 +124,11 @@ export function InvoiceCaptureLayout({
             onClick={onCapture}
           />
         </div>
-        <Button
-          variant="primary"
-          disabled={unsaved ? busy || !onRetry : busy || reading || !pages.length || Boolean(pendingPhoto)}
-          onClick={unsaved ? onRetry : onRead}
-        >
-          {unsaved ? "Retry saving" : reading
-            ? "Reading invoice…"
-            : busy
-              ? "Saving original…"
-              : "Read invoice"}
-        </Button>
         {reading && hint && !unsaved ? <details className="purchase-reading-guidance">
           <summary aria-label="Invoice reading details">{pages.length} {pages.length === 1 ? "page" : "pages"} captured</summary>
           <p role="status">{hint}</p>
         </details> : <small>
-          {unsaved ? "Page not saved · retry before reading" : <>{pages.length} {pages.length === 1 ? "page" : "pages"} captured{pages.length > 2 ? " · swipe for more" : ""}</>}
+          {unsaved ? "Page not saved · retry before reading" : <>{pages.length} {pages.length === 1 ? "page" : "pages"} captured</>}
         </small>}
         {error ? <p role="alert">{error}</p> : null}
         {hint && !reading && !unsaved && (pages.length > 0 || pendingPhoto) ? (
@@ -147,7 +136,7 @@ export function InvoiceCaptureLayout({
         ) : null}
         {unsaved ? (
           <article className="purchase-captured-page purchase-unsaved-page">
-            <div className="purchase-unsaved-source">{unsavedPreview}<span>Unsaved photo<small>Not counted</small></span></div>
+            <div className="purchase-unsaved-source">{unsavedPreview}<span>Page {pages.length + 1} · not saved</span></div>
             <div><Button disabled={busy} onClick={onDiscard}>Retake</Button><Button disabled={busy} onClick={onDiscard}>Discard</Button></div>
             {hint ? <details><summary>Save details</summary><small>{hint}</small></details> : null}
           </article>
@@ -175,6 +164,17 @@ export function InvoiceCaptureLayout({
         ) : null}
       </div>
       <PrimaryActionBar flow>
+        <Button
+          variant="primary"
+          disabled={unsaved ? busy || !onRetry : busy || reading || !pages.length || Boolean(pendingPhoto)}
+          onClick={unsaved ? onRetry : onRead}
+        >
+          {unsaved ? "Retry saving" : reading
+            ? "Reading invoice…"
+            : busy
+              ? "Saving original…"
+              : "Read invoice"}
+        </Button>
         <Button disabled={busy} onClick={onUpload}>
           Upload
         </Button>

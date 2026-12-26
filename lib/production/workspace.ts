@@ -43,6 +43,29 @@ export type Agreement = {
   approved: number;
   version: number;
 };
+/** What the karigar asked for. It is never payable until an authorised person approves it as the Agreement. */
+export type RateQuote = {
+  rate: number;
+  basis: Agreement["basis"];
+  note?: string;
+  by: string;
+  byName?: string;
+  at: string;
+};
+/** Lost or spoiled material. Who recorded it and why is kept with the job. */
+export type MaterialWriteOff = {
+  id: string;
+  inputId: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  reason: string;
+  note?: string;
+  by: string;
+  byName?: string;
+  at: string;
+};
+export const LOSS_REASONS = ["Spoiled in work", "Lost by karigar", "Lost on the way", "Other"] as const;
 export type Job = {
   id: string;
   revision: number;
@@ -59,6 +82,8 @@ export type Job = {
   inputs: Material[];
   outputs: Output[];
   rate: Agreement;
+  quote?: RateQuote;
+  writeOffs?: MaterialWriteOff[];
   paid: number;
   /** Credit from separately issued worker advances. */
   advanceApplied?: number;
@@ -120,13 +145,17 @@ export type Command = {
     | "update_worker"
     | "approve_charges"
     | "add_issue"
-    | "material_loss_review";
+    | "material_loss_review"
+    | "write_off_material"
+    | "quote_rate";
   document?: Job;
   payload: Record<string, any>;
 };
 export type Context = {
   now: string;
   actor: string;
+  /** Server-read display name, kept beside the immutable actor ID. */
+  actorName?: string;
   role: string;
   stocks: Stock[];
   products: {
@@ -243,6 +272,13 @@ export function charges(job: Job) {
         : 0,
   );
 }
+/** What the karigar's asked rate comes to for the work received so far. */
+export function quotedCharges(job: Job) {
+  if (!job.quote) return null;
+  return amount(job.quote.basis === "accepted"
+    ? job.outputs.reduce((n, o) => n + o.accepted, 0) * job.quote.rate
+    : job.quote.rate);
+}
 export function approvedCharges(job: Job) {
   const recognised = charges(job);
   if (recognised === null) return null;
@@ -349,6 +385,34 @@ export function applyProduction(
     },
   };
   const manager = ["owner", "admin", "manager"].includes(context.role);
+  const recordedBy = () => ({ by: context.actor, ...(context.actorName ? { byName: context.actorName } : {}), at: now });
+  /** Anyone doing the work may write down what the karigar asked for. */
+  function quoted(raw: any): RateQuote {
+    const rate = Number(raw?.rate), note = String(raw?.note || "").trim();
+    demand(raw && String(raw.rate ?? "").trim() !== "" && Number.isFinite(rate) && rate > 0 && rate <= 1e9 && amount(rate) === rate,
+      "Enter the rate the karigar asked for");
+    demand(["accepted", "fixed"].includes(raw.basis), "Choose each piece or the whole job");
+    demand(note.length <= 500, "Keep the note under 500 letters");
+    const same = current?.quote && current.quote.rate === rate && current.quote.basis === raw.basis && (current.quote.note || "") === note;
+    return same ? current!.quote! : { rate, basis: raw.basis, ...(note ? { note } : {}), ...recordedBy() };
+  }
+  /** Physical loss leaves stock now, with its reason and the person who recorded it. */
+  function writeOff(material: Material, n: number, rawReason: unknown, rawNote: unknown) {
+    const reason = String(rawReason || "").trim(), note = String(rawNote || "").trim();
+    demand(reason.length >= 3 && reason.length <= 200, "Choose why it was lost or spoiled");
+    demand(note.length <= 500, "Keep the note under 500 letters");
+    demand(Math.round(n * 1000) <= Math.round(materialRemaining(material) * 1000), "Lost or spoiled is more than what is still with the karigar");
+    const source = get(material.stockId);
+    demand(source.status === "in_production" && source.metadata.productionJob === job!.id, "Material custody changed");
+    demand(source.metadata.ownership !== "customer" && !source.metadata.salesLine,
+      "This belongs to a customer. Settle it with the customer in Sales; it cannot be written off here");
+    move(source, n, source.location_id, "archived", { ...source.metadata, condition: "lost", lossReason: reason }, "adjustment");
+    material.loss = Math.round((material.loss + n) * 1000) / 1000;
+    const record: MaterialWriteOff = { id: uuid(), inputId: material.id, name: material.name, quantity: n, unit: material.unit,
+      reason, ...(note ? { note } : {}), ...recordedBy() };
+    job!.writeOffs = [...(job!.writeOffs || []), record];
+    return record;
+  }
   function location(id: string) {
     demand(context.locations.includes(id), "Location is not authorised");
   }
@@ -520,6 +584,8 @@ export function applyProduction(
         lost: 0,
       }));
       job.rate.approved = 0;
+      delete job.writeOffs;
+      if (job.quote) job.quote = quoted(job.quote); else delete job.quote;
       job.completedAt = null;
       if(job.orderGroups){
         demand(!job.issueDate||/^\d{4}-\d{2}-\d{2}$/.test(job.issueDate)&&Number.isFinite(Date.parse(job.issueDate)),'Choose a valid issue date');
@@ -733,7 +799,7 @@ export function applyProduction(
           demand(Array.isArray(p.materials)&&Array.isArray(p.outputs)&&p.outputs.length<=100,'Review received items and materials');
           const incremental=job.receiptWorkflowVersion===2;
           demand(!incremental||p.version===2,'Reload the incremental receipt form');
-          demand(!incremental || p.outputs.length > 0 || p.materials.some((line:any)=>Number(line.unused)>0) && p.materials.every((line:any)=>Number(line.used||0)===0), 'Material-only receipts require positive unchanged returns and no source consumption');
+          demand(!incremental || p.outputs.length > 0 || p.materials.some((line:any)=>Number(line.unused)>0||Number(line.lost)>0) && p.materials.every((line:any)=>Number(line.used||0)===0), 'Add the finished items this material was used for, or enter only what came back');
           const closed=!incremental&&(job.receiptReconciliation==='closed'||p.reconciliation==='closed');
           const allocation=(raw:unknown,n:number,unit:string):{location:string;quantity:number}[]=>{
             demand(raw === undefined || Array.isArray(raw), 'Review receiving locations');
@@ -767,10 +833,11 @@ export function applyProduction(
             const remaining = materialRemaining(material);
             demand(unused <= remaining, 'Returned quantity exceeds material still with karigar');
             const used = incremental?quantity(line.used??0,material.unit,true):Math.round((remaining - unused) * 1000) / 1000;
-            demand(Math.round((used+unused)*1000)<=Math.round(remaining*1000),'Used and returned quantities exceed material still with worker');
+            const lost = incremental ? quantity(line.lost ?? 0, material.unit, true) : 0;
+            demand(Math.round((used+unused+lost)*1000)<=Math.round(remaining*1000),'Used, came back and lost are more than what is still with the karigar');
             demand(!incremental||Number(line.scrap||0)===0,'Record only verified used and returned material; no silent write-off');
             const returnedAllocations=incremental?allocation(line.allocations,unused,material.unit):[{location:p.location,quantity:unused}];
-            if (!(unused + used)) continue;
+            if (!(unused + used + lost)) continue;
             const source=get(material.stockId);demand(source.status==='in_production'&&source.metadata.productionJob===job.id,'Material custody changed');
             for(const a of returnedAllocations)if(a.quantity){move(source,a.quantity,a.location,incremental&&(source.metadata.ownership==='customer'||source.metadata.reservation)?'reserved':'in_stock',{...source.metadata,productionJob:null,inputId:null,returnedFromJob:job.id},'job_receive');received.push({inputId:material.id,name:material.name,quantity:a.quantity,unit:material.unit,location:a.location,kind:'unchanged'});}
             if(used)move(source,used,source.location_id,'archived',{...source.metadata,condition:'consumed'},'adjustment');
@@ -778,6 +845,11 @@ export function applyProduction(
             material.used = Math.round((material.used + used) * 1000) / 1000;
             if (used) received.push({inputId:material.id,name:material.name,quantity:used,unit:material.unit,kind:'consumed'});
             physical += unused + used;
+            if (lost) {
+              const record = writeOff(material, lost, line.lossReason, line.lossNote);
+              received.push({ inputId: material.id, name: material.name, quantity: lost, unit: material.unit, kind: 'lost', reason: record.reason, ...(record.note ? { note: record.note } : {}), by: record.by, ...(record.byName ? { byName: record.byName } : {}) });
+              physical += lost;
+            }
           }
           effect.products=[];
           const ownerships=new Set(job.inputs.map(input=>String(get(input.stockId).metadata.ownership||'business')));
@@ -833,6 +905,10 @@ export function applyProduction(
           demand(physical > 0, 'There is no remaining material or received output to record');
           demand(!incremental||!p.outputs.length||job.inputs.some(l=>l.used>0),'New output requires explicit used source material');
           if(!incremental)job.receiptId = receiptId;
+          if (incremental && p.quote !== undefined) {
+            demand(job.paid === 0 && (charges(current!) || 0) === 0, "This job's rate is already approved");
+            job.quote = quoted(p.quote);
+          }
           effect.receipt={id:receiptId,job_id:job.id,received_by:context.actor,received_date:now.slice(0,10),quantity_received:null,quantity_rejected:null,workspace_lines:received,quality_status:'accepted',notes:p.note||null};
           effect.event.payload.received=received;
         } else if (c.action === "receive") {
@@ -1216,6 +1292,15 @@ export function applyProduction(
           };
           save(s);
           effect.event.payload.outcome = "review_required_no_stock_write";
+        } else if (c.action === "write_off_material") {
+          demand(job.status === "active", "This job is already complete");
+          demand(job.receiptWorkflowVersion === 2, "Record this loss from the older job's own receipt");
+          const m = job.inputs.find((m) => m.id === p.inputId);
+          demand(m, "Choose the material that was lost or spoiled");
+          effect.event.payload.writeOff = writeOff(m, quantity(p.quantity, m.unit), p.reason, p.note);
+        } else if (c.action === "quote_rate") {
+          demand(job.paid === 0 && (charges(job) || 0) === 0, "This job's rate is already approved");
+          job.quote = quoted(p);
         } else if (c.action === "reconcile") {
           demand(
             job.mode === "different",
@@ -1294,6 +1379,7 @@ export function applyProduction(
             "Recognised or paid charges require a separate authorised adjustment, not repricing",
           );
           job.rate = { ...p.rate, version: job.rate.version + 1, approved: 0 };
+          delete job.quote;
         } else if (c.action === "approve_charges") {
           demand(manager, "A manager must approve charges");
           const recognised = charges(job);

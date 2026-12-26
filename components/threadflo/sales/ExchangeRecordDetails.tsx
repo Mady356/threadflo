@@ -90,7 +90,7 @@ export function ExchangeResultCard({
           link.returnReference,
           link.returnDocument
             ? held
-              ? "QC hold, no saleable restock"
+              ? "Kept aside · not for sale"
               : extra
                 ? "linked replacement"
                 : "saleable return · linked replacement"
@@ -118,7 +118,7 @@ export function ExchangeRecordDetails({
     link.replacementVisitId !== record.id
   )
     return (
-      <p role="alert">The original exchange link could not be verified.</p>
+      <p role="alert">The exchange details could not be loaded.</p>
     );
   const extra = topup(link),
     returned = link.returnDocument?.amount,
@@ -138,7 +138,7 @@ export function ExchangeRecordDetails({
         <span>
           {[
             held
-              ? "Old piece QC hold"
+              ? "Old piece kept aside"
               : location || "Original location unavailable",
             `original ${original}`,
           ].join(" · ")}

@@ -405,10 +405,10 @@ async function snapshot(db) {
         await expect(detail).toBeVisible();
         await back().click();
         await expect(detail).toBeHidden();
-        await expect(page.getByRole("region", { name: "Active Production Orders" })).toBeVisible();
+        await expect(page.getByRole("region", { name: "Active orders" })).toBeVisible();
         const after = new URL(page.url());
         await page.reload();
-        await expect(page.getByRole("region", { name: "Active Production Orders" })).toBeVisible();
+        await expect(page.getByRole("region", { name: "Active orders" })).toBeVisible();
         await page.waitForTimeout(2500);
         const reopened = await detail.count();
         await shot(`FIX-back-${name}-after-reload`);

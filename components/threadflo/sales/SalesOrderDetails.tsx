@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -190,7 +191,7 @@ export function SalesOrderDetails({
       });
     return (
       <FullScreenTask
-        title="Order details"
+        title="Sales Order"
         context={order.reference + " · " + order.customer.name}
         node="2957:28419"
         className="checkout-native-task source-mixed-task"
@@ -213,7 +214,7 @@ export function SalesOrderDetails({
         <h2>Items</h2>
         <DirectoryRecord
           name="Ready-made"
-          detail={readyOrderGroupLabel(ready, true) + " · not reserved"}
+          detail={readyOrderGroupLabel(ready, true) + " · not held"}
           value={money(
             ready.reduce(
               (sum, row) => sum + row.quantity * row.estimatedRate,
@@ -261,7 +262,7 @@ export function SalesOrderDetails({
           </div>
         )}
         <div className="tf-review-value source-mixed-value">
-          <span>Quote</span>
+          <span>Order total</span>
           <span>{money(total)}</span>
         </div>
         <DirectoryRecord
@@ -293,7 +294,7 @@ export function SalesOrderDetails({
         className={`sales-v2-order-details${ready.length === order.lines.length ? " ready-only" : ""}`}
       >
         <div className="sales-v2-order-reference">
-          <h2>{order.reference}</h2>
+          <h2>{shortRefs(order.reference)}</h2>
           <span>
             {order.status === "open"
               ? fullyPlanned && planIds.length === 1
@@ -395,18 +396,18 @@ export function SalesOrderDetails({
           <b>
             {overview
               ? overview.reserved
-                ? `${overview.reserved} reserved`
-                : "Not reserved"
+                ? `${overview.reserved} held`
+                : "Not held"
               : "Check availability"}{" "}
           </b>
         </Link>
         <div className="sales-v2-order-quote">
-          <span>Quote</span>
+          <span>Order total</span>
           <b>{money(total)}</b>
           <Link href={`${base}&view=advance`}>
             {overview
               ? `Advance · ${overview.advanceReceived ? money(overview.advanceReceived) : "None"}`
-              : "View advance receipts"}
+              : "See what was collected and used"}
           </Link>
         </div>
         {makeQuantity ? (
@@ -442,7 +443,7 @@ export function SalesOrderDetails({
               {fullyPlanned
                 ? plans.some((p) => p.issued) || planIds.length > 1
                   ? "Planned does not mean manufactured or received."
-                  : "Plan created; Job Issue has not started."
+                  : "Planned · no Job Issue yet"
                 : planned
                   ? `Existing ${
                       plans
@@ -452,7 +453,7 @@ export function SalesOrderDetails({
                     } allocation is preserved.`
                   : justSaved
                     ? "Planning creates no stock movement."
-                    : "Ready-made lines are not sent to Production."}
+                    : "Only the custom pieces go to Production."}
             </em>
           </div>
         ) : sourced.length && sourceRemaining > 0 ? (
@@ -482,7 +483,7 @@ export function SalesOrderDetails({
             <span>Ready-made fulfillment</span>
             <small>{remaining} pcs to match</small>
             <p>Exact saleable stock must be checked before invoice.</p>
-            <em>Not reserved or sold by saving the order.</em>
+            <em>Saving the order does not hold or sell any stock.</em>
           </div>
         ) : null}
         {overview?.impacts.length ? (
@@ -500,7 +501,7 @@ export function SalesOrderDetails({
       </div>
       <footer className="sales-v2-order-details-footer">
         <strong>
-          {order.reference} ·{" "}
+          {shortRefs(order.reference)} ·{" "}
           {unplanned
             ? justSaved && !planned
               ? `${unplanned} ${unplanned === 1 ? "piece needs" : "pieces need"} work`
@@ -520,11 +521,11 @@ export function SalesOrderDetails({
           {fullyPlanned
             ? planIds.length > 1 || plans.some((p) => p.issued)
               ? "Sales Order remains open until fulfilled; planning does not move stock."
-              : "Planning saved · no Job Issue or stock movement"
+              : "Planned · no Job Issue yet"
             : source
               ? "Order saved · no Purchase or stock created"
               : ready.length === order.lines.length
-                ? "Order saved · stock not reserved or sold"
+                ? "Order saved · no stock held or sold"
                 : justSaved
                   ? "Sales Order saved · no stock moved"
                   : "Planning production does not move stock."}
@@ -555,7 +556,7 @@ export function SalesOrderActions({
       >
         <div className="sales-v2-source-context">
           <strong>
-            {order.reference} · {order.customer.name}
+            {shortRefs(order.reference)} · {order.customer.name}
           </strong>
           <small>
             {display.workStarted
@@ -566,7 +567,7 @@ export function SalesOrderActions({
           </small>
         </div>
         <div className="sales-v2-order-actions-summary">
-          <h2>{order.reference}</h2>
+          <h2>{shortRefs(order.reference)}</h2>
           <small>
             {display.ordered} ordered · {display.invoiced} invoiced ·{" "}
             {display.remaining} open
@@ -581,7 +582,7 @@ export function SalesOrderActions({
             </small>
             <span>
               {line.started
-                ? "Cannot silently stop work"
+                ? "Work is with a karigar"
                 : "Can cancel remaining only"}
             </span>
           </div>
@@ -597,8 +598,8 @@ export function SalesOrderActions({
           </div>
         ))}
         <div className="sales-v2-source-note">
-          <strong>Existing invoices stay unchanged</strong>
-          <p>Change or cancellation affects only eligible open quantities.</p>
+          <strong>Invoices already issued are not changed</strong>
+          <p>Only items not yet invoiced are cancelled.</p>
         </div>
       </div>
       <footer className="sales-v2-order-details-footer actions">

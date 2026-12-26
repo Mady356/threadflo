@@ -1,5 +1,6 @@
 "use client";
 
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -40,9 +41,8 @@ import {
 import "./advance-management.css";
 
 const choiceClose = "/approved/icons/advance-choice-close.svg";
-const reviewClose = "/approved/icons/advance-review-close.svg";
 type Mode = "ledger" | "refund" | "transfer" | "payout";
-type Panel = "manage" | "method" | "targets" | "search" | "review" | null;
+type Panel = "manage" | "method" | "targets" | "search" | null;
 const labelMethod = (method: AdvanceManagementMethod) =>
   method === "Bank transfer" ? "Bank" : method;
 const dateLabel = (date: string) =>
@@ -354,7 +354,7 @@ function AdvanceManagementWorkspace({
               throw Error(
                 object(body) && typeof body.error === "string"
                   ? body.error
-                  : "Eligible orders unavailable.",
+                  : "Orders could not be loaded.",
               );
             const page = readAdvanceManagementTargets(
               body,
@@ -382,7 +382,7 @@ function AdvanceManagementWorkspace({
           .catch((e: unknown) => {
             if (!abort.signal.aborted)
               setTargetError(
-                e instanceof Error ? e.message : "Eligible orders unavailable.",
+                e instanceof Error ? e.message : "Orders could not be loaded.",
               );
           })
           .finally(() => {
@@ -523,14 +523,14 @@ function AdvanceManagementWorkspace({
       }
     }
   }
-  async function confirm() {
-    if (!review || !editable || lock.current) return;
+  async function confirm(intent: AdvanceManagementIntent) {
+    if (!editable || lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
     try {
-      retain(review);
-      await send(review, true);
+      retain(intent);
+      await send(intent, true);
     } catch {
       setRecoveryError(
         "This device could not retain the original advance request. Nothing new was sent.",
@@ -574,7 +574,8 @@ function AdvanceManagementWorkspace({
       if (mounted.current) setBusy(false);
     }
   }
-  function openReview() {
+  /** The entry page shows the amount and where it goes, so it confirms directly. */
+  function submit() {
     if (
       !data ||
       !editable ||
@@ -616,17 +617,15 @@ function AdvanceManagementWorkspace({
         handling === "later"
           ? { ...base, action: "refund_due" }
           : { ...base, action: "refund_paid", method, reference, sent: true };
-    setReview(
-      readAdvanceManagementIntent({
-        version: 2,
-        entity: order.entity,
-        orderId: order.id,
-        operation: crypto.randomUUID(),
-        request,
-      }),
-    );
-    scroll.current?.scrollTo(0, 0);
-    setPanel("review");
+    const intent = readAdvanceManagementIntent({
+      version: 2,
+      entity: order.entity,
+      orderId: order.id,
+      operation: crypto.randomUUID(),
+      request,
+    });
+    setReview(intent);
+    void confirm(intent);
   }
   async function moreEvents() {
     if (!data || data.next === null || loading) return;
@@ -649,7 +648,7 @@ function AdvanceManagementWorkspace({
         )
       )
         throw Error(
-          "Advance history changed. Refresh the original balance before continuing.",
+          "Nothing was saved. Check the advance again before continuing.",
         );
       setData({
         ...data,
@@ -666,21 +665,21 @@ function AdvanceManagementWorkspace({
   const dueRows = data?.payables.filter((row) => row.remaining > 0) || [];
   const lastMethod = last && "method" in last ? labelMethod(last.method) : null;
   const ledgerNote = stale
-    ? "Advance balance changed. Recheck before continuing."
+    ? "Nothing was saved. Check the advance again before continuing."
     : data?.refundDue
-      ? `${money(data.refundDue)} remains owed until actual refund payment is recorded.`
+      ? `${money(data.refundDue)} is owed to the customer until the refund is paid.`
       : last?.action === "transfer"
-        ? "No new cash received. Transfer remains linked to both Sales Orders."
+        ? "No money changed hands. The advance moved to the other order."
         : lastMethod
           ? lastMethod === "Cash"
-            ? "Actual cash returned; original receipt and order preserved."
-            : `Actual ${lastMethod} refund recorded and linked to original order.`
+            ? "Cash was given back to the customer."
+            : `Refund paid by ${lastMethod}.`
           : "Only available amounts can be refunded or transferred.";
   const summaryDetail =
     mode === "payout"
       ? "Advance already adjusted · no second deduction"
       : stale
-        ? "Balance changed · attempted action not posted"
+        ? "Advance no longer available"
         : mode === "ledger" && data?.refundDue
           ? `${money(data.applied)} applied · ${money(data.refundDue)} refund due`
           : mode === "ledger" && last?.action === "transfer"
@@ -690,16 +689,16 @@ function AdvanceManagementWorkspace({
               : `${money(data?.received || 0)} collected · ${money(data?.applied || 0)} applied`;
   const formNote =
     mode === "transfer"
-      ? "A transfer reallocates liability; it does not collect money."
+      ? "Moves the advance to another order. No money changes hands."
       : mode === "payout"
         ? `Record actual ${methodLabel} payment once; this settles refund due.`
         : handling === "later"
-          ? `This creates ${money(validAmount ? value : 0)} refundable. Payout is recorded separately.`
+          ? "Nothing is paid yet. Record the payout when the money is sent."
           : handling === "Cash"
-            ? "Cash must have been returned before recording a paid refund."
+            ? "Record this only after the cash is given back."
             : handling === "UPI"
-              ? "Money already sent using UPI; verify actual payout reference."
-              : "Money already transferred by bank; verify actual payout reference.";
+              ? "Record this only after the money is sent by UPI."
+              : "Record this only after the bank transfer is made.";
   const title =
     mode === "ledger"
       ? "Order advance"
@@ -726,23 +725,7 @@ function AdvanceManagementWorkspace({
             ? mode === "payout"
               ? "2762:15104"
               : "2761:13860"
-            : panel === "review"
-              ? mode === "transfer"
-                ? "2761:13980"
-                : mode === "payout"
-                  ? handling === "UPI"
-                    ? "2762:15179"
-                    : handling === "Bank transfer"
-                      ? "2762:15223"
-                      : "2762:14443"
-                  : handling === "later"
-                    ? "2761:13884"
-                    : handling === "UPI"
-                      ? "2762:14660"
-                      : handling === "Bank transfer"
-                        ? "2762:14703"
-                        : "2761:14052"
-              : mode === "transfer"
+            : mode === "transfer"
                 ? target
                   ? "2762:14550"
                   : "2761:13932"
@@ -773,40 +756,7 @@ function AdvanceManagementWorkspace({
                               : data?.refundDue
                                 ? "2761:13908"
                                 : "2761:13788";
-  const reviewRequest = review?.request;
-  const reviewTransfer = reviewRequest?.action === "transfer",
-    reviewDue = reviewRequest?.action === "refund_due",
-    reviewPayout = reviewRequest?.action === "refund_payment";
-  const reviewMethod =
-    reviewRequest && "method" in reviewRequest
-      ? labelMethod(reviewRequest.method)
-      : "Cash";
-  const reviewValue = reviewRequest?.amount || 0;
-  const reviewTitle = reviewTransfer
-    ? "Review advance transfer"
-    : reviewDue
-      ? "Review advance refund"
-      : reviewPayout
-        ? reviewMethod === "Cash"
-          ? "Review refund payout"
-          : `Review ${reviewMethod} payout`
-        : `Review ${reviewMethod.toLowerCase() === "cash" ? "cash" : reviewMethod} refund`;
-  const confirmLabel = reviewTransfer
-    ? "Confirm transfer"
-    : reviewDue
-      ? "Confirm refund due"
-      : reviewPayout
-        ? `Record ${money(reviewValue)}${reviewMethod === "Cash" ? "" : " " + reviewMethod} payout`
-        : `Confirm ${money(reviewValue)}${reviewMethod === "Cash" ? " refunded" : " " + reviewMethod + " refund"}`;
-
   const editing = mode !== "ledger";
-  const approvalNode = reviewDue
-    ? "2959:32050"
-    : reviewTransfer
-      ? "2959:32287"
-      : reviewPayout
-        ? "2959:32165"
-        : null;
   const formNode =
     mode === "payout"
       ? "2959:32127"
@@ -843,8 +793,7 @@ function AdvanceManagementWorkspace({
         : last?.action === "refund_payment"
           ? "2959:32202"
           : "2959:32088";
-  const activeNode =
-    panel === "review" ? approvalNode : !panel ? formNode || outcomeNode : null;
+  const activeNode = !panel ? formNode || outcomeNode : null;
   const viewTitle =
     mode === "payout"
       ? "Record payout"
@@ -1003,17 +952,17 @@ function AdvanceManagementWorkspace({
                 disabled={paused || loading}
                 onClick={() => setRefresh((n) => n + 1)}
               >
-                Reload original balance
+                Check again
               </Button>
             ) : null}
           </div>
         ) : null}
         {pending ? (
           <section className="advance-recovery">
-            <strong>Original advance request retained</strong>
+            <strong>Not sure if it was saved</strong>
             <p>
-              No new payment or transfer is assumed. Check this unchanged
-              request before continuing.
+              We could not confirm this was saved. Check before doing it
+              again.
             </p>
             <p>
               {pending.request.action.replaceAll("_", " ")} ·{" "}
@@ -1024,12 +973,12 @@ function AdvanceManagementWorkspace({
               loading={busy}
               onClick={() => void reconcile()}
             >
-              Check original advance request
+              Check again
             </Button>
           </section>
         ) : null}
         {!data && loading ? (
-          <p role="status">Opening original order advance…</p>
+          <p role="status">Opening the advance…</p>
         ) : null}
         {data && originalHistory ? (
           <OrderAdvanceHistory
@@ -1052,7 +1001,10 @@ function AdvanceManagementWorkspace({
               )
             ) : showOutcome ? (
               <div className="advance-outcome">
-                <p className="order-fulfilment-status">
+                <p
+                  className="order-fulfilment-status"
+                  data-attention={stale || Boolean(data?.refundDue) || undefined}
+                >
                   {stale
                     ? "Advance no longer available"
                     : last?.action === "transfer"
@@ -1075,8 +1027,8 @@ function AdvanceManagementWorkspace({
                         : money(data.remaining),
                     )}
                     <p className="advance-note">
-                      No refund or transfer recorded. Refresh the linked advance
-                      before continuing.
+                      Nothing was saved. Check the advance again before
+                      continuing.
                     </p>
                   </>
                 ) : last?.action === "transfer" ? (
@@ -1084,22 +1036,22 @@ function AdvanceManagementWorkspace({
                     {valueRow("Customer", data.order.customer.name)}
                     {valueRow("Transferred", money(last.amount))}
                     {valueRow(
-                      "Source remaining",
+                      "Left on " + shortRefs(order.reference),
                       money(lastResult?.state.remaining ?? data.remaining),
                     )}
-                    {valueRow("Target increase", money(last.amount))}
+                    {valueRow("Added to " + shortRefs((transferEvent ? transferEvent.targetOrderReference : target?.reference) || "the other order"), money(last.amount))}
                     <DirectoryRecord
-                      name="Source order"
+                      name="From order"
                       detail={order.reference}
                       onClick={() => router.push(back)}
                     />
                     <DirectoryRecord
-                      name="Destination order"
+                      name="To order"
                       detail={
                         transferEvent
                           ? transferEvent.targetOrderReference ||
-                            "Open linked order"
-                          : target?.reference || "Open linked order"
+                            "Open order"
+                          : target?.reference || "Open order"
                       }
                       onClick={() =>
                         router.push(
@@ -1129,7 +1081,7 @@ function AdvanceManagementWorkspace({
                     {valueRow("Available advance", money(data.remaining))}
                     <DirectoryRecord
                       name="Original advance"
-                      detail={order.reference + " · linked"}
+                      detail={shortRefs(order.reference)}
                       onClick={() => router.push(back)}
                     />
                   </>
@@ -1158,7 +1110,7 @@ function AdvanceManagementWorkspace({
                     {mode === "ledger"
                       ? stale
                         ? "Available now"
-                        : "Unapplied balance"
+                        : "Advance not yet used"
                       : mode === "payout"
                         ? "Refund due · not yet paid"
                         : mode === "transfer"
@@ -1202,7 +1154,7 @@ function AdvanceManagementWorkspace({
                         ? "Amount to transfer"
                         : mode === "payout"
                           ? "Amount paid"
-                          : "Amount to refund"
+                          : "Refund amount"
                     }
                     value={amount}
                     onChange={(v) => setAmount(String(v))}
@@ -1236,7 +1188,7 @@ function AdvanceManagementWorkspace({
                     <h2>To Sales Order</h2>
                     <DirectoryRecord
                       name={target.reference + " · " + target.customerName}
-                      detail="Same verified customer"
+                      detail="Same customer"
                       className="advance-selected-target"
                       disabled={!editable}
                       onClick={openTargets}
@@ -1258,15 +1210,15 @@ function AdvanceManagementWorkspace({
                       <strong>
                         {mode === "transfer"
                           ? "To Sales Order"
-                          : "Refund handling"}
+                          : "When"}
                       </strong>
                       <small>
                         {mode === "transfer"
                           ? target
                             ? `${target.reference} · ${target.customerName}`
-                            : "Choose eligible Sales Order"
+                            : "Choose Sales Order"
                           : handling === "later"
-                            ? "Record for later"
+                            ? "Refund later"
                             : `${methodLabel} · already ${handling === "Cash" ? "returned" : "sent"}`}
                       </small>
                     </span>
@@ -1283,10 +1235,10 @@ function AdvanceManagementWorkspace({
                     <Field
                       label={
                         handling === "UPI"
-                          ? "UPI transaction ID"
+                          ? "UPI reference"
                           : handling === "Bank transfer"
-                            ? "Bank UTR/reference"
-                            : "Payout reference"
+                            ? "Bank reference"
+                            : "Reference"
                       }
                       value={reference}
                       onChange={(v) => setReference(String(v))}
@@ -1302,7 +1254,7 @@ function AdvanceManagementWorkspace({
                 {mode !== "payout" && (
                   <p className="advance-note">
                     {mode === "refund" && handling === "later"
-                      ? "Creates a refundable balance; no payout yet."
+                      ? "Nothing is paid yet. Record the payout when the money is sent."
                       : formNote}
                   </p>
                 )}
@@ -1330,7 +1282,7 @@ function AdvanceManagementWorkspace({
           loading={busy}
           disabled={mode === "ledger" ? !editable && !stale : !canReview}
           onClick={() => {
-            if (mode !== "ledger") openReview();
+            if (mode !== "ledger") submit();
             else if (stale) {
               setStale(false);
               setRefresh((n) => n + 1);
@@ -1344,7 +1296,7 @@ function AdvanceManagementWorkspace({
         >
           {mode === "ledger"
             ? stale
-              ? "Refresh advance"
+              ? "Check again"
               : data && data.remaining > 0
                 ? "Manage advance"
                 : dueRows.length === 1
@@ -1353,10 +1305,10 @@ function AdvanceManagementWorkspace({
                     ? "Choose refund due"
                     : "Done"
             : mode === "transfer"
-              ? "Review transfer"
+              ? "Confirm transfer"
               : mode === "payout"
-                ? "Review payout"
-                : "Review refund"}
+                ? "Confirm payout"
+                : "Confirm refund"}
         </Button>
         {formNode ? (
           <Button onClick={leave} disabled={paused}>
@@ -1383,7 +1335,7 @@ function AdvanceManagementWorkspace({
                 ? handling === "Cash"
                   ? "Cash payment must already have occurred"
                   : "Advance was already adjusted"
-                : "Review amount and source before posting"}
+                : "Check the amount before confirming"}
           </small>
         )}
       </footer>
@@ -1397,85 +1349,19 @@ function AdvanceManagementWorkspace({
         >
           <DirectoryRecord
             name="Refund advance"
-            detail="Record refundable amount or actual payout"
+            detail="Give it back now or later"
             disabled={!editable}
             onClick={() => enter("refund")}
           />
           <DirectoryRecord
             name="Transfer advance"
-            detail="Same verified customer · another order"
+            detail="To another order of the same customer"
             disabled={!editable}
             onClick={() => enter("transfer")}
           />
           <p className="advance-note">
-            Only unapplied advance can be refunded or transferred.
+            Only advance not yet used on an invoice can be refunded or moved.
           </p>
-        </FullScreenTask>
-      ) : panel === "review" && approvalNode && data && reviewRequest ? (
-        <FullScreenTask
-          title={
-            reviewTransfer
-              ? "Review transfer"
-              : reviewPayout
-                ? "Review payout"
-                : "Review advance refund"
-          }
-          context={reviewTransfer ? data.order.customer.name : source}
-          node={approvalNode}
-          className="checkout-native-task"
-          locked={paused}
-          onBack={close}
-          footer={
-            <>
-              <Button
-                variant="primary"
-                disabled={!editable}
-                loading={busy}
-                onClick={() => void confirm()}
-              >
-                {reviewPayout ? "Confirm payout" : confirmLabel}
-              </Button>
-              <Button disabled={paused} onClick={close}>
-                Back
-              </Button>
-            </>
-          }
-        >
-          {reviewTransfer ? (
-            <>
-              {valueRow("From", data.order.reference)}
-              {valueRow("To", target?.reference || "Linked order")}
-              {valueRow("Amount", money(reviewValue))}
-              {valueRow(
-                "Source available after",
-                money(data.remaining - reviewValue),
-              )}
-              {valueRow("Target advance increase", money(reviewValue))}
-              <p className="production-caption">
-                No money is paid or received.
-              </p>
-            </>
-          ) : reviewRequest.action === "refund_payment" ? (
-            <>
-              {valueRow("Refund amount paid", money(reviewValue))}
-              {valueRow("Method", reviewMethod)}
-              {valueRow("Reference", reviewRequest.reference)}
-              {valueRow(
-                "Refund due after",
-                money((payable?.remaining || 0) - reviewValue),
-              )}
-            </>
-          ) : (
-            <>
-              {valueRow("Available before", money(data.remaining))}
-              {valueRow("Refund due", money(reviewValue))}
-              {valueRow("Available after", money(data.remaining - reviewValue))}
-              {valueRow("Payout", "Not yet sent")}
-              <p className="production-caption">
-                A linked refund obligation is recorded; no cash movement.
-              </p>
-            </>
-          )}
         </FullScreenTask>
       ) : panel && panel !== "manage" ? (
         <div
@@ -1489,14 +1375,12 @@ function AdvanceManagementWorkspace({
                   : `Refund ${money(validAmount ? value : 0)}`
                 : panel === "targets"
                   ? "Choose Sales Order"
-                  : panel === "search"
-                    ? "Search eligible orders"
-                    : reviewTitle
+                  : "Search orders"
             }
             onClose={close}
             paused={paused}
             initialFocus="container"
-            closeIconSrc={panel === "review" ? reviewClose : choiceClose}
+            closeIconSrc={choiceClose}
           >
             {panel === "method" ? (
               <>
@@ -1515,7 +1399,7 @@ function AdvanceManagementWorkspace({
                       compact
                       title={
                         item === "later"
-                          ? "Record for later"
+                          ? "Refund later"
                           : item === "Bank transfer"
                             ? "Bank"
                             : item
@@ -1555,7 +1439,7 @@ function AdvanceManagementWorkspace({
                       alt=""
                     />
                     <input
-                      aria-label="Search eligible Sales Orders"
+                      aria-label="Search Sales Orders"
                       value={query}
                       onChange={(e) => {
                         setQuery(e.target.value);
@@ -1584,7 +1468,7 @@ function AdvanceManagementWorkspace({
                 ) : null}
                 {targetError ? <p role="alert">{targetError}</p> : null}
                 {targetLoading ? (
-                  <p role="status">Checking eligible orders…</p>
+                  <p role="status">Checking orders…</p>
                 ) : null}
                 <div className="advance-target-list">
                   {targets.map((row) => (
@@ -1594,7 +1478,7 @@ function AdvanceManagementWorkspace({
                       detail={
                         row.neededBy
                           ? `Open order · needed by ${row.neededBy}`
-                          : "Eligible same-customer open order"
+                          : "Open order of the same customer"
                       }
                       onClick={() => {
                         setTarget(row);
@@ -1604,7 +1488,7 @@ function AdvanceManagementWorkspace({
                     />
                   ))}
                   {!targetLoading && !targetError && !targets.length ? (
-                    <p>No eligible open orders for this customer.</p>
+                    <p>No other open orders for this customer.</p>
                   ) : null}
                   {targetNext !== null ? (
                     <Button
@@ -1617,7 +1501,7 @@ function AdvanceManagementWorkspace({
                 </div>
                 {panel === "targets" ? (
                   <Choice
-                    title="Search eligible orders"
+                    title="Search orders"
                     detail="Same customer only"
                     onClick={() => {
                       setPanel("search");
@@ -1631,85 +1515,6 @@ function AdvanceManagementWorkspace({
                     ? "Only open orders for the same verified customer."
                     : "Only same-customer orders; no cash collected."}
                 </p>
-              </div>
-            ) : null}
-            {panel === "review" && reviewRequest ? (
-              <div className="advance-review-content">
-                <p className="advance-review-source">
-                  {reviewTransfer
-                    ? `${data?.order.reference} → ${target?.reference || "linked order"} · ${data?.order.customer.name}`
-                    : source}
-                </p>
-                <section className="advance-review-details">
-                  <small>
-                    {reviewTransfer
-                      ? "Advance to transfer"
-                      : reviewDue
-                        ? "Refund due"
-                        : reviewPayout
-                          ? "Amount actually returned"
-                          : "Refund actually paid"}
-                  </small>
-                  <strong>{money(reviewValue)}</strong>
-                  <p>
-                    {reviewTransfer
-                      ? "Same customer · source and target linked"
-                      : reviewDue
-                        ? "Record for later · no payout"
-                        : reviewRequest.action === "refund_paid" &&
-                            reviewMethod === "Cash"
-                          ? "Cash already returned"
-                          : `${reviewMethod} · ${"reference" in reviewRequest ? reviewRequest.reference : ""}`}
-                  </p>
-                  <small>
-                    {reviewTransfer
-                      ? "No payout or new payment receipt"
-                      : reviewDue
-                        ? "No money sent yet"
-                        : reviewPayout
-                          ? `Recorded payout · ${dateLabel(reviewRequest.date)}`
-                          : reviewMethod === "Cash"
-                            ? "Recorded payout · reference required"
-                            : "Actual payment must already be complete"}
-                  </small>
-                  <b>
-                    {reviewTransfer
-                      ? `Source ${money(data?.remaining || 0)} → ${money((data?.remaining || 0) - reviewValue)} · target +${money(reviewValue)}`
-                      : reviewPayout
-                        ? `Refund due ${money(payable?.remaining || 0)} → ${money((payable?.remaining || 0) - reviewValue)} after payout`
-                        : `${reviewDue ? "" : "Available "}${money(data?.remaining || 0)}${reviewDue ? " available" : ""} → ${money((data?.remaining || 0) - reviewValue)}${reviewDue ? " after adjustment" : ""}`}
-                  </b>
-                </section>
-                <aside className="advance-review-warning">
-                  <p>
-                    {reviewTransfer
-                      ? "Moves an existing liability between Sales Orders."
-                      : reviewDue
-                        ? "Creates one linked refundable balance."
-                        : reviewPayout
-                          ? reviewMethod === "Cash"
-                            ? "Settles the existing refund liability only."
-                            : `Settles one existing refund due with ${reviewMethod} payout.`
-                          : `Records one actual ${reviewMethod === "Cash" ? "cash outflow" : reviewMethod + " payout"} and advance use.`}
-                  </p>
-                  <small>
-                    {reviewTransfer
-                      ? "Does not create stock, invoice or cash."
-                      : reviewDue
-                        ? "Payout remains due; no cash movement or new invoice."
-                        : reviewPayout
-                          ? "Does not consume the advance again or change invoice."
-                          : "No new Sales invoice or duplicate refund."}
-                  </small>
-                </aside>
-                <Button
-                  variant="primary"
-                  disabled={!editable}
-                  loading={busy}
-                  onClick={() => void confirm()}
-                >
-                  {confirmLabel}
-                </Button>
               </div>
             ) : null}
           </Sheet>

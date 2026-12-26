@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { jsonError, owner } from "@/lib/integrations/providers/route-helpers";
-import { ownerState, readSales, saveAgent, setLive, tryAgent } from "@/lib/online-agent/owner";
+import { ownerState, readSales, saveAgent, setLive, tryAgent, tryExample } from "@/lib/online-agent/owner";
 import { agentOn } from "@/lib/online-agent/release";
 import { NotRight } from "@/lib/online-agent/rules";
 import { Refused } from "@/lib/online-agent/server";
@@ -18,6 +18,7 @@ export async function POST(request: Request) {
   try {
     const business = await who(), body = await (await boundedBody(request, 48 * 1024)).json().catch(() => null) as Record<string, unknown> | null;
     if (body?.do === "try") return NextResponse.json(await tryAgent(business, String(body.say ?? ""), typeof body.chat === "string" ? body.chat : undefined), { headers });
+    if (body?.do === "example") return NextResponse.json(await tryExample(business, body), { headers });
     if (body?.do === "save") await saveAgent(business, body);
     else if (body?.do === "live") await setLive(business, body.on === true);
     else if (body?.do === "orders") await readSales(business);

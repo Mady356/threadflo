@@ -465,8 +465,8 @@ function makeRecord(wholesale = false) {
     });
     const shot = async (code, suffix = "390") => {
       if (["A03", "A31"].includes(code)) {
-        const picker = page.getByRole("dialog", {name:"Settle correction",exact:true});
-        await expect(picker.getByRole("button",{name:"Use settlement",exact:true})).toBeInViewport();
+        const picker = page.getByRole("dialog", {name:"Refund",exact:true});
+        await expect(picker.getByRole("button",{name:"Done",exact:true})).toBeInViewport();
         await expect(picker.getByRole("button",{pressed:true})).toHaveCount(1);
       }
       await page.evaluate(() => document.fonts.ready);
@@ -534,69 +534,49 @@ function makeRecord(wholesale = false) {
         .getByLabel("Corrected unit price", { exact: true })
         .fill(r.total === 2100 ? "1000" : "995");
     };
+    // One page: the refund choice opens the "Refund" list, the GST tick sits on the form,
+    // and "Confirm correction" saves directly. There is no review page.
+    const refundList = () => page.getByRole("dialog", { name: "Refund", exact: true });
     const settle = async (value) => {
       await page
-        .getByRole("button", {
-          name: "Change correction settlement",
-          exact: true,
-        })
+        .getByRole("button", { name: "Change how the refund is given", exact: true })
         .click();
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: new RegExp("^" + value) })
+      await refundList()
+        .getByRole("button", { name: new RegExp("^" + (value === "Refund paid" ? "Refund now" : value)) })
         .click();
-      await page.getByRole("button", {name:"Use settlement", exact:true}).click();
+      await refundList().getByRole("button", { name: "Done", exact: true }).click();
     };
     const review = async () => {
-      await page
-        .getByRole("button", { name: "Review correction", exact: true })
-        .click();
-      const dialog = page.getByRole("dialog", {
-        name: "Review correction",
-        exact: true,
-      });
-      await expect(dialog).toBeVisible();
-      return dialog;
+      const form = page.locator(".tf-app");
+      await expect(
+        form.getByRole("button", { name: "Confirm correction", exact: true }),
+      ).toBeVisible();
+      return form;
     };
     async function captureEligibleReview(code) {
-      const dialog = page.getByRole("dialog", {name:"Review correction",exact:true});
-      const eligibility = dialog.getByText("Credit-note eligibility review", {exact:true});
-      await eligibility.click();
-      const check = dialog.getByRole("checkbox").first();
+      const check = page.locator(".tf-amount-eligibility").getByRole("checkbox").first();
       await check.check();
-      await eligibility.click();
-      await expect(dialog.getByRole("button", {name:"Confirm correction",exact:true})).toBeEnabled();
       await shot(code + "-eligible");
-      await eligibility.click();
       await check.uncheck();
-      await eligibility.click();
     }
     const cancel = async () => {
-      const review = page.getByRole("dialog", { name: "Review correction", exact: true });
-      if (await review.isVisible()) await review.locator("footer").getByRole("button", { name: "Back", exact: true }).click();
-      else if (await page.getByRole("dialog", {name:"Settle correction", exact:true}).isVisible())
-        await page.getByRole("button", {name:"Cancel", exact:true}).click();
-      else await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+      if (await refundList().isVisible())
+        await refundList().getByRole("button", { name: "Cancel", exact: true }).click();
+      else if (await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).isVisible())
+        await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
     };
     const confirm = async () => {
-      const dialog = page.getByRole("dialog", {
-        name: "Review correction",
-        exact: true,
-      });
-      await dialog
-        .getByText("Credit-note eligibility review", { exact: true })
-        .click();
-      await dialog.getByRole("checkbox").first().check();
-      const checks = await dialog.getByRole("checkbox").count();
-      if (checks > 1) await dialog.getByRole("checkbox").nth(1).check();
-      await dialog
+      const ticks = page.locator(".tf-amount-eligibility").getByRole("checkbox");
+      await ticks.first().check();
+      if ((await ticks.count()) > 1) await ticks.nth(1).check();
+      await page
         .getByRole("button", { name: "Confirm correction", exact: true })
         .click();
     };
     await page.goto(base + "/sales?visit=" + retail.id + "&context=correction");
     await expect(page.getByRole("heading", { name: "Invoice record", exact: true })).toBeVisible();
     const correct = page.getByRole("link", { name: /Correct amount/ });
-    await expect(correct).toContainText("no stock movement");
+    await expect(correct).toContainText("Fix a price entered wrongly");
     await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
     await shot("A01");
     await correct.click();
@@ -629,7 +609,7 @@ function makeRecord(wholesale = false) {
     assert.match(measurements.entry.font, /Manrope/);
     await page
       .getByRole("button", {
-        name: "Change correction settlement",
+        name: "Change how the refund is given",
         exact: true,
       })
       .click();
@@ -645,7 +625,7 @@ function makeRecord(wholesale = false) {
     await shot("A04");
     await page
       .getByRole("button", {
-        name: "Change correction settlement",
+        name: "Change how the refund is given",
         exact: true,
       })
       .click();
@@ -662,16 +642,10 @@ function makeRecord(wholesale = false) {
     await review();
     await shot("A07");
     await captureEligibleReview("A07");
-    assert.equal(
-      await page
-        .getByRole("dialog")
-        .evaluate((el) => el.getBoundingClientRect().height),
-      await page.evaluate(() => innerHeight),
-    );
     await cancel();
     await page
       .getByRole("button", {
-        name: "Change correction settlement",
+        name: "Change how the refund is given",
         exact: true,
       })
       .click();
@@ -679,7 +653,7 @@ function makeRecord(wholesale = false) {
       .getByRole("dialog")
       .getByRole("button", { name: /^Refund now/ })
       .click();
-    await page.getByRole("button", {name:"Use settlement", exact:true}).click();
+    await page.getByRole("dialog", {name:"Refund", exact:true}).getByRole("button", {name:"Done", exact:true}).click();
     await shot("A05");
     assert.equal(
       await page
@@ -695,7 +669,7 @@ function makeRecord(wholesale = false) {
     await shot("A06");
     await page
       .getByRole("button", {
-        name: "Change correction settlement",
+        name: "Change how the refund is given",
         exact: true,
       })
       .click();
@@ -710,7 +684,7 @@ function makeRecord(wholesale = false) {
     ]) {
       await page
         .getByRole("button", {
-          name: "Change correction settlement",
+          name: "Change how the refund is given",
           exact: true,
         })
         .click();
@@ -724,7 +698,7 @@ function makeRecord(wholesale = false) {
       await shot(entryCode);
       await page
         .getByRole("button", {
-          name: "Change correction settlement",
+          name: "Change how the refund is given",
           exact: true,
         })
         .click();
@@ -842,7 +816,7 @@ function makeRecord(wholesale = false) {
     canCorrect = false;
     await editor(retail);
     await page
-      .getByRole("button", { name: "Review correction", exact: true })
+      .getByRole("button", { name: "Confirm correction", exact: true })
       .click();
     await shot("A18");
     assert.equal(
@@ -926,7 +900,7 @@ function makeRecord(wholesale = false) {
     await expect(priceInput).toHaveValue("1000.5");
     await priceInput.fill("1,2");
     await expect(
-      page.getByRole("button", { name: "Review correction", exact: true }),
+      page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toBeDisabled();
     await shot("invalid-grouping-not-reinterpreted");
     await priceInput.fill("1000");
@@ -956,7 +930,7 @@ function makeRecord(wholesale = false) {
         .filter({ hasText: "no recorded items to correct" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Review correction", exact: true }),
+      page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toBeDisabled();
     await shot("empty-source-items");
     retail = seed(false);
@@ -972,7 +946,7 @@ function makeRecord(wholesale = false) {
       page.locator('.tf-amount-scroll>p[role="alert"]'),
     ).toContainText("could not be found");
     await expect(
-      page.getByRole("button", { name: "Review correction", exact: true }),
+      page.getByRole("button", { name: "Confirm correction", exact: true }),
     ).toHaveCount(0);
     await shot("unavailable-adjustment-not-editable");
     readFailure = true;
@@ -1002,9 +976,7 @@ function makeRecord(wholesale = false) {
     retail = seed(false);
     await editor(retail);
     previewFailure = true;
-    await page
-      .getByRole("button", { name: "Review correction", exact: true })
-      .click();
+    await confirm();
     await expect(
       page.locator('.tf-amount-warning[role="alert"]'),
     ).toContainText("Fictional preview unavailable");

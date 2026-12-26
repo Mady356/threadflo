@@ -58,7 +58,7 @@ async function main() {
     await page.goto(base + "/sales/drafts");
     await capture(
       "2956:27366",
-      page.getByText("No saved drafts. Park a sale to resume it later.", { exact: true }),
+      page.getByText("No saved drafts. Save a sale as a draft to finish it later.", { exact: true }),
     );
     const product = randomUUID(),
       customer = randomUUID(),
@@ -173,16 +173,17 @@ async function main() {
     await expect(
       page.getByText("2 saved drafts", { exact: true }),
     ).toBeVisible();
-    await capture("2956:27323", button("Resume Meera Textiles"));
-    await expect(button("Resume Meera Textiles")).toContainText("3 pcs · ₹2,730 · 20 Nov, 11:15 AM");
-    await expect(button("Resume Walk-in · Sale 03")).toContainText("2 pcs · ₹2,100 · 19 Nov, 10:32 AM");
+    await capture("2956:27323", button("Open Meera Textiles"));
+    await expect(button("Open Meera Textiles")).toContainText("3 pcs · 20 Nov, 11:15 AM");
+    await expect(button("Open Walk-in · Sale 03")).toContainText("2 pcs · 19 Nov, 10:32 AM");
+    await button("Rename").click();
     await button("Rename Walk-in · Sale 03").click();
     const draftName = page.getByLabel("Draft name", { exact: true });
     await expect(draftName).toHaveValue("Walk-in · Sale 03");
     await draftName.fill("Walk-in · evening pickup");
     await capture("2960:33367", draftName);
     await button("Save name").click();
-    await capture("2960:33375", button("Resume Walk-in · evening pickup"));
+    await capture("2960:33375", button("Open Walk-in · evening pickup"));
     await button("Scan draft or customer").click();
     const manual = page.getByPlaceholder("Type a draft label or customer name");
     await manual.fill("evening pickup");
@@ -190,7 +191,7 @@ async function main() {
     await expect(
       page.getByText("1 matching draft", { exact: true }),
     ).toBeVisible();
-    await button("Resume Walk-in · evening pickup").click();
+    await button("Open Walk-in · evening pickup").click();
     await expect(page).toHaveURL(new RegExp("visit=" + walkInVisit));
     const order = {
       id: orderId,
@@ -229,7 +230,7 @@ async function main() {
     await capture("2956:27156", link);
     assert.equal(
       await link.getAttribute("href"),
-      "/sales/orders?id=" + orderId,
+      "/sales/orders/fulfilment?id=" + orderId + "&entity=" + branch,
     );
     await link.click();
     await expect(page).toHaveURL(new RegExp("id=" + orderId));

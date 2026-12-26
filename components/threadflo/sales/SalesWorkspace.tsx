@@ -19,7 +19,7 @@ import {ContactPermission} from '../retail/ContactPermission';
 import {SavedItems} from '../retail/SavedItems';
 import {SavedVisits} from '../retail/SavedVisits';
 import {stagePiece,type RetailPiece} from '@/lib/threadflo/retail-workflow';
-import {sameSaleVariant} from '@/lib/threadflo/sales-variant';
+import {sameSaleVariant, variantLabel} from '@/lib/threadflo/sales-variant';
 import {bindReceiptPrice} from '@/lib/threadflo/sales-pricing';
 import {loadSalePieces,loadSelectedSalePiece} from '@/lib/threadflo/sales-piece-source';
 import {savedAutomaticPriceReview,savedExactPieceChanged} from '@/lib/threadflo/sales-resume-review';
@@ -29,6 +29,7 @@ import { SalesProductDetails } from './SalesProductDetails';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { orderCheckoutSourceId } from "@/lib/threadflo/order-checkout-presentation";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft,
@@ -184,6 +185,7 @@ export function SalesWorkspace({ ewayBill = false }: { ewayBill?: boolean } = {}
 function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: string; ewayBill: boolean }) {
   const params = useSearchParams(),
     openedAction = useRef(false),
+    handoverSent = useRef(false),
     returnToCollection = useRef(false),pieceScanIntent=useRef<string|null>(null);
   const [collection, setCollection] = useState<Record<string, number>>({});
   const [receiptId,setReceiptId]=useState<string|null>(params.get('receipt'));
@@ -256,6 +258,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
     [product, setProduct] = useState<CatalogueItem | null>(null),
     [variants, setVariants] = useState<{ master: string; items: CatalogueItem[] }>({ master: "", items: [] }),
     [message, setMessage] = useState(""),
+    [handNow, setHandNow] = useState(true),
     [request, setRequest] = useState(""),
     [split, setSplit] = useState(false),
     [lineDraft, setLineDraft] = useState<VoucherLine | null>(null);
@@ -501,7 +504,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
   }
   async function changeChannel(channel: string) {
     if (channel === visit.document.h.sale_type) return;
-    if (visit.document.lines.length && !window.confirm("Use the selected channel's presets for catalogue-priced items? Agreed invoice prices, Sales Order quotes and line discounts will be retained.")) return;
+    if (visit.document.lines.length && !window.confirm("Use the selected channel's presets for catalogue-priced items? Agreed invoice prices, Sales Order totals and line discounts will be retained.")) return;
     const fingerprint = JSON.stringify(visit.document.lines);
     try {
       const ids = Array.from(new Set(visit.document.lines.map((l) => l.pid).filter(Boolean))) as string[];
@@ -647,9 +650,34 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
     });
     pieceScanIntent.current=null;
   }
+  // The pieces were chosen on the order. Changing them drops this unissued
+  // draft and reopens the order's own piece list; nothing has been invoiced.
+  async function chooseOrderPieces() {
+    const order = orderCheckoutSourceId(visit);
+    if (!order || state.busy || state.uncertain) return;
+    if (await state.command("discard"))
+      router.replace(`/sales/orders/fulfilment?id=${order}&entity=${String(visit.document.h.company_entity_id)}&choose=1`);
+  }
+  // Counter sale from an order: the customer is taking the pieces, so the
+  // handover is recorded straight after the invoice. If it cannot be saved the
+  // invoice stays "waiting for collection" and staff hand over from there.
+  useEffect(() => {
+    if (params.get("handover") !== "now" || !state.ready || !issued || !record || state.busy || state.uncertain || handoverSent.current) return;
+    handoverSent.current = true;
+    const order = issuedOrderId(record),
+      lines = (record.lines || []).filter((l) => Number(l.quantity) - Number(l.handed) > 0).map((l) => ({ id: l.id, quantity: Number((Number(l.quantity) - Number(l.handed)).toFixed(3)) })),
+      recipient = String(record.document.document.h.customer_name || "").trim();
+    const done = () => router.replace(`/sales?visit=${visit.id}&issued=1`);
+    if (!order || !lines.length || !recipient) return done();
+    void state.command("handover", { lines, handover: { version: 1, method: "Collected at counter", recipient, orderId: order } }).then((saved) => {
+      if (!saved) setMessage("The invoice is issued, but the handover was not saved. Record it from Hand over.");
+      done();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, state.ready, issued, record, state.busy, state.uncertain]);
   async function action(kind: string, payload: Record<string, unknown> = {}) {
     if (await state.command(kind, payload)) {
-      if(kind==='confirm'||kind==='exchange'){setCheckoutOpen(false);setCartOpen(false);router.replace(`/sales?visit=${visit.id}&issued=1`);}
+      if(kind==='confirm'||kind==='exchange'){setCheckoutOpen(false);setCartOpen(false);router.replace(`/sales?visit=${visit.id}&issued=1${kind==='confirm'&&handNow&&orderCheckoutSourceId(visit)?'&handover=now':''}`);}
       setSheet(
         kind === "alteration_status" || (kind === "payment" && returnToCollection.current) ? "handover" : null,
       );
@@ -921,7 +949,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
           {ewayBill && issued && !issuedService && !invoiceHistory && !invoiceDetails && !invoicePreview && !params.get('context') && visit.document.h.supply_mode === 'delivery' && <EwayRow id={visit.id} status={visit.document.h.eway_status}/>}
           {issued && !newlyIssued && !issuedService && !invoiceHistory && !invoiceDetails && !invoicePreview && !['return','exchange','correction'].includes(params.get('context')||'') && (
             <details className="sales-v2-invoice-actions"><summary>Invoice actions</summary><div className="sv-issued-actions">
-              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>
+              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>
               <Link className="wf-text-action" href={params.get('context')==='exchange'?`/sales/sales-returns?visit=${visit.id}&mode=exchange`:`/sales?visit=${visit.id}&context=exchange`}>Exchange item ›</Link></>}
               <Link className="wf-text-action" href={params.get('context')==='correction'?`/sales/corrections?visit=${visit.id}`:`/sales?visit=${visit.id}&context=correction`}>Correct amount ›</Link>
               {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
@@ -992,7 +1020,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
       {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite" data-figma-node="2459:8349"><span className="sales-v2-added-check"><img src="/approved/icons/sales-cart-check.svg" width="20" height="20" alt=""/></span><div><strong>{quantityUpdated?'Quantity updated':'Added to cart'}</strong><small>{addedMessage}</small><button type="button" onClick={()=>setAddedMessage('')}>Keep browsing</button></div><Button disabled={state.busy} onClick={()=>{setAddedMessage('');setCartOpen(true);}}>View cart ›</Button></div>:null}
       {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:null}
       {cartOpen&&!readOnly?<SalesCartSheet visit={visit} busy={state.busy} update={update} onClose={()=>{setCartOpen(false);if(visit.view==='bill')update(v=>{v.view='items';});}} onCheckout={showPayment} onPiece={id=>{setCartOpen(false);setScannedPiece(undefined);setPieceLineId(id);}} onOrder={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}`);}} onCustom={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}&custom=1`);}}/>:null}
-      {checkoutOpen&&!readOnly?<SalesCheckout onStockReviewed={setStockRecoveryDisplay} visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} pendingAction={state.pendingAction} reconciliation={state.reconciliation} confirmationRejected={state.lastAttemptRejected} update={update} onBack={leaveCheckout} onKeepDraft={async()=>{if(state.busy||state.uncertain)return false;update(v=>{v.document.h.draft_state='parked';});const retained=await state.resumeLater();if(retained){setCheckoutOpen(false);setCartOpen(false);router.push(`/sales?visit=${crypto.randomUUID()}`);}return retained;}} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} onReconcile={()=>state.reconcile()} onAcknowledgeKnownFailure={state.acknowledgeKnownFailure} onRetry={()=>state.retry()}/>:null}
+      {checkoutOpen&&!readOnly?<SalesCheckout onStockReviewed={setStockRecoveryDisplay} visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} pendingAction={state.pendingAction} reconciliation={state.reconciliation} confirmationRejected={state.lastAttemptRejected} update={update} onBack={leaveCheckout} onKeepDraft={async()=>{if(state.busy||state.uncertain)return false;update(v=>{v.document.h.draft_state='parked';});const retained=await state.resumeLater();if(retained){setCheckoutOpen(false);setCartOpen(false);router.push(`/sales?visit=${crypto.randomUUID()}`);}return retained;}} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} handNow={handNow} setHandNow={setHandNow} onChoosePieces={()=>void chooseOrderPieces()} onReconcile={()=>state.reconcile()} onAcknowledgeKnownFailure={state.acknowledgeKnownFailure} onRetry={()=>state.retry()}/>:null}
       {sheet==='customer'?<SalesCustomer key={`${auth.user?.businessId}:${auth.user?.id}:${visit.document.h.company_entity_id}`} appearance={checkoutOpen ? 'checkout' : 'sell'} hasItems={visit.document.lines.length > 0} entity={String(visit.document.h.company_entity_id)} current={String(visit.document.h.party||'')} close={close} select={c=>void selectCustomer({...c,context:'staff'})}/>:null}
       {sheet && sheet!=='product' && sheet!=='customer' && (
         <Sheet
@@ -1230,7 +1258,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
                     >
                       <option value={editLine.pid}>
                         {editLine.name} ·{" "}
-                        {String(editLine.variant || "Current variant")}
+                        {variantLabel(editLine.variant) || "Current variant"}
                       </option>
                       {variantItems
                         .filter((item) => item.product.id !== editLine.pid)

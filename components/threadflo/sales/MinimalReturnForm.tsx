@@ -1,4 +1,5 @@
 "use client";
+import { variantLabel } from "@/lib/threadflo/sales-variant";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { FullScreenTask } from "../FullScreenTask";
 import { Button, EditableField, RecordIdentity, Sheet, TaskHeader, money } from "../ui";
@@ -146,7 +147,7 @@ export function MinimalReturnForm(p: {
           : "2515:10759";
   const variant = (line: NonNullable<VisitRecord["lines"]>[number]) =>
     String(
-      line.snapshot.variant ||
+      variantLabel(line.snapshot.variant) ||
         [line.snapshot.pieceColour, line.snapshot.pieceSize]
           .filter(Boolean)
           .join(" / "),
@@ -220,14 +221,14 @@ export function MinimalReturnForm(p: {
         <span className="tf-directory-value">{money(p.amount)}</span>
       </div>
       {p.review ? <>
-        {row("Condition", choice.condition === "Sellable" ? "Saleable" : "Not saleable")}
+        {row("Condition", choice.condition === "Sellable" ? "Good to sell" : "Not fit to sell")}
         {row("Receive at", locationName)}
         {row("Return value", money(p.amount))}
         {row("Refund payable", money(settlementAmount))}
-        <p className="checkout-note">Refund is not yet paid. Original invoice and service charge remain unchanged.</p>
+        <p className="checkout-note">Refund is not yet paid. The invoice is not changed.</p>
       </> : <>
         <h2>Condition</h2>
-        {["Saleable", "Not saleable"].map((label, i) => <button type="button" className="tf-directory-row" key={label}
+        {["Good to sell", "Not fit to sell"].map((label, i) => <button type="button" className="tf-directory-row" key={label}
           aria-pressed={choice.condition === (i === 0 ? "Sellable" : "Damaged")} disabled={locked}
           onClick={() => selectCondition(onePiece.id, i === 0)}>
           <span aria-hidden="true" className="checkout-choice-dot" />
@@ -269,7 +270,7 @@ export function MinimalReturnForm(p: {
       p.record.document.document.h.customer_name || "Walk-in"].filter(Boolean).join(" · ")}
       customer={p.record.customer_id ? String(p.record.document.document.h.customer_name || "the original customer") : undefined}
       locations={p.locations} location={p.location} amount={settlementAmount} outcome={p.outcome} paid={paid}
-      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid} review={p.review}
+      method={p.method} reference={p.refundReference} busy={p.busy} valid={valid}
       close={() => router.push(invoiceHref)} addMore={remaining.length ? () => setPicking(true) : undefined}
       remove={id => {
         p.setSelected(old => { const next = {...old}; delete next[id]; return next; });
@@ -277,7 +278,7 @@ export function MinimalReturnForm(p: {
       }}
       condition={selectCondition} receiveAt={p.setLocation} setReference={p.setRefundReference}
       settle={(option, reference) => { choosePayment(option); setRefundChosen(option !== "Store credit"); p.setRefundReference(reference); }}
-      setReview={p.setReview} confirm={p.confirm} />;
+      confirm={p.confirm} />;
   }
   return (
     <section className="tf-minimal-return" data-figma-node={node}>
@@ -306,7 +307,7 @@ export function MinimalReturnForm(p: {
         ) : null}
         {p.locked ? (
           <div className="tf-minimal-return-notice" role="status">
-            <p>Check the original return before making another.</p>
+            <p>Check whether the return was saved before making another.</p>
             <Button disabled={p.busy} onClick={p.recover}>
               Check saved return
             </Button>
@@ -423,17 +424,17 @@ export function MinimalReturnForm(p: {
                       role="group"
                       aria-label={"Condition · " + source.snapshot.name}
                     >
-                      {["Saleable", "Not saleable"].map((condition) => (
+                      {["Good to sell", "Not fit to sell"].map((condition) => (
                         <button
                           type="button"
                           key={condition}
                           disabled={locked}
                           aria-pressed={
-                            condition === "Saleable"
+                            condition === "Good to sell"
                               ? value.condition === "Sellable"
                               : value.condition === "Damaged"
                           }
-                          onClick={() => selectCondition(id, condition === "Saleable")}
+                          onClick={() => selectCondition(id, condition === "Good to sell")}
                         >
                           {condition}
                         </button>
@@ -461,7 +462,7 @@ export function MinimalReturnForm(p: {
                 <label className="tf-minimal-return-datum tf-minimal-return-location">
                   <span>Location</span>
                   <span className="tf-minimal-return-location-value">
-                    {held ? <span>QC hold · </span> : null}
+                    {held ? <span>Kept aside · </span> : null}
                     <select
                       aria-label="Receiving location"
                       disabled={locked}
@@ -607,7 +608,7 @@ export function MinimalReturnForm(p: {
       {picking && serialized ? <SoldPiecePicker record={p.record} lines={remaining} locked={locked} accountContext={Boolean(p.accountReturn)} close={()=>setPicking(false)} add={ids=>add(...ids)}/> : picking ? (
         <div className="tf-minimal-return-picker">
           <Sheet
-            title="Original invoice items"
+            title="Items on invoice"
             onClose={() => setPicking(false)}
           >
             {remaining.map((l) => (
@@ -769,8 +770,8 @@ export function MinimalReturnForm(p: {
                       <span>Condition</span>
                       <strong>
                         {value.disposition === "Back to sale"
-                          ? "Saleable"
-                          : "Not saleable"}
+                          ? "Good to sell"
+                          : "Not fit to sell"}
                       </strong>
                     </div>
                     <div className="tf-minimal-return-review-datum">
@@ -779,8 +780,8 @@ export function MinimalReturnForm(p: {
                         {value.disposition === "Back to sale"
                           ? locationName
                           : p.outcome === "Store credit"
-                            ? "QC hold"
-                            : "QC hold · " + locationName}
+                            ? "Kept aside · not for sale"
+                            : "Kept aside · " + locationName}
                       </strong>
                     </div>
                     {allocation.balanceReduction>0?<div className="tf-minimal-return-review-datum tf-minimal-return-review-total">
@@ -809,9 +810,9 @@ export function MinimalReturnForm(p: {
               onClick={p.confirm}
             >
               {settlementAmount===0?"Confirm return":paid
-                ? "Confirm return + refund"
+                ? "Confirm return"
                 : p.outcome === "Store credit"
-                  ? "Confirm return + credit"
+                  ? "Confirm return"
                   : "Confirm return"}
             </Button>
             <p className="tf-minimal-return-sheet-caption">

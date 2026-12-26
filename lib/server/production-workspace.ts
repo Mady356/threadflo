@@ -48,6 +48,7 @@ const tables = [
   "products",
   "external_parties",
   "company_entities",
+  "user_profiles",
   "entity_access",
   "operational_idempotency_keys",
   "media_assets",
@@ -78,7 +79,7 @@ const permissionFor = (action: string): FunctionKey =>
     ? "create_external_worker"
     : action === "move"
       ? "godown_transfer"
-      : action === "receive" || action === "rework_return"
+      : action === "receive" || action === "rework_return" || action === "write_off_material"
         ? "job_receive"
         : ["accept", "rework", "loss", "reconcile"].includes(action)
           ? "qc_check"
@@ -132,7 +133,7 @@ export async function productionAccess(
 
 function productionPermissions(a: OperationalActor, entity: string, access: ProductionAccessContext) {
  const permitted=(key: FunctionKey)=>canAccessFunction(a.role,key) && !access.grants.some(g=>g.company_entity_id===entity && g.permissions?.[key]===false);
- return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger"),recordPayment:permitted("record_external_worker_payment_later"),move:permitted("godown_transfer")};
+ return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger"),recordPayment:permitted("record_external_worker_payment_later"),move:permitted("godown_transfer"),approveRate:["owner","admin","manager"].includes(a.role)&&permitted("job_issue")};
 }
 
 export async function productionLimitedRows(
@@ -260,6 +261,12 @@ export async function productionRows(
     result.push(...(data || []));
     if (!data || data.length < 1000) return result;
   }
+}
+/** The person's name beside their ID, so a loss or a rate shows who wrote it down. */
+export async function productionActorName(a: OperationalActor): Promise<string | undefined> {
+  const rows = await productionLimitedRows("user_profiles", { user_id: a.userId, business_id: a.businessId },
+    { columns: "full_name", limit: 1 }).catch(() => []);
+  return String(rows[0]?.full_name || "").trim().slice(0, 120) || undefined;
 }
 export async function productionActor(request: Request) {
   if (
@@ -809,6 +816,9 @@ export async function productionCommand(
   let identityReview:ReturnType<typeof verifyOutputIdentityReview>|null=null;
   try{identityReview=c.payload?.identityReview===undefined?null:verifyOutputIdentityReview(identityScope,c);}catch(error){throw new AuthError(error instanceof Error?error.message:'Review output identities before confirming',409);}
   if(identityReview&&current?.receiptWorkflowVersion!==2)throw new AuthError('Reviewed output identities require an incremental Job Issue',409);
+  const names = ["write_off_material", "quote_rate"].includes(c.action) || Boolean(c.document?.quote) || c.payload?.quote !== undefined ||
+    (c.action === "receive" && Array.isArray(c.payload?.materials) && c.payload.materials.some((line: any) => Number(line?.lost) > 0));
+  const actorName = names ? await productionActorName(a) : undefined;
   let effect;
   try {
     effect = applyProduction(
@@ -817,6 +827,7 @@ export async function productionCommand(
       {
         now: new Date().toISOString(),
         actor: a.userId,
+        ...(actorName ? { actorName } : {}),
         role: a.role,
         stocks: commandContext.stocks,
         products: commandContext.products,
@@ -884,9 +895,9 @@ export async function productionCommand(
     p_effect: effect,
   };
   const local = productionLocalDB();
-  for(const product of effect.products||[]){
-    if(!product.photo)continue;
-    const id=/^\/api\/production\/media\?id=([0-9a-f-]{36})$/i.exec(product.photo)?.[1];
+  const photos=[...(effect.products||[]).map(product=>product.photo),...(c.action==='receive'&&Array.isArray(c.payload.outputs)?c.payload.outputs:[]).map((output:{photo?:unknown})=>output?.photo)];
+  for(const photo of new Set(photos.filter(Boolean).map(String))){
+    const id=/^\/api\/production\/media\?id=([0-9a-f-]{36})$/i.exec(photo)?.[1];
     if(!id)throw new AuthError('Use a private photo uploaded for this Job Issue',400);
     const [asset]=await productionLimitedRows('media_assets',{id,business_group_id:a.businessGroupId},{limit:1});
     if(!asset||asset.metadata?.entity!==entity||asset.metadata?.job!==c.id||asset.purpose!=='job_issue')throw new AuthError('Received item photo is outside this job',403);
@@ -901,6 +912,13 @@ export async function productionCommand(
   if(identityReview){
     const version=local?await local.query('select production_reviewed_outputs_version() version').then(r=>r.rows[0].version).catch(()=>null):await createSupabaseAdminClient().rpc('production_reviewed_outputs_version').then(({data,error})=>error?null:data);
     if(version!==1)throw new AuthError('Reviewed output identities require the approved database update. Your entries remain on this device.',503);
+  }
+  // Asked rates and recorded losses are new fields on an issued job, which the database otherwise keeps locked.
+  if (names || (current?.quote && current.status !== "draft")) {
+    const version = local
+      ? await local.query('select production_rate_and_loss_version() version').then(result => result.rows[0].version).catch(() => null)
+      : await createSupabaseAdminClient().rpc('production_rate_and_loss_version').then(({ data, error }) => error ? null : data);
+    if (version !== 1) throw new AuthError('Rates and lost material need the approved database update. Nothing was changed.', 503);
   }
   // Internal batch preparation performs ALL existing validation but no mutation.
   if(prepareOnly)return {args};

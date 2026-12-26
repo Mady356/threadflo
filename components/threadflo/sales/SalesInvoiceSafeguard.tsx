@@ -48,25 +48,25 @@ export function SalesInvoiceSafeguard({
     >
       <TaskHeader
         title="Check invoice status"
-        context={`Original checkout · ${money(visitTotals(visit).net)}`}
+        context={`Checkout · ${money(visitTotals(visit).net)}`}
         onBack={onBack}
         backDisabled={checking}
       />
       <div className="tf-invoice-safeguard-scroll">
-        <p className="tf-invoice-safeguard-status" role="status">
-          Confirmation interrupted
+        <p className="tf-invoice-safeguard-status" role="status" data-attention>
+          Connection lost while issuing
         </p>
         <div className="tf-review-value">
           <span>Items</span>
           <span>{description}</span>
         </div>
         <div className="tf-review-value">
-          <span>Request status</span>
-          <span>{checking ? "Checking saved invoice…" : "Not confirmed"}</span>
+          <span>Invoice</span>
+          <span>{checking ? "Checking saved invoice…" : "Not sure if it was issued"}</span>
         </div>
         <p className="tf-invoice-safeguard-note">
-          Check the original submission before trying again. Do not issue a
-          second invoice.
+          We could not confirm this invoice was issued. Check before trying
+          again, so the customer is not billed twice.
         </p>
         {unavailable && error ? (
           <p role="alert" className="tf-invoice-safeguard-error">

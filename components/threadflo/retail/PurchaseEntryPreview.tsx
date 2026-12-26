@@ -12,37 +12,28 @@ import {
   receiptProgressSummary,
 } from "@/lib/threadflo/purchase-receiving";
 import { PurchaseInvoiceDocument } from "../PurchaseInvoiceDocument";
-import { PurchaseInvoiceActions } from "./PurchaseDocumentActions";
-import { PurchaseEntrySummary } from "./PurchaseEntrySummary";
+import { documentDate, PurchaseDocumentSummary, PurchaseInvoiceActions } from "./PurchaseDocumentActions";
 import { Button, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 
-/** A pure projection of the reviewed draft. Only the final button can post. */
+/** The recorded purchase invoice: the facts at phone size, then the document itself. */
 export function PurchaseEntryPreview({
   doc,
   location,
-  busy,
-  errors,
   back,
-  confirm,
   invoice,
-  readOnly = false,
-  notice,
 }: {
   doc: VoucherDocument;
   location: string;
-  busy: boolean;
-  errors: string[];
   back: () => void;
-  /** Outcome of the last Confirm purchase attempt, shown where staff pressed it. */
-  notice?: string;
-} & ({ readOnly?: false; confirm: () => void; invoice?: never } | { readOnly: true; invoice?: File; confirm?: never })) {
-  const [showPaper, setShowPaper] = useState(readOnly),
-    [expanded, setExpanded] = useState(false),
+  invoice?: File;
+}) {
+  const [expanded, setExpanded] = useState(false),
     [singlePage, setSinglePage] = useState(false),
-    totals = calculate(doc, invoiceInterstate(doc));
+    [pdf, setPdf] = useState<string | null>("");
+  useEffect(() => () => { if (pdf) URL.revokeObjectURL(pdf); }, [pdf]);
   const bootstrap = useWorkspaceBootstrap(),
     buyer = bootstrap.data?.entities.find(
       (entity) => entity.id === doc.h.company_entity_id,
@@ -71,27 +62,27 @@ export function PurchaseEntryPreview({
     observer.observe(element);
     observer.observe(paper);
     return () => observer.disconnect();
-  }, [showPaper]);
+  }, []);
   function goBack() {
     if (expanded) setExpanded(false);
-    else if (showPaper && !readOnly) setShowPaper(false);
     else back();
   }
   return (
-    <ProductionFlow label="Purchase entry preview" locked={busy} onClose={goBack}>
+    <ProductionFlow label="Purchase invoice" onClose={goBack}>
       <TaskHeader
-        title={readOnly ? "Purchase invoice" : "Purchase entry"}
-        context={
-          expanded ? "Full document" : showPaper && !readOnly ? "Document preview" : undefined
-        }
+        title="Purchase invoice"
+        context={expanded ? "Full document" : undefined}
         onBack={goBack}
-        backLabel={
-          expanded ? "Back to preview" : readOnly ? "Back to recorded purchase" : showPaper ? "Return to purchase summary" : "Return to purchase items"
-        }
-        backDisabled={busy}
+        backLabel={expanded ? "Back to purchase invoice" : "Back to recorded purchase"}
       />
-      {!showPaper ? <PurchaseEntrySummary doc={doc} location={receivingPlaces > 1 ? receivingPlaces + " locations" : location} showDocument={() => setShowPaper(true)} /> :
       <div className="wf-document-preview purchase-entry-document-preview" ref={content}>
+        {!expanded && <PurchaseDocumentSummary
+          title={String(doc.h.supplier_name || "Supplier")}
+          detail={[doc.h.vchr || doc.h.bill_no, documentDate(doc.h.date), `${doc.lines.length} ${doc.lines.length === 1 ? "item" : "items"}`, receiptInvoicedSummary(doc)].filter(Boolean).join(" · ")}
+          amount={calculate(doc, invoiceInterstate(doc)).net}
+          url={pdf || undefined}
+          failed={pdf === null}
+        />}
         {partial || receivingPlaces > 1 ? (
           <p className="purchase-preview-receiving-summary">
             {partial ? receiptProgressSummary(doc) : receiptSummary(doc)} ·{" "}
@@ -116,37 +107,16 @@ export function PurchaseEntryPreview({
             }
             preview
             compactPreview
-            recordedInvoice={readOnly}
+            recordedInvoice
             singlePagePreview={singlePage}
           />
           {!expanded && <button type="button" className="purchase-paper-zoom"
             aria-label="Full document · open to read all details" title="Open full document"
             aria-expanded={false} onClick={() => setExpanded(true)} />}
         </div>
-      </div>}
-      {errors.length ? (
-        <p className="wf-preview-error" role="alert">
-          {errors.join(" ")}
-        </p>
-      ) : null}
-      {notice && !readOnly ? <p className="wf-preview-error" role="alert">{notice}</p> : null}
-      {readOnly && !expanded ? <PurchaseInvoiceActions doc={doc} invoice={invoice} onDone={back} /> : <PrimaryActionBar flow>
-        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : showPaper ? <Button onClick={() => setShowPaper(false)}>Back to summary</Button> : <>
-          <div className="purchase-summary-footer"><small>{doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} · {receiptInvoicedSummary(doc)}</small><strong>{money(totals.net)}</strong></div>
-        <Button
-          variant="primary"
-          disabled={busy || errors.length > 0 || !Number.isFinite(totals.net)}
-          onClick={confirm}
-        >
-          {busy
-              ? "Recording…"
-              : "Confirm purchase"}
-        </Button>
-          <Button variant="navigation" className="purchase-summary-back" disabled={busy} onClick={back}>
-            Back to items
-          </Button>
-        </>}
-      </PrimaryActionBar>}
+      </div>
+      {expanded ? <PrimaryActionBar flow><Button onClick={() => setExpanded(false)}>Close preview</Button></PrimaryActionBar>
+        : <PurchaseInvoiceActions doc={doc} invoice={invoice} onDone={back} onPrepared={file => setPdf(file && URL.createObjectURL(file))} />}
     </ProductionFlow>
   );
 }

@@ -206,50 +206,6 @@ export function SalesCatalogue({
                       }
                     />
                   </button>
-                  <button
-                    className="wf-reaction wf-like"
-                    aria-label={`Save ${item.product.title} for customer`}
-                    aria-pressed={visit.reactions[item.product.id] === "like"}
-                    onClick={() => {
-                      if (!visit.document.h.party) {
-                        saveForCustomer?.(item.product.id);
-                        return;
-                      }
-                      update((visit) => {
-                        const prior = visit.reactions[item.product.id];
-                        setReaction(visit, item.product.id, "like");
-                        retailVisitEvent(
-                          visit,
-                          prior === "like" ? "unsaved" : "saved",
-                          item.product.id,
-                        );
-                      });
-                    }}
-                  >
-                    <img
-                      src="/approved/icons/like.svg"
-                      width="17"
-                      height="17"
-                      alt=""
-                    />
-                  </button>
-                  <button
-                    className="wf-reaction wf-dislike"
-                    aria-label={`Pass on ${item.product.title}`}
-                    aria-pressed={visit.reactions[item.product.id] === "pass"}
-                    onClick={() =>
-                      update((visit) =>
-                        setReaction(visit, item.product.id, "pass"),
-                      )
-                    }
-                  >
-                    <img
-                      src="/approved/icons/dislike.svg"
-                      width="17"
-                      height="17"
-                      alt=""
-                    />
-                  </button>
                   {!item.stock.here ? <span className="wf-stock-state">{!item.stock.elsewhere&&!item.stock.reserved?'Out of stock':item.stock.label}</span> : quantity>0&&variant.length ? (
                     <span className="wf-variant-badge">
                       {[...new Set(variant)].join(" / ").replaceAll(' · ',' / ')}

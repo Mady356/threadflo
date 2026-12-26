@@ -63,13 +63,12 @@ async function readyService(
     await page.getByRole("button", {name:/Choose customer/}).click();
     await page.getByRole("textbox", {name:"Search by name or phone"}).fill("9800002071");
     await page.getByRole("button", {name:/Meera Shah/}).click();
-    await page.getByRole("button", {name:"Use this customer"}).click();
     await page.getByRole("textbox", {name:"Garment",exact:true}).fill("Blue silk blouse");
     await page.getByLabel("Work",{exact:true}).fill("Shorten sleeves");
-    await page.getByLabel("Quoted service").fill(String(price));
+    await page.getByLabel("Service charge").fill(String(price));
     await page.getByLabel("Receive at").selectOption(location);
     await capture("2959:32769");
-    await page.getByRole("button", {name:"Receive & save service"}).click();
+    await page.getByRole("button", {name:"Take in garment"}).click();
     await expect(page.getByRole("heading",{name:"Received from customer",exact:true})).toBeVisible();
     custody = new URL(page.url()).searchParams.get("id");
     assert(custody);
@@ -131,7 +130,7 @@ exports.verify = async function (args) {
   const { tax, service, custody } = await readyService(args,1200,"Sleeve alteration",true);
   const button = (scope,name) => scope.getByRole("button",{name,exact:true});
   await page.goto(base + "/sales/services?id=" + custody);
-  const ready = page.getByRole("dialog",{name:"Order details"});
+  const ready = page.getByRole("dialog",{name:"Sales Order"});
   await expect(ready).toContainText("Work received back from karigar");
   await expect(ready.getByRole("link",{name:/Received back/})).toBeVisible();
   await capture("2959:32824");
@@ -147,12 +146,12 @@ exports.verify = async function (args) {
   await expect(page.getByRole("button",{name:/Received via UPI ₹1,200/})).toBeVisible();
   const visitId = new URL(page.url()).searchParams.get("visit");
   await capture("2959:32888");
-  await button(page,"Review service invoice").click();
+  await button(page,"Review invoice").click();
   const review = page.getByRole("dialog",{name:"Review invoice",exact:true});
   await expect(review).toContainText("Received · UPI");
   await expect(review).toContainText("Outstanding₹0");
   await capture("2959:32943");
-  await button(review,"Finalize invoice").click();
+  await button(review,"Issue invoice").click();
   const paper = page.getByRole("region",{name:"Issued service invoice"});
   await expect(paper.getByRole("heading",{name:/Service invoice · /})).toBeVisible({timeout:35000});
   await expect(paper).toContainText("UPI received₹1,200");
@@ -162,7 +161,7 @@ exports.verify = async function (args) {
   await button(page.getByRole("dialog",{name:"Share invoice"}),"Close").click();
   await button(paper,"Done").click();
   await button(page,"Record garment handover").click();
-  const handover = page.getByRole("dialog",{name:"Record handover"});
+  const handover = page.getByRole("dialog",{name:"Hand over"});
   await expect(button(handover,"Confirm handover")).toBeEnabled();
   await expect(handover).toContainText("Meera Shah");
   await expect(handover).toContainText("paid");
@@ -182,14 +181,14 @@ exports.verify = async function (args) {
   ).toBeVisible();
   await expect(page.getByText(/₹1,200 paid/i).first()).toBeVisible();
   const screen = page.getByRole("dialog", {
-    name: "Order details",
+    name: "Sales Order",
     exact: true,
   });
   await expect(screen).toContainText("Handed over · complete");
   await expect(screen).toContainText("Customer-owned · 1 garment");
   await expect(screen).toContainText("Meera Shah");
   await capture("2959:33067");
-  await screen.getByRole("link", { name: /Custody history/ }).click();
+  await screen.getByRole("link", { name: /Garment history/ }).click();
   await expect(
     page.getByRole("heading", { name: "Service history", exact: true }),
   ).toBeVisible();

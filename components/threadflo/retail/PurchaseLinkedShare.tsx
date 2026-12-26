@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Button, TaskHeader, money, NavigationAction } from "../ui";
 import { PrimaryActionBar } from "../foundation";
-import { PurchaseDocumentActions } from "./PurchaseDocumentActions";
+import { PurchaseDocumentActions, PurchaseDocumentSummary } from "./PurchaseDocumentActions";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { purchaseReturnPDF } from "@/lib/threadflo/purchase-return-pdf";
 import { purchaseLinkedPDF } from "@/lib/threadflo/purchase-linked-pdf";
@@ -30,7 +30,8 @@ export function PurchaseLinkedShare({
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [retry, setRetry] = useState(0),
-    [url, setUrl] = useState("");
+    [url, setUrl] = useState(""),
+    [summary, setSummary] = useState<{ title: string; detail: string; amount?: number } | null>(null);
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
@@ -58,6 +59,20 @@ export function PurchaseLinkedShare({
         const creditStatus = body.creditNote
           ? `${body.creditNote.reference} · ${money(body.creditNote.amount)} · linked (not settlement)`
           : "Awaiting";
+        // The same saved lines and tax totals the PDF is built from.
+        const { plan: source, intent } = body.display,
+          units = new Map<string, number>();
+        for (const row of intent.lines) {
+          const unit = source.items.find((item: any) => item.id === row.itemId)?.unit || "pcs";
+          units.set(unit, (units.get(unit) || 0) + Number(row.quantity));
+        }
+        const quantity = [...units].map(([unit, qty]) => `${Number(qty.toFixed(3))} ${unit}`).join(" · "),
+          amount = intent.lines.reduce((sum: number, row: any) => sum + Number(row.value?.total), 0);
+        if (active) setSummary({
+          title: `Return to ${source.supplier || "supplier"}`,
+          detail: [quantity, `from ${source.reference || source.invoice}`].filter(Boolean).join(" · "),
+          amount: Number.isFinite(amount) ? amount : undefined,
+        });
         prepared = await purchaseReturnPDF(
           body.display,
           body.accounting || "Status unavailable",
@@ -111,8 +126,9 @@ export function PurchaseLinkedShare({
       >
         <TaskHeader title="Return document" onBack={onClose} />
         <div className="purchase-document-pages">
+          {summary && !error ? <PurchaseDocumentSummary {...summary} url={url || undefined} /> : null}
           {url ? (
-            <PdfPreview key={url} src={url} label="Purchase return PDF" />
+            <PdfPreview key={url} src={url} label="Purchase return PDF" openLink={false} />
           ) : error ? (
             <div role="alert">
               {error}

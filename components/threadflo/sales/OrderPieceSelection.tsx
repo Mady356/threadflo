@@ -14,9 +14,7 @@ import {
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import { Button, SearchInput, TaskHeader, money } from "../ui";
 import { ExactPieceSelectionRow } from "./ExactPieceSelectionRow";
-import { OrderInvoiceQuantities } from "./OrderInvoiceQuantities";
 import dynamic from "next/dynamic";
-import { FullScreenTask } from "../FullScreenTask";
 
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
@@ -42,8 +40,6 @@ export function OrderPieceSelection({
   purpose,
   selected,
   setSelected,
-  review,
-  setReview,
   back,
   confirm,
   busy,
@@ -54,15 +50,12 @@ export function OrderPieceSelection({
   more = false,
   loadMore,
   retryPieces,
-  invoiceFromOrder = false,
   initialSearch,
 }: {
   state: SalesOrderFulfilmentState;
   purpose: "reserve" | "invoice";
   selected: FulfilmentSelection;
   setSelected: (s: FulfilmentSelection) => void;
-  review: boolean;
-  setReview: (v: boolean) => void;
   back: () => void;
   confirm: () => void;
   busy: boolean;
@@ -73,7 +66,6 @@ export function OrderPieceSelection({
   more?: boolean;
   loadMore?: () => void;
   retryPieces?: () => void;
-  invoiceFromOrder?: boolean;
   initialSearch?: { query?: string; scan?: boolean };
 }) {
   const [query, setQuery] = useState(initialSearch?.query || "");
@@ -153,44 +145,19 @@ export function OrderPieceSelection({
     }
     setSelected(next);
   }
-  if (invoiceFromOrder && !hold)
-    return (
-      <OrderInvoiceQuantities
-        state={state}
-        selected={selected}
-        setSelected={setSelected}
-        back={back}
-        confirm={confirm}
-        busy={busy}
-        locked={locked}
-        error={error}
-        locations={locations}
-        loading={loading}
-        more={more}
-        loadMore={loadMore}
-        retryPieces={retryPieces}
-        errorRef={errorRef}
-      />
-    );
   return (
     <div
       className={`sales-v2-fulfilment sales-v2-piece-task sales-v3-exact${hold ? " sales-v3-reserve" : ""}`}
       data-figma-node={
         hold
-          ? review
-            ? "2957:29073"
-            : "2957:29013"
-          : later
-            ? "2960:32523"
-            : heldInvoice
-              ? "2472:9040"
-              : state.preference === "together"
-                ? "2957:29254"
-                : "2960:32251"
+          ? "2957:29013"
+          : heldInvoice
+            ? "2472:9040"
+            : "2960:32251"
       }
     >
       <TaskHeader
-        title={hold ? "Select pieces to hold" : "Select pieces to invoice"}
+        title={hold ? "Select pieces to hold" : "Choose pieces"}
         context={hold ? context : order.reference}
         backIcon="invoice-wholesale"
         disabled={busy}
@@ -226,8 +193,8 @@ export function OrderPieceSelection({
           {hold
             ? `${quantityLabel} of ${v.pieceOnly ? v.ready : v.cumulativeReadyLabel} selected`
             : v.pieceOnly
-              ? `${v.ready} eligible ${v.ready === 1 ? "piece" : "pieces"}`
-              : "Eligible items"}
+              ? `${v.ready} ready ${v.ready === 1 ? "piece" : "pieces"}`
+              : "Ready items"}
         </h2>
         <div className="sales-v2-piece-list">
           {visibleRows.map((p) => (
@@ -286,31 +253,27 @@ export function OrderPieceSelection({
         {hold && term && !visibleRows.length && (
           <p role="status">No matching pieces in the loaded stock.</p>
         )}
-        {loading ? <p role="status">Checking original order stock…</p> : null}
+        {loading ? <p role="status">Checking stock…</p> : null}
         {more && loadMore ? (
           <Button disabled={loading || busy} onClick={loadMore}>
-            Load more eligible pieces
+            Load more pieces
           </Button>
         ) : null}
         {!Object.keys(suggestions).length ? (
           <p role="status">
-            No eligible exact pieces loaded for this operation. Ready-stock lots
-            can be partially held after review; custom Source and Make lots
-            still require a whole-lot selection.
+            No ready pieces found for this order yet.
           </p>
         ) : null}
         <aside className="sales-v2-piece-safety">
           {hold
-            ? "Reservation holds availability for this order. No invoice or physical handover is created."
+            ? "Held pieces cannot be sold to anyone else. No invoice is made yet."
             : later
-              ? `${references} stays immutable. This invoice links only remaining open quantities.`
+              ? `${references} is not changed. This invoice covers only what is left.`
               : heldInvoice
-                ? `Only these ${quantityWord(count)} held, eligible pieces enter the first invoice. Their reservations convert consistently on sale; do not release/re-reserve them.`
-                : state.preference === "together"
-                  ? "Select only eligible pieces linked to this order."
-                  : v.pieceOnly && v.awaiting
-                    ? `${v.awaiting} unfinished pieces remain unbilled.`
-                    : "Unselected quantities stay open on the original order."}
+                ? `These ${quantityWord(count)} held pieces go on the first invoice.`
+                : v.pieceOnly && v.awaiting
+                  ? `The ${v.awaiting} unfinished ${v.awaiting === 1 ? "piece" : "pieces"} will be invoiced later.`
+                  : "All ready pieces are ticked. Untick any that are not going now."}
         </aside>
       </div>
       <footer className="sales-v2-fulfilment-footer">
@@ -321,9 +284,10 @@ export function OrderPieceSelection({
         <Button
           variant="primary"
           disabled={locked || !valid}
-          onClick={() => (hold ? setReview(true) : confirm())}
+          loading={hold && busy}
+          onClick={confirm}
         >
-          {hold ? "Review reservation" : "Continue to checkout"}
+          {hold ? `Hold ${quantityLabel} ${v.pieceOnly ? (count === 1 ? "piece" : "pieces") : "items"}` : "Done"}
         </Button>
       </footer>
       {scanning && (
@@ -337,69 +301,6 @@ export function OrderPieceSelection({
             return true;
           }}
         />
-      )}
-      {hold && review && (
-        <FullScreenTask
-          title="Review reservation"
-          context={context}
-          node="2957:29073"
-          onBack={() => setReview(false)}
-          locked={busy}
-          className="sales-v3-reserve-review"
-          footer={
-            <>
-              <Button
-                variant="primary"
-                loading={busy}
-                disabled={locked || !valid}
-                onClick={confirm}
-              >
-                Confirm reservation
-              </Button>
-              <Button disabled={busy} onClick={() => setReview(false)}>
-                Back
-              </Button>
-            </>
-          }
-        >
-          <h2>Pieces to hold</h2>
-          {holdRows
-            .filter((piece) => selected[piece.id])
-            .map((piece) => {
-              const choice = selected[piece.id];
-              const line = order.lines.find(
-                (item) => item.id === choice.lineId,
-              );
-              return (
-                <div className="sales-v3-held-source" key={piece.id}>
-                  <strong>{piece.barcode || "Original lot"}</strong>
-                  <span>
-                    {line?.estimatedRate == null
-                      ? "Price pending"
-                      : money(choice.quantity * line.estimatedRate)}
-                  </span>
-                  <small>
-                    {sourceDescription(piece)}
-                    {piece.quantity > 1 && line
-                      ? " · " + choice.quantity + " " + line.unit
-                      : ""}
-                  </small>
-                </div>
-              );
-            })}
-          <div className="sales-edit-summary">
-            <span>Total</span>
-            <span>
-              {quantityLabel}
-              {v.pieceOnly ? " pcs" : ""} · {money(quote)}
-            </span>
-          </div>
-          <p className="sales-edit-note">
-            Reserved pieces become unavailable to other customers. No invoice is
-            created.
-          </p>
-          {error && <p role="alert">{error}</p>}
-        </FullScreenTask>
       )}
     </div>
   );

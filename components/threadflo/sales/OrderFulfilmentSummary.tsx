@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { shortRefs } from "@/lib/threadflo/short-reference";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
   loadOrderInvoicePage,
   type OrderInvoicePage,
@@ -10,6 +11,7 @@ import {
   fulfilmentOverview,
   fulfilmentQuantityText,
 } from "@/lib/threadflo/sales-fulfilment-overview";
+import { OrderLineRequest } from "./OrderLineRequest";
 import {
   ActionLink,
   Button,
@@ -52,23 +54,8 @@ export function OrderFulfilmentSummary({
     order = state?.order,
     locked = busy || pending || Boolean(state?.reservationReviewRequired),
     hasSource = state?.sourceProjectionVersion === 1,
-    awaiting = v?.awaiting || 0,
-    references = state
-      ? [...new Set(state.invoices.map((i) => i.reference))].join(" · ")
-      : "",
-    planReferences = state
-      ? [
-          ...new Set(
-            (state.overview?.plans || [])
-              .map((p) => p.reference)
-              .filter(Boolean),
-          ),
-        ].join(" · ")
-      : "",
     remainingAdvance =
       state?.advances.reduce((n, a) => n + Number(a.remaining), 0) || 0,
-    appliedAdvance =
-      state?.advanceUsage.reduce((n, a) => n + Number(a.amount), 0) || 0,
     final = v?.status === "Complete",
     combinedComplete = Boolean(final && state?.preference === "together");
   const [invoicePage, setInvoicePage] = useState<OrderInvoicePage | null>(null);
@@ -95,7 +82,8 @@ export function OrderFulfilmentSummary({
       quantity: (existing?.quantity || 0) + line.quantity,
     });
   }
-  const links = Array.from(invoices, ([visitId, invoice]) => {
+  const ordinals = ["First", "Second", "Third", "Fourth", "Fifth"];
+  const links = Array.from(invoices, ([visitId, invoice], index) => {
     const issued =
       invoicePage?.order.id === id && invoicePage.order.entity === entity
         ? invoicePage.invoices.find(
@@ -105,15 +93,17 @@ export function OrderFulfilmentSummary({
     const description =
       state?.preference === "together" && invoices.size === 1
         ? "Combined invoice"
-        : "Linked invoice";
+        : final && invoices.size > 1 && ordinals[index]
+          ? ordinals[index] + " invoice"
+          : "";
     return (
       <DirectoryRecord
         key={visitId}
         name={invoice.reference}
         detail={
           v?.pieceOnly
-            ? description + " · " + invoice.quantity + " pcs"
-            : description
+            ? [description, invoice.quantity + (description ? " pcs" : invoice.quantity === 1 ? " piece" : " pieces")].filter(Boolean).join(" · ")
+            : description || "Invoice"
         }
         value={issued ? money(issued.invoiceTotal) : undefined}
         href={`/sales?visit=${visitId}&fromOrder=${id}`}
@@ -141,113 +131,31 @@ export function OrderFulfilmentSummary({
   const showAdvance = Boolean(
     v && (v.remaining || (final && !combinedComplete)),
   );
+  // Nothing left to do on this page (complete, or nothing ready and nothing to plan): one Done button.
+  const onlyDone = combinedComplete || v?.action.href === "/sales/orders";
   const preferenceText =
     state?.preference === "together"
       ? "Deliver together"
       : "Allow partial delivery";
   const advanceLink = v && (
     <DirectoryRecord
-      name={readyForNextInvoice ? "Advance remaining" : "Order advance"}
-      detail={remainingAdvance ? "" : "View allocation and payments"}
-      value={
-        remainingAdvance
-          ? money(remainingAdvance) + (readyForNextInvoice ? "" : " available")
-          : undefined
-      }
+      name="Order advance"
+      detail="See what was collected and used"
+      value={remainingAdvance ? money(remainingAdvance) + " available" : undefined}
       href={v.base + "&view=advance"}
     />
   );
-  let note = "Ready pieces are not reserved yet.",
-    detail =
-      v?.unplanned === null
-        ? "Production planning has not been verified."
-        : `Only ${v?.unplanned || 0} custom pieces need Production; no work has been planned.`,
-    footer = `${order?.reference} · ${v?.ready || 0} ready · ${awaiting} awaiting work`,
-    footnote = "Holding stock requires an explicit reservation.";
-  if (v && state && order) {
-    if (final) {
-      note =
-        state.preference === "together"
-          ? `Delivered together · ${v.handed} / ${v.ordered} pieces.`
-          : `All ${v.handed} pieces delivered${state.handoverCount ? ` in ${state.handoverCount} handovers` : ""}.`;
-      detail = `${references} retained.`;
-      footer =
-        state.preference === "together"
-          ? `${order.reference} · Fulfilled and handed over`
-          : `${order.reference} · All ${v.handed} handed over`;
-      footnote =
-        state.preference === "together"
-          ? "No unfulfilled or undelivered pieces."
-          : "Original SO stays traceable to its invoices.";
-    } else if (v.handoverPending) {
-      note = `${references} issued for ${v.invoiced} pieces.`;
-      detail = v.handed
-        ? `Advance ${money(appliedAdvance)} allocated once across linked invoices.`
-        : appliedAdvance
-          ? `Advance ${money(appliedAdvance)} applied; ${money(remainingAdvance)} remains for later.`
-          : "Physical handover has not been recorded yet.";
-      footer = v.remaining
-        ? `${order.reference} · ${v.invoiced} invoiced · ${v.remaining} still open`
-        : `${order.reference} · ${v.handoverPending} pieces awaiting handover`;
-      footnote = "Invoice issuance is not proof of handover.";
-    } else if (v.invoiced && v.ready) {
-      note = `${v.ready} custom pieces received from Production.`;
-      detail = "Only the uninvoiced pieces are eligible next.";
-      footer = `${order.reference} · ${v.ready} pieces ready to invoice`;
-      footnote = "Earlier invoices and already applied advance stay unchanged.";
-    } else if (v.handed) {
-      note = `${v.handed} pieces delivered; ${v.remaining} custom pieces remain.`;
-      detail = `Plan manufacturing separately for the ${v.unplanned || 0} still due.`;
-      footer = `${order.reference} · ${v.remaining} pieces still outstanding`;
-      footnote = "Handover and invoicing are separate records.";
-    } else if (v.ready >= v.remaining && v.remaining) {
-      note = `All ${v.ordered} pieces are now physically ready.`;
-      detail = `${v.groups.filter((g) => g.key === "make").reduce((n, g) => n + g.count, 0)} new finished pieces received through Production.`;
-      footer = `${order.reference} · ${v.ready} ready for one invoice`;
-      footnote = "No invoice or handover has been recorded yet.";
-    } else if (v.held && state.preference === "partial") {
-      note = `${v.held} ready pieces remain reserved.`;
-      detail = "Invoice those exact pieces or release them explicitly.";
-      footer = `${order.reference} · ${v.held} held · partial allowed`;
-      footnote = "Reservations persist until fulfilled or explicitly released.";
-    } else if (v.planned) {
-      note = `${planReferences || "Production"} planned for ${v.planned} custom pieces.`;
-      detail = "Production work has not been received yet.";
-      footer = `${order.reference} · ${v.held} held · ${awaiting} in production`;
-      footnote = "Planning and dispatch do not create finished stock.";
-    } else if (v.held) {
-      note = `${v.held} exact pieces held for this customer.`;
-      detail = `${v.unplanned || 0} custom pieces still need planning. Nothing invoiced.`;
-      footer = `${order.reference} · ${v.held} held · ${awaiting} not ready`;
-      footnote = "Reservation affects availability, not sold stock.";
-    } else if (state.preference === "partial") {
-      note = `${v.ready} ready pieces may be invoiced now.`;
-      detail = "Only physically received and uninvoiced pieces are eligible.";
-      footnote = "Uninvoiced quantities remain on this Sales Order.";
-    }
-    if (!v.pieceOnly) {
-      note = "Original quantities and units retained.";
-      detail = `${v.orderedLabel} ordered · ${v.cumulativeReadyLabel} physically ready or already invoiced.`;
-      footer = `${order.reference} · ${v.remainingLabel} uninvoiced`;
-    }
-    if (order.status === "cancelled") {
-      note = "Uninvoiced quantities cancelled.";
-      detail = "Original invoices, payments and handovers remain unchanged.";
-      footer = `${order.reference} · Cancelled`;
-      footnote = "Original linked records retained.";
-    }
-  }
   return (
     <>
       <TaskHeader
-        title="Order fulfillment"
+        title="Sales Order"
         context={
           order
             ? [order.reference, order.customer.name].filter(Boolean).join(" · ")
             : undefined
         }
         backIcon="invoice-wholesale"
-        back={`/sales/orders?id=${id}`}
+        back="/sales/orders"
         disabled={locked}
       />
       <div className="sales-v2-fulfilment-scroll">
@@ -262,14 +170,17 @@ export function OrderFulfilmentSummary({
           </div>
         ) : null}
         {recovery}
-        {!state && !error ? <p role="status">Opening fulfillment…</p> : null}
+        {!state && !error ? <p role="status">Opening the Sales Order…</p> : null}
         {state && order && v ? (
           <>
-            <div className="sales-v2-order-context order-fulfilment-status">
+            <div
+              className="sales-v2-order-context order-fulfilment-status"
+              data-attention={v.status === "Invoiced · waiting for collection" || undefined}
+            >
               <span>{v.status}</span>
               {v.pieceOnly &&
-                (final || v.status === "Fully invoiced") &&
                 v.handed !== null &&
+                (final || (v.status === "Invoiced · waiting for collection" && v.handed > 0)) &&
                 ` · ${v.handed} handed over`}
             </div>
             {order.neededBy && showContext && (
@@ -304,7 +215,7 @@ export function OrderFulfilmentSummary({
               <>
                 {showContext && (
                   <h2 className="order-fulfilment-heading">
-                    Fulfilment · {v.orderedLabel}
+                    Items · {v.orderedLabel.replace(/ pieces?$/, " pcs")}
                   </h2>
                 )}
                 <div className="sales-v2-fulfilment-items">
@@ -325,16 +236,19 @@ export function OrderFulfilmentSummary({
                         <span aria-hidden="true">›</span>
                       </summary>
                       {group.lines.map((line) => (
-                        <div key={line.id} className="order-fulfilment-fact">
-                          <span>{line.name}</span>
-                          <strong>{fulfilmentQuantityText([line])}</strong>
-                        </div>
+                        <Fragment key={line.id}>
+                          <div className="order-fulfilment-fact">
+                            <span>{line.name}</span>
+                            <strong>{fulfilmentQuantityText([line])}</strong>
+                          </div>
+                          <OrderLineRequest order={order} line={line} />
+                        </Fragment>
                       ))}
                       {group.lines[0].fulfilment === "Source" &&
                         group.pending > 0 && (
                           <DirectoryRecord
-                            name="Match received item"
-                            detail="Open original purchase"
+                            name="Item received"
+                            detail="When it arrives, choose it here."
                             href={
                               v.base + "&view=source&line=" + group.lines[0].id
                             }
@@ -345,7 +259,11 @@ export function OrderFulfilmentSummary({
                 </div>
               </>
             )}
-            {!readyForNextInvoice && links}
+            <div className="order-fulfilment-fact">
+              <span>Order total</span>
+              <strong>{money(v.groups.reduce((sum, group) => sum + group.amount, 0))}</strong>
+            </div>
+            {links}
             {combinedComplete ? (
               <>
                 <div className="order-fulfilment-fact">
@@ -355,66 +273,36 @@ export function OrderFulfilmentSummary({
                   </strong>
                 </div>
                 <div className="order-fulfilment-fact">
-                  <span>Unfulfilled</span>
-                  <strong>{v.remainingLabel}</strong>
+                  <span>Still to deliver</span>
+                  <strong>{v.pieceOnly ? v.remaining : v.remainingLabel}</strong>
                 </div>
               </>
             ) : (
               showAdvance && advanceLink
             )}
-            <details className="order-fulfilment-extra">
-              <summary>Fulfilment details</summary>
-              {order.customer.phone && (
-                <p>Customer phone · •••• {order.customer.phone.slice(-4)}</p>
-              )}
-              <div
-                className={`sales-v2-order-metrics ${v.pieceOnly ? "" : "sales-v2-order-metrics-units"}`}
-              >
-                <div>
-                  <strong>{v.pieceOnly ? v.ordered : v.orderedLabel}</strong>
-                  <small>Ordered</small>
-                </div>
-                <div>
-                  <strong>
-                    {v.pieceOnly
-                      ? `${v.cumulativeReady}${state.hasMore ? "+" : ""}`
-                      : v.cumulativeReadyLabel}
-                  </strong>
-                  <small>Ready or invoiced</small>
-                </div>
-                <div>
-                  <strong>{v.pieceOnly ? awaiting : v.awaitingLabel}</strong>
-                  <small>Awaiting items</small>
-                </div>
-              </div>
-              <aside className="sales-v2-fulfilment-notice">
-                <strong>{note}</strong>
-                <small>{detail}</small>
-              </aside>
-              <p>{footer}</p>
-              <p>{footnote}</p>
-              {!showAdvance && advanceLink}
-              {readyForNextInvoice && links}
-              {combinedComplete && v.action.href && (
-                <DirectoryRecord
-                  name={v.action.label}
-                  detail="Original invoices and handovers"
-                  href={v.action.href}
-                />
-              )}
-              {!showPreference && !final && (
-                <button
-                  type="button"
-                  onClick={preference}
-                  disabled={locked || !v.remaining || order.status !== "open"}
-                >
-                  Delivery preference ·{" "}
-                  {state.preference === "together"
-                    ? "Deliver together"
-                    : "Allow partial delivery"}
-                </button>
-              )}
-            </details>
+            {order.status === "open" && Number(v.unplanned) > 0 && v.action.href !== v.planHref && (
+              <DirectoryRecord
+                name="Create Production Order"
+                label="Create Production Order"
+                detail={`${v.unplanned} to make · not planned yet`}
+                href={v.planHref}
+              />
+            )}
+            {v.planIds.length > 0 && v.action.href !== v.linkedPlanHref && (
+              <DirectoryRecord
+                name="Open Production Order"
+                label="Open Production Order"
+                detail={v.planIds.length === 1 ? "See the work for this order" : `${v.planIds.length} Production Orders`}
+                href={v.linkedPlanHref}
+              />
+            )}
+            {order.status === "open" && v.remaining > 0 && (
+              <DirectoryRecord
+                name="Change or cancel"
+                detail="Change instructions or cancel items"
+                href={`/sales/orders?id=${id}&actions=1`}
+              />
+            )}
             {!hasSource ? (
               <p className="sales-v2-warning" role="alert">
                 Original fulfilment sources require the database update before
@@ -432,7 +320,7 @@ export function OrderFulfilmentSummary({
               <p role="status">
                 This is a bounded stock preview.{" "}
                 {state.piecePagingVersion === 1
-                  ? "Open selection to load more eligible stock records or scan an exact barcode."
+                  ? "Open the piece list to load more, or scan a barcode."
                   : "The stock-paging update is required before confirming quantities."}
               </p>
             ) : null}
@@ -441,13 +329,13 @@ export function OrderFulfilmentSummary({
       </div>
       {state && order && v ? (
         <footer className="sales-v2-fulfilment-footer sales-v2-overview-footer">
-          {combinedComplete ? (
-            <ActionLink variant="primary" href={`/sales/orders?id=${id}`}>
+          {onlyDone ? (
+            <ActionLink variant="primary" href="/sales/orders">
               Done
             </ActionLink>
           ) : v.action.kind === "link" && v.action.href && !locked ? (
             <ActionLink variant="primary" href={v.action.href}>
-              {final ? "View linked invoices" : v.action.label}
+              {final ? "View invoices" : v.action.label}
             </ActionLink>
           ) : (
             <Button
@@ -463,8 +351,8 @@ export function OrderFulfilmentSummary({
               {v.action.label}
             </Button>
           )}
-          {!combinedComplete && (
-            <ActionLink variant="secondary" href={`/sales/orders?id=${id}`}>
+          {!onlyDone && (
+            <ActionLink variant="secondary" href="/sales/orders">
               Done
             </ActionLink>
           )}

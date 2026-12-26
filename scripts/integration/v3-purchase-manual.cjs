@@ -50,10 +50,10 @@ async function checkManualPurchase({page, context, actor, branch, supplier, base
   await button(form,"Choose supplier").click();
   const picker = page.getByRole("dialog",{name:"Supplier",exact:true});
   const choice = picker.getByRole("button",{name:/Example Textiles/});
-  await choice.click();
+  await expect(choice).toBeVisible();
   await capture("2947:26581",choice);
-  await expect(choice).toHaveAttribute("aria-pressed","true");
-  await button(picker,"Use selected supplier").click();
+  await choice.click();
+  await expect(picker).toHaveCount(0);
   await expect(button(form,"Add invoice item")).toBeEnabled();
   await capture("2947:26676", button(form,"Choose supplier"));
   await button(form,"Choose supplier").click();
@@ -83,7 +83,7 @@ async function checkManualPurchase({page, context, actor, branch, supplier, base
   }
   await draft([["CK-18",12,500,[["Navy","M",12]]]],{manual:false,names:{"CK-18":"Cotton kurta CK-18"}});
   await button(page,"Edit supplier").click();
-  await expect(choice).toHaveAttribute("aria-pressed","true");
+  await expect(choice).toHaveAttribute("aria-current","true");
   await capture("2931:22397",choice);
   await button(picker,"+ Add new supplier").click();
   await newSupplier.getByLabel("Supplier name",{exact:true}).fill("Scanned supplier");

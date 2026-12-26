@@ -518,7 +518,7 @@ function record(n, wholesale) {
     ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
     await expect(
       page.getByRole("button", {
-        name: "Preview original issued tax invoice",
+        name: "Open the invoice",
         exact: true,
       }),
     ).toBeVisible();
@@ -545,7 +545,7 @@ function record(n, wholesale) {
     await shot("I05", "2475:9248");
     await page
       .getByRole("button", {
-        name: "Preview original issued tax invoice",
+        name: "Open the invoice",
         exact: true,
       })
       .click();
@@ -574,7 +574,7 @@ function record(n, wholesale) {
       page.getByLabel("Amount received", { exact: true }),
     ).toHaveValue("");
     await expect(
-      page.getByRole("button", { name: "Review payment", exact: true }),
+      page.getByRole("button", { name: "Confirm payment", exact: true }),
     ).toBeDisabled();
     await page
       .getByRole("button", { name: "Back to invoice", exact: true })
