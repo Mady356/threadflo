@@ -31,7 +31,7 @@ const COMMERCE = {
   connectNode: "3051:145", connectedNode: "3074:1686",
   reads: [["Store", "Name and currency"], ["Products", "Names, options and SKUs"], ["Orders", "Last 60 days, no customer details"], ["Stock", "Pieces available to sell"]],
   notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
-  stops: "Threadflo removes its access in Shopify and stops reading your store. The orders and stock it read are removed from Threadflo. Your product matches stay, in case you connect again. Your Shopify store is not changed.",
+  stops: "Threadflo removes its access in Shopify and stops reading your store. The orders and stock it read are removed from Threadflo. Your product list and matches stay, in case you connect again. Your Shopify store is not changed.",
 } as const;
 const ERRORS: Record<string, string> = {
   authorization_cancelled: "You cancelled the sign-in. Nothing was connected.",
@@ -50,6 +50,15 @@ const waiting = (n: number | null | undefined, to: string) => n === null || n ==
 /** What the owner did not allow. It is never reported as read. */
 const notShared = (c: Connection) => ([["read_orders", "orders"], ["read_inventory", "stock"]] as const).filter(([scope]) => !c.scopes?.includes(scope)).map(([, name]) => name).join(" and ");
 
+/** What a finished read brought, in the owner's words. */
+function brought(c: Connection) {
+  const missing = notShared(c);
+  if (missing) return `Shopify has not shared your ${missing}. To bring them in, disconnect, connect again and allow it.`;
+  if (c.lastRead?.ordersComplete === false) return "Your shop has more orders than one update could read. Read again to get the rest.";
+  if (c.lastRead?.catalogueComplete === false) return "Your shop has more products than Threadflo can read yet. Please tell us.";
+  return "Your orders, products and stock are up to date.";
+}
+
 /**
  * Shopify: connect (Figma 3051:145) and connected (Figma 3051:188, and 3074:1686 once orders and stock are read).
  * Razorpay: connect (Figma 3051:243) and the same connected pattern.
@@ -61,7 +70,8 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
   const [status, setStatus] = useState<Status | null>(null);
   const [loadError, setLoadError] = useState("");
   const [store, setStore] = useState("");
-  const [busy, setBusy] = useState(false);
+  // Kept apart: a read can take minutes, and the owner must be able to disconnect meanwhile. A read is refused once they do.
+  const [busy, setBusy] = useState<{ read?: boolean; disconnect?: boolean }>({});
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "error"; title: string; text: string } | null>(
     params.get("error") ? { tone: "error", title: `${p.name} was not connected`, text: ERRORS[params.get("error")!] || "The sign-in did not finish. Nothing was connected. Try again." } : null,
@@ -81,28 +91,27 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
   }, [provider, p.name, commerce]);
   useEffect(() => { void load(); }, [load]);
 
-  const post = async (path: string) => {
-    setBusy(true); setMessage(null);
+  const post = async (path: "read" | "disconnect") => {
+    setBusy((was) => ({ ...was, [path]: true })); setMessage(null);
     try {
       const response = await fetch(`/api/integrations/${provider}/${path}`, { method: "POST" });
       const body = await response.json().catch(() => ({}));
-      return { ok: response.ok, error: body.error as string | undefined, status: await load() };
-    } catch { return { ok: false, error: path === "read" ? "The connection was lost. The update may still be finishing. Open this page again in a few minutes." : undefined, status: null }; }
-    finally { setBusy(false); }
+      return { ok: response.ok, code: body.code as string | undefined, error: body.error as string | undefined, status: await load() };
+    } catch { return { ok: false, code: undefined, error: path === "read" ? "The connection was lost. The update may still be finishing. Open this page again in a few minutes." : undefined, status: null }; }
+    finally { setBusy((was) => ({ ...was, [path]: false })); }
   };
   const read = async () => {
-    const result = await post("read"), got = result.status?.connection, missing = commerce && got ? notShared(got) : "";
-    setMessage(!result.ok ? got?.needsSignIn ? null : { tone: "error", title: `${p.name} could not be read`, text: result.error || "Try again." }
-      : { tone: "success", title: "Read just now", text: !commerce || !got ? `Threadflo can read from ${p.name}.`
-        : missing ? `Shopify has not shared your ${missing}. To bring them in, disconnect, connect again and allow it.`
-        : got.lastRead?.ordersComplete === false || got.lastRead?.catalogueComplete === false ? "Your shop has more than one update could read. Read again to get the rest."
-        : "Your orders, products and stock are up to date." });
+    const result = await post("read"), got = result.status?.connection;
+    if (result.code === "disconnected") return;
+    setMessage(result.ok ? { tone: "success", title: "Read just now", text: commerce && got ? brought(got) : `Threadflo can read from ${p.name}.` }
+      : got?.needsSignIn ? null : { tone: "error", title: `${p.name} could not be read`, text: result.error || "Try again." });
   };
   const unread = Boolean(commerce && status?.connection && !notShared(status.connection) && !status.connection.lastRead?.ordersReadAt && !status.connection.lastError);
-  // The owner has just come back from Shopify, where they allowed this. The first read starts by itself, once.
-  const first = useRef(false);
+  // The owner has just come back from Shopify, where they allowed this. The first read after signing in starts by itself, once.
+  const first = useRef(false), signedIn = status?.connection, lastOrders = signedIn?.lastRead?.ordersReadAt;
+  const due = Boolean(commerce && signedIn && !signedIn.lastError && !notShared(signedIn) && (!lastOrders || Date.parse(lastOrders) < Date.parse(signedIn.connectedAt)));
   useEffect(() => {
-    if (first.current || !unread || params.get("connected") !== "1") return;
+    if (first.current || !due || params.get("connected") !== "1") return;
     first.current = true;
     void read();
   });
@@ -111,7 +120,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
       {message ? <Notice tone={message.tone} title={message.title}>{message.text}</Notice> : null}
       {children}
       {confirm ? (
-        <DisconnectSheet name={p.name} busy={busy} onClose={() => setConfirm(false)} onConfirm={async () => {
+        <DisconnectSheet name={p.name} busy={Boolean(busy.disconnect)} onClose={() => setConfirm(false)} onConfirm={async () => {
           const result = await post("disconnect");
           if (!result.ok) setMessage({ tone: "error", title: `${p.name} is still connected`, text: result.error || "Disconnect did not finish. Try again." });
           setConfirm(false);
@@ -139,7 +148,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
         {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
       <Heading>Manage</Heading>
-      {connection.needsSignIn ? null : <Button loading={busy} onClick={() => void read()}>{busy && commerce && !confirm ? "Reading… this can take a few minutes" : unread ? "Read now" : "Read again now"}</Button>}
+      {connection.needsSignIn ? null : <Button loading={Boolean(busy.read)} disabled={busy.disconnect} onClick={() => void read()}>{busy.read && commerce ? "Reading… this can take a few minutes" : unread ? "Read now" : "Read again now"}</Button>}
       <Button variant="danger" onClick={() => setConfirm(true)}>Disconnect</Button>
     </>);
 

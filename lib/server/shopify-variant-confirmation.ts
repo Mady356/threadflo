@@ -2,7 +2,8 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AuthError } from "@/lib/server/auth";
 import type { OperationalActor } from "@/lib/server/operational/authz";
-import { buildReview, type ReviewData } from "@/lib/integrations/shopify/variant-review";
+import { shopifyCommerceEnabled } from "@/lib/integrations/shopify/commerce-read";
+import { buildReview, SECTIONS, type Review, type ReviewData, type Section } from "@/lib/integrations/shopify/variant-review";
 
 const PROVIDER = "shopify";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,14 +29,33 @@ export async function readReview(actor: OperationalActor, requestedAccount: stri
     if (error) throw rpcError(error.message);
     return data as ReviewData;
   };
-  let data = await call(requestedAccount ?? "");
-  const account = requestedAccount ?? data.accounts[0] ?? null;
-  if (!account) return { accounts: [], account: null, review: null, authority: data.authority };
-  if (!data.accounts.includes(account)) throw new AuthError("Unknown shop.", 404);
-  if (!requestedAccount) data = await call(account);
+  // The shop that is connected now, not one connected before it whose items are still here.
+  const connected = requestedAccount ? null : await db.from("provider_connections").select("account_id").eq("business_id", actor.businessId).eq("provider", PROVIDER).maybeSingle();
+  if (connected?.error) throw rpcError(connected.error.message);
+  const wanted = requestedAccount ?? (connected?.data as { account_id: string } | null)?.account_id ?? null;
+  let data = await call(wanted ?? "");
+  const account = wanted ?? data.accounts[0] ?? null;
+  if (requestedAccount && !data.accounts.includes(requestedAccount)) throw new AuthError("Unknown shop.", 404);
+  if (!account || !data.accounts.includes(account)) return { accounts: data.accounts, account: null, review: null, authority: data.authority };
+  if (!wanted) data = await call(account);
   // Active colourways, for "choose another" when the suggestion is wrong or there is none.
   const catalogue = data.catalogue.filter(t => !t.archived).map(({ id, design, colour, size, sku }) => ({ id, design, colour, size, sku }));
-  return { accounts: data.accounts, account, review: buildReview(account, data), authority: data.authority, catalogue };
+  return { accounts: data.accounts, account, review: onSale(account, data, await offSale(db, actor, account)), authority: data.authority, catalogue };
+}
+
+/** Archived and draft products, once stock is read. Nobody can buy them, so they are not put in front of the owner to decide. */
+async function offSale(db: ReturnType<typeof createSupabaseAdminClient>, actor: OperationalActor, account: string) {
+  if (!shopifyCommerceEnabled()) return new Set<string>();
+  const { data, error } = await db.rpc("channel_stock_matches", { p_business: actor.businessId, p_account: account });
+  if (error) throw rpcError(error.message);
+  return new Set((data as { offSale: string[] }).offSale);
+}
+function onSale(account: string, data: ReviewData, off: Set<string>): Review {
+  if (!off.size) return buildReview(account, data);
+  // Left out before anything is suggested, or an old listing with the same SKU would make the one on sale look doubtful.
+  const mapped = new Set(data.mappings.map(m => m.variant)), review = buildReview(account, { ...data, observations: data.observations.filter(o => !off.has(o.id) || mapped.has(o.id)) });
+  const items = review.items.filter(item => !off.has(item.variant) || item.section === "confirmed" || item.section === "rejected");
+  return { ...review, items, counts: Object.fromEntries(SECTIONS.map(s => [s, items.filter(i => i.section === s).length])) as Record<Section, number> };
 }
 
 type Item = { variant: string; action: "confirm" | "reject" | "unlink"; product?: string; fingerprint: string; revision: number; reason?: string };

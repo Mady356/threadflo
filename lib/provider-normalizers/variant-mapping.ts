@@ -13,6 +13,7 @@
  *      - colour and size: the Shopify Color/Colour and Size options equal the colourway's, or the design has exactly
  *        one active colourway and Shopify has no colour option;
  *      - SKU, when both sides have one: it must agree, and it must be unique in the shop and in Threadflo.
+ *        A SKU alone can propose an item for a person to look at. It is never treated as sure.
  *      A proposal is a candidate. Merchant SKUs and names are hints (see provider-normalizers/shopify.ts), so
  *      nothing is attributed until the owner confirms it.
  *   3. More than one possible Threadflo variant (duplicate colour labels, a size missing) is ambiguous, and an
@@ -128,14 +129,18 @@ export function suggestVariant(input: { account: string; product: string | null;
   }
 
   // Both signals present: they must agree. One signal present: it must be unique.
-  let candidates = byName.map(t => t.id);
-  if (bySku) {
-    const skuIds = bySku.map(t => t.id);
-    if (candidates.length && skuIds.length && candidates.join() !== skuIds.join()) { reasons.push("sku_and_options_disagree"); candidates = [...new Set([...candidates, ...skuIds])]; }
-    else if (!candidates.length) candidates = skuIds;
+  let candidates = byName.map(t => t.id), reason = "design_and_options_match";
+  const own = bySku?.[0], differ = (a: string | null, b: string | null) => Boolean(label(a) && label(b) && label(a) !== label(b));
+  if (own && candidates.length === 1 && candidates[0] === own.id) reason = "options_and_sku_agree";
+  else if (own && candidates.length && !candidates.includes(own.id)) { reasons.push("sku_and_options_disagree"); candidates = [...candidates, own.id]; }
+  else if (own && !ctx.taken?.has(own.id)) {
+    // Only the SKU picks this item. A SKU typed on the wrong product is common, so it is never enough by itself: where both sides
+    // name a colour or a size and they differ, nothing is proposed, and otherwise a person looks at it.
+    if (differ(colourOption, own.colour) || differ(sizeOption, own.size)) reasons.unshift("sku_and_options_disagree");
+    else { candidates = [own.id]; reason = "only_the_sku_matches"; }
   }
   if (candidates.length === 1 && !reasons.includes("sku_and_options_disagree")) {
-    return { status: "proposed", threadfloVariant: candidates[0], candidates, reasons: [bySku ? "options_and_sku_agree" : "design_and_options_match", ...reasons] };
+    return { status: "proposed", threadfloVariant: candidates[0], candidates, reasons: [reason, ...reasons] };
   }
   if (candidates.length > 1) return { status: "ambiguous", threadfloVariant: null, candidates, reasons: reasons.length ? reasons : ["more_than_one_threadflo_variant"] };
   if (ctx.taken?.size) {

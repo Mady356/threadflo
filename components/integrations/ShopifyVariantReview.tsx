@@ -65,10 +65,9 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
   }, []);
   useEffect(() => { void load(null); }, [load]);
 
-  /** True when saved. `first` and `last` say where these stand among several saves made by one tap. */
-  const send = async (items: Decision[], first = true, last = true) => {
-    if (!state?.account) return false;
-    pending.current ??= { operationId: crypto.randomUUID(), account: state.account, items };
+  /** Sends what is pending. True when it was saved. `first` and `last` say where it stands among several saves made by one tap. */
+  const deliver = async (first = true, last = true) => {
+    if (!pending.current) return true;
     setBusy(true); setError(null);
     try {
       const res = await fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "decide", ...pending.current }) });
@@ -86,6 +85,12 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
     } catch {
       setError("No answer from Threadflo. Tap retry; it will not be saved twice."); return false;
     } finally { setBusy(false); }
+  };
+  /** A save that got no answer is finished first, so a new choice is never dropped in its place. */
+  const send = async (items: Decision[], first = true, last = true) => {
+    if (!state?.account || !(await deliver(first, false))) return false;
+    pending.current = { operationId: crypto.randomUUID(), account: state.account, items };
+    return deliver(first, last);
   };
   /** One tap for every match that agrees on all counts, in as many saves as it takes. It stops at the first that is not saved. */
   const confirmReady = async (items: Decision[]) => {
@@ -140,7 +145,7 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
           </select>
         </label>
       )}
-      {error && <Alert title="Not saved" tone="urgent">{error}{pending.current && <Button onClick={() => void send(pending.current!.items)} loading={busy}>Retry</Button>}</Alert>}
+      {error && <Alert title="Not saved" tone="urgent">{error}{pending.current && <Button onClick={() => void deliver()} loading={busy}>Retry</Button>}</Alert>}
 
       <section className="sv-owner" aria-label="Who counts stock">
         <h2 className="sv-label">Who counts stock</h2>
@@ -151,7 +156,7 @@ export function ShopifyVariantReview({ initial = null }: { initial?: State | nul
         </div>
       </section>
 
-      <p className="sv-summary" role="status">{review.counts.confirmed} confirmed · {review.items.length - review.counts.confirmed - review.counts.rejected} to check</p>
+      <p className="sv-summary" role="status">{review.counts.confirmed} confirmed · {review.items.length - review.counts.confirmed - review.counts.rejected - review.counts.deleted} to check</p>
 
       {(["ready", "check", "ambiguous", "mismatch", "changed", "deleted"] as Section[]).map(section => {
         const items = groups.get(section);

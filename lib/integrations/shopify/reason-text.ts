@@ -2,6 +2,7 @@
 export const REASON_TEXT: Record<string, string> = {
   options_and_sku_agree: "Design, colour, size and SKU all match",
   design_and_options_match: "Design, colour and size match; the SKU does not confirm it",
+  only_the_sku_matches: "Only the SKU matches. Compare the name, colour and size",
   more_than_one_threadflo_variant: "More than one Threadflo colourway fits",
   no_threadflo_design_named_like_this_product: "No Threadflo design has this name",
   no_active_threadflo_variant: "No active Threadflo colourway fits",
@@ -10,7 +11,7 @@ export const REASON_TEXT: Record<string, string> = {
   sku_repeated_in_shop: "This SKU is on more than one Shopify variant",
   sku_repeated_in_threadflo: "This SKU is on more than one Threadflo colourway",
   sku_names_an_archived_variant: "The SKU belongs to an archived colourway",
-  sku_and_options_disagree: "SKU points to a different colourway than the colour and size",
+  sku_and_options_disagree: "The SKU belongs to an item with another colour or size",
   colourway_already_mapped: "The matching colourway is already linked to another Shopify variant",
   confirmed_variant_archived: "The linked colourway was archived",
   confirmed_variant_missing: "The linked colourway no longer exists",

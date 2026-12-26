@@ -1,11 +1,14 @@
 /** Orders read from a connected Shopify shop, as Sales shows them. Pure. They are not Threadflo sales and never change stock. */
 export type StoredLine = { id: string; title: string; option: string | null; sku: string | null; variant: string | null; quantity: number; toSend: number; total: string | number };
 /** A row of channel_orders as the database returns it. */
-export type StoredOrder = { external_order_id: string; order_name: string; placed_at: string; cancelled_at: string | null; is_test: boolean; financial_status: string | null;
+export type StoredOrder = { external_order_id: string; order_name: string; placed_at: string; cancelled_at: string | null; gone_at: string | null; is_test: boolean; financial_status: string | null;
   fulfilment_status: string; currency: string; total: string | number; outstanding: string | number; payment_methods: string[]; lines: StoredLine[]; lines_complete: boolean };
-/** `item`: the Threadflo item a person matched it to. `inStock`: sellable pieces of it in this store, null when not matched or when no piece of it was ever recorded. */
-export type OnlineLine = { id: string; name: string; sku: string; quantity: number; toSend: number; total: number; item: string | null; inStock: number | null };
-export type OnlineOrder = { id: string; name: string; placedAt: string; status: "to_send" | "sent" | "restocked" | "cancelled"; partlySent: boolean; test: boolean; payment: string; cashOnDelivery: boolean;
+/** What is known about one of the shop's items. item: the Threadflo item a person matched it to. onSale: it can still be matched. */
+export type ShopItem = { item: string | null; onSale: boolean };
+/** `item`: the Threadflo item a person matched it to. `matchable`: not matched, and it can be. `inStock`: sellable pieces of it in this store, null when not matched or when no piece of it was ever recorded. */
+export type OnlineLine = { id: string; name: string; sku: string; quantity: number; toSend: number; total: number; item: string | null; matchable: boolean; inStock: number | null };
+/** nothing: not sent, and nothing left on it to send. removed: Shopify no longer has it. waits: a reason not to send it now. tooOld: Shopify no longer says whether it was sent. */
+export type OnlineOrder = { id: string; name: string; placedAt: string; status: "to_send" | "sent" | "restocked" | "cancelled" | "nothing" | "removed"; waits: string | null; tooOld: boolean; partlySent: boolean; test: boolean; payment: string; cashOnDelivery: boolean;
   currency: string; total: number; outstanding: number; lines: OnlineLine[]; moreLines: boolean };
 /** ready: orders were read. never: connected, nothing read yet. The rest have no orders to show. */
 export type OnlineState = "off" | "not_connected" | "not_allowed" | "never" | "ready";
@@ -23,20 +26,27 @@ const payments: Record<string, string> = { PAID: "Paid", PENDING: "Payment pendi
   REFUNDED: "Refunded", VOIDED: "Payment cancelled", EXPIRED: "Payment expired" };
 const codMethod = (method: string) => /cash[ _-]on[ _-]delivery|\bcod\b/i.test(method);
 
-/** items: variant id to Threadflo item. stock: item to sellable pieces in this store, without the items no piece was ever recorded of. */
-export function onlineOrder(row: StoredOrder, items: Map<string, string>, stock: Map<string, number>): OnlineOrder {
-  const outstanding = Number(row.outstanding);
-  const cashOnDelivery = row.payment_methods.some(codMethod) && outstanding > 0 && !row.cancelled_at;
+/** Unsent, but not for staff to pack now. Everything else unsent is simply to send. */
+const waits: Record<string, string> = { ON_HOLD: "On hold", SCHEDULED: "Scheduled", IN_PROGRESS: "Being sent", PENDING_FULFILLMENT: "Being sent" };
+/** Shopify gives an app the last 60 days of orders. */
+const reachMs = 60 * 86_400_000;
+
+/** items: what is known of each of the shop's items, by its id. stock: item to sellable pieces in this store, without the items no piece was ever recorded of. */
+export function onlineOrder(row: StoredOrder, items: Map<string, ShopItem>, stock: Map<string, number>, now = new Date()): OnlineOrder {
+  const outstanding = Number(row.outstanding), left = !row.lines_complete || row.lines.some(line => line.toSend > 0);
+  const status = row.cancelled_at ? "cancelled" : row.fulfilment_status === "FULFILLED" ? "sent" : row.fulfilment_status === "RESTOCKED" ? "restocked" : row.gone_at ? "removed" : left ? "to_send" : "nothing";
+  const cashOnDelivery = row.payment_methods.some(codMethod) && outstanding > 0 && (status === "to_send" || status === "sent");
   return {
-    id: orderNumber(row.external_order_id) ?? "", name: row.order_name, placedAt: row.placed_at, status: row.cancelled_at ? "cancelled" : row.fulfilment_status === "FULFILLED" ? "sent" : row.fulfilment_status === "RESTOCKED" ? "restocked" : "to_send",
-    partlySent: !row.cancelled_at && row.fulfilment_status === "PARTIALLY_FULFILLED", test: row.is_test, cashOnDelivery,
+    id: orderNumber(row.external_order_id) ?? "", name: row.order_name, placedAt: row.placed_at, status, waits: status === "to_send" ? waits[row.fulfilment_status] ?? null : null,
+    tooOld: status === "to_send" && now.getTime() - Date.parse(row.placed_at) > reachMs,
+    partlySent: status === "to_send" && row.fulfilment_status === "PARTIALLY_FULFILLED", test: row.is_test, cashOnDelivery,
     payment: cashOnDelivery ? "Cash on delivery" : payments[row.financial_status ?? ""] ?? "Payment not known",
     currency: row.currency, total: Number(row.total), outstanding, moreLines: !row.lines_complete,
     // A line removed from the order in Shopify stays there with a quantity of nothing.
     lines: row.lines.filter(line => line.quantity > 0).map(line => {
-      const item = line.variant ? items.get(line.variant) ?? null : null;
+      const known = line.variant ? items.get(line.variant) : undefined, item = known?.item ?? null;
       return { id: line.id, name: [line.title, line.option === "Default Title" ? "" : line.option].filter(Boolean).join(" · "), sku: line.sku ?? "", quantity: line.quantity, toSend: line.toSend, total: Number(line.total),
-        item, inStock: item ? stock.get(item) ?? null : null };
+        item, matchable: !item && Boolean(known?.onSale), inStock: item ? stock.get(item) ?? null : null };
     }),
   };
 }
@@ -49,12 +59,14 @@ export function shortLines(order: OnlineOrder) {
   for (const line of order.lines) if (line.item) need.set(line.item, (need.get(line.item) ?? 0) + line.toSend);
   return order.lines.filter(line => line.item && line.inStock !== null && line.toSend > 0 && need.get(line.item)! > line.inStock);
 }
+const ended: Partial<Record<OnlineOrder["status"], string>> = { cancelled: "Cancelled", restocked: "Restocked", removed: "Removed in Shopify", nothing: "Nothing to send" };
 /** The one thing staff should know first about an order in the list. */
 export function orderNote(order: OnlineOrder) {
-  if (order.status === "cancelled") return "Cancelled";
-  if (order.status === "restocked") return "Restocked";
-  if (order.status === "sent") return order.payment;
-  const unmatched = order.lines.filter(line => line.toSend > 0 && !line.item).length, short = shortLines(order).length;
+  if (order.status !== "to_send") return ended[order.status] ?? order.payment;
+  if (order.tooOld) return "Check in Shopify";
+  if (order.waits) return order.waits;
+  // A stitching charge or an item no longer sold can never be matched, so it is not asked for.
+  const unmatched = order.lines.filter(line => line.toSend > 0 && line.matchable).length, short = shortLines(order).length;
   if (unmatched) return `${unmatched} not matched`;
   if (short) return `${short} out of stock`;
   if (order.moreLines) return "more items in Shopify";
@@ -62,9 +74,9 @@ export function orderNote(order: OnlineOrder) {
 }
 export const itemsLabel = (order: OnlineOrder) => count(pieceCount(order), "item") + (order.moreLines ? " or more" : "");
 export const rowDetail = (order: OnlineOrder, now: Date) => [dayTime(order.placedAt, now, false), itemsLabel(order), orderNote(order), order.test && "Test order"].filter(Boolean).join(" · ");
-/** Sales Orders shows how the order is paid, as its own rows show what is needed. */
-export const shortDetail = (order: OnlineOrder) => [itemsLabel(order), order.payment, order.test && "Test order"].filter(Boolean).join(" · ");
-export const statusLine = (order: OnlineOrder) => [order.status === "cancelled" ? "Cancelled" : order.status === "restocked" ? "Restocked" : order.status === "sent" ? "Sent" : order.partlySent ? "Partly sent" : "To send", order.payment, order.test && "Test order"].filter(Boolean).join(" · ");
+/** Sales Orders shows how the order is paid, as its own rows show what is needed, unless it is not to be sent now. */
+export const shortDetail = (order: OnlineOrder) => [itemsLabel(order), order.tooOld ? "Check in Shopify" : order.waits ?? order.payment, order.test && "Test order"].filter(Boolean).join(" · ");
+export const statusLine = (order: OnlineOrder) => [ended[order.status] ?? (order.status === "sent" ? "Sent" : order.tooOld ? "Check in Shopify" : order.waits ?? (order.partlySent ? "Partly sent" : "To send")), order.payment, order.test && "Test order"].filter(Boolean).join(" · ");
 export function lineDetail(line: OnlineLine) {
   const pieces = count(line.quantity, "pc", "pcs"), sent = line.quantity - line.toSend;
   return [pieces, sent > 0 && line.toSend > 0 && `${sent} sent`, line.item ? line.inStock === null ? "No stock recorded" : line.inStock ? `${line.inStock} in stock` : "Out of stock" : "Not matched"].filter(Boolean).join(" · ");

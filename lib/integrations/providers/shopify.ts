@@ -3,7 +3,7 @@
  * The only write call is DELETE api_permissions/current, which removes Threadflo's own access on disconnect.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { readCatalogue, readOrders, shopifyCommerceEnabled, type Rpc } from "../shopify/commerce-read";
+import { readCatalogue, readOrders, shopifyCommerceEnabled, type OrdersLeft, type Rpc } from "../shopify/commerce-read";
 import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, saveRow, seal, storageReady, type Row } from "./store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -71,8 +71,11 @@ async function tokenRequest(shop: string, params: Record<string, string | number
   const res = await http(`https://${shop}/admin/oauth/access_token`, { method: "POST", cache: "no-store",
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, ...params }) });
-  const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; expires_in?: number; refresh_token_expires_in?: number };
-  if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, res.status >= 400 && res.status < 500 ? "exchange_refused" : "exchange_failed", 502);
+  const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; expires_in?: number; refresh_token_expires_in?: number; error?: string };
+  // Shopify answers 401 invalid_grant for a sign-in that is over. invalid_client is Threadflo's own key, and a shop that is frozen,
+  // locked or busy has other numbers: signing in again would help with none of those.
+  const over = [400, 401, 403].includes(res.status) && body.error !== "invalid_client";
+  if (!res.ok || typeof body.access_token !== "string") throw new ProviderError(`Shopify sign-in failed (${res.status})`, over ? "exchange_refused" : "exchange_failed", 502);
   return body;
 }
 const THROTTLE_WAITS_MS = [2_000, 5_000, 10_000];
@@ -109,13 +112,15 @@ export async function completeConnect(input: { query: URLSearchParams; businessI
   const read = await admin<ShopRead>(shop, token.access_token!, SHOP_QUERY, http);
   // The token must belong to the shop the owner typed, not another store.
   if (read.shop.myshopifyDomain !== shop) throw new ProviderError("Shopify answered for a different store. Try again.", "shop_mismatch", 403);
-  const now = Date.now();
+  const now = Date.now(), before = await loadRow(input.businessId, "shopify");
   await saveRow({
     business_id: input.businessId, provider: "shopify", connected_by: input.userId, account_id: shop, account_name: read.shop.name,
     access_ciphertext: seal(token.access_token!), refresh_ciphertext: token.refresh_token ? seal(token.refresh_token) : null,
     access_expires_at: token.expires_in ? new Date(now + token.expires_in * 1000).toISOString() : null,
     refresh_expires_at: token.refresh_token_expires_in ? new Date(now + token.refresh_token_expires_in * 1000).toISOString() : null,
-    granted_scope: scopes, last_read_at: new Date(now).toISOString(), last_read_summary: summarise(read), last_error: null, created_at: new Date(now).toISOString(),
+    granted_scope: scopes, last_read_at: new Date(now).toISOString(),
+    // Signing in to the same shop again: its orders are still here, so what is known about them stays.
+    last_read_summary: { ...(before?.account_id === shop ? before.last_read_summary : {}), ...summarise(read) }, last_error: null, created_at: new Date(now).toISOString(),
   });
 }
 const summarise = (read: ShopRead) => ({ products: read.productsCount?.count ?? null, locations: read.locations.nodes.length, currency: read.shop.currencyCode });
@@ -125,16 +130,22 @@ async function freshToken(row: Row, http: Fetch) {
   if (!row.access_expires_at || Date.parse(row.access_expires_at) - Date.now() > 60_000) return open(row.access_ciphertext);
   if (!row.refresh_ciphertext || (row.refresh_expires_at && Date.parse(row.refresh_expires_at) <= Date.now()))
     throw new ProviderError(EXPIRED, "reauthorise", 401);
-  // An access token lasts an hour, so an app the owner removed in Shopify is noticed here first.
-  const token = await tokenRequest(row.account_id, { grant_type: "refresh_token", refresh_token: open(row.refresh_ciphertext) }, http)
-    .catch((error: unknown) => { throw (error as ProviderError).code === "exchange_refused" ? new ProviderError(REFUSED, "reauthorise", 401) : new ProviderError(DOWN, "read_failed", 502); });
+  let token: Awaited<ReturnType<typeof tokenRequest>>;
+  try { token = await tokenRequest(row.account_id, { grant_type: "refresh_token", refresh_token: open(row.refresh_ciphertext) }, http); }
+  catch (error) {
+    // Two reads can renew at once, and Shopify retires the older key when the newer one is used. Then the newer one is already here.
+    const latest = await loadRow(row.business_id, "shopify");
+    if (latest?.account_id === row.account_id && latest.access_ciphertext !== row.access_ciphertext) return open(latest.access_ciphertext);
+    // An access token lasts an hour, so an app the owner removed in Shopify is noticed here first.
+    throw (error as ProviderError).code === "exchange_refused" ? new ProviderError(REFUSED, "reauthorise", 401) : new ProviderError(DOWN, "read_failed", 502);
+  }
   assertReadOnlyScopes(token.scope ?? row.granted_scope.join(","));
   const now = Date.now();
   await patchRow(row.business_id, "shopify", {
     access_ciphertext: seal(token.access_token!), refresh_ciphertext: token.refresh_token ? seal(token.refresh_token) : row.refresh_ciphertext,
     access_expires_at: token.expires_in ? new Date(now + token.expires_in * 1000).toISOString() : null,
     refresh_expires_at: token.refresh_token_expires_in ? new Date(now + token.refresh_token_expires_in * 1000).toISOString() : row.refresh_expires_at,
-  });
+  }, row);
   return token.access_token!;
 }
 
@@ -144,12 +155,15 @@ export async function status(businessId: string, userId?: string) {
   const row = await loadRow(businessId, "shopify");
   return { configured: true as const, connection: row ? { ...publicConnection(row, userId), needsSignIn: signInEnded(row) } : null };
 }
+const disconnected = () => new ProviderError("This shop was disconnected while it was being read.", "disconnected", 409);
 const rpc: Rpc = async (name, args) => {
   const { data, error } = await createSupabaseAdminClient().rpc(name, args);
+  if (error?.message?.includes("channel_not_connected")) throw disconnected();
   if (error) throw new ProviderError("Could not save what Shopify sent. Try again.", "storage_error", 500);
   return data;
 };
-type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean };
+type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** Where the last read stopped for lack of time. */ ordersLeft?: OrdersLeft | null;
+  /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean };
 const READ_BUDGET_MS = 200_000;
 
 /** One live, read-only check against the store. Records when it worked, or why it did not. */
@@ -157,40 +171,49 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
   requireConfig();
   const row = await loadRow(businessId, "shopify");
   if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
+  /** The sign-in this read began with. A read can take minutes, and the owner may disconnect or change shop meanwhile. */
+  const still = async () => {
+    const now = await loadRow(businessId, "shopify");
+    if (now?.account_id !== row.account_id || now.created_at !== row.created_at) throw disconnected();
+    return now;
+  };
+  const patch = (change: Partial<Row>) => patchRow(businessId, "shopify", change, row);
+  const previous = (row.last_read_summary ?? {}) as LastRead;
   let ordersArrived = false;
   try {
     const read = await admin<ShopRead>(row.account_id, await freshToken(row, http), SHOP_QUERY, http);
     let summary: ReturnType<typeof summarise> & LastRead = summarise(read);
     if (shopifyCommerceEnabled()) {
       const started = Date.now(), at = { businessId, account: row.account_id };
-      const query = async <T,>(text: string, variables: Record<string, unknown>) => admin<T>(row.account_id, await freshToken((await loadRow(businessId, "shopify")) ?? row, http), text, http, variables);
-      const previous = (row.last_read_summary ?? {}) as LastRead;
+      const query = async <T,>(text: string, variables: Record<string, unknown>) => admin<T>(row.account_id, await freshToken(await still(), http), text, http, variables);
       // Orders first: they are what staff wait for. Half the time each, so a large catalogue cannot starve them.
       // An owner can allow products and not orders. Read what was allowed; never report the rest as read.
       const allowed = row.granted_scope.includes("read_orders");
       const orders = allowed
-        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, deadline: started + READ_BUDGET_MS / 2 })
-        : { upTo: null, complete: false };
-      summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
+        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, left: previous.ordersLeft, deadline: started + READ_BUDGET_MS / 2 })
+        : { upTo: null, complete: false, left: null };
+      summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersLeft: orders.left, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
       ordersArrived = true;
-      await patchRow(businessId, "shopify", { last_read_summary: { ...previous, ...summary } });
+      await patch({ last_read_summary: { ...previous, ...summary } });
       if (row.granted_scope.includes("read_inventory")) {
         const catalogue = await readCatalogue(query, save, { ...at, deadline: started + READ_BUDGET_MS });
         summary = { ...summary, variants: catalogue.variants, catalogueComplete: catalogue.complete };
       }
     }
-    await patchRow(businessId, "shopify", { account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summary, last_error: null });
+    await patch({ account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summary, last_error: null });
     return { ok: true as const };
   } catch (error) {
+    if ((error as ProviderError).code === "disconnected") throw error;
     const message = error instanceof ProviderError ? error.message : "Shopify could not be read";
-    // Orders can be up to date although products failed after them, so Sales is told about orders alone.
-    const orders = shopifyCommerceEnabled() && !ordersArrived ? { last_read_summary: { ...(row.last_read_summary ?? {}), ordersFailed: true } } : {};
-    await patchRow(businessId, "shopify", { last_error: message, ...orders });
+    // Orders can be up to date although products failed after them, so Sales is told about orders alone. Where they fail, the next
+    // read goes by time again, in case the page to carry on from is what Shopify would not answer.
+    const orders = shopifyCommerceEnabled() && !ordersArrived ? { last_read_summary: { ...previous, ordersFailed: true, ordersLeft: null } } : {};
+    await patch({ last_error: message, ...orders });
     throw error;
   }
 }
 /** Removes Threadflo's access at Shopify (best effort) and deletes the stored tokens either way. */
-export async function disconnect(businessId: string, http: Fetch = fetch) {
+export async function disconnect(businessId: string, http: Fetch = fetch, save: Rpc = rpc) {
   const row = await loadRow(businessId, "shopify");
   if (!row) return { revokedAtProvider: false };
   let revokedAtProvider = false;
@@ -199,15 +222,10 @@ export async function disconnect(businessId: string, http: Fetch = fetch) {
       headers: { "x-shopify-access-token": await freshToken(row, http) } });
     revokedAtProvider = res.ok;
   } catch { /* the token may already be invalid; deleting our copy below still ends the connection */ }
-  // Orders and stock go with the connection, including any left from a shop connected before this one. Confirmed product matches stay, for a later reconnect.
-  if (shopifyCommerceEnabled()) {
-    const db = createSupabaseAdminClient();
-    for (const table of ["channel_orders", "channel_stock_levels"]) {
-      const { error } = await db.from(table).delete().eq("business_id", businessId).eq("provider", "shopify");
-      if (error) throw new ProviderError("Could not remove this shop's orders. Try again.", "storage_error", 500);
-    }
-  }
-  await deleteRow(businessId, "shopify");
+  // Orders and stock go with the connection, in one step, including any left from a shop connected before this one. A read still
+  // running is refused from then on. The product list and confirmed matches stay, for a later reconnect.
+  if (shopifyCommerceEnabled()) await save("forget_channel", { p_business: businessId }).catch(() => { throw new ProviderError("Could not remove this shop's orders. Try again.", "storage_error", 500); });
+  else await deleteRow(businessId, "shopify");
   await (await import("@/lib/online-agent/owner")).forgetAgent(businessId);
   return { revokedAtProvider };
 }

@@ -22,19 +22,21 @@ async function read<T>(values: Record<string, string>, signal: AbortSignal): Pro
 
 /** The newest online orders on Sales Orders. Without a connected shop, or when they cannot be read, the page is as it was. */
 export function OnlineOrdersToSend({ entity }: { entity: string }) {
-  const [page, setPage] = useState<OnlinePage | null>(null);
+  const on = useWorkspaceBootstrap().data?.flags?.shopOrders === true, [page, setPage] = useState<OnlinePage | null>(null), [now, setNow] = useState(() => new Date());
   useEffect(() => {
     setPage(null);
-    if (!entity) return;
+    if (!entity || !on) return;
     const controller = new AbortController();
-    read<OnlinePage>({ entity, few: "1" }, controller.signal).then(setPage).catch(() => { /* Threadflo's own orders below do not wait for these. */ });
+    read<OnlinePage>({ entity, few: "1" }, controller.signal).then(next => { setPage(next); setNow(new Date()); }).catch(() => { /* Threadflo's own orders below do not wait for these. */ });
     return () => controller.abort();
-  }, [entity]);
+  }, [entity, on]);
   if (!page || page.shop.state !== "ready") return null;
-  const notice = page.shop.failed ? "Couldn’t update from Shopify" : page.total ? "" : "None to send";
+  // Nothing reads the shop by itself, so on most mornings this is from the day before. It must not sound like today.
+  const notice = onlineNotice(page.shop, now), when = page.shop.updatedAt ? dayTime(page.shop.updatedAt, now).replace(/^(?:Today|Yesterday)/, word => word.toLowerCase()) : "";
+  const note = notice ? `${page.shop.failed ? "Couldn’t update from Shopify. " : ""}${page.total ? "Last read" : "None to send when last read,"} ${when}. New ones may be missing.` : page.total ? "" : "None to send";
   return <section className="online-orders-peek" aria-label="Online orders to send">
     <div className="online-orders-heading"><h2>Online orders to send</h2><Link href={list} aria-label={`See all online orders, ${page.total} to send`}>See all</Link></div>
-    {notice ? <p className="online-orders-note">{notice}</p> : null}
+    {note ? <p className="online-orders-note">{note}</p> : null}
     {page.orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={shortDetail(order)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
   </section>;
 }
@@ -48,7 +50,7 @@ const empty: Record<Exclude<OnlineShop["state"], "ready">, [string, string]> = {
 
 export function OnlineOrders() {
   const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send";
-  const [page, setPage] = useState<OnlinePage | null>(null), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
+  const [page, setPage] = useState<OnlinePage | null>(null), [shown, setShown] = useState(view), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
   const [scan, setScan] = useState(false), [now, setNow] = useState(() => new Date()), more = useRef<AbortController | null>(null);
   const { read: update, reading: updating, readError: updateError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []));
   useEffect(() => () => more.current?.abort(), []);
@@ -59,7 +61,7 @@ export function OnlineOrders() {
     setLoading(true); setError("");
     const timer = setTimeout(() => {
       read<OnlinePage>({ entity, view, q: query }, controller.signal)
-        .then(next => { setPage(next); setNow(new Date()); setLoading(false); })
+        .then(next => { setPage(next); setShown(view); setNow(new Date()); setLoading(false); })
         .catch(reason => { if (!controller.signal.aborted) { setPage(null); setError((reason as Error).message); setLoading(false); } });
     }, query ? 200 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
@@ -78,7 +80,8 @@ export function OnlineOrders() {
 
   const shop = page?.shop, ready = shop?.state === "ready", notice = shop ? onlineNotice(shop, now) : null, blank = shop && shop.state !== "ready" ? empty[shop.state] : null;
   const updateButton = shop?.canUpdate && shop.signedOut ? <ActionLink variant="primary" className="online-orders-update" href="/more/integrations/shopify">Sign in to Shopify again</ActionLink> : shop?.canUpdate && (notice || shop.state === "never") ? <Button className="online-orders-update" loading={updating} onClick={() => void update()}>{updating ? "Updating… this can take a few minutes" : shop.failed ? "Try again" : "Update now"}</Button> : null;
-  const total = page?.total ?? 0, heading = view === "to_send" ? `${total} to send` : `${total} sent or cancelled`;
+  // Until the other tab's answer is here, its list is not shown under this one's name.
+  const orders = shown === view ? page?.orders ?? [] : [], total = page?.total ?? 0, heading = view === "to_send" ? `${total} to send` : `${total} sent or cancelled`;
   return <section className="so-screen final-sales-orders sales-v2 online-orders" data-figma-node={notice ? "3074:1456" : "3074:1214"}>
     <TaskHeader title="Online orders" back="/sales/orders" context={shop?.updatedAt ? `Shopify · ${notice ? "from" : "updated"} ${updatedTime(shop.updatedAt, now)}` : "Shopify"} />
     <div className="so-body so-worklist">
@@ -93,11 +96,11 @@ export function OnlineOrders() {
           <Link href={list + "?view=done"} replace aria-current={view === "done" ? "page" : undefined}>Sent</Link>
         </nav>
         <div className="tf-approved-context-search"><ApprovedIcon name="search" /><input aria-label="Search online orders" placeholder="Search order number or item" maxLength={100} value={query} onChange={event => setQuery(event.target.value)} /><button type="button" aria-label="Scan an item" onClick={() => setScan(true)}><ApprovedIcon name="scan" /></button></div>
-        {ready ? <h2 aria-live="polite">{heading}</h2> : null}
+        {ready && shown === view ? <h2 aria-live="polite">{heading}</h2> : null}
         {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : null}
-        {page?.orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
-        {loading ? <p role="status">Loading online orders…</p> : ready && !error && !page?.orders.length ? <p className="sales-v2-orders-empty">{query ? `No matching orders ${view === "to_send" ? "to send. Try Sent." : "here. Try To send."}` : view === "to_send" ? "Nothing to send." : "No sent orders in the last 60 days."}</p> : null}
-        {page && page.next !== null ? <Button disabled={loading} onClick={() => void loadMore()}>Load more orders</Button> : null}
+        {orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
+        {loading ? <p role="status">Loading online orders…</p> : ready && !error && !orders.length ? <p className="sales-v2-orders-empty">{query ? `No matching orders ${view === "to_send" ? "to send. Try Sent." : "here. Try To send."}` : view === "to_send" ? "Nothing to send." : "No sent orders in the last 60 days."}</p> : null}
+        {page && shown === view && page.next !== null ? <Button disabled={loading} onClick={() => void loadMore()}>Load more orders</Button> : null}
       </> : null}
     </div>
     {scan ? <Scanner open title="Scan an item" manualPlaceholder="Type the item code" onClose={() => setScan(false)} onScanValue={async value => { setQuery(value.trim().slice(0, 100)); setScan(false); return true; }} /> : null}
@@ -105,7 +108,7 @@ export function OnlineOrders() {
 }
 
 function Line({ line, currency, shop }: { line: OnlineLine; currency: string; shop: OnlineShop }) {
-  const match = !line.item && shop.canMatch, detail = match ? lineDetail(line).replace("Not matched", "Match to an item") : lineDetail(line), value = orderMoney(line.total, currency);
+  const match = line.matchable && shop.canMatch, detail = match ? lineDetail(line).replace("Not matched", "Match to an item") : lineDetail(line), value = orderMoney(line.total, currency);
   if (line.item || match) return <DirectoryRecord name={line.name} detail={detail} value={value} href={line.item ? `/more/products/${line.item}` : "/more/integrations/shopify-variants"} />;
   return <div className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{line.name}</strong><small>{detail}</small></span><span className="tf-directory-value">{value}</span></div>;
 }
@@ -125,14 +128,16 @@ export function OnlineOrderDetails() {
     <TaskHeader title={order ? "Order " + order.name : "Online order"} back={list} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
     <div className="so-body">
       {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : !order || !detail ? <p role="status">Opening the order…</p> : <>
-        <p className="online-order-status" data-status={order.status}>{statusLine(order)}</p>
+        <p className="online-order-status" data-status={order.waits || order.tooOld ? "waits" : order.status}>{statusLine(order)}</p>
+        {order.tooOld ? <p className="online-orders-note">Shopify shares an order for 60 days. This one is older, so open it there to see whether it was sent.</p> : null}
+        {order.status === "removed" ? <p className="online-orders-note">This order was deleted in Shopify. It is shown as it was last read.</p> : null}
         <h2>Items</h2>
         {order.lines.map(line => <Line key={line.id} line={line} currency={order.currency} shop={detail.shop} />)}
         {order.moreLines ? <p className="online-orders-note">This order has more items than Threadflo reads. Open it in Shopify before you send it.</p> : !order.lines.length ? <p className="online-orders-note">No items are left on this order.</p> : null}
         <h2>Payment</h2>
         <dl className="online-order-payment">
           <div><dt>Order total</dt><dd>{orderMoney(order.total, order.currency)}</dd></div>
-          {order.status !== "cancelled" && order.outstanding > 0 ? <div><dt>{order.cashOnDelivery ? "Collect on delivery" : "Still to pay"}</dt><dd>{orderMoney(order.outstanding, order.currency)}</dd></div> : <div><dt>Payment</dt><dd>{order.payment}</dd></div>}
+          {(order.status === "to_send" || order.status === "sent") && order.outstanding > 0 ? <div><dt>{order.cashOnDelivery ? "Collect on delivery" : "Still to pay"}</dt><dd>{orderMoney(order.outstanding, order.currency)}</dd></div> : <div><dt>Payment</dt><dd>{order.payment}</dd></div>}
         </dl>
         <p className="online-orders-note">The customer’s name and address stay in Shopify. Stock changes only when staff record the sale.</p>
       </>}

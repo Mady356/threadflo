@@ -13,7 +13,7 @@ const start = (): Record<string, any> => ({
   company_entities: [{ id: store, business_group_id: group }, { id: second, business_group_id: group }],
   inventory_locations: [{ id: "shop", company_entity_id: store, location_type: "store" }, { id: "godown", company_entity_id: second, location_type: null }, { id: "karigar", company_entity_id: store, location_type: "external_party" }, { id: "elsewhere", company_entity_id: uuid(99), location_type: "store" }],
   channel_stock_authority: [],
-  matches: { readAt: "2026-12-24T10:40:00Z", toReview: 13, unmatched: 12, items: [item(10, "Trail Cap", 10, 0, { size: "M", colour: "Olive" }), item(11, "Ridge Cap", 3, 0, { title: "Default Title" }), item(12, "Peak Cap", 4), item(13, "Beanie", 2), item(14, "Scarf", null)] },
+  matches: { readAt: "2026-12-24T10:40:00Z", unmatched: 12, offSale: [], items: [item(10, "Trail Cap", 10, 0, { size: "M", colour: "Olive" }), item(11, "Ridge Cap", 3, 0, { title: "Default Title" }), item(12, "Peak Cap", 4), item(13, "Beanie", 2), item(14, "Scarf", null)] },
   units: [["shop", 10, 5], ["godown", 10, 3], ["karigar", 10, 9], ["elsewhere", 10, 9], ["shop", 11, 6, { status: "sold" }], ["shop", 12, 4], ["shop", 12, 9, { metadata: { reservation: "x" } }], ["shop", 14, 1]],
 });
 let tables = start(), calls: { path: string; body: any }[] = [], broken = "";
@@ -54,7 +54,7 @@ test("a long list comes a page at a time, and the whole of it is counted", async
 });
 
 test("the Shopify page's numbers, and none that is not known", async () => {
-  reset(); assert.deepEqual(await shopifyNext(actor("admin")), { toSend: 3, toReview: 13, toCheck: 2, matched: 5 });
+  reset(); assert.deepEqual(await shopifyNext(actor("admin")), { toSend: 3, toReview: 12, toCheck: 2, matched: 5 });
   assert.equal(calls.find(call => call.path.endsWith("channel_orders_page"))!.body.p_view, "to_send");
   reset(t => { t.matches.readAt = null; t.provider_connections[0].last_read_summary = null; }); assert.deepEqual(await shopifyNext(actor()), { toSend: null, toReview: null, toCheck: null, matched: 0 });
   reset(t => { t.provider_connections[0].granted_scope = ["read_products", "read_orders"]; }); assert.deepEqual(await shopifyNext(actor()), { toSend: 3, toReview: null, toCheck: null, matched: 0 }, "orders were allowed, stock was not");

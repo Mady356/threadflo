@@ -55,6 +55,6 @@ export function stockNotice(shop: OnlineShop, now: Date): OnlineNotice {
   if (shop.state !== "ready" || !shop.updatedAt) return null;
   const from = `Shopify’s counts are from ${dayTime(shop.updatedAt, now).replace(/^(?:Today|Yesterday)/, word => word.toLowerCase())}.`;
   if (shop.failed) return { title: "Couldn’t update from Shopify", text: `${from} They may have changed.` };
-  if (!shop.complete) return { title: "Some products are still missing", text: "Shopify has more products than one update could read. Update again." };
+  if (!shop.complete) return { title: "Some products are still missing", text: "Your shop has more products than Threadflo can read yet. Please tell us." };
   return now.getTime() - Date.parse(shop.updatedAt) > staleAfterMs ? { title: "Check for new counts", text: `${from} Anything sold online since then is missing.` } : null;
 }

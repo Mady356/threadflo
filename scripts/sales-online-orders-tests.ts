@@ -5,10 +5,10 @@ import { dayTime, lineDetail, onlineNotice, onlineOrder, orderGid, orderMoney, o
 
 const now = new Date("2026-12-24T11:00:00Z"); // 4:30 pm in India
 const line = (over: Partial<StoredLine> = {}): StoredLine => ({ id: "l1", title: "Trail Cap", option: "Olive", sku: "CAP-7", variant: "v1", quantity: 1, toSend: 1, total: "749.00", ...over });
-const row = (over: Partial<StoredOrder> = {}): StoredOrder => ({ external_order_id: "gid://shopify/Order/5501042", order_name: "#1042", placed_at: "2026-12-24T08:45:00Z", cancelled_at: null, is_test: false, financial_status: "PENDING",
+const row = (over: Partial<StoredOrder> = {}): StoredOrder => ({ external_order_id: "gid://shopify/Order/5501042", order_name: "#1042", placed_at: "2026-12-24T08:45:00Z", cancelled_at: null, gone_at: null, is_test: false, financial_status: "PENDING",
   fulfilment_status: "UNFULFILLED", currency: "INR", total: "1498.00", outstanding: "1498.00", payment_methods: ["Cash on Delivery (COD)"], lines: [line(), line({ id: "l2", title: "Ridge Cap", option: "Sand", variant: "v2" })], lines_complete: true, ...over });
-const items = new Map([["v1", "item-1"]]), both = new Map([["v1", "item-1"], ["v2", "item-2"]]), stock = new Map([["item-1", 8], ["item-2", 0]]);
-const show = (over: Partial<StoredOrder> = {}, matched = both, here = stock) => onlineOrder(row(over), matched, here);
+const known = (item: string | null, onSale = true) => ({ item, onSale }), items = new Map([["v1", known("item-1")], ["v2", known(null)]]), both = new Map([["v1", known("item-1")], ["v2", known("item-2")]]), stock = new Map([["item-1", 8], ["item-2", 0]]);
+const show = (over: Partial<StoredOrder> = {}, matched = both, here = stock) => onlineOrder(row(over), matched, here, now);
 
 test("the approved wording, for the approved example", () => {
   const order = show({}, items);
@@ -40,6 +40,7 @@ test("an order never looks simpler than it is", () => {
   assert.equal(orderNote(large), "more items in Shopify"); assert.match(shortDetail(large), /^1 item or more/);
   assert.equal(statusLine(show({ fulfilment_status: "PARTIALLY_FULFILLED" })), "Partly sent · Cash on delivery");
   for (const [status, word] of [["ON_HOLD", "to_send"], ["IN_PROGRESS", "to_send"], ["SOMETHING_NEW", "to_send"], ["FULFILLED", "sent"], ["RESTOCKED", "restocked"]] as const) assert.equal(show({ fulfilment_status: status }).status, word);
+  for (const [status, words] of [["ON_HOLD", "On hold"], ["SCHEDULED", "Scheduled"], ["IN_PROGRESS", "Being sent"], ["PENDING_FULFILLMENT", "Being sent"]]) { const order = show({ fulfilment_status: status }); assert.deepEqual([orderNote(order), statusLine(order), shortDetail(order)], [words, words + " · Cash on delivery", "2 items · " + words], "staff must not pack it yet"); }
   const cancelled = show({ cancelled_at: "2026-12-24T09:00:00Z" });
   assert.equal(cancelled.cashOnDelivery, false, "nothing is collected on a cancelled order"); assert.equal(orderNote(cancelled), "Cancelled");
   assert.equal(show({ financial_status: "PAID", outstanding: "0" }).payment, "Paid", "cash on delivery that was collected");
@@ -47,6 +48,21 @@ test("an order never looks simpler than it is", () => {
   assert.equal(show({ payment_methods: ["cash_on_delivery"] }).payment, "Cash on delivery");
   assert.match(rowDetail(show({ is_test: true }), now), /Test order$/);
   assert.equal(orderMoney(12.5, "USD"), "$12.50");
+});
+
+test("an order Shopify can no longer speak for says so, and one with nothing left is not asked for", () => {
+  const old = show({ placed_at: "2026-10-20T08:45:00Z" }), fresh = show({ placed_at: "2026-10-26T08:45:00Z" });
+  assert.deepEqual([old.tooOld, orderNote(old), statusLine(old), shortDetail(old), fresh.tooOld], [true, "Check in Shopify", "Check in Shopify · Cash on delivery", "2 items · Check in Shopify", false]);
+  assert.equal(show({ placed_at: "2026-10-20T08:45:00Z", fulfilment_status: "FULFILLED" }).tooOld, false, "it was seen to be sent");
+  const gone = show({ gone_at: "2026-12-24T09:00:00Z" }); assert.deepEqual([gone.status, orderNote(gone), gone.cashOnDelivery], ["removed", "Removed in Shopify", false]);
+  const empty = show({ financial_status: "REFUNDED", outstanding: "0", lines: [line({ quantity: 0, toSend: 0 })] }); assert.deepEqual([empty.status, orderNote(empty), statusLine(empty)], ["nothing", "Nothing to send", "Nothing to send · Refunded"]);
+  assert.equal(show({ lines: [line({ toSend: 0 })], lines_complete: false }).status, "to_send", "the rest of a long order is not known");
+});
+
+test("only what can be matched is asked to be", () => {
+  const order = show({ lines: [line(), line({ id: "fee", title: "Stitching charges", option: null, variant: null }), line({ id: "old", variant: "v3" }), line({ id: "gone", variant: "v4" }), line({ id: "new", variant: "v5" })] }, new Map([["v1", known("item-1")], ["v3", known(null, false)], ["v5", known(null)]]));
+  assert.deepEqual(order.lines.map(l => [l.matchable, lineDetail(l)]), [[false, "1 pc · 8 in stock"], [false, "1 pc · Not matched"], [false, "1 pc · Not matched"], [false, "1 pc · Not matched"], [true, "1 pc · Not matched"]]);
+  assert.equal(orderNote(order), "1 not matched", "not the fee, the product taken off sale or the one Shopify no longer has");
 });
 
 test("times are India's, and old or partial orders say so", () => {

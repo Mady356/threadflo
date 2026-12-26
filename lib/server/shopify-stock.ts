@@ -10,7 +10,7 @@ import { compareStock, type ShopifyNext, type StockPage } from "@/lib/threadflo/
 
 /** Compares what the last update stored with Threadflo's own count. Nothing here calls Shopify or changes a count on either side. */
 const unavailable = () => new AuthError("Stock could not be compared. Try again.", 503);
-type Matches = { readAt: string | null; toReview: number; unmatched: number; items: { product: string; title: string | null; options: Record<string, string>; available: number | null; waiting: number }[] };
+type Matches = { readAt: string | null; unmatched: number; items: { product: string; title: string | null; options: Record<string, string>; available: number | null; waiting: number }[] };
 
 async function compared(actor: OperationalActor) {
   if (!["owner", "admin"].includes(actor.role)) throw new AuthError("Only an owner or admin can compare stock.", 403);
@@ -53,5 +53,5 @@ export async function shopifyNext(actor: OperationalActor): Promise<ShopifyNext>
     if (error || !data) throw unavailable();
     toSend = (data as { total: number }).total;
   }
-  return { toSend, toReview: matches && shop.canMatch ? matches.toReview : null, toCheck: matches ? differences.length : null, matched: differences.length + agree + noStock + notCounted };
+  return { toSend, toReview: matches && shop.canMatch ? matches.unmatched : null, toCheck: matches ? differences.length : null, matched: differences.length + agree + noStock + notCounted };
 }

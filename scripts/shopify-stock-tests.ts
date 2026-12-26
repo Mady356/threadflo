@@ -1,7 +1,7 @@
 /** Stock differences: which counts are worth a person's time, and what the screen says. Pure, made-up items. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildReview } from "../lib/integrations/shopify/variant-review";
+import { buildReview, bulkConfirmItems } from "../lib/integrations/shopify/variant-review";
 import type { OnlineShop } from "../lib/threadflo/online-orders";
 import { compareStock, countsLine, differenceLabel, restLine, stockDifference, stockIntro, stockNotice, type StockPair } from "../lib/threadflo/stock-differences";
 
@@ -57,4 +57,17 @@ test("a large shop is matched while the owner waits", () => {
   const started = Date.now(), { counts } = buildReview("shop", { observations, catalogue, mappings, events: [] });
   assert.deepEqual([counts.confirmed, counts.ready, counts.mismatch], [1000, 2000, 2000]);
   assert.ok(Date.now() - started < 5000, "it took over 20 seconds when every item was compared with every other");
+});
+
+test("a SKU alone never makes a match sure, and never beats a colour or size that differs", () => {
+  const item = (id: string, design: string, colour: string | null, size: string | null, sku: string | null) => ({ id, designId: "d-" + design, design, colour, size, sku, archived: false });
+  const shopItem = (id: string, productTitle: string, options: Record<string, string>, sku: string | null) => ({ id, productId: "p", inventoryItemId: "i", productTitle, options, sku, fingerprint: "f", observedAt: "", deletedAt: null, changedAt: "" });
+  const judge = (theirs: [string, Record<string, string>, string | null], ours: ReturnType<typeof item>[]) => { const review = buildReview("shop", { observations: [shopItem("v", ...theirs)], catalogue: ours, mappings: [], events: [] }), [found] = review.items; return [found.section, found.suggestion, found.reasons[0], bulkConfirmItems(review).length]; };
+  const kurta = [item("maroon", "Anarkali Kurta", "Maroon", "M", "AK-01")];
+  assert.deepEqual(judge(["Anarkali Kurta", { colour: "Maroon", size: "M" }, "AK-01"], kurta), ["ready", "maroon", "options_and_sku_agree", 1]);
+  assert.deepEqual(judge(["Anarkali Kurta", { colour: "Red", size: "L" }, "AK-01"], kurta), ["mismatch", null, "sku_and_options_disagree", 0], "the SKU was typed on the wrong product");
+  assert.deepEqual(judge(["Anarkali Kurta", { colour: "Maroon", size: "L" }, "AK-01"], kurta), ["mismatch", null, "sku_and_options_disagree", 0]);
+  assert.deepEqual(judge(["Festive Kurta", { colour: "Maroon", size: "M" }, "AK-01"], kurta), ["check", "maroon", "only_the_sku_matches", 0], "another name: a person looks");
+  assert.deepEqual(judge(["Anarkali Kurta", {}, "AK-02"], [...kurta, item("red", "Anarkali Kurta", "Red", "M", "AK-02")]), ["check", "red", "only_the_sku_matches", 0], "the shop names no colour");
+  assert.deepEqual(judge(["Anarkali Kurta", { colour: "Maroon", size: "M" }, null], kurta), ["check", "maroon", "design_and_options_match", 0]);
 });

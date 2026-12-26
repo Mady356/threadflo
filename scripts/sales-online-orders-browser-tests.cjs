@@ -9,8 +9,8 @@ const { compareStock } = require('../lib/threadflo/stock-differences.ts');
 const expect = base.configure({ timeout: 60000 }), root = process.env.FINAL_TEST_BASE || 'http://localhost:3197', out = process.env.DESIGN_TEST_OUT || '/tmp/online-orders';
 assert(['localhost', '127.0.0.1'].includes(new URL(root).hostname)); mkdirSync(out, { recursive: true });
 const line = (n, title, option, variant, quantity, total) => ({ id: 'l' + n, title, option, sku: 'CAP-' + n, variant, quantity, toSend: quantity, total });
-const ago = hours => new Date(Date.now() - hours * 3600000).toISOString(), items = new Map([['v1', id(10)], ['v3', id(12)]]), stock = new Map([[id(10), 8], [id(12), 0]]);
-const row = (n, placed, over) => ({ external_order_id: 'gid://shopify/Order/' + n, order_name: '#' + n, placed_at: placed, cancelled_at: null, is_test: false, financial_status: 'PAID', fulfilment_status: 'UNFULFILLED', currency: 'INR', total: 749, outstanding: 0, payment_methods: ['card'], lines_complete: true, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 1, 749)], ...over });
+const ago = hours => new Date(Date.now() - hours * 3600000).toISOString(), items = new Map([['v1', { item: id(10), onSale: true }], ['v2', { item: null, onSale: true }], ['v3', { item: id(12), onSale: true }]]), stock = new Map([[id(10), 8], [id(12), 0]]);
+const row = (n, placed, over) => ({ external_order_id: 'gid://shopify/Order/' + n, order_name: '#' + n, placed_at: placed, cancelled_at: null, gone_at: null, is_test: false, financial_status: 'PAID', fulfilment_status: 'UNFULFILLED', currency: 'INR', total: 749, outstanding: 0, payment_methods: ['card'], lines_complete: true, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 1, 749)], ...over });
 const rows = [row(1042, ago(1), { financial_status: 'PENDING', payment_methods: ['Cash on Delivery (COD)'], total: 1498, outstanding: 1498, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 1, 749), line(2, 'Ridge Cap', 'Sand', 'v2', 1, 749)] }),
   row(1041, ago(3), {}), row(1039, ago(26), { total: 2247, lines: [line(1, 'Trail Cap', 'Olive', 'v1', 2, 1498), line(3, 'Peak Cap', 'Navy', 'v3', 1, 749)] })];
 const pair = (n, name, threadflo, shopify, waiting = 0) => ({ item: id(n), name, threadflo, shopify, waiting });
@@ -30,7 +30,7 @@ const done = [row(1038, ago(50), { fulfilment_status: 'FULFILLED' }), row(1037, 
       const request = route.request(), url = new URL(request.url()), respond = (json, status = 200) => route.fulfill({ json, status });
       if (url.origin !== root) return route.abort();
       if (!url.pathname.startsWith('/api/')) return route.continue();
-      if (url.pathname === '/api/workspace/bootstrap') return respond({ user: { id: 'u-owner', role }, business: initialStore.businessGroup, entities: initialStore.companyEntities, locations, activeEntityId: entity });
+      if (url.pathname === '/api/workspace/bootstrap') return respond({ user: { id: 'u-owner', role }, business: initialStore.businessGroup, entities: initialStore.companyEntities, locations, activeEntityId: entity, flags: { shopOrders: shop.state !== 'off' } });
       if (url.pathname === '/api/sales/orders') return respond({ orders: [{ id: id(1200), entity, reference: 'SO-2048', revision: 1, status: 'open', customer: { id: id(950), name: 'Aditi Sharma', phone: '' }, neededBy: '2026-12-28', lines: [] }], summaries: {}, total: 1, next: null });
       if (url.pathname === '/api/integrations/shopify/read') { assert.equal(request.method(), 'POST'); updates++; await new Promise(r => setTimeout(r, 400)); if (fail) return respond({ error: 'Shopify could not be read (503)' }, 502); shop = {}; return respond({ ok: true }); }
       if (url.pathname === '/api/integrations/shopify/status') return respond({ configured: true, connection: connected && { accountId: 'example-caps.myshopify.com', accountName: 'Example Caps', connectedAt: ago(100), connectedByYou: true, lastReadAt: ago(0.1), lastError: null, needsSignIn: false,
@@ -87,8 +87,11 @@ const done = [row(1038, ago(50), { fulfilment_status: 'FULFILLED' }), row(1037, 
     await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Shopify could not be read (503)')).toBeVisible();
     fail = false; await page.getByRole('button', { name: 'Try again' }).click(); await expect(page.getByText('Couldn’t update from Shopify')).toHaveCount(0); assert.equal(updates, 2);
 
+    // An old answer must not sound like today's on Sales Orders either.
+    shop = { updatedAt: ago(30) }; await page.goto(root + '/sales/orders'); await expect(page.getByText(/^Last read (yesterday|\d+ \w+), .* New ones may be missing\.$/)).toBeVisible(); await expect(page.getByRole('link', { name: /#1042/ })).toBeVisible();
+
     // Someone who cannot update or match is not offered it.
-    role = 'sales'; shop = { failed: true, updatedAt: ago(5) }; await page.reload();
+    role = 'sales'; shop = { failed: true, updatedAt: ago(5) }; await page.goto(root + '/sales/orders/online');
     await expect(page.getByText(/An owner or admin can update them/)).toBeVisible(); await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
     await page.goto(root + '/sales/orders/online/order?id=1042'); await expect(page.getByText('1 pc · Not matched')).toBeVisible(); await expect(page.getByRole('link', { name: /Ridge Cap/ })).toHaveCount(0);
     await page.goto(root + '/sales/orders/online/order?id=9'); await expect(page.getByText('This online order is not in Threadflo.')).toBeVisible();

@@ -5,7 +5,7 @@ import { itemsForCode } from "@/lib/server/purchase-item-origins";
 import { signInEnded } from "@/lib/integrations/providers/shopify";
 import { shopifyVariantReviewReleased } from "@/lib/integrations/shopify/availability";
 import { shopifyCommerceEnabled } from "@/lib/integrations/shopify/commerce-read";
-import { onlineOrder, orderGid, shopifyOrderUrl, type OnlineDetail, type OnlinePage, type OnlineShop, type StoredOrder } from "@/lib/threadflo/online-orders";
+import { onlineOrder, orderGid, shopifyOrderUrl, type OnlineDetail, type OnlinePage, type OnlineShop, type ShopItem, type StoredOrder } from "@/lib/threadflo/online-orders";
 import { saleableUnit } from "@/lib/threadflo/retail-workflow";
 
 /** Reads what the last update stored. Nothing here calls Shopify, records a sale or changes stock. */
@@ -34,19 +34,11 @@ async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: OnlineSh
   return { account: row.account_id, shop: { ...shop, state: read.ordersReadAt ? "ready" : "never", updatedAt: read.ordersReadAt ?? null, failed: read.ordersFailed === true, complete: read.ordersComplete !== false } };
 }
 
-/** The Threadflo item a person confirmed for each variant. One Shopify has changed or removed since then needs a new decision, so it is not used. */
-async function confirmedItems(db: Db, actor: OperationalActor, account: string, variants: string[]) {
-  const items = new Map<string, string>();
-  for (const part of chunks([...new Set(variants)], 60)) {
-    const of = (table: string, columns: string) => db.from(table).select(columns).eq("business_id", actor.businessId).eq("provider", "shopify").eq("provider_account_id", account).in("external_variant_id", part);
-    const [mappings, seen] = await Promise.all([of("channel_variant_mappings", "external_variant_id,product_id,decided_fingerprint").eq("decision", "confirmed"), of("channel_variant_observations", "external_variant_id,fingerprint,deleted_at")]);
-    if (mappings.error || seen.error) throw unavailable();
-    const now = new Map((seen.data as unknown as { external_variant_id: string; fingerprint: string; deleted_at: string | null }[]).map(row => [row.external_variant_id, row]));
-    for (const row of mappings.data as unknown as { external_variant_id: string; product_id: string; decided_fingerprint: string }[]) {
-      const current = now.get(row.external_variant_id);
-      if (current && !current.deleted_at && current.fingerprint === row.decided_fingerprint) items.set(row.external_variant_id, row.product_id);
-    }
-  }
+/** What is known of the shop's items on these orders. Which match still holds is decided in one place, channel_matches. */
+async function shopItems(db: Db, actor: OperationalActor, account: string, variants: string[]) {
+  const items = new Map<string, ShopItem>(), parts = await Promise.all(chunks([...new Set(variants)], 500).map(part => db.rpc("channel_matches", { p_business: actor.businessId, p_account: account, p_variants: part })));
+  if (parts.some(part => part.error || !Array.isArray(part.data))) throw unavailable();
+  for (const row of parts.flatMap(part => part.data as { variant: string; product: string | null; on_sale: boolean }[])) items.set(row.variant, { item: row.product, onSale: row.on_sale });
   return items;
 }
 
@@ -67,8 +59,8 @@ export async function storeStock(db: Db, actor: OperationalActor, entities: stri
 }
 
 async function present(db: Db, actor: OperationalActor, entity: string, account: string, rows: StoredOrder[]) {
-  const items = await confirmedItems(db, actor, account, rows.flatMap(row => row.lines.flatMap(line => line.variant ?? [])));
-  const stock = await storeStock(db, actor, [entity], [...new Set(items.values())]);
+  const items = await shopItems(db, actor, account, rows.flatMap(row => row.lines.flatMap(line => line.variant ?? [])));
+  const stock = await storeStock(db, actor, [entity], [...new Set([...items.values()].flatMap(known => known.item ?? []))]);
   return rows.map(row => onlineOrder(row, items, stock));
 }
 
