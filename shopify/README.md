@@ -39,4 +39,4 @@ Since 8 December 2026 Shopify refuses to publish a block without `allowed_source
 
 After that, every shop with the app installed finds **Online agent** under Theme settings → App embeds, switched off. Threadflo cannot switch it on, and never edits a theme.
 
-`assets/agent.js` and `assets/sold-out.js` are written by hand, with no build step. Shopify suggests at most 10 KB compressed for each; they are 8 and 7. The second loads only on a product page where something is sold out. The address they talk to, `https://app.threadflo.in/api/`, is at the top of each file.
+`assets/agent.js` and `assets/sold-out.js` are written by hand, with no build step. Shopify suggests at most 10 KB compressed for each; they are 8 and 9. The second loads only on a product page where something is sold out, or for a shopper who asked for something before. The address they talk to, `https://app.threadflo.in/api/`, is at the top of each file.

@@ -1,6 +1,6 @@
 -- Sold out pieces: a shopper on a shop's own Shopify page asks for one that is sold out. See docs/agents/sold-out-pieces.md.
 -- Two things are kept. How often a sold out size was picked, or its page opened, in a day, with nothing about who did it. And the
--- WhatsApp number of a shopper who typed it herself, for one size of one piece, for 60 days at most.
+-- WhatsApp number of a shopper who typed it herself, for one size of one piece, for 60 days after she last did.
 -- Only the app's server reads these tables. Additive. Nothing here posts stock, sales, payments or accounting, or messages anyone.
 begin;
 create table public.sold_out_shops (
@@ -42,11 +42,13 @@ create table public.sold_out_asks (
  phone text not null check (phone ~ '^[1-9][0-9]{9,14}$'),
  -- Each browser she asked from holds its own key. Any one of them takes the number back.
  key_hashes text[] not null check (cardinality(key_hashes) between 1 and 50),
- asked_at timestamptz not null default now(), messaged_at timestamptz,
+ asked_at timestamptz not null default now(), -- her place in the line
+ last_at timestamptz not null default now(),  -- when she last typed it. The 60 days she was promised run from here
+ messaged_at timestamptz,
  unique (business_id, variant_id, phone),
  foreign key (business_id, variant_id) references public.sold_out_pieces(business_id, variant_id) on delete cascade
 );
-create index sold_out_asks_oldest on public.sold_out_asks(business_id, asked_at);
+create index sold_out_asks_oldest on public.sold_out_asks(business_id, last_at);
 create index sold_out_asks_phone on public.sold_out_asks(business_id, phone);
 create index sold_out_asks_keys on public.sold_out_asks using gin (key_hashes);
 -- What each day used, so one visitor or one bad day cannot fill the shop's list.
@@ -87,7 +89,7 @@ end $$;
 -- does can land in the middle of a clean-up, a piece being given up, or a store being disconnected, and none waits on another in a ring.
 create function public.sold_out_alone(p_business uuid) returns void
 language sql security invoker set search_path = '' as $$ select 1 from public.sold_out_shops where business_id = p_business for update $$;
--- A shopper's number goes 60 days after she gave it, and so do the counts. Yesterday's visitor hashes go at once with the salt they
+-- A shopper's number goes 60 days after she last gave it, and so do the counts. Yesterday's visitor hashes go at once with the salt they
 -- were made with, so they can never be turned back into an address. A size nobody has asked about or tapped since is forgotten.
 create function public.sold_out_clean(p_business uuid, p_day date) returns void
 language plpgsql security invoker set search_path = '' as $$
@@ -95,7 +97,7 @@ begin
  perform public.sold_out_alone(p_business);
  delete from public.sold_out_days where business_id = p_business and ((who <> '' and day < p_day) or day < p_day - 60);
  update public.sold_out_days set salt = null where business_id = p_business and who = '' and day < p_day and salt is not null;
- delete from public.sold_out_asks where business_id = p_business and asked_at < now() - interval '60 days';
+ delete from public.sold_out_asks where business_id = p_business and last_at < now() - interval '60 days';
  delete from public.sold_out_taps where business_id = p_business and day < p_day - 60;
  delete from public.sold_out_pieces p where p.business_id = p_business and not p.stopped
   and not exists (select 1 from public.sold_out_asks a where a.business_id = p.business_id and a.variant_id = p.variant_id)
@@ -160,7 +162,7 @@ begin
  if (select count(*) from public.sold_out_asks where business_id = s.business_id and phone = p_phone and variant_id <> p_variant) >= (p_most->>'phoneAsks')::integer
   or exists (select 1 from public.sold_out_asks where business_id = s.business_id and phone = p_phone and variant_id = p_variant and cardinality(key_hashes) >= 50) then return 'slow'; end if;
  insert into public.sold_out_asks as a (business_id, variant_id, phone, key_hashes) values (s.business_id, p_variant, p_phone, array[p_key_hash])
-  on conflict (business_id, variant_id, phone) do update set key_hashes = a.key_hashes || excluded.key_hashes, asked_at = case when a.messaged_at is null then a.asked_at else excluded.asked_at end, messaged_at = null;
+  on conflict (business_id, variant_id, phone) do update set key_hashes = a.key_hashes || excluded.key_hashes, last_at = excluded.last_at, asked_at = case when a.messaged_at is null then a.asked_at else excluded.asked_at end, messaged_at = null;
  return null;
 end $$;
 -- She takes her number back, from any browser she asked in. This works whether or not the shop still has it switched on.
@@ -169,6 +171,7 @@ language sql security invoker set search_path = '' as $$ delete from public.sold
 -- A size that Shopify says this store has, with Shopify's own words for it.
 create function public.sold_out_add(p_business uuid, p_size jsonb) returns void
 language sql security invoker set search_path = '' as $$
+ select 1 from public.sold_out_shops where business_id = p_business for key share;
  insert into public.sold_out_pieces(business_id, variant_id, product_id, handle, title, choice, by_size, on_sale, pieces, stopped, whole)
   select p_business, p_size->>'variant', p_size->>'product', p_size->>'handle', p_size->>'title', p_size->>'choice', (p_size->>'bySize')::boolean, (p_size->>'onSale')::boolean, (p_size->>'pieces')::integer, w.gone, w.gone
   from (select exists (select 1 from public.sold_out_pieces where business_id = p_business and product_id = p_size->>'product' and whole) as gone) w on conflict do nothing;

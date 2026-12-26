@@ -55,8 +55,8 @@ function On({ state, go, back, act }: Props) {
   const { busy, error, run } = useAct(act);
   return <Frame title="Sold out pieces" context={state.address} back={back} error={error} footer={<Button loading={busy} onClick={() => run({ do: "live", on: false })}>Turn it off</Button>}>
     {!state.connected ? <Notice tone="attention" title="Shopify is not connected">Shoppers cannot ask now. Connect the store again to carry on.</Notice>
+      : state.full ? <Notice tone="attention" title="On, but full for today">Shoppers left as many numbers as one day can hold. They can ask again tomorrow.</Notice>
       : state.seen ? <Notice tone="success" title="On">Shoppers can ask for a sold out piece on {state.address}.</Notice> : <Notice tone="attention" title="On, but no shopper has used it yet">Put it on your store once, in Shopify.</Notice>}
-    {state.full ? <Notice tone="attention" title="Full for today">Shoppers left as many numbers as one day can hold. They can ask again tomorrow.</Notice> : null}
     {state.stale ? <Notice tone="attention" title="Shopify could not be read">Names and stock are from the last time it could.</Notice> : null}
     {state.seen ? null : <NavRow title="Put it on my store" onClick={() => go("soldout:store")} />}
     {!state.pieces.length && state.seen ? <p className="cx-status">Nobody is waiting for a sold out piece now.</p> : null}

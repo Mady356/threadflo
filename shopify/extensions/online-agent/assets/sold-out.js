@@ -51,8 +51,9 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
 
     let now = null, last = null; const counted = new Set(), box = h("section", { class: "box", "aria-live": "polite", lang }), host = shell(`--c:${colour};--on:${over(colour)};width:100%;min-width:0`, box);
     async function undo(e) {
-      const b = e.currentTarget, { id } = now; b.disabled = true;
-      try { await post({ key: mine(id).key, back: true }); keep(id, null); if (now && now.id === id) draw(t.gone); } catch { b.disabled = false; if (!box.querySelector("[role=alert]")) b.before(h("p", { role: "alert" }, t.failed)); }
+      const b = e.currentTarget, { id } = now, asked = mine(id); b.disabled = true;
+      // Without a key she has already taken it back, in another tab.
+      try { if (asked) await post({ key: asked.key, back: true }); keep(id, null); if (now && now.id === id) draw(t.gone); } catch { b.disabled = false; if (!box.querySelector("[role=alert]")) b.before(h("p", { role: "alert" }, t.failed)); }
     }
     /** A shopper who asked always sees that, and can take her number back, also when the shop has turned this off or the size is on sale again. */
     function draw(note) {
@@ -63,10 +64,11 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
     function open(id, loose) {
       const india = !o.country || o.country === "IN", v = gone.get(id), name = loose ? "" : nameOf(id), image = v.image || o.image, wrong = h("p", { role: "alert", hidden: true }), send = h("button", { type: "submit", class: "go" }, say(t.send)), title = h("h2", { id: "t", tabindex: -1 }, say(t.ask, name));
       // The country code stands there from the start, so a number from abroad is not taken for an Indian one.
-      const input = h("input", { type: "tel", inputmode: "tel", autocomplete: "tel", maxlength: 24, required: true, value: india ? "+91 " : "+" }), which = loose ? h("select", {}, ...[...gone.values()].filter((g) => askable(String(g.id))).map((g) => h("option", { value: g.id }, g.name))) : null;
+      const input = h("input", { type: "tel", inputmode: "tel", autocomplete: "tel", maxlength: 24, required: true, value: india ? "+91 " : "+" }), which = loose ? h("select", {}, h("option", { value: "" }), ...[...gone.values()].filter((g) => askable(String(g.id))).map((g) => h("option", { value: g.id }, g.name))) : null;
       const form = h("form", { novalidate: true, onsubmit: async (e) => {
         e.preventDefault(); if (send.disabled) return;
-        const no = (words) => { wrong.textContent = words; wrong.hidden = false; send.disabled = false; send.textContent = say(t.send); }, typed = input.value.trim(), pick = which ? which.value : id;
+        const no = (words) => { wrong.textContent = words; wrong.hidden = false; send.disabled = false; send.textContent = say(t.send); }, typed = input.value.trim().replace(/[०-९]/g, (d) => d.charCodeAt(0) - 2406), pick = which ? which.value : id;
+        if (!pick) { no(t.which); return which.focus(); }
         if (/^\+\s*0/.test(typed) || (!india && !/^(\+|00)/.test(typed))) { no(t.code); return input.focus(); } if (typed.replace(/\D/g, "").length < 10) { no(t.wrong); return input.focus(); }
         send.disabled = true; send.textContent = t.sending; wrong.hidden = true;
         try {
@@ -91,10 +93,10 @@ label{display:block;padding:9px 14px;border:1px solid #1d1d1f;border-radius:4px}
     function formOf() {
       let best = null;
       for (const f of document.querySelectorAll('form[action*="/cart/add"]')) {
-        const ids = [...f.querySelectorAll('[name="id"]')], field = ids.find((e) => e.checked) || ids.find((e) => e.type !== "radio"); if (!ids.length) continue;
+        const parts = [...f.elements], ids = parts.filter((e) => e.name === "id"), field = ids.find((e) => e.checked) || ids.find((e) => e.type !== "radio"); if (!ids.length) continue;
         // Some themes give a sold out size no number in the form. Then only the page's address says which one was picked.
         const id = field && /^\d+$/.test(field.value) ? field.value : address(); if (!ours.has(id)) continue;
-        const all = (q) => [...f.querySelectorAll(q)], buttons = [...all('[name="add"]'), ...all('[type="submit"]'), ...all("button:not([type])").reverse()], buy = buttons.find(shown) || buttons[0], away = floats(f), points = (away ? 0 : 2) + (shown(buy) ? 1 : 0);
+        const buttons = [...parts.filter((e) => e.name === "add"), ...parts.filter((e) => e.matches("[type=submit]")), ...parts.filter((e) => e.matches("button:not([type])")).reverse()], buy = buttons.find(shown) || buttons[0], away = floats(f), points = (away ? 0 : 2) + (shown(buy) ? 1 : 0);
         if (!best || points > best.points) best = { form: f, id, buy, away, points };
       }
       return best;
