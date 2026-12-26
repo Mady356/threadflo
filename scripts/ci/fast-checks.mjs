@@ -71,6 +71,7 @@ export const SUITES = [
   { name: 'agents-findings-triage', area: 'HQ engineering findings re-check and priority proposals', cmd: npm('test:agents:findings-triage'), script: 'test:agents:findings-triage' },
   { name: 'agents-gst-itc-matcher', area: 'GST & compliance agent: GSTR-2B against purchase register (review only)', cmd: npm('test:agents:gst-itc-matcher'), script: 'test:agents:gst-itc-matcher' },
   { name: 'eway-file', area: 'E-way bill file: the invoice to the paisa, what the portal refuses, and nothing private in it', cmd: npm('test:eway-file'), script: 'test:eway-file' },
+  { name: 'item-gst', area: 'GST for many items at once and the turnover answer: grouping, dated records, permissions, shoes by the pair', cmd: npm('test:item-gst'), script: 'test:item-gst' },
   { name: 'agents-gst-compliance-calendar', area: 'GST & compliance agent: due dates from the reviewed rule table, e-way validity', cmd: npm('test:agents:gst-compliance-calendar'), script: 'test:agents:gst-compliance-calendar' },
   { name: 'agents-connection-health', area: 'Connection Health agent (integration verdicts)', cmd: npm('test:agents:connection-health'), script: 'test:agents:connection-health' },
   { name: 'agents-books-posting', area: 'Books Posting agent (accounting outbox safety)', cmd: npm('test:agents:books-posting'), script: 'test:agents:books-posting' },
