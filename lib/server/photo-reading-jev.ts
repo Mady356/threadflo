@@ -12,10 +12,11 @@ export const JEV_PHOTO_MODEL = "jev-1.16.0";
 /** Below this an answer is left out, except the details staff choose themselves. */
 export const JEV_MINIMUM = 0.5;
 /**
- * At or above this Jev's main colour is one suggestion. Below it staff get a short choice. On the same 230 photos it was right 127 of 146
- * times at 0.7 or more and 53 of 84 below. A second model got no more of the unsure ones right, so a person is asked, not a model.
+ * At or above this Jev's main colour is one suggestion. Below it staff get a short choice. On the same 230 photos it was right 104 of 116
+ * times at 0.8 or more and 76 of 114 below, and the right colour was one tap away on 204. 1.16 is surer of itself than 1.14, where the
+ * mark was 0.7, so measure again when the version changes. A second model got few more of the unsure ones right, so a person is asked.
  */
-export const JEV_SURE = 0.7;
+export const JEV_SURE = 0.8;
 const MAIN = "colour.primary", OTHER_COLOUR = "colour.secondary";
 /** Staff tap every work and other colour that is right. Guesses Jev gave under a 5% chance matched another reader no more often than chance, so they are not shown. */
 const STAFF_PICK = new Set([OTHER_COLOUR, "work.appearance"]), WORTH_SHOWING = 0.1;
