@@ -33,9 +33,9 @@ async function loadRows(business: string, now: number, db: DB): Promise<Rows> {
 export const ownerState = async (business: string, now = Date.now(), db = database()): Promise<State> => ownerView(await loadRows(business, now, db), now, shopifyConfig().clientId);
 
 const STORE = "query ThreadfloAgentStore { shop { myshopifyDomain primaryDomain { host } domainsPaginated(first: 15) { nodes { host } } } }";
-type Reader = Awaited<ReturnType<typeof storeReader>>;
+export type Reader = Awaited<ReturnType<typeof storeReader>>;
 /** Every address of the store, the main one first: a shop may have one for each country. They come from Shopify, never from what was typed. */
-async function addresses(reader: Reader) {
+export async function addresses(reader: Reader) {
   const { shop } = await reader.query<{ shop: { myshopifyDomain: string; primaryDomain: { host: string }; domainsPaginated: { nodes: { host: string }[] } } }>(STORE);
   if (shop.myshopifyDomain !== reader.shop) throw new ProviderError("Shopify answered for a different store. Connect again.", "shop_mismatch", 403);
   return [...new Set([shop.primaryDomain.host, ...shop.domainsPaginated.nodes.map((d) => d.host), reader.shop].map((h) => h.toLowerCase()))].slice(0, 20);

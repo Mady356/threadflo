@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SHOP_DOMAIN } from "@/lib/integrations/providers/shopify";
+import { soldOutCard } from "@/lib/online-agent/asks-server";
 import { hostOf } from "@/lib/online-agent/rules";
 import { agentCard, answerShopper, pieceAdded, Refused, visitorOf } from "@/lib/online-agent/server";
 import { boundedBody, VisionError } from "@/lib/server/vision-storage";
@@ -16,8 +17,10 @@ const shopOf = (value: unknown) => (typeof value === "string" && value.length < 
 const code = (value: unknown, shape: RegExp) => (typeof value === "string" && shape.test(value) ? value : undefined);
 
 export async function GET(request: Request) {
-  const shop = shopOf(new URL(request.url).searchParams.get("shop")), card = shop ? await agentCard(shop).catch(() => ({ on: false as const })) : { on: false as const };
-  return NextResponse.json(card, { headers: { ...OPEN, "Cache-Control": "public, max-age=60, s-maxage=60" } });
+  const shop = shopOf(new URL(request.url).searchParams.get("shop")), off = { on: false as const };
+  // Two switches on one block: the chat, and asking for a sold out piece. Either can be on without the other.
+  const [card, soldOut] = shop ? await Promise.all([agentCard(shop).catch(() => off), soldOutCard(shop).catch(() => null)]) : [off, null];
+  return NextResponse.json({ ...card, ...(soldOut ? { soldOut } : {}) }, { headers: { ...OPEN, "Cache-Control": "public, max-age=60, s-maxage=60" } });
 }
 export async function POST(request: Request) {
   const headers = { ...OPEN, "Cache-Control": "no-store" }, host = hostOf(request.headers.get("origin"));

@@ -23,3 +23,16 @@ export function pgClient(pg: PGlite): any {
   };
   return { from, rpc: async (name: string, o: Record<string, unknown>) => { const r = await run(`select public.${name}(${Object.keys(o).map((k, i) => `${k} => $${i + 1}`).join(", ")}) as v`, Object.values(o)); return { data: r.data?.[0]?.v ?? null, error: r.error }; } };
 }
+
+/** One database call as hosted Supabase takes it, for the tests that go through the real route and the real client. A table answers empty. */
+export async function hosted(pg: PGlite, like: string) {
+  const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json" } });
+  const args = new Map((await pg.query<any>("select proname, pg_get_function_identity_arguments(oid) a from pg_proc where proname like $1", [like])).rows.map((f) => [f.proname, f.a as string]));
+  return async (url: URL, body: Record<string, unknown>) => {
+    const name = /\/rpc\/(\w+)$/.exec(url.pathname)?.[1]; if (!name) return json([]);
+    const all = args.get(name); if (all === undefined) return json({ code: "PGRST202", message: `no function ${name}` }, 404);
+    const given = all.split(", ").filter((a) => a.split(" ")[0] in body);
+    try { const v = (await pg.query<any>(`select public.${name}(${given.map((a) => a.split(" ")[0]).map((n) => `${n} => x.${n}`).join(", ")}) v from json_to_record($1::json) as x(${given.join(", ")})`, [JSON.stringify(body)])).rows[0]?.v; return json(v === "" ? null : v ?? null); }
+    catch (e) { const { code, message } = e as { code: string; message: string }; return json({ code, message }, 400); }
+  };
+}

@@ -22,6 +22,7 @@ import { operationHash } from "@/lib/production/operation-hash";
 import { DemandPlanning } from "./DemandPlanning";
 import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
 import { startFromWhatsapp } from "@/lib/whatsapp/start";
+import { startFromAsked } from "@/lib/online-agent/start";
 import type { UnplannedOrder } from "@/lib/production/demand-planning";
 import {
   validProductionPlan,
@@ -171,7 +172,8 @@ export function ProductionOrders({
     wanted = params.get("order") || "",
     sourceWanted = params.get("sourceOrder") || "",
     linkedSource = params.get("sourceOrderFilter") || "",
-    fromWhatsapp = params.get("fromWhatsapp") || "";
+    fromWhatsapp = params.get("fromWhatsapp") || "",
+    makeFor = params.get("makeFor") || "";
   const router = useRouter();
   const [salesDemandActive, setSalesDemandActive] = useState(
       Boolean(sourceWanted),
@@ -312,6 +314,32 @@ export function ProductionOrders({
       });
     return () => controller.abort();
   }, [fromWhatsapp, entity, cache, canWrite, router]);
+  // Shoppers asked for a sold out piece on the shop's website and the owner pressed Make more. The plan is filled in, not saved.
+  useEffect(() => {
+    if (!makeFor || !canWrite) return;
+    const controller = new AbortController();
+    try {
+      if (localStorage.getItem(cache) || localStorage.getItem(cache + ":draft")) {
+        setNotice(
+          "Finish this Production Order first. Then press Make more again.",
+        );
+        return;
+      }
+    } catch {
+      return; // The recovery above already explains an unreadable draft.
+    }
+    void startFromAsked(makeFor, entity, controller.signal)
+      .then((plan) => {
+        if (controller.signal.aborted) return;
+        setDraft(plan);
+        setSelected({});
+        setView("form");
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason.message);
+      });
+    return () => controller.abort();
+  }, [makeFor, entity, cache, canWrite]);
   useEffect(() => {
     if (!request) return;
     const unload = (event: BeforeUnloadEvent) => {
@@ -593,10 +621,11 @@ export function ProductionOrders({
     setRefresh((value) => value + 1);
     // Leaving a linked detail: drop its params (keep section/entity/filters) so reload stays on the list.
     const url = new URL(window.location.href);
-    if (url.searchParams.has("order") || url.searchParams.has("returnTo") || url.searchParams.has("fromWhatsapp")) {
+    if (url.searchParams.has("order") || url.searchParams.has("returnTo") || url.searchParams.has("fromWhatsapp") || url.searchParams.has("makeFor")) {
       url.searchParams.delete("order");
       url.searchParams.delete("returnTo");
       url.searchParams.delete("fromWhatsapp");
+      url.searchParams.delete("makeFor");
       opening.current = "";
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
     }

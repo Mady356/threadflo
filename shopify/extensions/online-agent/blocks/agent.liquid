@@ -1,5 +1,6 @@
 {%- comment -%}
-  Threadflo's online agent. The shop switches it on in its own theme editor, under App embeds. It is off until then.
+  Threadflo on a shop's own pages: the online agent, and the box that lets a shopper ask for a piece that is sold out. The shop switches
+  this block on in its own theme editor, under App embeds. Each of the two has its own switch in Threadflo, and is off until then.
   These are facts about the page, not about the shopper: no name, email or customer number is ever written here.
 {%- endcomment -%}
 <script type="application/json" id="threadflo-agent">
@@ -15,6 +16,27 @@
     "lift": {{ block.settings.lift | json }}
   }
 </script>
+{%- if request.page_type == 'product' and product -%}
+  {%- capture gone -%}
+    {%- for v in product.variants -%}
+      {%- unless v.available -%},{ "id": {{ v.id | json }}, "name": {{ v.title | json }}, "price": {{ v.price | money | strip_html | json }}, "image": {% if v.featured_image %}{{ v.featured_image | image_url: width: 160 | json }}{% else %}null{% endif %} }{%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if gone != blank -%}
+    <script type="application/json" id="threadflo-sold-out">
+      {
+        "name": {{ shop.name | json }},
+        "title": {{ product.title | json }},
+        "image": {% if product.featured_image %}{{ product.featured_image | image_url: width: 160 | json }}{% else %}null{% endif %},
+        "only": {{ product.has_only_default_variant | json }},
+        "options": {{ product.options | json }},
+        "left": {{ product.available | json }},
+        "gone": [{{ gone | strip | remove_first: ',' }}]
+      }
+    </script>
+    <script src="{{ 'sold-out.js' | asset_url }}" defer></script>
+  {%- endif -%}
+{%- endif -%}
 {% schema %}
 {
   "name": "Online agent",

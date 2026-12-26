@@ -157,6 +157,7 @@ export async function disconnect(businessId: string, http: Fetch = fetch) {
   } catch { /* the token may already be invalid; deleting our copy below still ends the connection */ }
   await deleteRow(businessId, "shopify");
   await (await import("@/lib/online-agent/owner")).forgetAgent(businessId);
+  await (await import("@/lib/online-agent/asks-server")).forgetAsks(businessId);
   return { revokedAtProvider };
 }
 /** Questions to the connected store for the rest of the app. Reading only: anything but a query is refused, and the token stays in this file. */

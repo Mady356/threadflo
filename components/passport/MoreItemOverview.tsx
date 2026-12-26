@@ -14,6 +14,7 @@ import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.jso
 import { MoreSurface } from "@/components/threadflo/MoreSurface";
 import { Button } from "@/components/threadflo/ui";
 import { ItemReturns } from "@/components/threadflo/checks/ItemReturns";
+import { ItemAsked } from "@/components/threadflo/online-agent/ItemAsked";
 import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { quantityUnit } from "@/lib/threadflo/quantity-unit";
@@ -296,6 +297,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 </Link>
                 <ItemTaxProfile key={onlyVariant.id} productId={onlyVariant.id} more fact />
                 <ItemReturns entity={data.product.entity} product={data.product.id} name={data.product.title} code={data.product.code || ""} />
+                <ItemAsked product={data.product.id} />
                 {menu("Activity", "View recorded movements", () => setSection("activity"))}
                 {knownAttributes}
               </> : <>
@@ -308,6 +310,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 () => setSection("pricing"),
               )}
               <ItemReturns entity={data.product.entity} product={data.product.id} name={data.product.title} code={data.product.code || ""} />
+              <ItemAsked product={data.product.id} />
               {menu(
                 "Stock & movements",
                 props.stockError
