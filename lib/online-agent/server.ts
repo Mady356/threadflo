@@ -28,6 +28,14 @@ export function visitorOf(ip: string | null) {
   return [...head, ...(right === undefined ? [] : Array(Math.max(0, 8 - head.length - tail.length)).fill("0")), ...tail].slice(0, 4).map((h) => h.replace(/^0+(?=.)/, "")).join(":");
 }
 
+const same = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+/**
+ * Whether a piece is the size (or colour) Shopify is selling. One Threadflo item can hold several sizes, written on each piece,
+ * so the owner's match alone is not enough. A piece is what its own label says, or else what its item says. With neither, nobody
+ * knows its size, and it is not counted for one. Sell refuses the wrong size by the same rule (pieceMatchesRequested).
+ */
+const fits = (piece: unknown, item: unknown, option: unknown) => { const p = same(piece), i = same(item), o = same(option); return p ? p === i || p === o || (!i && !o) : !o || Boolean(i); };
+const optionOf = (options: Record<string, string>, name: RegExp) => Object.entries(options).find(([k]) => name.test(k))?.[1];
 /** Pieces free to sell for each size the owner has matched to a Threadflo item. A match Shopify has since changed is not used, and a piece with a karigar or on its way is not in the shop. */
 export function floorOf(db: DB, business: string, shop: string): Floor {
   const here = { business_id: business, provider: "shopify", provider_account_id: shop }, got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error || !r.data) throw Error("Stock could not be read"); return r.data; };
@@ -38,10 +46,16 @@ export function floorOf(db: DB, business: string, shop: string): Floor {
     const matched = got<{ external_variant_id: string; product_id: string; decided_fingerprint: string }[]>(await db.from("channel_variant_mappings").select("external_variant_id,product_id,decided_fingerprint").match({ ...here, decision: "confirmed" }).in("external_variant_id", seen.map((v) => v.external_variant_id)));
     const items = new Map(matched.map((m) => [m.external_variant_id, m])), ids = [...new Set(matched.map((m) => m.product_id))]; if (!ids.length) return out;
     const group = (await db.from("business_groups").select("id").or(`auth_business_id.eq.${business},id.eq.${business}`).maybeSingle()).data?.id ?? business;
-    const units = got<{ product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(await db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids })), free = new Map<string, number>();
+    const [stock, known] = await Promise.all([db.rpc("sales_catalogue_stock_summary", { p_group: group, p_products: ids }), db.from("products").select("id,color,metadata").eq("business_group_id", group).in("id", ids)]);
+    const units = got<{ product_id: string; location_id: string; status: string; quantity: unknown; metadata: Record<string, unknown> }[]>(stock), facts = new Map(got<{ id: string; color: string | null; metadata: Record<string, unknown> | null }[]>(known).map((p) => [p.id, { size: p.metadata?.size, colour: p.metadata?.colour || p.color }]));
     const places = [...new Set(units.map((u) => u.location_id).filter(Boolean))], away = new Set(places.length ? got<{ id: string }[]>(await db.from("inventory_locations").select("id").in("id", places).in("location_type", ["external_party", "transit"])).map((l) => l.id) : []);
-    for (const u of units) if (saleableUnit(u) && !away.has(u.location_id)) free.set(u.product_id, (free.get(u.product_id) ?? 0) + Number(u.quantity));
-    for (const v of seen) { const m = items.get(v.external_variant_id); if (m?.decided_fingerprint === v.fingerprint) out.set(v.external_product_id, [...(out.get(v.external_product_id) ?? []), { variant: v.external_variant_id, label: Object.values(v.options).join(" / ") || "One size", pieces: free.get(m.product_id) ?? 0 }]); }
+    for (const v of seen) {
+      const m = items.get(v.external_variant_id); if (m?.decided_fingerprint !== v.fingerprint) continue;
+      const item = facts.get(m.product_id), size = optionOf(v.options, /\bsizes?\b/), colour = optionOf(v.options, /\bcolou?rs?\b/);
+      const pieces = units.filter((u) => u.product_id === m.product_id && saleableUnit(u) && !away.has(u.location_id) && fits(u.metadata?.pieceSize || u.metadata?.size, item?.size, size) && fits(u.metadata?.pieceColour, item?.colour, colour)).reduce((n, u) => n + Number(u.quantity), 0);
+      // "Default Title" is what Shopify calls the only choice of a piece without sizes, like a saree.
+      out.set(v.external_product_id, [...(out.get(v.external_product_id) ?? []), { variant: v.external_variant_id, label: Object.values(v.options).filter((o) => o !== "Default Title").join(" / ") || "One size", pieces }]);
+    }
     return out;
   };
 }

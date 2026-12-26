@@ -65,6 +65,6 @@ export function SampleOnlineAgent({ now: at, photos = (path: string) => path, si
         {/* eslint-disable-next-line @next/next/no-img-element -- pictures built into this one file */}
         <img src={photos(p.image)} alt="" /><h3>{p.title}</h3><p>₹{(p.price / 100).toLocaleString("en-IN")}</p></article>)}</div>
       <div className="oas-chat">{live ? <div ref={store} /> : <p>The owner has turned the agent off, so shoppers see no button.</p>}</div></section>}
-    {side === "store" ? null : <section className="oas-owner tf-app tf-approved" aria-label="The owner's phone"><OnlineAgent state={state} view={view} act={act} tryIt={tryIt} back={() => setTrail((t) => (t.length > 1 ? t.slice(0, -1) : t))} go={(v, replace) => setTrail((t) => (v ? [...(replace ? t.slice(0, -1) : t), v] : [""]))} /></section>}
+    {side === "store" ? null : <section className="oas-owner tf-app tf-approved" aria-label="The owner's phone"><OnlineAgent state={state} view={view} act={act} tryIt={tryIt} tryExample={tryIt} back={() => setTrail((t) => (t.length > 1 ? t.slice(0, -1) : t))} go={(v, replace) => setTrail((t) => (v ? [...(replace ? t.slice(0, -1) : t), v] : [""]))} /></section>}
   </div>;
 }

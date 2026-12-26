@@ -15,7 +15,8 @@ export interface Shop {
   /** The store's answer from its own policies, or null when it has none. */
   ask(question: string, id?: string): Promise<string | null>;
 }
-export class ShopAway extends Error {}
+/** `locked`: the store is still behind Shopify's password page, which shoppers cannot pass either. */
+export class ShopAway extends Error { constructor(message: string, readonly locked = false) { super(message); } }
 export type Place = { country?: string; currency?: string; language?: string };
 
 export const PRODUCT = /^gid:\/\/shopify\/Product\/\d{1,20}$/;
@@ -45,9 +46,9 @@ export function shopifyShop({ domain, profile, place = {}, http = fetch, signal 
   const call = async (name: string, args: Loose): Promise<Loose | null> => {
     let body: Loose;
     try {
-      const response = await http(`https://${domain}/api/ucp/mcp`, { method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.any([AbortSignal.timeout(7000), ...(signal ? [signal] : [])]),
+      const response = await http(`https://${domain}/api/ucp/mcp`, { method: "POST", cache: "no-store", redirect: "manual", signal: AbortSignal.any([AbortSignal.timeout(7000), ...(signal ? [signal] : [])]),
         headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: { meta: { "ucp-agent": { profile } }, ...args } } }) });
-      if (!response.ok) throw new ShopAway(`The store answered ${response.status}.`);
+      if (!response.ok) throw new ShopAway(`The store answered ${response.status}.`, response.status < 400 && /\/password\/?$/.test((response.headers.get("location") ?? "").split("?")[0]));
       const sent = await response.text(), line = /^\s*\{/.test(sent) ? sent : sent.split("\n").filter((l) => l.startsWith("data:")).pop()?.slice(5);
       body = JSON.parse(line ?? "");
     } catch (e) { throw e instanceof ShopAway ? e : new ShopAway("The store could not be read."); }
@@ -64,7 +65,7 @@ export function shopifyShop({ domain, profile, place = {}, http = fetch, signal 
     },
     async piece(id) { return PRODUCT.test(id) ? pieceOf((await call("get_product", { catalog: { id, context } }))?.product) : null; },
     async ask(question, id) {
-      const found = await call("ask_business", { ask: { query: question, ...(id && PRODUCT.test(id) ? { ids: [id] } : {}), context } }).catch((e) => { if (e instanceof ShopAway) return null; throw e; });
+      const found = await call("ask_business", { ask: { query: question, ...(id && PRODUCT.test(id) ? { ids: [id] } : {}), context } }).catch((e) => { if (e instanceof ShopAway && !e.locked) return null; throw e; });
       if ((found?.messages ?? []).some((m: Loose) => m?.type === "error")) return null;
       return clean(found?.answer?.plain, 1000) || null;
     },
