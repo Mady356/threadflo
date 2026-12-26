@@ -350,6 +350,7 @@
   "app/api/visual-decomposition/similarity/route.ts",
   "app/api/webhooks/zoho/route.ts",
   "app/api/whatsapp/media/[id]/route.ts",
+  "app/api/whatsapp/records/[id]/route.ts",
   "app/api/whatsapp/route.ts",
   "app/api/workspace/bootstrap/route.ts",
   "app/api/workspace/business-details/route.ts",
