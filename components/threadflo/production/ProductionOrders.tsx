@@ -22,6 +22,7 @@ import { operationHash } from "@/lib/production/operation-hash";
 import { DemandPlanning } from "./DemandPlanning";
 import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
 import { startFromWhatsapp } from "@/lib/whatsapp/start";
+import { startFromAsked } from "@/lib/online-agent/start";
 import type { UnplannedOrder } from "@/lib/production/demand-planning";
 import {
   validProductionPlan,
@@ -171,7 +172,8 @@ export function ProductionOrders({
     wanted = params.get("order") || "",
     sourceWanted = params.get("sourceOrder") || "",
     linkedSource = params.get("sourceOrderFilter") || "",
-    fromWhatsapp = params.get("fromWhatsapp") || "";
+    fromWhatsapp = params.get("fromWhatsapp") || "",
+    makeFor = params.get("makeFor") || "";
   const router = useRouter();
   const [salesDemandActive, setSalesDemandActive] = useState(
       Boolean(sourceWanted),
@@ -216,13 +218,17 @@ export function ProductionOrders({
     [planSummary, setPlanSummary] = useState(false),
     [previewLine, setPreviewLine] = useState<{ source: Demand; line: DemandLine } | null>(null),
     [scan, setScan] = useState<"plans" | "sources" | null>(null),
-    [quarantined, setQuarantined] = useState(false);
+    [quarantined, setQuarantined] = useState(false),
+    [unfinished, setUnfinished] = useState(false),
+    [startOver, setStartOver] = useState(0);
   const cache = `threadflo:production-order:v1:${user}:${entity}`,
     lock = useRef(false),
     generation = useRef(0),
     opening = useRef(""),
     moreLock = useRef(false),
-    ready = useRef(false);
+    ready = useRef(false),
+    // What "Make more" filled in. Until the owner changes it nothing is kept, so only looking leaves no order behind on this device.
+    asked = useRef<{ makeFor: string; plan: ProductionOrder | null } | null>(null);
   const selectionReturn = useRef<"choose" | "form">("choose"),
     selectionBefore = useRef<Record<string, Selection>>({});
   const demandSequence = useRef(0),
@@ -261,6 +267,7 @@ export function ProductionOrders({
           throw Error(
             "Earlier source-linked planning draft requires its original source recovery.",
           );
+        if (saved.makeFor) asked.current = { makeFor: saved.makeFor, plan: null };
         setDraft(saved.draft);
         setSelected(saved.selected || {});
         setView("form");
@@ -312,6 +319,34 @@ export function ProductionOrders({
       });
     return () => controller.abort();
   }, [fromWhatsapp, entity, cache, canWrite, router]);
+  // Shoppers asked for a sold out piece on the shop's website and the owner pressed Make more. The plan is filled in, not saved.
+  useEffect(() => {
+    if (!makeFor || !canWrite) return;
+    const controller = new AbortController();
+    try {
+      const kept = JSON.parse(localStorage.getItem(cache + ":draft") || "null");
+      if (localStorage.getItem(cache) || kept) {
+        // An order already begun for the same piece is simply opened again.
+        setUnfinished(kept?.makeFor !== makeFor);
+        return;
+      }
+    } catch {
+      return; // The recovery above already explains an unreadable draft.
+    }
+    void startFromAsked(makeFor, entity, controller.signal)
+      .then((plan) => {
+        if (controller.signal.aborted) return;
+        asked.current = { makeFor, plan };
+        setUnfinished(false);
+        setDraft(plan);
+        setSelected({});
+        setView("form");
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason.message);
+      });
+    return () => controller.abort();
+  }, [makeFor, entity, cache, canWrite, startOver]);
   useEffect(() => {
     if (!request) return;
     const unload = (event: BeforeUnloadEvent) => {
@@ -570,18 +605,32 @@ export function ProductionOrders({
       !draft ||
       draft.revision ||
       view !== "form" ||
-      request
+      request ||
+      asked.current?.plan === draft
     )
       return;
     try {
-      localStorage.setItem(
-        cache + ":draft",
-        JSON.stringify({ draft, selected }),
-      );
+      retain(draft);
     } catch {
       setError("Could not retain this planning draft. Keep it open.");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- retain only reads what is listed here
   }, [cache, draft, selected, view, request]);
+  function retain(plan: ProductionOrder) {
+    localStorage.setItem(
+      cache + ":draft",
+      JSON.stringify({ draft: plan, selected, ...(asked.current ? { makeFor: asked.current.makeFor } : {}) }),
+    );
+  }
+  /** Made, or left: opening this page again must not start another order for the same shoppers. */
+  function leaveAsked() {
+    asked.current = null;
+    setUnfinished(false);
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("makeFor")) return;
+    url.searchParams.delete("makeFor");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+  }
   function home() {
     if (busy || request) return;
     setView("home");
@@ -590,6 +639,7 @@ export function ProductionOrders({
     setPlanSummary(false);
     setNotice("");
     setError("");
+    leaveAsked();
     setRefresh((value) => value + 1);
     // Leaving a linked detail: drop its params (keep section/entity/filters) so reload stays on the list.
     const url = new URL(window.location.href);
@@ -768,6 +818,7 @@ export function ProductionOrders({
       setDraft(saved);
       setSelected({});
       setView("created");
+      leaveAsked();
       setRefresh((value) => value + 1);
     } catch (reason) {
       setError((reason as Error).message);
@@ -1003,6 +1054,8 @@ export function ProductionOrders({
           locked={busy || Boolean(request)}
           onBack={() => {
             if (view === "select") cancelSelection();
+            // Only looked at, from "Make more": back to the piece shoppers asked for.
+            else if (draft && asked.current?.plan === draft && window.history.length > 1) router.back();
             else if (view === "form" && !draft?.revision)
               setView(choices.length ? "select" : "choose");
             else home();
@@ -1039,10 +1092,7 @@ export function ProductionOrders({
                   onClick={() => {
                     if (!draft) return;
                     try {
-                      localStorage.setItem(
-                        cache + ":draft",
-                        JSON.stringify({ draft, selected }),
-                      );
+                      retain(draft);
                       setNotice("Planning draft saved on this device.");
                       home();
                     } catch {
@@ -1092,6 +1142,23 @@ export function ProductionOrders({
         >
           {error ? <p role="alert">{error}</p> : null}
           {view === "form" && notice ? <p role="status">{notice}</p> : null}
+          {view === "form" && unfinished ? (
+            <>
+              <p role="status">You had not finished this Production Order.</p>
+              {request ? null : (
+                <Button
+                  disabled={blocked}
+                  onClick={() => {
+                    localStorage.removeItem(cache + ":draft");
+                    asked.current = null;
+                    setStartOver((value) => value + 1);
+                  }}
+                >
+                  Clear it and start the one shoppers asked for
+                </Button>
+              )}
+            </>
+          ) : null}
           {request ? (
             <p className="production-caption">
               Planning outcome unconfirmed. Your original request is retained;
@@ -1475,10 +1542,7 @@ export function ProductionOrders({
                       row.instructions.attachmentIds.push(id);
                       if (plan.revision) row.instructions.version++;
                     }
-                    localStorage.setItem(
-                      cache + ":draft",
-                      JSON.stringify({ draft: plan, selected }),
-                    );
+                    retain(plan);
                     setDraft(plan);
                   }}
                 />

@@ -30,6 +30,16 @@ export default function Page() {
         <p>You can remove Threadflo from your Google account at any time. Write to <Emails /> to have your Threadflo account deleted.</p>
       </> : null}
 
+      <h2>If you are shopping on a store that uses Threadflo</h2>
+      <p>A shop can add two parts of Threadflo to its own Shopify store. Each is off until the shop turns it on. We keep this data for that shop, and use it only for what is said here.</p>
+      <ul>
+        <li><strong>Asking for a sold out piece.</strong> If you leave your WhatsApp number, we keep it with the piece and size you asked for, so the shop can message you about it. It is deleted 60 days after you last asked, or sooner if you press &ldquo;Take my number back&rdquo;, the shop stops making the piece, or the shop disconnects Shopify.</li>
+        <li><strong>Counting.</strong> We count how often a sold out size is picked or its page is opened. The count does not say who did it. If you refuse analytics in the store&rsquo;s own privacy choices, you are not counted.</li>
+        <li><strong>The chat.</strong> What you write is answered by OpenAI, and the shop can read it. We remove phone, card and bank numbers and email addresses that we recognise before keeping it or sending it. What you wrote is deleted 30 days after your last message.</li>
+        <li><strong>Your internet address</strong> is used to stop misuse. We keep it only as a scrambled code, which cannot be turned back once the day is over and is then deleted.</li>
+      </ul>
+      <p>To have something deleted, ask the shop or write to <Emails />.</p>
+
       <h2>Meta Ads data</h2>
       <p>If you connect Meta Ads, you sign in with Facebook Login for Business and choose which ad accounts to share. Threadflo:</p>
       <ul>
@@ -63,7 +73,7 @@ export default function Page() {
       <h2>Who we share data with</h2>
       <p>We do not sell personal data. We share it only with:</p>
       <ul>
-        <li>the companies that run parts of Threadflo for us: Vercel (hosting), Supabase (database and files, stored in Singapore) and OpenAI (reading with AI, above);</li>
+        <li>the companies that run parts of Threadflo for us: Vercel (hosting), Supabase (database and files, stored in Singapore) and OpenAI (reading with AI and the store chat, above);</li>
         <li>the services you connect, when you ask Threadflo to read from them;</li>
         <li>authorities, when the law requires it.</li>
       </ul>

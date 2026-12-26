@@ -15,6 +15,8 @@ export type Bootstrap = {
   checksOn?: string[];
   /** Present only when this business has the WhatsApp part: which of the other parts it uses. */
   whatsapp?: { purchase: boolean; production: boolean; sales: boolean };
+  /** True for an owner or admin of a business that may have the online agent: an item then asks whether shoppers wanted it while it was sold out. */
+  askedOnline?: boolean;
 };
 type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiveEntityId: (id: string) => void; retry: () => void; refresh: () => void };
 const Context = createContext<Value | null>(null);

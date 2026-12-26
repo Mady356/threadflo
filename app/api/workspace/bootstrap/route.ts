@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { releasedBranches } from "@/lib/app-checks/release";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import { agentOn } from "@/lib/online-agent/release";
 import { whatsappOn } from "@/lib/whatsapp/release";
 import { instrumentRoute } from "@/lib/server/performance";
 import { requireOperationalActor } from "@/lib/server/operational/authz";
@@ -87,6 +88,7 @@ async function handleGET(request: Request) {
       flags: workspaceFlags(),
       ...(checksOn.length ? { checksOn } : {}),
       ...(whatsapp ? { whatsapp } : {}),
+      ...(!productionLocal && !salesLocal && agentOn(actor.businessId) && ["owner", "admin"].includes(actor.role) ? { askedOnline: true } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return error instanceof AuthError ? authErrorResponse(error) : NextResponse.json({ error: "Workspace configuration unavailable" }, { status: 503 });
