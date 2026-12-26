@@ -127,7 +127,8 @@ export function TallyConnection({
             {offline ? (
               <>
                 <p className="more-caption">
-                  Open TallyPrime on the shop computer. It reconnects by itself.
+                  Open TallyPrime on the paired computer. Bridge reconnects
+                  automatically.
                 </p>
                 <DirectoryRecord
                   name="Waiting entries"
