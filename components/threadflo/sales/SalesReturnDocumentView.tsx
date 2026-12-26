@@ -125,7 +125,7 @@ export function SalesReturnDocumentView({
         {record ? (
           <article>
             <p>{record.issuer}</p>
-            <h2>{advance ? "Advance refund receipt" : adjustment ? (goodsDetails ? "Amount adjustment · " : "Credit adjustment · ") + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
+            <h2>{advance ? "Advance refund receipt" : adjustment ? "Amount adjustment · " + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
             <dl>
               {record.rows.map(([label, value], i) => (
                 <div key={i}>

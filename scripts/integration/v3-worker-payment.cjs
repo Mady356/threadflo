@@ -323,7 +323,7 @@ async function main() {
     const task = page.getByRole("dialog");
     await task.getByRole("textbox", { name: "Amount paid", exact: true }).fill("701");
     await expect(
-      task.getByRole("button", { name: "Review payment" }),
+      task.getByRole("button", { name: "Confirm payment" }),
     ).toBeDisabled();
     await task.getByRole("textbox", { name: "Amount paid", exact: true }).fill("700");
     await task.getByRole("button", { name: /Payment method/ }).click();
@@ -340,20 +340,10 @@ async function main() {
         .locator(".."),
     ).toContainText("₹500");
     await expect(
-      task.getByRole("button", { name: "Review payment" }),
+      task.getByRole("button", { name: "Confirm payment" }),
     ).toBeEnabled();
     await task.getByRole("heading", { name: "Record payment" }).click();
     await shot("2967:38652");
-    await task.getByRole("button", { name: "Review payment" }).click();
-    await expect(task).toContainText("UPI");
-    await expect(
-      task
-        .getByText(legacy ? "Payments already recorded" : "Advance applied", {
-          exact: true,
-        })
-        .locator(".."),
-    ).toContainText("₹500");
-    await shot("2967:38697");
     let posts = 0;
     await page.route("**/api/production/workspace", async (route) => {
       if (route.request().method() !== "POST") return route.continue();

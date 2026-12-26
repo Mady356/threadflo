@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   movementLabels,
   movementQuantity,
   type MovementRow,
 } from "@/lib/threadflo/more-stock";
-import { Button } from "./ui";
+import { Button, DirectoryRecord, NewAction, RecordIdentity } from "./ui";
 import { MoreSurface } from "./MoreSurface";
 
 export type GodownLocation = {
@@ -98,6 +97,7 @@ export function GodownMaster(props: Props) {
             : "2965:39167"
       }
       onBack={directory ? props.stock : props.directory}
+      action={directory && props.create ? <NewAction onClick={props.create} /> : undefined}
     >
       <div className="godown-master">
         {props.error ? (
@@ -109,76 +109,44 @@ export function GodownMaster(props: Props) {
         {directory ? (
           <>
             {saved?.created && (
-              <aside role="status">
-                <strong>New godown saved</strong>
-                <small>New godowns start with zero stock.</small>
-              </aside>
+              <p className="more-history-status" role="status">
+                {saved.location.name} saved
+              </p>
             )}
             {props.loading && !rows.length && <p role="status">Loading godowns…</p>}
             {rows.map((row) => (
-              <button
-                type="button"
-                className="godown-record"
+              <DirectoryRecord
                 key={row.id}
+                name={row.name}
+                detail={
+                  saved?.created && row.id === saved.location.id && props.emptyStock
+                    ? "No stock yet"
+                    : row.location_note || "No location note"
+                }
                 onClick={() => props.select(row.id)}
-              >
-                <span>
-                  {row.name}
-                  <small>
-                    {saved?.created &&
-                    row.id === saved.location.id &&
-                    props.emptyStock
-                      ? "No stock yet · 0 pcs"
-                      : row.location_note || "Stock location"}
-                  </small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
+              />
             ))}
-            {props.create && !saved?.created && (
-              <Button onClick={props.create}>Add godown</Button>
-            )}
           </>
         ) : current ? (
           <>
             {committed && (
-              <>
-                <aside role="status">
-                  <strong>
-                    {committed.created ? "New godown saved" : "Changes saved"}
-                  </strong>
-                  <small>
-                    {committed.created
-                      ? (props.emptyStock ? "No stock yet. " : "") +
-                        "Purchases, transfers and production receipts can add stock here."
-                      : `Location details updated. Stock and movement records stay with ${current.name}.`}
-                  </small>
-                </aside>
-                <dl>
-                  <div>
-                    <dt>Godown name</dt>
-                    <dd>{current.name}</dd>
-                  </div>
-                  <div>
-                    <dt>Location note</dt>
-                    <dd>{current.location_note || "No note"}</dd>
-                  </div>
-                </dl>
-              </>
+              <p className="more-history-status" role="status">
+                {committed.created
+                  ? props.emptyStock
+                    ? "Saved · no stock yet"
+                    : "Saved"
+                  : "Changes saved"}
+              </p>
             )}
-            {!committed?.created && (
-              <button
-                type="button"
-                className="godown-detail-row"
-                onClick={props.stock}
-              >
-                <span>
-                  Items &amp; stock
-                  <small>Browse available items and variants</small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
-            )}
+            <div className="tf-review-value">
+              <span>Location note</span>
+              <span>{current.location_note || "Not added"}</span>
+            </div>
+            <DirectoryRecord
+              name="Items & stock"
+              detail="See what is kept here"
+              onClick={props.stock}
+            />
             {committed ? null : movementError ? (
               <div role="alert">
                 {movementError}
@@ -190,63 +158,45 @@ export function GodownMaster(props: Props) {
               <p role="status">Loading movements…</p>
             ) : (
               movements.rows.length > 0 && (
-                <section>
-                  <h2>Linked movements</h2>
+                <>
+                  <h2>Recent movements</h2>
                   {movements.rows.map((row) => {
-                    const content = (
-                      <>
-                        <span>
-                          {row.reference || row.title} ·{" "}
-                          {movementLabels[row.movement_type] ||
-                            row.movement_type}
-                          <small>
-                            {row.title} · {movementQuantity(row)}
-                          </small>
-                        </span>
-                      </>
-                    );
+                    const name =
+                        (row.reference || row.title) +
+                        " · " +
+                        (movementLabels[row.movement_type] || row.movement_type),
+                      detail = row.title + " · " + movementQuantity(row);
                     return row.href &&
                       row.href.startsWith("/") &&
                       !row.href.startsWith("//") ? (
-                      <Link
-                        className="godown-detail-row"
-                        key={row.id}
-                        href={row.href}
-                      >
-                        {content}
-                        <span aria-hidden="true">›</span>
-                      </Link>
+                      <DirectoryRecord key={row.id} name={name} detail={detail} href={row.href} />
                     ) : (
-                      <div className="godown-detail-row" key={row.id}>
-                        {content}
+                      <div className="tf-directory-row" key={row.id}>
+                        <RecordIdentity name={name} detail={detail} />
                       </div>
                     );
                   })}
                   {movements.more && (
-                    <Link
-                      className="godown-detail-row"
+                    <DirectoryRecord
+                      name="View all movements"
+                      detail={current.name}
                       href={`/more/stock-movements?location=${current.id}`}
-                    >
-                      View all movements
-                    </Link>
+                    />
                   )}
-                </section>
+                </>
               )
             )}
-            {props.edit && !committed?.created && (
-              <button
-                type="button"
-                className="godown-detail-row"
+            {props.edit && (
+              <DirectoryRecord
+                name="Edit details"
+                detail="Location name and note"
                 onClick={props.edit}
-              >
-                <span>
-                  Edit details<small>Location name and note</small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
+              />
             )}
-            {committed && (
-              <Button onClick={props.directory}>Back to godowns</Button>
+            {committed?.created && (
+              <p className="more-caption">
+                Stock is added when pieces are bought, made or moved here.
+              </p>
             )}
           </>
         ) : (

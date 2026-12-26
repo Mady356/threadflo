@@ -509,7 +509,7 @@ async function main() {
     const register = page.locator('[data-figma-node="2959:31143"]');
     await expect(register.getByRole("heading", {name: "Recent invoices"})).toBeVisible();
     await expect(register.getByText("Meera Textiles", {exact:false}).first()).toBeVisible();
-    await expect(register.getByRole("button", {name:"Outstanding",exact:true})).toBeVisible();
+    await expect(register.getByRole("button", {name: "To collect", exact: true})).toBeVisible();
     await expect(register.getByRole("button", {name:"Show outstanding",exact:true})).toHaveCount(0);
     await expect(register.getByRole("button", {name:"Scan invoice reference"})).toBeEnabled();
     await capture("2959:31143");

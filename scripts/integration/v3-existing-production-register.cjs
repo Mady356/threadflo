@@ -164,7 +164,7 @@ async function main() {
           const receipt = page
             .getByRole("link")
             .filter({
-              hasText: "JR/" + record.receipt.replaceAll("-", "").toUpperCase(),
+              hasText: "JR-" + record.receipt.slice(-6).toUpperCase(),
             });
           await expect(receipt).toHaveAttribute(
             "href",

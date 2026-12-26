@@ -395,7 +395,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
     await page.getByRole("button", { name: "Paid", exact: true }).click();
     await expect(page.locator(".sales-v2-index-row")).toHaveCount(1);
     await page
-      .getByRole("button", { name: "Outstanding", exact: true })
+      .getByRole("button", { name: "To collect", exact: true })
       .click();
     await expect(
       page.getByText(

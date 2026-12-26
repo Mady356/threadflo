@@ -1,4 +1,5 @@
 "use client";
+import { shortRefs } from "@/lib/threadflo/short-reference";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -106,7 +107,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
     `${href}${href.includes("?") ? "&" : "?"}return=${encodeURIComponent(sourceContext)}`;
   const renderBranch = (row: Journey["branches"][number]) => (
     <div className="more-journey-branch">
-      <small>Linked production outcome · separate article</small>
+      <small>Made into</small>
       {row.consumed > 0 ? <strong>{row.consumed} input units used</strong> : null}
       {row.outputs.map((output) => (
         <Link key={output.id} href={`/more/products/${output.id}`}>
@@ -114,7 +115,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
         </Link>
       ))}
       <Link href={sourceHref(`/production?job=${row.id}`)}>
-        {row.reference} ·{" "}
+        {shortRefs(row.reference)} ·{" "}
         {row.status === "active" ? "Active job" : "Recorded job"} ›
       </Link>
     </div>
@@ -153,7 +154,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
             </span>
           </div>
           <p className="more-caption">
-            Variant-wide · pieces can follow separate paths
+            All pieces of this item together. Each piece may have moved differently.
           </p>
           <h2 className="more-caption">Journey</h2>
           {next !== null ? (
@@ -189,7 +190,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
                 </small>
                 {row.href ? (
                   <Link href={sourceHref(row.href)}>
-                    {row.reference || "Original source"} ›
+                    {shortRefs(row.reference) || "Open the record"} ›
                   </Link>
                 ) : (
                   <small>Source link not recorded</small>
@@ -229,7 +230,7 @@ function ScopedJourney({ entity, id }: { entity: string; id: string }) {
                 </p>
               ))}
               <small>
-                Available godown stock · worker custody shown separately.
+                Stock in your godowns. Pieces with karigars are shown separately.
               </small>
             </li>
           </ol>

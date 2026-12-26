@@ -656,10 +656,10 @@ function record(n, wholesale) {
       page.getByRole("link", { name: /SI-2056 · Meera Textiles/ }),
     ).toHaveAttribute("href", `/sales/record-sale?visit=${wholesale.id}`);
     await page
-      .getByRole("button", { name: "Outstanding", exact: true })
+      .getByRole("button", { name: "To collect", exact: true })
       .click();
     await expect(
-      page.getByText("Outstanding invoices", { exact: true }),
+      page.getByText("To collect", { exact: true }),
     ).toBeVisible();
     await shot("invoice-index-outstanding-390");
     assert.equal(await page.locator(".sales-v2-index-row").count(), 1);
