@@ -4,7 +4,7 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readCatalogue, readOrders, shopifyCommerceEnabled, type OrdersLeft, type Rpc } from "../shopify/commerce-read";
-import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, saveRow, seal, storageReady, type Row } from "./store";
+import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, quietRows, saveRow, seal, storageReady, type Row } from "./store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const SHOPIFY_VERSION = "2026-10";
@@ -17,6 +17,9 @@ const REFUSED = "Shopify no longer accepts this connection. Connect again.", EXP
 const DOWN = "Shopify did not answer. Try again in a few minutes.";
 /** Something only Threadflo can put right, so the owner is not sent round in circles. */
 const ours = () => new ProviderError("Shopify is not letting Threadflo read this yet. This is for Threadflo to fix, not you. Please tell us.", "access_denied", 403);
+/** A question Shopify never answers must end. Nobody is watching when the timer asks. */
+const ANSWER_MS = 30_000;
+const unanswered = () => { throw new ProviderError(DOWN, "read_failed", 502); };
 export const signInEnded = (row: { last_error: string | null }) => row.last_error === REFUSED || row.last_error === EXPIRED;
 type Fetch = typeof fetch;
 
@@ -70,7 +73,7 @@ export async function beginConnect(businessId: string, userId: string, shopInput
 
 async function tokenRequest(shop: string, params: Record<string, string | number>, http: Fetch) {
   const c = requireConfig();
-  const res = await http(`https://${shop}/admin/oauth/access_token`, { method: "POST", cache: "no-store",
+  const res = await http(`https://${shop}/admin/oauth/access_token`, { method: "POST", cache: "no-store", signal: AbortSignal.timeout(ANSWER_MS),
     headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, ...params }) });
   const body = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; scope?: string; expires_in?: number; refresh_token_expires_in?: number; error?: string };
@@ -82,8 +85,8 @@ async function tokenRequest(shop: string, params: Record<string, string | number
 }
 const THROTTLE_WAITS_MS = [2_000, 5_000, 10_000];
 async function admin<T>(shop: string, token: string, query: string, http: Fetch, variables?: Record<string, unknown>, attempt = 0): Promise<T> {
-  const res = await http(`https://${shop}/admin/api/${SHOPIFY_VERSION}/graphql.json`, { method: "POST", cache: "no-store",
-    headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query, variables }) });
+  const res = await http(`https://${shop}/admin/api/${SHOPIFY_VERSION}/graphql.json`, { method: "POST", cache: "no-store", signal: AbortSignal.timeout(ANSWER_MS),
+    headers: { "content-type": "application/json", accept: "application/json", "x-shopify-access-token": token }, body: JSON.stringify({ query, variables }) }).catch(unanswered);
   if (res.status === 401) throw new ProviderError(REFUSED, "reauthorise", 401);
   // Shopify answers 403 when the call comes from an internet address that is not on the app's list (shopify/README.md).
   if (res.status === 403) throw ours();
@@ -166,11 +169,16 @@ const rpc: Rpc = async (name, args) => {
   return data;
 };
 type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** Where the last read stopped for lack of time. */ ordersLeft?: OrdersLeft | null;
-  /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean };
+  /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean;
+  /** When products and stock were last asked for, whether or not they all came. */ catalogueAskedAt?: string };
 const READ_BUDGET_MS = 200_000;
 
-/** One live, read-only check against the store. Records when it worked, or why it did not. */
-export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc = rpc) {
+/**
+ * One live, read-only pass over the store. Records when it worked, or why it did not. `what`: orders alone take a few questions, and
+ * products and stock can take minutes. They are read all the same when they never were, or when an order holds a product nobody has
+ * seen yet: without them that order could not be matched.
+ */
+export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc = rpc, what: "all" | "orders" = "all") {
   requireConfig();
   const row = await loadRow(businessId, "shopify");
   if (!row) throw new ProviderError("Connect Shopify first", "not_connected", 409);
@@ -182,7 +190,8 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
   };
   const patch = (change: Partial<Row>) => patchRow(businessId, "shopify", change, row);
   const previous = (row.last_read_summary ?? {}) as LastRead;
-  let ordersArrived = false;
+  const productsAt = previous.catalogueAskedAt;
+  let ordersArrived = false, problem: string | null = null;
   try {
     const read = await admin<ShopRead>(row.account_id, await freshToken(row, http), SHOP_QUERY, http);
     let summary: ReturnType<typeof summarise> & LastRead = summarise(read);
@@ -193,17 +202,24 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
       // An owner can allow products and not orders. Read what was allowed; never report the rest as read.
       const allowed = row.granted_scope.includes("read_orders");
       const orders = allowed
-        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, left: previous.ordersLeft, deadline: started + READ_BUDGET_MS / 2 })
-        : { upTo: null, complete: false, left: null };
+        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, left: previous.ordersLeft, productsAt, deadline: started + READ_BUDGET_MS / 2 })
+        : { upTo: null, complete: false, left: null, sold: [] };
+      // One row comes back for each item a product read has brought.
+      const known = what === "orders" && orders.sold.length ? await save("channel_matches", { p_business: businessId, p_account: row.account_id, p_variants: orders.sold }) : null;
+      const all = what === "all" || !productsAt || (Array.isArray(known) && known.length < orders.sold.length);
       summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersLeft: orders.left, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
       ordersArrived = true;
+      if (all) summary.catalogueAskedAt = new Date(started).toISOString();
       await patch({ last_read_summary: { ...previous, ...summary } });
-      if (row.granted_scope.includes("read_inventory")) {
+      if (!all) {
+        // Products were not asked for. What is known of them stays, and so does a problem that was about them.
+        summary = { ...previous, ...summary }; problem = previous.ordersFailed ? null : row.last_error;
+      } else if (row.granted_scope.includes("read_inventory")) {
         const catalogue = await readCatalogue(query, save, { ...at, deadline: started + READ_BUDGET_MS });
         summary = { ...summary, variants: catalogue.variants, catalogueComplete: catalogue.complete };
       }
     }
-    await patch({ account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summary, last_error: null });
+    await patch({ account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summary, last_error: problem });
     return { ok: true as const };
   } catch (error) {
     if ((error as ProviderError).code === "disconnected") throw error;
@@ -214,6 +230,26 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
     await patch({ last_error: message, ...orders });
     throw error;
   }
+}
+const QUIET_MS = 10 * 60_000, HOUR_MS = 3_600_000, DAY_MS = 24 * HOUR_MS;
+/**
+ * The timer's turn: the orders of every connected shop, and once a day its products and stock too, or after an hour when they failed. The
+ * shop left alone the longest goes first, so one that is slow or failing cannot keep the others waiting. One a person has just read or
+ * connected is passed over, and so is one whose sign-in ended, which only its owner can put right. No new shop is begun after `until`.
+ */
+export async function readDue(until: number, http: Fetch = fetch, save: Rpc = rpc) {
+  const done = { read: 0, failed: 0, left: 0 };
+  if (!shopifyCommerceEnabled() || !shopifyConfig().configured) return done;
+  const due = (await quietRows("shopify", new Date(Date.now() - QUIET_MS).toISOString())).filter(row => row.granted_scope.includes("read_orders") && !signInEnded(row));
+  for (const [i, row] of due.entries()) {
+    if (Date.now() >= until) { done.left = due.length - i; break; }
+    const { catalogueAskedAt: asked, ordersFailed } = (row.last_read_summary ?? {}) as LastRead, all = !asked || Date.now() - Date.parse(asked) >= (row.last_error && !ordersFailed ? HOUR_MS : DAY_MS);
+    try { await readNow(row.business_id, http, save, all ? "all" : "orders"); done.read += 1; }
+    catch { done.failed += 1; /* readNow has written why on the shop's own page. */ }
+    // Each product read is staged page by page before it counts, and the pages stay. Days later their contents are only weight.
+    if (all) await createSupabaseAdminClient().from("channel_sync_pages").update({ payload: null }).eq("business_id", row.business_id).lt("observed_at", new Date(Date.now() - 2 * DAY_MS).toISOString()).not("payload", "is", null);
+  }
+  return done;
 }
 /** Removes Threadflo's access at Shopify (best effort) and deletes the stored tokens either way. */
 export async function disconnect(businessId: string, http: Fetch = fetch, save: Rpc = rpc) {

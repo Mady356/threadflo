@@ -1,11 +1,21 @@
 import { gstStates } from "./states";
-import { classificationIssue, validTaxDate, type TaxProfile } from "./classification";
+import { classificationIssue, perPieceUnit, validTaxDate, type TaxProfile } from "./classification";
 
 export const GST_VERSION = "gst-in-v1";
 export const apparelRules = [
   { from: "2017-07-01", threshold: 100_000, low: 500, high: 1200, reference: "01/2017-Central Tax (Rate) and 01/2017-Integrated Tax (Rate)" },
   { from: "2025-09-22", threshold: 250_000, low: 500, high: 1800, reference: "09/2025-Central Tax (Rate), Sch I 388–389 / Sch II 197–198; 09/2025-Integrated Tax (Rate)" },
 ] as const;
+const pieceUnits = ["pc", "pcs", "piece", "pieces", "nos", "no", "nos."], pairUnits = ["pair", "pairs", "pr", "prs"];
+/** The dated per-piece rule for a heading: clothes (61, 62), other made-up articles (63) and shoes by the pair (64).
+ * Nothing for a heading with one rate, nor for shoes sold before their present rule began. */
+export function perPieceRule(hsn: string, date: string) {
+  const unit = perPieceUnit(hsn), now = date >= apparelRules[1].from, rule = apparelRules[now ? 1 : 0];
+  if (!unit || date < apparelRules[0].from || (unit === "pair" && !now)) return null;
+  const reference = !now || /^6[12]/.test(hsn) ? rule.reference
+    : `09/2025-Central Tax (Rate), ${unit === "pair" ? "Sch I 392 / Sch II 202–206" : "Sch I 390 / Sch II 199"}; 09/2025-Integrated Tax (Rate)`;
+  return { ...rule, reference, unit, units: unit === "pair" ? [...pieceUnits, ...pairUnits] : pieceUnits };
+}
 export const validState = (value: string) => Object.hasOwn(gstStates, value);
 export const gstinState = (value: string) =>
   /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(value) && validState(value.slice(0, 2)) ? value.slice(0, 2) : "";
@@ -102,9 +112,10 @@ export function calculateGst(input: GstInput): { snapshot: GstSnapshot | null; i
         const value = b.gross - d + c;
         let rate = Math.round((p.rate ?? 0) * 100), reference = p.reference;
         if (p.rule === "apparel") {
-          if (!["pc", "pcs", "piece", "pieces", "nos", "no", "nos."].includes(line.unit.toLowerCase()) || b.quantity % BigInt(10000) !== BigInt(0))
+          const rule = perPieceRule(p.hsn, taxDate);
+          if (!rule) throw Error("Shoes sold before 22 September 2025 had a different rule. Review this line separately.");
+          if (!rule.units.includes(line.unit.toLowerCase()) || b.quantity % BigInt(10000) !== BigInt(0))
             throw Error("Record the reviewed number of pieces for the apparel threshold.");
-          const rule = apparelRules[taxDate >= apparelRules[1].from ? 1 : 0];
           const threshold = BigInt(rule.threshold) * b.quantity / BigInt(10000);
           const qualifiesLow = value * BigInt(10000) <= threshold * BigInt(input.inclusive ? 10000 + rule.low : 10000);
           const qualifiesHigh = value * BigInt(10000) > threshold * BigInt(input.inclusive ? 10000 + rule.high : 10000);

@@ -24,6 +24,28 @@ Regulatory review date: 7 November 2026. Scope: the connected domestic goods che
 | [Notification 10/2023](https://gstcouncil.gov.in/sites/default/files/2024-05/10ct_eng.pdf) and [IRP 30-day advisory](https://einvoice6.gst.gov.in/content/revised-time-limit-for-e-invoice-reporting-for-businesses-with-aato-of-%E2%82%B910-crores-above/) | For covered supplies, the current mandate is PAN-wide turnover exceeding ₹5 crore in any preceding FY from 2017–18, subject to registered-person and exemption rules. From 1 April 2025 the IRP reporting restriction applies at AATO ₹10 crore or above. Keep these two tests separate. |
 | [CBIC Rule 138 implementation guidance](https://taxinformation.cbic.gov.in/view-pdf/1000402/ENG/Instructions) | Ordinary interstate movement over ₹50,000 consignment value is flagged. State rules, mandatory exceptions and exempt movements require the applicable checks. E-way and IRP are separate processes. |
 
+## GST for many items at once (26 December 2026, off by default)
+
+Before this, each item needed its own form before it could go on a GST bill, and yearly turnover could not be recorded anywhere, so a bill to a buyer with a GSTIN always stayed a draft. With `NEXT_PUBLIC_THREADFLO_GST_SETUP=1` and [20261226110000_gst_for_many_items.sql](../supabase/migrations/20261226110000_gst_for_many_items.sql) applied:
+
+- **More > Items > GST on your items** lists the branch's items by category and HSN. The HSN comes from the shop's own list, else from what the shop already confirmed for the same design, else from the supplier's bill. It never comes from an item's name. A code written shorter by some suppliers (5007 and 50072010) joins the longer one, unless it could mean two.
+- An owner, admin or manager confirms a group once: the code, what the articles are, the rate where the heading has one rate, and where the answer is from (the CA, the shop's own bills, or the rate list). Suppliers' rates are shown as a hint and never filled in. Items can be left out, or only some chosen.
+- Every design, colour and size gets its own `item_tax_profiles` record, the same as from the one-item form: dated, append only, with who confirmed it and on what basis. One step writes up to 500, under the same lock as a sale being confirmed. Sending a step again adds nothing. An item that changed meanwhile is read afresh.
+- New items like a confirmed group start with that group's answer and need one tap. The record then says it follows the earlier one (`approved rule suggestion`). The server checks that such an answer exists and is the same.
+- **Business details** asks one question of a regular registration: "Has yearly turnover ever been above ₹5 crore?", naming the years it covers. The answer is stored as one fact (`gst_registration_review.turnover`), never as yearly figures. "No" means no e-invoice and 4-digit codes until the next financial year is over; then it is asked again. "Yes" keeps bills to buyers with a GSTIN as drafts, because threadflo cannot make e-invoices. Figures already recorded in `turnoverByYear` decide first.
+
+One change is **not** behind the switch and applies as soon as this is released: the per-piece rule now also covers headings 63 and 64, on the one-item form too. A single rate for a group of shoes would be wrong whenever some pairs cost more than ₹2,500, so a fixed rate is refused there, as it already was for 61 and 62. An item already confirmed with a fixed rate under 63 or 64 has to be confirmed again. On 26 December 2026 no live shop had one.
+
+| For the CA to confirm | Source used |
+| --- | --- |
+| 63 (made-up articles, except 6305 32, 6305 33, 6309 and 6310) and 64 (shoes, by the pair, except parts under 6406): 5% up to ₹2,500 before GST, 18% above, from 22 September 2025 | [Notification 9/2025, integrated tax text](https://courier.cbic.gov.in/advisory/2025/NOTIFICATION%20NO.%209_2025-INTEGRATED%20TAX%20(RATE)%20-1759486719.pdf), Schedule I entries 390 and 392, Schedule II entries 199 and 202 to 207. Read 26 December 2026. |
+| One answer about ₹5 crore settles both the e-invoice and the 4 or 6 digit HSN | Notifications 10/2023 and 78/2020. The ₹5 crore limit is unchanged by [Notification 4/2026](https://taxguru.in/goods-and-service-tax/gst-invoicing-impact-notification-no-04-2026-central-tax-dated-26-10-2026.html), which adds two kinds of purchase from 1 January 2027 for businesses above it. |
+| A price with GST from ₹2,625.01 to ₹2,950 fits neither rate. The screen warns before the item reaches the counter | The arithmetic of the rule itself |
+
+Not covered: items with no GST and other treatments than standard, which still use the one-item form; exports; and composition and unregistered shops, which cannot issue a bill here.
+
+Checked with `npm run test:item-gst`.
+
 ## Accounts and release gates
 
 1. Apply migration 087 on an isolated staging clone after migrations through 086. Use a clean clone to check triggers, grants, rollback on validation failure and the new series. Roll out the database and server together because the confirmation trigger requires the reviewed snapshot for new confirmations. Reserve the `TF` series for each registration before live use. Historical invoices need no reissue or rewrite.

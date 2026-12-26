@@ -30,8 +30,10 @@ export function MoreSurface({
   operationalHeader?: boolean;
   className?: string;
 }) {
-  // Opened from the setup screen: go back to it.
-  if (useSearchParams()?.get("from") === "setup") back = "/more/setup";
+  // Opened from the setup screen, or from GST on your items: go back there.
+  const from = useSearchParams()?.get("from");
+  if (from === "setup") back = "/more/setup";
+  if (from === "gst") back = "/more/products/gst";
   return (
     <section className={`more-screen ${className}`.trim()} data-figma-node={node}>
       {operationalHeader ? (
