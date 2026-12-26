@@ -7,7 +7,8 @@ import { ModuleNavigation, tabsFor } from "./ModuleNavigation";
 import { LastScreenTracker } from './LastScreen';
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import { isPublicAuthPath } from "@/lib/auth/onboarding";
+import { googleSignInOn } from "@/lib/auth/google";
+import { isJoinPath, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { Screen, Empty } from "./ui";
 import { HelpReport } from "@/components/observability/HelpReport";
@@ -38,10 +39,10 @@ export function ThreadfloShell({ children, environment }: { children: React.Reac
     const href = `${pathname}${window.location.search}${window.location.hash}`;
     if (legacyDestination) {
       router.replace(canonicalAppHref(href));
-    } else if (auth.needsRecovery && pathname !== "/auth/recovery" && pathname !== "/auth/reset-password") {
+    } else if (auth.needsRecovery && !isJoinPath(pathname) && pathname !== "/auth/recovery" && pathname !== "/auth/reset-password") {
       router.replace("/auth/recovery");
     } else if (!publicPage && (auth.status === "unauthenticated" || auth.status === "session_expired")) {
-      router.replace(`/login?next=${encodeURIComponent(href)}`);
+      router.replace(pathname === "/" && googleSignInOn() ? "/welcome" : `/login?next=${encodeURIComponent(href)}`);
     }
   }, [auth.needsRecovery, auth.status, pathname, publicPage, legacyDestination, router]);
   useEffect(() => {
@@ -68,7 +69,7 @@ export function ThreadfloShell({ children, environment }: { children: React.Reac
   const routeContent = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
     : migrated || publicPage || pathname === "/internal/ops" || pathname === "/internal/ops/bridge" || pathname === "/internal/research" || pathname === "/internal/communication-lab" || pathname === "/internal/geography" || pathname === "/internal/intelligence/external" || pathname.startsWith("/internal/intelligence/external/") || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
-  const taskScreen=['/purchase/purchase-entry','/purchase/purchase-returns','/sales/history','/sales/drafts','/sales/services','/sales/orders/fulfilment','/sales/orders/online/order','/sales/corrections','/sales/sales-returns'].includes(pathname)||/^\/more\/(products|staff|karigars|suppliers|customers|parties|locations|purchases|production|stock-movements|naming-logic|integrations|settings)(\/|$)/.test(pathname);
+  const taskScreen=['/purchase/purchase-entry','/purchase/purchase-returns','/sales/history','/sales/drafts','/sales/services','/sales/orders/fulfilment','/sales/orders/online/order','/sales/corrections','/sales/sales-returns'].includes(pathname)||/^\/more\/(products|staff|karigars|suppliers|customers|parties|locations|purchases|production|stock-movements|naming-logic|integrations|settings|setup|team)(\/|$)/.test(pathname);
   const navigationVisible = showTabs && !publicPage && !printDocument && !taskScreen;
   const prototypeSurface=/^\/(purchase|production)(\/|$)/.test(pathname)?`tf-prototype tf-prototype-${pathname.startsWith('/purchase')?'purchase':'production'}`:'';
   // Isolated Suspense keeps query tracking from suspending the app shell.

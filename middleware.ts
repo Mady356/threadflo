@@ -1,5 +1,6 @@
 import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 import { NextRequest, NextResponse } from "next/server";
+import { googleSignInOn } from "@/lib/auth/google";
 import { admittedStaffPhone, appEntryBlock, FOUNDER_INVITE_PATH, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -50,6 +51,10 @@ function isPublicAsset(pathname: string) {
 }
 
 function loginRedirect(request: NextRequest) {
+  // Opening the app itself, signed out: say what it is and offer Google. A deep link still goes to Log in and back.
+  if (request.nextUrl.pathname === "/" && googleSignInOn() && !isHostedHqDeployment() && !isBridgeHost(request.headers.get("host"))) {
+    return NextResponse.redirect(new URL("/welcome", request.url));
+  }
   const login = new URL("/login", request.url);
   const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
   login.searchParams.set("next", next);

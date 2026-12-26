@@ -45,6 +45,7 @@ export const SUITES = [
   { name: 'zoho-write-lock', area: 'Zoho Books stays read-only until unlocked', cmd: tsx('scripts/zoho-write-lock-tests.ts'), requires: ['scripts/zoho-write-lock-tests.ts'] },
   { name: 'merchant-recovery-messages', area: 'staff told whether a transaction happened; conflicts answer at once', cmd: tsx('scripts/merchant-recovery-message-tests.ts'), requires: ['scripts/merchant-recovery-message-tests.ts'] },
   { name: 'auth-onboarding', area: 'sign-in and staff invitations', cmd: tsx('scripts/auth-onboarding-tests.ts'), requires: ['scripts/auth-onboarding-tests.ts'] },
+  { name: 'google-joining', area: 'joining a business with Google: who asks, who lets them in, and what the database refuses', cmd: npm('test:google-joining'), script: 'test:google-joining' },
   { name: 'digital-invoice', area: 'PDF invoice output', cmd: tsx('scripts/product-ops/digital-invoice-tests.ts'), requires: ['scripts/product-ops/digital-invoice-tests.ts'] },
   { name: 'atlas', area: 'Living Map hierarchy, design evidence and scoped discussion', cmd: npm('test:atlas'), script: 'test:atlas' },
   { name: 'atlas-audit', area: 'Living Map route and evidence drift', cmd: npm('audit:atlas'), script: 'audit:atlas' },
