@@ -29,20 +29,29 @@ export function profileAt(profiles: TaxProfile[], date: string) {
     .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || String(b.reviewedAt).localeCompare(String(a.reviewedAt)))[0];
 }
 
+/** Headings whose rate turns on the sale value of each piece, or of each pair of shoes (docs/REVIEWED_GST.md).
+ * Everything else has one rate, whatever it sells for. */
+export function perPieceUnit(hsn: string): "piece" | "pair" | null {
+  if (/^6[12]/.test(hsn)) return "piece";
+  // 63 leaves out bulk bags (6305 32, 6305 33), worn clothing (6309) and rags (6310); 64 leaves out parts of shoes (6406).
+  if (/^63/.test(hsn)) return /^63(?:0532|0533|09|10)/.test(hsn) ? null : "piece";
+  return /^64(?!06)/.test(hsn) ? "pair" : null;
+}
+
 /** Describe the scope that can be automated without inferring a tariff code from a name. */
 export function classificationIssue(p: TaxProfile) {
   if (!/^(?:\d{4}|\d{6}|\d{8})$/.test(p.hsn)) return "Enter a reviewed 4-, 6- or 8-digit HSN/SAC.";
   if (p.form === "service" ? !p.hsn.startsWith("99") : p.hsn.startsWith("99"))
     return "Goods and services require different tariff headings.";
-  const chapter = p.hsn.slice(0, 2);
+  const chapter = p.hsn.slice(0, 2), clothes = ["61", "62"].includes(chapter), perPiece = perPieceUnit(p.hsn);
   if (p.rule === "apparel") {
-    if (!["61", "62"].includes(chapter) || !["finished garment", "accessory", "garment set", "semi-stitched"].includes(p.form))
-      return "The apparel rule requires a reviewed Chapter 61 or 62 article.";
-    if (chapter === "61" ? !["knitted", "crocheted"].includes(p.construction) : !["woven", "other"].includes(p.construction))
+    if (!perPiece || (clothes && !["finished garment", "accessory", "garment set", "semi-stitched"].includes(p.form)))
+      return "The per-piece rule requires a reviewed Chapter 61, 62, 63 or 64 article.";
+    if (clothes && (chapter === "61" ? !["knitted", "crocheted"].includes(p.construction) : !["woven", "other"].includes(p.construction)))
       return "Fabric construction must agree with the apparel chapter.";
     if (p.treatment !== "standard") return "Select a reviewed special-treatment rule instead.";
-  } else if (["61", "62"].includes(chapter) && p.treatment === "standard") {
-    return "Standard Chapter 61/62 apparel uses the effective-dated per-piece rule.";
+  } else if (perPiece && p.treatment === "standard") {
+    return `Standard Chapter ${clothes ? "61/62 apparel" : chapter === "64" ? "64 footwear" : "63 articles"} ${chapter === "63" ? "use" : "uses"} the effective-dated per-piece rule.`;
   } else if (!Number.isFinite(p.rate) || p.rate! < 0 || p.rate! > 100 || Math.abs(Math.round(p.rate! * 100) - p.rate! * 100) > 1e-7 ||
     (["standard", "reverse charge"].includes(p.treatment) ? p.rate === 0 : p.rate !== 0)) {
     return "Enter a GST rate consistent with the reviewed treatment.";

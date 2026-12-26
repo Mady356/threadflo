@@ -3,7 +3,7 @@ import { loadTaxProfiles } from "./item-tax-profiles";
 import { salesDatabase } from "./sales-database";
 import { profileAt, validTaxDate } from "@/lib/tax/classification";
 import { gstinState, validState } from "@/lib/tax/gst";
-import { eInvoiceEligibility, eWayEligibility, type GstRegistrationReview } from "@/lib/tax/compliance";
+import { eInvoiceEligibility, eWayEligibility, hsnDigits, type GstRegistrationReview } from "@/lib/tax/compliance";
 import { saleTax } from "@/lib/tax/sales";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import type { OperationalActor } from "./operational/authz";
@@ -71,9 +71,7 @@ export async function resolveSalesTax(actor: OperationalActor, doc: VoucherDocum
       (h.recipient_gstin && String(h.recipient_state) !== gstinState(String(h.recipient_gstin)))))
     throw new AuthError("Check the recipient’s billing state and GSTIN.", 422);
   const eligibility = eInvoiceEligibility({ date, today, transaction: h.recipient_gstin ? "B2B" : "B2C", gstin: seller.gstin, review });
-  const fy = Number(date.slice(0, 4)) - (date.slice(5, 7) < "04" ? 1 : 0);
-  if (date >= "2021-04-01" && (review?.turnoverByYear?.[fy - 1] ?? Infinity) > 5 &&
-      snapshot.lines.some(line => line.hsn.length < 6))
+  if (snapshot.lines.some(line => line.hsn.length < hsnDigits(review, date)))
     throw new AuthError("Review the required HSN digits. Use six or more digits, or verify the branch’s preceding-year turnover for shorter headings.", 422);
 
   h.irp_status = eligibility.status;

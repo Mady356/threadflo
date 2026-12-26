@@ -17,7 +17,7 @@ Date: 2026-11-16.
 - GST Council 56th meeting (apparel threshold reforms): https://www.gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau_0.pdf
 - IGST Act Section 10 place of supply: https://cbic-gst.gov.in/hindi/IGST-bill-e.html
 
-The 5%/18% ₹2,500 bracket in the reviewed model applies ONLY to positively classified qualifying Chapter 61/62 apparel on/after 22 Sep 2025. Never infer it for fabric, sarees, unstitched goods, Chapter 63 or services. Confirm actual notified schedule with a CA. Historical invoices need their own effective-dated rate, not today's rate. Evaluate place of supply using the IGST Act, not merely buyer/ship-to state.
+The 5%/18% ₹2,500 bracket in the reviewed model applies ONLY to positively classified qualifying Chapter 61/62 apparel on/after 22 Sep 2025. Never infer it for fabric, sarees, unstitched goods, Chapter 63 or services. (26 December 2026: Chapters 63 and 64 have entries of their own with the same bracket and follow the per-piece rule when that code is confirmed; see docs/REVIEWED_GST.md. It is still never inferred.) Confirm actual notified schedule with a CA. Historical invoices need their own effective-dated rate, not today's rate. Evaluate place of supply using the IGST Act, not merely buyer/ship-to state.
 
 ## Integrated implementation
 

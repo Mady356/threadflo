@@ -218,7 +218,7 @@ export function ItemTaxProfile({
                 set("rule", event.target.value as TaxProfile["rule"])
               }
             >
-              <option value="apparel">Chapter 61 / 62 · per piece</option>
+              <option value="apparel">Chapters 61 to 64 · per piece or pair</option>
               <option value="fixed">
                 Reviewed fixed rate or special treatment
               </option>
