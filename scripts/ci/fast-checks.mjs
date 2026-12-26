@@ -36,6 +36,7 @@ export const SUITES = [
   { name: 'app-checks-catalogue', area: 'wholesale catalogue: who may see it, what is left out, prices with GST', cmd: nodeTest('scripts/app-checks-catalogue-tests.ts'), requires: ['scripts/app-checks-catalogue-tests.ts'] },
   { name: 'purchase-item-search', area: 'an item or piece code finds its original invoices, within one store', cmd: tsx('scripts/purchase-item-search-tests.ts'), requires: ['scripts/purchase-item-search-tests.ts'] },
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
+  { name: 'google-shop', area: 'the shop on Google: only chosen items, no counts, costs or codes, and never half a file', cmd: npm('test:google-shop'), script: 'test:google-shop' },
   { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },
   { name: 'shiprocket-connection', area: 'password never stored, three requests only', cmd: tsx('scripts/shiprocket-connection-tests.ts'), requires: ['scripts/shiprocket-connection-tests.ts'] },
   { name: 'zoho-write-lock', area: 'Zoho Books stays read-only until unlocked', cmd: tsx('scripts/zoho-write-lock-tests.ts'), requires: ['scripts/zoho-write-lock-tests.ts'] },
