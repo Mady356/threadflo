@@ -17,6 +17,10 @@ for (const [name, Page] of Object.entries({ Privacy, Terms, Deletion })) test(`$
   assert.doesNotMatch(said, /\[[^\]]*\]|undefined|TODO|your-domain/i); assert.ok(said.includes(LEGAL.operator)); assert.ok(said.includes(LEGAL.effectiveDate));
   for (const to of LEGAL.emails) assert.ok(html.includes(`mailto:${to}`), to);
 });
+test("the part about Google, where sign-in with Google is on, has no blank either", () => {
+  const was = process.env.NEXT_PUBLIC_THREADFLO_GOOGLE_SIGN_IN; process.env.NEXT_PUBLIC_THREADFLO_GOOGLE_SIGN_IN = "1";
+  try { const said = text(renderToStaticMarkup(<Privacy />)); assert.match(said, /Signing in with Google/); assert.doesNotMatch(said, /\[[^\]]*\]|undefined/); } finally { if (was === undefined) delete process.env.NEXT_PUBLIC_THREADFLO_GOOGLE_SIGN_IN; else process.env.NEXT_PUBLIC_THREADFLO_GOOGLE_SIGN_IN = was; }
+});
 test("the privacy page names who gets the data, and who hears a complaint", () => {
   const said = text(renderToStaticMarkup(<Privacy />)); for (const company of ["Vercel", "Supabase", "OpenAI"]) assert.ok(said.includes(company), company); assert.ok(said.includes(LEGAL.grievanceOfficer));
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { googleSignInOn } from "@/lib/auth/google";
 import { Emails, LEGAL, LegalPage, Mail } from "../legal";
 
 export const metadata: Metadata = { title: "Privacy policy · Threadflo" };
@@ -18,6 +19,16 @@ export default function Page() {
         <li><strong>Data from services you connect</strong>, only after you choose to connect them: Meta Ads, Shopify, Zoho Books, Razorpay, Shiprocket, Delhivery and Tally (through Threadflo Bridge on your computer).</li>
         <li><strong>Technical data</strong>: device and browser type, IP address, and logs of errors and sign-ins, used to keep the service secure and working.</li>
       </ul>
+
+      {googleSignInOn() ? <>
+        <h2>Signing in with Google</h2>
+        <p>If you continue with Google, Google gives us your name, email address and profile picture. We use them to sign you in and to show the owner of a business who is asking to join it. Threadflo:</p>
+        <ul>
+          <li>does not see your Google password, and does not ask for access to your Gmail, contacts, calendar or files;</li>
+          <li>does not sell this data or use it to advertise.</li>
+        </ul>
+        <p>You can remove Threadflo from your Google account at any time. Write to <Emails /> to have your Threadflo account deleted.</p>
+      </> : null}
 
       <h2>Meta Ads data</h2>
       <p>If you connect Meta Ads, you sign in with Facebook Login for Business and choose which ad accounts to share. Threadflo:</p>

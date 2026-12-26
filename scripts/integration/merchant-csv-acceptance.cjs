@@ -277,7 +277,7 @@ async function confirm(request, entity, job) {
       staffStep = "select the additional business";
       const switched = staff.page.waitForResponse(response =>
         response.request().method() === "POST" && new URL(response.url()).pathname === "/api/team/active");
-      await staff.page.getByLabel("Active business").selectOption(other.business);
+      await staff.page.getByLabel("Business open now").selectOption(other.business);
       assert.equal((await payload(await switched)).businessId, other.business);
       const switchedMe = (await payload(await staff.request.get(base + "/api/auth/me"))).user;
       assert.equal(switchedMe.businessId, other.business);

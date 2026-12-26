@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
 import { isTemporaryAuthError } from "@/lib/auth/session-policy";
-import { admittedStaffPhone, provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
+import { googleSignInOn } from "@/lib/auth/google";
+import { admittedStaffPhone, appEntryBlock, provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
 import {
   ensureDefaultWorkspace,
   OrganizationProvisionError,
@@ -268,6 +269,53 @@ async function markOrganizationEmailVerified(userId: string, metadata: Record<st
   if (updated.error) throw new AuthError("Could not finish email verification.", 500);
 }
 
+/** The signed-in account as Supabase Auth has it now, with a confirmed email. Not taken from the session token. */
+export async function requireConfirmedAccount() {
+  if (!isSupabaseConfigured()) throw new AuthError("Authentication backend is not configured.", 503);
+  const supabase = await createSupabaseServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
+  if (error || !user?.email) throw new AuthError(SIGN_IN_EXPIRED, 401);
+  const block = appEntryBlock({
+    emailConfirmedAt: user.email_confirmed_at ?? null,
+    createdAt: user.created_at ?? null,
+    metadata: user.user_metadata ?? null,
+  });
+  if (block) throw new AuthError("Confirm your email first.", 403, block);
+  const name = user.user_metadata?.full_name ?? user.user_metadata?.name;
+  return { id: user.id, email: user.email, name: typeof name === "string" ? name.trim().slice(0, 160) : "" };
+}
+
+/**
+ * The owner's membership, mobile number as typed, and setup screen. The business already exists, so a
+ * failure here is logged and never undoes it.
+ */
+async function startOwnerSetup(input: { userId: string; businessId: string; mobile: string | null }) {
+  const admin = requireAdmin();
+  const membership = await admin.from("business_memberships").upsert({
+    business_id: input.businessId, user_id: input.userId, role: "owner", mobile_number: input.mobile,
+  }, { onConflict: "business_id,user_id" });
+  const setup = await admin.from("business_setup").upsert({ business_id: input.businessId }, { onConflict: "business_id", ignoreDuplicates: true });
+  for (const result of [membership, setup]) if (result.error) console.error("Owner setup not saved", result.error.code);
+}
+
+/** After Google there is an account but no business yet: the owner types its name. Repeated calls return the same one. */
+export async function createBusinessFromSession(input: { fullName: string; businessName: string; mobile: string }) {
+  const account = await requireConfirmedAccount();
+  const repo = organizationRepository(requireAdmin());
+  try {
+    const result = await provisionOrganization(repo, { userId: account.id, fullName: input.fullName, businessName: input.businessName });
+    if (result.created) await startOwnerSetup({ userId: account.id, businessId: result.business.id, mobile: input.mobile });
+    return { created: result.created, businessId: result.business.id };
+  } catch (error) {
+    if (error instanceof OrganizationProvisionError) {
+      throw new AuthError(error.code === "missing_metadata" ? "Enter your name and the business name." : "Could not create the business. Try again.",
+        error.code === "missing_metadata" ? 400 : 500, error.code);
+    }
+    throw error;
+  }
+}
+
 /**
  * Creates the organization for the signed-in user after Supabase has verified the email.
  * Repeated calls return the existing organization.
@@ -356,6 +404,11 @@ async function provisionVerifiedUser(
     const { data: profile } = await admin.from("user_profiles").select("*").eq("user_id", user.id).maybeSingle();
     const { data: businessRow } = await admin.from("businesses").select("*").eq("id", result.business.id).maybeSingle();
     if (!profile || !businessRow) throw new AuthError("Could not create the organization.", 500);
+    if (result.created && googleSignInOn()) {
+      const mobile = metadata.mobile_number;
+      await startOwnerSetup({ userId: user.id, businessId: result.business.id,
+        mobile: typeof mobile === "string" && /^\+\d{7,15}$/.test(mobile) ? mobile : null });
+    }
     return {
       business: businessRow as BusinessRecord,
       profile: profile as UserProfileRecord,
