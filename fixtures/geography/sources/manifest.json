@@ -69,7 +69,7 @@
       "sha256": "750be317111bdd313d05d49ee48b6414b76def1018dc893dcea813334cefa0c8",
       "bytes": 10804529,
       "rows": 73631,
-      "licence": "Official factsheets are open government data (GODL-India on data.gov.in). The founder reports written approval from NFHS (by email, December 2026) to use the full district data; the approval itself is not stored in the repository. The CSV is a community conversion of the official PDFs (SaiSiddhardhaKalla/NFHS), which states no licence.",
+      "licence": "Official factsheets are open government data (GODL-India on data.gov.in). The founder also holds a DHS Program authorization (AuthLetter_236169, emailed from archive@dhsprogram.com on 12 June 2026) to download DHS survey data for the registered Threadflo project. That letter covers DHS downloads, which this file is not: it restricts use to statistical reporting and analysis for the registered research and forbids redistributing micro-level data, directly or inside a tool or dashboard. No DHS-downloaded microdata is in this repository, and the letter itself is not stored here. The CSV is a community conversion of the official PDFs (SaiSiddhardhaKalla/NFHS), which states no licence.",
       "vintage": "Fieldwork June 2019 – April 2021; districts as they were then",
       "granularity": "District (about 900 households sampled per district); 104 indicators",
       "retrievedAt": "2026-12-12",

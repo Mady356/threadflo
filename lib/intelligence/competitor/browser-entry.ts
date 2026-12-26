@@ -5,7 +5,7 @@
  */
 import { dominantColour } from "./colour";
 import { buildRegistry, listAnchors, monitor, runPipeline, type PipelineOptions } from "./pipeline";
-import { politeEnv } from "./robots";
+import { politeEnv, type RobotsLog } from "./robots";
 import type { SourceEnv } from "./shopify-source";
 import { discoverStores } from "./store-discovery";
 import { evaluateAnchor } from "./evaluate";
@@ -15,20 +15,36 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Requests are checked against each host's robots.txt unless `robots: false` (tests with stubbed hosts). */
 export function browserEnv(opts: { delayMs?: number; robots?: boolean } = {}): SourceEnv {
-  return opts.robots === false ? rawEnv(opts) : politeEnv(rawEnv(opts));
+  if (opts.robots === false) return rawEnv(opts);
+  const env = politeEnv(rawEnv(opts));
+  robotsLogs.push(env.robots);
+  return env;
+}
+
+/** Every robots.txt log from this page's runs, merged: what each host's rules were and what was skipped. */
+const robotsLogs: RobotsLog[] = [];
+function robotsSummary(): RobotsLog {
+  const out: RobotsLog = { agent: robotsLogs[0]?.agent ?? "", hosts: {}, skipped: [] };
+  for (const l of robotsLogs) {
+    Object.assign(out.hosts, l.hosts);
+    for (const s of l.skipped) if (!out.skipped.some((x) => x.url === s.url)) out.skipped.push(s);
+  }
+  return out;
 }
 
 function rawEnv(opts: { delayMs?: number } = {}): SourceEnv {
   const delay = opts.delayMs ?? 250;
-  const get = async (url: string) => {
+  // Ask for exactly what is wanted. A Shopify product URL answers with JSON, not the page,
+  // when the Accept header lists application/json first.
+  const get = async (url: string, accept: string) => {
     await sleep(delay); // polite: one request at a time per call site, never a burst
-    const r = await fetch(url, { credentials: "omit", headers: { accept: "application/json,text/html" } });
+    const r = await fetch(url, { credentials: "omit", headers: { accept } });
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return r;
   };
   return {
-    fetchJSON: async (u) => (await get(u)).json(),
-    fetchText: async (u) => (await get(u)).text(),
+    fetchJSON: async (u) => (await get(u, "application/json")).json(),
+    fetchText: async (u) => (await get(u, "text/html,text/plain;q=0.9,*/*;q=0.5")).text(),
     parseHTML: (html) => new DOMParser().parseFromString(html, "text/html"),
     sampleColour: (src) =>
       new Promise((resolve) => {
@@ -55,6 +71,7 @@ function rawEnv(opts: { delayMs?: number } = {}): SourceEnv {
 const api = {
   browserEnv,
   politeEnv,
+  robotsSummary,
   run: (o: Omit<PipelineOptions, "env"> & { env?: SourceEnv }) => runPipeline({ ...o, env: o.env ?? browserEnv() }),
   listAnchors: (host: string, o?: { pages?: number; perCategory?: number; exclude?: string[] }) => listAnchors(browserEnv(), host, o),
   buildRegistry: (stores: { host: string; label: string }[], checkedAt: string, pages?: number) => buildRegistry(browserEnv(), stores, checkedAt, pages),

@@ -1,0 +1,800 @@
+[
+ {
+  "anchor": {
+   "id": "bluorng.com/products/monochrome-stripe-shirt",
+   "title": "Monochrome Stripe Shirt",
+   "price": 6000,
+   "store": "bluorng.com"
+  },
+  "candidates": [
+   {
+    "id": "chidiyaa.com/products/earthy-euphoria-handblockprinted-pure-cotton-shirt",
+    "title": "Earthy Euphoria Handblockprinted Pure Cotton Shirt",
+    "price": 2490,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "www.bonkerscorner.com/products/blue-micro-check-cotton-shirt",
+    "title": "Blue Micro Check Cotton Shirt",
+    "price": 1599,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "www.urbanmonkey.com/products/aero-vent-striped-shirt",
+    "title": "Aero Vent Striped Shirt",
+    "price": 1300,
+    "store": "Urban Monkey"
+   },
+   {
+    "id": "almostgods.com/products/assemblage-stripe-boxy-shirt",
+    "title": "Assemblage Stripe Relaxed Shirt",
+    "price": 5700,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "www.jaywalking.in/products/grey-men-striped-linen-shirt-unisex",
+    "title": "DANCING MEN HALF N HALF STRIPED LINEN SHIRT [UNISEX]",
+    "price": 8750,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "almostgods.com/products/galilee-mosaic-cotton-twill-shirt",
+    "title": "Galilee Mosaic Cotton Twill Shirt",
+    "price": 5700,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-dusky-blue",
+    "title": "Rare Ones Kids Layerr-Ss Dusky Blue Cotton Fabric Button Closure Regular Fit Plain Shirt",
+    "price": 1699,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.jaywalking.in/products/yellow-man-striped-linen-shirt-in-pink-unisex",
+    "title": "YELLOW MAN STRIPED LINEN SHIRT IN PINK [UNISEX]",
+    "price": 8750,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "almostgods.com/products/womens-mystery-box-tier-ii",
+    "title": "Women's Mystery Box Tier II",
+    "price": 6500,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "thehouseofrare.com/products/gavi-mens-shirt-blue",
+    "title": "Rare Rabbit Men's Gavi Blue Cotton Spread Collar Regular Striped Shirt",
+    "price": 4099,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.jaywalking.in/products/fowm-short-sleeve-striper-shirt-in-green-unisex-copy",
+    "title": "FOMW SHORT SLEEVE STRIPED SHIRT IN GREEN [UNISEX]",
+    "price": 6500,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-red",
+    "title": "Rare Ones Kids Layerr-Ss Red Cotton Fabric Button Closure Regular Fit Embroidered Shirt",
+    "price": 1699,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "chidiyaa.com/products/azaad-multi-colours-handwoven-cotton-shirt-tof",
+    "title": "Azaad Multi Colours Handwoven Cotton Shirt - TOF",
+    "price": 2490,
+    "store": "Chidiyaa"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "chidiyaa.com/products/baani-pure-cotton-kurta",
+   "title": "Baani Pure Cotton Kurta",
+   "price": 2490,
+   "store": "chidiyaa.com"
+  },
+  "candidates": []
+ },
+ {
+  "anchor": {
+   "id": "houseofaaradhya.com/products/crusher-wine-plain-tissue-raga-tissue-saree-copy",
+   "title": "Crusher Wine  Plain Tissue | Raga Tissue Saree",
+   "price": 999,
+   "store": "houseofaaradhya.com"
+  },
+  "candidates": [
+   {
+    "id": "suta.in/products/vinaya",
+    "title": "Vinaya",
+    "price": 1140,
+    "store": "Suta"
+   },
+   {
+    "id": "teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+    "title": "Teejh Urja Maroon Hand Woven Cotton Tissue  Saree with Blouse Piece",
+    "price": 2209,
+    "store": "Teejh"
+   },
+   {
+    "id": "chidiyaa.com/products/marigold-handwoven-cotton-saree-leela",
+    "title": "Marigold Handwoven Cotton Saree-Leela",
+    "price": 3600,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "mayinindia.com/products/meira-plain-ivory-gold-handloom-tissue-saree",
+    "title": "Meira - Plain Ivory and Gold Handloom Tissue Saree",
+    "price": 3748.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "mayinindia.com/products/fairy-tale-plain-baby-pink-mul-cotton-saree",
+    "title": "Fairy Tale - Plain Baby Pink Mul Cotton Saree",
+    "price": 2548.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "mayinindia.com/products/rohini-plain-pink-handloom-tissue-saree",
+    "title": "Rohini - Plain Pink Handloom Tissue Saree",
+    "price": 3748.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "mayinindia.com/products/devina-plain-gold-handloom-tissue-saree",
+    "title": "Devina - Plain Gold Handloom Tissue Saree",
+    "price": 3748.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+    "title": "Teejh Urja Maroon Hand Woven Cotton Tissue  Saree with Blouse Piece",
+    "price": 2209,
+    "store": "Teejh"
+   },
+   {
+    "id": "chidiyaa.com/products/lotus-lily-handwoven-cotton-saree-leela",
+    "title": "Lotus Lily Handwoven Cotton Saree-Leela",
+    "price": 3600,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "suta.in/products/ruby-raas",
+    "title": "Ruby Raas",
+    "price": 7200,
+    "store": "Suta"
+   },
+   {
+    "id": "chidiyaa.com/products/red-purple-block-printed-modal-silk-saree",
+    "title": "Jannah Modal Silk Saree - Rang",
+    "price": 9990,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-shaoni-organza-saree",
+    "title": "Teejh Shaoni Organza Saree",
+    "price": 4319,
+    "store": "Teejh"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-ruvie-ombre-organza-saree",
+    "title": "Teejh Ruvie Ombre Organza Saree",
+    "price": 1969,
+    "store": "Teejh"
+   },
+   {
+    "id": "suta.in/products/spicy-sunshine",
+    "title": "Spicy Sunshine",
+    "price": 33800,
+    "store": "Suta"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "mayinindia.com/products/magnolia-nuit-black-red-sequin-pure-chiffon-saree-partywear",
+   "title": "Magnolia Nuit - Black Red Sequin Pure Chiffon Saree",
+   "price": 11998.5,
+   "store": "mayinindia.com"
+  },
+  "candidates": [
+   {
+    "id": "suta.in/products/saree-rangilo-uphaar",
+    "title": "Saree Rangilo Uphaar",
+    "price": 12708,
+    "store": "Suta"
+   },
+   {
+    "id": "chidiyaa.com/products/shabab-red-mustard-pink-handwoven-linen-zari-saree-gazala",
+    "title": "Shabab Handwoven Linen Zari Saree - Gazala",
+    "price": 9900,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "teejh.com/products/teejh-kamla-beige-georgette-saree",
+    "title": "Teejh Kamla Beige Georgette Saree",
+    "price": 4859,
+    "store": "Teejh"
+   },
+   {
+    "id": "chidiyaa.com/products/palash-multi-colour-handwoven-linen-saree-tara",
+    "title": "Palash Multi Colour Handwoven Linen Saree - TARA",
+    "price": 9900,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-kamla-beige-georgette-saree",
+    "title": "Teejh Kamla Beige Georgette Saree",
+    "price": 4859,
+    "store": "Teejh"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-era-red-and-black-stripes-mulmul-cotton-saree",
+    "title": "Teejh Era Red and Black Stripes Mulmul Cotton Saree",
+    "price": 5248,
+    "store": "Teejh"
+   },
+   {
+    "id": "suta.in/products/saree-chumki-magic",
+    "title": "Saree Chumki Magic",
+    "price": 13392,
+    "store": "Suta"
+   },
+   {
+    "id": "suta.in/products/saree-dil-se-gifts",
+    "title": "Saree Dil Se Gifts",
+    "price": 14328,
+    "store": "Suta"
+   },
+   {
+    "id": "houseofaaradhya.com/products/kanchi-border-festive-saree-mul-cotton-saree",
+    "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+    "price": 1799,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "chidiyaa.com/products/mrinal-handwoven-linen-zari-saree",
+    "title": "Mrinal Brown Handwoven Linen Zari Saree",
+    "price": 9900,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "houseofaaradhya.com/products/copy-kanchi-border-festive-saree-mul-cotton-saree",
+    "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+    "price": 1799,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "houseofaaradhya.com/products/half-and-half-pattern-mul-cotton-saree-copy-2",
+    "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+    "price": 1799,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-jwala-chinon-black-and-red-leheriya-saree",
+    "title": "Teejh Jwala Chinon Black and Red Leheriya Saree",
+    "price": 2639,
+    "store": "Teejh"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "suta.in/products/saffron-lilac",
+   "title": "Saffron & Lilac",
+   "price": 9200,
+   "store": "suta.in"
+  },
+  "candidates": [
+   {
+    "id": "houseofaaradhya.com/products/gini-work-mauve-soft-cotton-saree",
+    "title": "GINI Work |  Mauve Soft Cotton Saree",
+    "price": 999,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-riya-kota-embroidered-saree",
+    "title": "Teejh Riya Kota Embroidered Saree",
+    "price": 2209,
+    "store": "Teejh"
+   },
+   {
+    "id": "chidiyaa.com/products/handwoven-cotton-sage-rainbow-saree",
+    "title": "Falak Handwoven Cotton Saree- Holi",
+    "price": 4690,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "mayinindia.com/products/dusty-purple-dabu-mulmul-saree",
+    "title": "Dusty Purple Dabu Mulmul Saree",
+    "price": 2548.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "chidiyaa.com/products/maroon-handwoven-linen-saree-everyday-beautiful-1",
+    "title": "Maroon Fascination Handwoven Linen Zari Saree - Everyday Beautiful",
+    "price": 8600,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-leya-grey-cotton-zari-saree",
+    "title": "Teejh Leya Grey Cotton Zari Saree",
+    "price": 2099,
+    "store": "Teejh"
+   },
+   {
+    "id": "mayinindia.com/products/calm-lavender-purple-pure-handloom-linen-saree-zari-border",
+    "title": "Calm - Lavender Purple Pure Handloom Linen Saree with Zari Border",
+    "price": 5998.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "houseofaaradhya.com/products/tulip-hand-painted-mul-cotton-saree-copy",
+    "title": "GINI Work |  Purple Soft Cotton Saree",
+    "price": 999,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "houseofaaradhya.com/products/golden-zari-pallu-lavender-modal-cotton-saree",
+    "title": "Golden Zari Pallu | Purple Modal Cotton Saree",
+    "price": 1299,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "chidiyaa.com/products/handwoven-cotton-brown-rainbow-saree",
+    "title": "Shubharambh Handwoven Cotton Saree- Holi",
+    "price": 4690,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "www.teejh.com/products/teejh-vedea-kota-embroidered-saree",
+    "title": "Teejh Vedea Kota Embroidered Saree",
+    "price": 2209,
+    "store": "Teejh"
+   },
+   {
+    "id": "mayinindia.com/products/amaris-lavender-purple-floral-printed-pure-chiffon-saree-partywear",
+    "title": "Amaris - Lavender Floral Print Pure Chiffon Partywear Saree",
+    "price": 6898.5,
+    "store": "MAYIN India"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "thehouseofrare.com/products/jomo-sh-mens-shacket-off-white",
+   "title": "Rare Rabbit Men's Jomo-Sh Off White Linen Blend Spread Collar Button Relaxed Plain Shacket",
+   "price": 5499,
+   "store": "thehouseofrare.com"
+  },
+  "candidates": [
+   {
+    "id": "almostgods.com/products/emberstripe-camouflage-relaxed-jacket",
+    "title": "Emberstripe Camouflage Relaxed Jacket",
+    "price": 8700,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "www.bonkerscorner.com/products/racing-division-track-jacket-1",
+    "title": "Racing Division Track Jacket",
+    "price": 2199,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "bluorng.com/products/brown-denim-pattern-jacket",
+    "title": "Dusk Garden Denim Jacket",
+    "price": 17000,
+    "store": "Bluorng"
+   },
+   {
+    "id": "www.urbanmonkey.com/products/the-commuter-jk02",
+    "title": "The Commuter // JK02",
+    "price": 3750,
+    "store": "Urban Monkey"
+   },
+   {
+    "id": "urbanmonkey.com/products/the-commuter-jk02",
+    "title": "The Commuter // JK02",
+    "price": 3750,
+    "store": "Urban Monkey"
+   },
+   {
+    "id": "bluorng.com/products/prism-denim-jacket",
+    "title": "Prism Denim Jacket",
+    "price": 11000,
+    "store": "Bluorng"
+   },
+   {
+    "id": "www.jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+    "title": "CROPPED UTILITY JACKET IN BLACK WITH WHITE STITCHED",
+    "price": 5499,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "www.urbanmonkey.com/products/poly-quilted-vest-yellow",
+    "title": "Puffer Jacket // 004",
+    "price": 1349,
+    "store": "Urban Monkey"
+   },
+   {
+    "id": "www.jaywalking.in/products/ruin-jacket",
+    "title": "RUIN JACKET",
+    "price": 28500,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "bluorng.com/products/denim-jacket",
+    "title": "Stripes Denim Jacket",
+    "price": 11000,
+    "store": "Bluorng"
+   },
+   {
+    "id": "bonkerscorner.com/products/static-camo-zip-jacket",
+    "title": "Static Camo Zip Jacket",
+    "price": 3299,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "almostgods.com/products/acid-washed-mechanic-jacket",
+    "title": "Acid Washed Mechanic Jacket",
+    "price": 48480,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "almostgods.com/products/alpha-cross-ribbed-vest",
+    "title": "Alpha Cross Ribbed Vest",
+    "price": 7200,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+    "title": "CROPPED UTILITY JACKET IN BLACK WITH WHITE STITCHED",
+    "price": 5499,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "www.bonkerscorner.com/products/static-camo-zip-jacket",
+    "title": "Static Camo Zip Jacket",
+    "price": 3299,
+    "store": "Bonkers Corner"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "www.bonkerscorner.com/products/christmas-at-hogwarts-oversized-t-shirt",
+   "title": "Christmas at Hogwarts Oversized T-shirt",
+   "price": 999,
+   "store": "www.bonkerscorner.com"
+  },
+  "candidates": [
+   {
+    "id": "urbanmonkey.com/products/fck-the-system",
+    "title": "Fck The System",
+    "price": 1000,
+    "store": "Urban Monkey"
+   },
+   {
+    "id": "almostgods.com/products/portal-full-sleeved-tee-in-white",
+    "title": "Portal Full Sleeved Boxy Tee",
+    "price": 3575,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "thehouseofrare.com/products/sompri-womens-t-shirt-black",
+    "title": "Rareism Women's Sompri Black Cotton Crew Neck Graphic Print Boxy Fit T-Shirt",
+    "price": 974,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.urbanmonkey.com/products/fck-the-system",
+    "title": "Fck The System",
+    "price": 1000,
+    "store": "Urban Monkey"
+   },
+   {
+    "id": "bluorng.com/products/stag-valley-t-shirt",
+    "title": "Stag Valley Boxy T-Shirt",
+    "price": 5200,
+    "store": "Bluorng"
+   },
+   {
+    "id": "bluorng.com/products/green-ombre-birds-glory-t-shirt",
+    "title": "Green Ombre Birds & Glory T-Shirt",
+    "price": 5500,
+    "store": "Bluorng"
+   },
+   {
+    "id": "bluorng.com/products/floty-croptop",
+    "title": "Baewatch Baby Tee",
+    "price": 3700,
+    "store": "Bluorng"
+   },
+   {
+    "id": "chidiyaa.com/products/dildaar-white-hand-block-print-bamboo-t-shirt-tof",
+    "title": "Dildaar White Hand Block Print Bamboo T- Shirt - TOF",
+    "price": 1890,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "chidiyaa.com/products/darpan-white-hand-block-print-bamboo-t-shirt-tof",
+    "title": "Darpan White Hand Block Print Bamboo T- Shirt - TOF",
+    "price": 1890,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "thehouseofrare.com/products/rare-ones-t-shirt-ted-dark-brown",
+    "title": "Rare Ones Kids Ted Dark Brown Cotton Fabric Pull-On Oversized Fit Embroidered T-Shirt",
+    "price": 1049,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.jaywalking.in/products/walking-man-t-shirt-in-brown-unisex",
+    "title": "WALKING MAN T-SHIRT IN BROWN [UNISEX]",
+    "price": 3999,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "thehouseofrare.com/products/enoxo-mens-t-shirt-pastel-yellow",
+    "title": "Rare Rabbit Men's Enoxo Pastel Yellow Cotton Blend Embroidered Oversized Fit Half Sleeve Crew Neck T-Shirt",
+    "price": 1429,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "almostgods.com/products/rubber-cross-logo-tee",
+    "title": "Rubber Cross Boxy Tee",
+    "price": 3150,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "almostgods.com/products/loom-king-boxy-tee-in-green",
+    "title": "Loom King Boxy Tee",
+    "price": 10560,
+    "store": "Almost Gods"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "www.jaywalking.in/products/cutting-mat-tote-bag",
+   "title": "CUTTING MAT TOTE BAG",
+   "price": 1800,
+   "store": "www.jaywalking.in"
+  },
+  "candidates": []
+ },
+ {
+  "anchor": {
+   "id": "www.teejh.com/products/teejh-kattam-white-multicolour-stripes-mulmul-cotton-saree",
+   "title": "Teejh Kattam White Multicolour Stripes Mulmul Cotton Saree",
+   "price": 5748,
+   "store": "www.teejh.com"
+  },
+  "candidates": [
+   {
+    "id": "mayinindia.com/products/sunkissed-lemon-yellow-lotus-mul-cotton-saree",
+    "title": "Sunkissed - Lemon Yellow Lotus Mul Cotton Saree",
+    "price": 4948.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "houseofaaradhya.com/products/party-wear-elephant-sequins-work-baby-pink-mul-cotton-saree",
+    "title": "Party Wear Elephant Sequins Work |Baby Pink Mul Cotton Saree",
+    "price": 2099,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "houseofaaradhya.com/products/copy-kanchi-border-festive-saree-mul-cotton-saree",
+    "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+    "price": 1799,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "chidiyaa.com/products/green-block-printed-cotton-mulmul-saree",
+    "title": "Titlee Handblockprinted Cotton Saree - Butterfly Girls",
+    "price": 4600,
+    "store": "Chidiyaa"
+   },
+   {
+    "id": "mayinindia.com/products/art-deco-black-embroidered-pure-mulmul-cotton-saree-partywear",
+    "title": "Art Deco - Black Embroidered Mulmul Cotton Saree",
+    "price": 4948.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "suta.in/products/ladi-lady-green-striped-mul-cotton-saree",
+    "title": "Ladi Lady",
+    "price": 9380,
+    "store": "Suta"
+   },
+   {
+    "id": "mayinindia.com/products/rosy-skies-baby-pink-checked-printed-pure-chiffon-saree-partywear",
+    "title": "Rosy Skies - Baby Pink Gingham Print Pure Chiffon Saree",
+    "price": 5998.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "suta.in/products/anaar-kali-maroon-striped-mul-cotton-saree",
+    "title": "Anaar Kali",
+    "price": 9380,
+    "store": "Suta"
+   },
+   {
+    "id": "mayinindia.com/products/mauve-kiss-mulmul-cotton-pink-saree",
+    "title": "Mauve Kiss - Pink Embroidered Mul Cotton Saree",
+    "price": 5548.5,
+    "store": "MAYIN India"
+   },
+   {
+    "id": "suta.in/products/rosewood-forest",
+    "title": "Rosewood Forest",
+    "price": 5600,
+    "store": "Suta"
+   },
+   {
+    "id": "houseofaaradhya.com/products/checked-kanchi-border-festive-saree-mul-cotton-saree-copy",
+    "title": "Striped Kanchi Border Festive Saree | Mul Cotton Saree",
+    "price": 1699,
+    "store": "House Of Aaradhya"
+   },
+   {
+    "id": "chidiyaa.com/products/light-pink-handwoven-linen-zari-saree-1",
+    "title": "Inara Handwoven Linen Saree-Melting Moon",
+    "price": 8600,
+    "store": "Chidiyaa"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "www.urbanmonkey.com/products/90-s-vintage-track-pants",
+   "title": "90’S Vintage Track pants",
+   "price": 2450,
+   "store": "www.urbanmonkey.com"
+  },
+  "candidates": [
+   {
+    "id": "www.jaywalking.in/products/box-utility-pants-in-beige-unisex",
+    "title": "BOX UTILITY PANTS IN BEIGE [UNISEX]",
+    "price": 3999,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "thehouseofrare.com/products/jlo-mens-trouser-beige",
+    "title": "Rare Rabbit Men's Jlo Beige Linen Blend Plain Relaxed Fit Trouser",
+    "price": 3499,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "almostgods.com/products/paris-mid-rise-cotton-pants",
+    "title": "Paris Mid-Rise Cotton Pants",
+    "price": 5100,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "thehouseofrare.com/products/wido-womens-trouser-light-brown",
+    "title": "Rareism Women's Wido Light Brown Polyester Blend Wide Leg Plain Travel Trouser",
+    "price": 2064,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "bluorng.com/products/brown-ripstop-cargos",
+    "title": "Brown Ripstop Cargos",
+    "price": 15000,
+    "store": "Bluorng"
+   },
+   {
+    "id": "bluorng.com/products/cocoa-linen-trouser",
+    "title": "Cocoa Linen Trouser",
+    "price": 8200,
+    "store": "Bluorng"
+   },
+   {
+    "id": "thehouseofrare.com/products/kenal-mens-trouser-beige",
+    "title": "Rare Rabbit Men Kenal Beige Polyester Blend Fabric Button Closure Plain Trouser",
+    "price": 2253,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.bonkerscorner.com/products/ranger-olive-utility-pants",
+    "title": "Ranger Olive Utility Pants",
+    "price": 2199,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "almostgods.com/products/panelled-windbreaker-pants",
+    "title": "Panelled Windbreaker Pants",
+    "price": 4800,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "www.jaywalking.in/products/camo-pants-in-beige-ltd-etd-2024",
+    "title": "CAMO PANTS IN BEIGE LTD. ED.",
+    "price": 22000,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "bonkerscorner.com/products/ranger-olive-utility-pants",
+    "title": "Ranger Olive Utility Pants",
+    "price": 2199,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "almostgods.com/products/lilies-barrel-pants",
+    "title": "Lilies Barrel Pants",
+    "price": 23040,
+    "store": "Almost Gods"
+   },
+   {
+    "id": "bluorng.com/products/toffee-brown-twill-trouser",
+    "title": "Toffee Brown Twill Pants",
+    "price": 7800,
+    "store": "Bluorng"
+   },
+   {
+    "id": "jaywalking.in/products/box-utility-pants-in-beige-unisex",
+    "title": "BOX UTILITY PANTS IN BEIGE [UNISEX]",
+    "price": 3999,
+    "store": "Jaywalking"
+   }
+  ]
+ },
+ {
+  "anchor": {
+   "id": "almostgods.com/products/pleated-sweatpants",
+   "title": "Pleated Sweatpants",
+   "price": 4500,
+   "store": "almostgods.com"
+  },
+  "candidates": [
+   {
+    "id": "www.jaywalking.in/products/squiggly-track-pants-in-mauve-unisex",
+    "title": "SQUIGGLY TRACK PANTS IN MAUVE [UNISEX]",
+    "price": 4499,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+    "title": "RICH TRACK PANT IN NAVY BLUE [UNISEX]",
+    "price": 5999,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "bonkerscorner.com/products/blackline-track-pants",
+    "title": "Blackline Track Pants",
+    "price": 1599,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "thehouseofrare.com/products/rareones-birdo-kids-track-pant-black",
+    "title": "Rare Ones Kids Birdo Black Cotton Blend Fabric Drawstring Closure Jogger Cargo Track Pant",
+    "price": 2399,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+    "title": "RICH TRACK PANT IN NAVY BLUE [UNISEX]",
+    "price": 5999,
+    "store": "Jaywalking"
+   },
+   {
+    "id": "thehouseofrare.com/products/shane-womens-trackpant-beige",
+    "title": "Rareism Women's Shane Beige Modal Blend Straight Printed Track Pant",
+    "price": 4299,
+    "store": "The House of Rare"
+   },
+   {
+    "id": "www.bonkerscorner.com/products/blackline-track-pants",
+    "title": "Blackline Track Pants",
+    "price": 1599,
+    "store": "Bonkers Corner"
+   },
+   {
+    "id": "thehouseofrare.com/products/liber-b-womens-trackpant-light-beige",
+    "title": "Rareism Women's Liber-B Light Beige Cotton Elastic Closure Straight Track Pant",
+    "price": 3499,
+    "store": "The House of Rare"
+   }
+  ]
+ }
+]

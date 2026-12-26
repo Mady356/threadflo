@@ -261,3 +261,14 @@ test("evaluation scoring: precision, pooled recall, false positives and agreemen
   assert.equal(agreement(labels, labels).kappa, 1);
   assert.equal(agreement(labels, labels.map((l) => ({ ...l, label: "yes" as const }))).observed, 40);
 });
+
+test("JSON-LD offers are read from a ProductGroup's variants as well as from a Product", async () => {
+  const { offersOf } = await import("../lib/intelligence/competitor/shopify-source");
+  const offer = (price: string) => ({ "@type": "Offer", price, priceCurrency: "INR", availability: "https://schema.org/InStock" });
+  assert.deepEqual(offersOf({ "@type": "Product", offers: offer("999.00") }).map((o) => o.price), ["999.00"]);
+  assert.deepEqual(offersOf({ "@type": "Product", offers: { "@type": "AggregateOffer", lowPrice: "899", offers: [offer("899"), offer("999")] } }).map((o) => o.price), ["899", "999"]);
+  // The shape current Shopify themes emit (seen on all 163 pages of the 20 Dec live run).
+  const group = { "@type": "ProductGroup", name: "Tee", hasVariant: [{ "@type": "Product", sku: "S", offers: offer("4700.00") }, { "@type": "Product", sku: "M", offers: [offer("4700.00")] }] };
+  assert.deepEqual(offersOf(group).map((o) => o.price), ["4700.00", "4700.00"]);
+  assert.deepEqual(offersOf({ "@type": "ProductGroup" }), []);
+});

@@ -53,11 +53,13 @@ The 13 store hosts already named in this branch's fixtures were checked from a b
 - **2 are not Shopify stores** and are stored as excluded: Bewakoof (404) and The Souled Store (HTML, not JSON).
 - **robots.txt:** all 13 were readable. None blocked `/meta.json`, product pages or the first catalogue page. Bonkers Corner's rules disallow `page=` URLs, which is why the catalogue read changed. The other stores' rules were not read line by line for this.
 
+Later the same day the store domains were allowed for the cloud workspace and a full collection ran: registry from full first catalogue pages, 11 observed snapshots (4,172 products) and the first V4 evaluation run. See [v4-evaluation.md](v4-evaluation.md).
+
 Limits:
 
-- Categories come from a 3 to 5 product sample per store, so they are a floor. Price tiers and audience were not derived. A full `buildRegistry` read is still needed.
-- No observed snapshot, product page or policy page is stored. The collection ran in a browser on a linked computer, and its results had to be copied across by hand, which does not scale past small facts. A full collection needs the store domains allowed for the cloud workspace, or a run on a machine that can reach them and the database.
-- No V4 evaluation run exists yet. The tables and scoring are ready for one.
+- The registry is 11 stores. It is thin outside sarees, t-shirts and trousers.
+- Snapshot documents are in the database only, not in git, pending the decision on committing competitor text.
+- The evaluation run is stored but not labelled, so there are no V4 accuracy figures yet.
 - This checks robots.txt only. Whether each store's terms of use permit this reading is still an open founder decision.
 
 ## Checks
@@ -66,3 +68,4 @@ Limits:
 |---|---|
 | `npm run test:competitor-robots` | 7/7 |
 | `npm run test:competitor-intelligence:db` (loopback Postgres 16) | 11/11 |
+| `npm run test:competitor-pipeline` (with the `www.` regression test) | 11/11 |
