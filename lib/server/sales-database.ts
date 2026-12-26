@@ -38,6 +38,7 @@ const tables = new Set([
   "company_entities",
   "entity_access",
   "sales_visits",
+  "sales_eway_evidence",
   "sales_receipts",
   "sales_collection_documents",
   "sales_return_documents",
