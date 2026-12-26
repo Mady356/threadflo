@@ -11,7 +11,7 @@ import { validateSchema } from "../../lib/vision/contracts";
 import { photoSchema } from "../../lib/server/photo-reading";
 import { readForShop } from "../../lib/server/photo-reading";
 import { appendVisual } from "../../lib/smart-capture/profile";
-import { photoColour } from "../../lib/threadflo/photo-colour";
+import { COLOUR_LINE, colourName, photoColour, placeOnLine } from "../../lib/threadflo/photo-colour";
 import { sureness } from "./sureness";
 import { claudeReader, claudeSchema } from "./claude";
 import { blankProfile } from "./profile";
@@ -97,4 +97,10 @@ test("Claude gets a schema it accepts, and its answer is still checked against o
   globalThis.fetch = async () => new Response(JSON.stringify({ stop_reason: stop, content: [{ type: "thinking", thinking: "" }, { type: "text", text: JSON.stringify(answer) }] }));
   try { const ask = () => claudeReader("claude-haiku-5-5").ask([Buffer.from("x")], "look", schema); assert.deepEqual(await ask(), answer); validateSchema(answer, schema); stop = "max_tokens"; await assert.rejects(ask(), /stopped early/); }
   finally { globalThis.fetch = real; if (key === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = key; }
+});
+
+test("the colour line holds every colour the reader can give, once, so any guess has a place on it", () => {
+  const known = fields.find((f) => f.key === "colour.primary")!.values.filter((v: string) => v !== "other" && v !== "cannot_tell").map(colourName);
+  assert.deepEqual(COLOUR_LINE.map((c) => c.value).sort(), [...known].sort());
+  assert.equal(placeOnLine(" maroon "), COLOUR_LINE.findIndex((c) => c.value === "Maroon")); assert.equal(placeOnLine("Rani"), -1);
 });

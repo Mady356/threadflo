@@ -20,3 +20,12 @@ export function photoColour(profile: ClothingProfile, assetId: string): PhotoCol
   const listed = choicesIn(read.raw_text), colours = (listed.length ? listed : [read.value]).filter((v) => v !== "other").map(colourName);
   return colours.length ? { sure: !listed.length && read.confidence_band !== "low", colours } : null;
 }
+
+/** Every main colour the photo reader can give, neighbours side by side, for staff to slide along. Values are the reader's own, so two people save the same name. */
+export const COLOUR_LINE: ReadonlyArray<{ value: string; swatch: string; label?: string }> = [
+  ["white", "#fafafa"], ["ivory", "#faf5e6"], ["beige", "#e1cdaa"], ["gold_tone", "#d4af37"], ["mustard", "#d2aa28"], ["yellow", "#f5d728"], ["peach", "#fabea0"], ["orange", "#f0781e"], ["copper_tone", "#b87333"],
+  ["brown", "#784b28"], ["maroon", "#800020"], ["red", "#c81e28"], ["pink", "#f082aa"], ["lavender", "#beaae1"], ["purple", "#6e288c"], ["navy", "#141e5a"], ["blue", "#2850c8"], ["teal", "#008080"], ["green", "#28963c"],
+  ["black", "#141414"], ["grey", "#808080"], ["silver_tone", "#bebec3"], ["multicolour", "linear-gradient(90deg,#c81e28,#f5d728,#28963c,#2850c8)", "Many"],
+].map(([value, swatch, label]) => ({ value: colourName(value), swatch, label }));
+/** Where a colour sits on the line, or -1 if it is not one of the reader's colours. */
+export const placeOnLine = (colour: string) => COLOUR_LINE.findIndex((c) => c.value.toLowerCase() === colour.trim().toLowerCase());
