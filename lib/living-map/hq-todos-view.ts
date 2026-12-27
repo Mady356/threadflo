@@ -1,4 +1,5 @@
 import { looksSecret } from "./hq-logistics-view";
+import { readHow, type TodoHow } from "./hq-todo-how-view";
 
 /**
  * Pure helpers for the founders' to-do lists on Today (docs/architecture/hq-today.md). Safe for the browser: no Node
@@ -11,7 +12,7 @@ import { looksSecret } from "./hq-logistics-view";
 
 export const todoSources = ["slack", "hq", "job", "chat"] as const;
 export type TodoSource = (typeof todoSources)[number];
-export const todoChanges = ["text", "owner", "due", "position", "done", "reopened"] as const;
+export const todoChanges = ["text", "owner", "due", "position", "done", "reopened", "steps", "answered"] as const;
 export type TodoChange = (typeof todoChanges)[number];
 export type TodoStatus = "open" | "done";
 
@@ -25,6 +26,8 @@ export type TodoView = {
   createdBy: string | null; createdLabel: string | null; createdAt: string;
   updatedBy: string | null; updatedLabel: string | null; lastChange: TodoChange | null; updatedAt: string;
   doneAt: string | null;
+  /** How it gets done: its steps, or its question and answer (hq-todo-how-view.ts). Null when nobody has said. */
+  how: TodoHow | null;
 };
 /** ready: the tables exist. unstored: migration 008 is not applied. unavailable: the database could not be read. */
 export type TodosState = "ready" | "unstored" | "unavailable";
@@ -37,12 +40,17 @@ export type TodosView = {
   /** The date in India, YYYY-MM-DD. Due dates and "overdue" are worked out against it. */
   today: string;
   todos: TodoView[];
+  /** Migration 024 is applied, so a to-do can hold steps and answers. */
+  steps: boolean;
+  /** HQ's AI can suggest steps here. */
+  suggests: boolean;
 };
 
 export const todoLimit = 200;
 export const todoSecretMessage = "This looks like a password. Put it in the vault and link it here.";
 export class TodoError extends Error {
-  constructor(public code: "todos_unstored" | "invalid_command" | "private_text" | "unknown_entry" | "entry_changed") { super(code); }
+  constructor(public code: "todos_unstored" | "invalid_command" | "private_text" | "unknown_entry" | "entry_changed"
+    | "how_unstored" | "bad_link" | "suggest_unset" | "suggest_failed" | "suggest_limit") { super(code); }
 }
 
 const label = /^[a-z][a-z0-9_-]{0,29}$/;
@@ -207,14 +215,17 @@ export function dueChoices(today: string) {
 
 const changeWords: Record<TodoChange, string> = {
   text: "changed the words", owner: "moved it here", due: "changed the date", position: "moved it", done: "marked it done", reopened: "reopened it",
+  steps: "changed the steps", answered: "answered it",
 };
 /**
  * "Edited by Advik · changed the date", shown when the other founder changed a to-do after the signed-in founder's
  * previous visit to Today. A move to this list reads "Moved here by Mady". Null otherwise.
  */
-export function editedBy(todo: Pick<TodoView, "updatedBy" | "updatedLabel" | "lastChange" | "updatedAt">, viewer: string, since: string | null) {
+export function editedBy(todo: Pick<TodoView, "owner" | "updatedBy" | "updatedLabel" | "lastChange" | "updatedAt">, viewer: string, since: string | null) {
   if (!todo.updatedBy || todo.updatedBy === viewer || !todo.lastChange) return null;
   if (since && Date.parse(todo.updatedAt) <= Date.parse(since)) return null;
+  // Working through one's own to-do is not a change somebody else has to hear about.
+  if (todo.lastChange === "steps" && todo.updatedLabel === todo.owner) return null;
   const who = todo.updatedLabel ? personName(todo.updatedLabel) : "your co-founder";
   return todo.lastChange === "owner" ? { who, text: "Moved here by " + who } : { who, text: "Edited by " + who + " · " + changeWords[todo.lastChange] };
 }
@@ -260,5 +271,6 @@ export function readTodosView(value: unknown): TodosView | null {
     statuses.includes(todo.status) && (todoSources as readonly string[]).includes(todo.source) && typeof todo.position === "number" &&
     typeof todo.updatedAt === "string" && typeof todo.createdAt === "string" && (todo.due === null || isTodoDate(todo.due)) &&
     (todo.permalink === null || (typeof todo.permalink === "string" && todo.permalink.startsWith("https://slack.com/archives/")))) : [];
-  return { state: input.state, people, viewer, today: typeof input.today === "string" && isTodoDate(input.today) ? input.today : new Date().toISOString().slice(0, 10), todos };
+  return { state: input.state, people, viewer, today: typeof input.today === "string" && isTodoDate(input.today) ? input.today : new Date().toISOString().slice(0, 10), steps: input.steps === true,
+    suggests: input.suggests === true, todos: todos.map(todo => ({ ...todo, how: readHow(todo.how) })) };
 }

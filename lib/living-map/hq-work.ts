@@ -388,6 +388,11 @@ const errors: Record<string, string> = {
   not_a_job: "Only a job draft can be queued.",
   item_required: "Choose the map item this job is about first.",
   todos_unstored: "To-dos aren’t set up on this HQ yet: its database is missing the to-do table (migration 008).",
+  how_unstored: "Steps and answers need one more table in HQ’s database. Run supabase/hq/024_todo_steps.sql once.",
+  bad_link: "Use a whole address that starts with https://.",
+  suggest_unset: "HQ’s AI isn’t set up here. Write the steps yourself.",
+  suggest_failed: "HQ’s AI couldn’t write steps for this one. Try again, or write your own.",
+  suggest_limit: "HQ has suggested steps 60 times today. Write your own, or try again tomorrow.",
   entry_changed: "Your co-founder changed this to-do a moment ago. Their change is shown now; try again if you still need to.",
   unknown_entry: "This to-do is no longer in HQ.",
 };

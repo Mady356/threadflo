@@ -9,6 +9,8 @@ const { checkOrders, dayOf } = await import("../lib/server/online-order-check");
 type Held = Parameters<typeof orderDifferences>[0];
 
 const now = new Date("2026-12-26T15:30:00Z"), read = "2026-12-26T15:00:00Z"; // 9 pm in India, last read at 8:30
+// The time limit on a read is measured by the real clock, so the clock stands at that moment here too.
+Date.now = () => now.getTime();
 const line = (over = {}) => ({ id: "l1", title: "Trail Cap", option: "Olive", sku: "CAP-7", variant: "v1", quantity: 2, toSend: 2, total: "1498.00", ...over });
 const order = (n: number, over: Partial<Held> = {}): Held => ({ external_order_id: `gid://shopify/Order/${n}`, order_name: `#${n}`, placed_at: "2026-12-26T08:45:00Z", source_updated_at: "2026-12-26T09:00:00Z", cancelled_at: null, gone_at: null, is_test: false,
   financial_status: "PENDING", fulfilment_status: "UNFULFILLED", currency: "INR", total: "1498.00", outstanding: "1498.00", payment_methods: ["Cash on Delivery (COD)"], lines: [line()], lines_complete: true, ...over });

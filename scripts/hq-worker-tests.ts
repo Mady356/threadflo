@@ -2189,7 +2189,7 @@ test("To-dos: nothing breaks before migration 008, then one list whatever the so
 
   // Before 008: Today says "not set up", every change says so, a note is not copied, and no query fails.
   assert.equal((await admin.query("SELECT to_regclass('threadflo_hq.todos') AS found")).rows[0].found, null);
-  assert.deepEqual(await view(mady, watched), { state: "unstored", people, viewer: mady, today, todos: [] });
+  assert.deepEqual(await view(mady, watched), { state: "unstored", people, viewer: mady, today, todos: [], steps: false, suggests: false });
   assert.equal((await todosView(null, { people, viewer: mady, today, jobTitle: workerJobTitle })).state, "unavailable");
   await assert.rejects(addTodo(watched, mady, { text: "Renew the domain", owner: "mady" }, people), { code: "todos_unstored" });
   await assert.rejects(editTodo(watched, mady, { id: randomUUID(), since: new Date().toISOString(), fields: { status: "done" } }, people), { code: "todos_unstored" });
