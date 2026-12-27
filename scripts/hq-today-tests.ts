@@ -194,11 +194,11 @@ test("Running now says the step in plain words: planning, waiting for a Mac, bui
 const viewer = randomUUID(), cofounder = randomUUID();
 function todo(over: Partial<TodoView>): TodoView {
   return { id: randomUUID(), owner: "mady", text: "A to-do", due: null, position: 1, status: "open", source: "hq", sourceRef: null, permalink: null,
-    createdBy: viewer, createdLabel: "mady", createdAt: iso(500), updatedBy: null, updatedLabel: null, lastChange: null, updatedAt: iso(500), doneAt: null, ...over };
+    createdBy: viewer, createdLabel: "mady", createdAt: iso(500), updatedBy: null, updatedLabel: null, lastChange: null, updatedAt: iso(500), doneAt: null, how: null, ...over };
 }
 
 test("to-do lists: one per founder, the signed-in founder's first, overdue first, done this week folded, and who changed what", () => {
-  const view: TodosView = { state: "ready", people: ["mady", "advik"], viewer: { id: viewer, label: "advik" }, today: "2026-12-21", todos: [
+  const view: TodosView = { state: "ready", people: ["mady", "advik"], viewer: { id: viewer, label: "advik" }, today: "2026-12-21", steps: false, suggests: false, todos: [
     todo({ text: "Second", position: 2 }), todo({ text: "First", position: 1 }), todo({ text: "Overdue", position: 3, due: "2026-12-17" }),
     todo({ text: "Done this week", status: "done", doneAt: iso(2 * 24 * 60) }), todo({ text: "Done long ago", status: "done", doneAt: iso(9 * 24 * 60) }),
     todo({ owner: "advik", text: "Advik's", due: "2026-12-21" }),
@@ -232,6 +232,8 @@ test("to-do lists: one per founder, the signed-in founder's first, overdue first
   assert.equal(editedBy(changed, cofounder, iso(60)), null);
   assert.deepEqual(editedBy({ ...changed, lastChange: "owner" }, viewer, null), { who: "Advik", text: "Moved here by Advik" });
   assert.equal(editedBy(todo({}), viewer, null), null);
+  assert.equal(editedBy(todo({ owner: "advik", updatedBy: cofounder, updatedLabel: "advik", lastChange: "steps", updatedAt: iso(30) }), viewer, null), null);
+  assert.equal(editedBy(todo({ owner: "mady", updatedBy: cofounder, updatedLabel: "advik", lastChange: "steps", updatedAt: iso(30) }), viewer, null)?.text, "Edited by Advik · changed the steps");
   const since = todoChangesSince([changed, todo({ updatedBy: cofounder, updatedLabel: "advik", lastChange: "text", updatedAt: iso(20), text: "Two" }),
     todo({ updatedBy: viewer, updatedLabel: "mady", lastChange: "text", updatedAt: iso(5) })], viewer, iso(60));
   assert.deepEqual(since.map(entry => [entry.who, entry.rows.length]), [["Advik", 2]]);

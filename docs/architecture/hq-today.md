@@ -82,6 +82,24 @@ One list for each founder, all open, in equal columns side by side. In a window 
   - **Jobs** ("From job · <title>", linked to the job): when a job's result, verdict or report is ready (`candidate_ready` or `awaiting_delivery`, finished in the last fourteen days), "Review the result of “<title>”" goes on the list of the founder who queued it, once (or "Review the draft pull request for “<title>”" when the job opened one) (`syncJobTodos`, run on the founder API read). HQ must know which founder that is: they opened HQ once since 008. A handoff job belongs to a session, so its to-do reads "Review the result of a session job" and does not name it.
 - One to-do per Slack note and per job (`unique (source, source_ref)`), so reading a note again, seeing a finished job again, or a deleted to-do never makes a second one.
 
+### Finishing a to-do in place
+
+Asked for by Maadhavan on 27 December 2026. Figma page 13, frames `123` (243:1094) and `124` (243:1334). Press a to-do and it opens under its row, one at a time. The line under it says where it stands: "Step 2 of 3", "8 of 20 added", "Question from Mady", "Yes or no", "Waiting on Advik".
+
+| It asks for | What a founder does | What HQ does |
+| --- | --- | --- |
+| Steps | Ticks them, or presses a step's button: a link, a page of HQ, or Add files | The last tick finishes the to-do. Files go to HQ's files ([hq-files.md](hq-files.md)) under the step's category; enough of them ticks the step |
+| An answer | Types it, or "I don't know" | Finishes the to-do. The founder who added it sees the answer on top of Today until they press Got it, or Ask again |
+| Yes or no | Yes, or Not yet with a reason | Yes is kept as a decision and finishes it. Not yet stays on the list with the reason. **Neither releases, sends or runs anything** |
+
+- **Who says which it is.** A to-do that ends with a question mark is a question. Otherwise a founder says so in the opened to-do, or a chat does when it adds it (`steps` or `answer` on `hq_add`, `hq_todo` for one already there). A chat cannot tick, answer or finish.
+- **Stuck.** "Ask Advik" puts a question on the other list. The to-do says "Waiting on Advik", and the answer shows on it for as long as it is open. One question at a time.
+- **Write the steps for me.** One call to the same model as Slack notes, with the to-do's words and nothing else. It may point only at places in `places` (`hq-todo-how-view.ts`), never at an address it wrote itself. It is a suggestion until a founder presses Use these. At most 60 a day.
+- **Keep as a decision** saves the question and its answer under Recent decisions, unfiled.
+- Every text passes the same secret screen. A change made on an older copy is refused, except adding files.
+
+Stored in `todo_how` (`supabase/hq/024_todo_steps.sql`, run once by a founder). Until then a to-do is a line and a tick box, and nothing else on Today changes.
+
 ### Recent decisions and Since you were last here
 
 Two buttons at the foot of the page open them in place.
@@ -109,10 +127,11 @@ Map at a glance, Integrations, Founders, the Threadflo goal card, Next up, "Noti
 Founder API (`/api/internal/hq-worker/founder`), founders only, on the hosted HQ only.
 
 - `GET` (without `goal` or `component`) adds `activity`, `todos: { state, people, viewer: { id, label }, today, todos }` and `logistics: { state, today, accounts, settings }`. `today` is the date in India.
-- `POST { action: "todo_add", text, owner, due? }`, `POST { action: "todo_edit", id, since, fields: { text?, owner?, due?, position?, status? } }`, `POST { action: "todo_delete", id, since }`. `since` is the `updatedAt` the page was shown. Refusals: `invalid_command` and `private_text` (400), `unknown_entry` (404), `entry_changed` (409: the other founder changed it first; the page shows their change), `todos_unstored` (503).
+- `POST { action: "todo_add", text, owner, due? }`, `POST { action: "todo_edit", id, since, fields: { text?, owner?, due?, position?, status? } }`, `POST { action: "todo_delete", id, since }`, `POST { action: "todo_work", id, since, do, … }` where `do` is `steps`, `ask`, `tick`, `files`, `answer`, `seen`, `again`, `stuck` or `suggest` (`hq-todo-how.ts`). `since` is the `updatedAt` the page was shown. Refusals: `invalid_command` and `private_text` (400), `unknown_entry` (404), `entry_changed` (409: the other founder changed it first; the page shows their change), `todos_unstored` and `how_unstored` (503).
 
 ## Tests
 
+- `scripts/hq-todo-how-tests.ts` in `test:atlas`, and `scripts/hq-todo-how-db-tests.ts` in `test:hq-worker` (real Postgres, every migration): finishing a to-do in place.
 - `scripts/hq-today-tests.ts` in `test:atlas`: attention ranking, counts per kind, the folded line and the badge; what clears a row; stalled detection; the running steps; the Macs strip; the to-do lists, due words, "Edited by", where a dragged row lands; strict input and the secret screen; which list is the viewer's; founder-only API.
 - `scripts/hq-worker-tests.ts` (`test:hq-worker`, real Postgres): before 008 nothing fails; 008 twice and its grants; the backfill and Slack notes once; add, edit, reassign, reorder, done and back, stale changes refused, soft delete; job to-dos once, for the founder who queued it.
 

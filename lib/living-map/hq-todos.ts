@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { looksSecret } from "./hq-logistics-view";
+import { readHow, type TodoHow } from "./hq-todo-how-view";
 import { mainChange, readTodoEdit, TodoError, todoDue, todoId, todoOwner, todoSince, todoText, type TodoChange, type TodosView,
   type TodoView } from "./hq-todos-view";
 
@@ -33,7 +34,15 @@ export async function todosStored(db: Db) {
   return true;
 }
 /** For tests that drop and re-create the tables. */
-export const forgetTodosStored = () => { stored = false; filled = null; };
+export const forgetTodosStored = () => { stored = false; filled = null; how = false; };
+
+// Migration 024, asked for the same way: until it is applied a to-do is a line and a tick box, as before.
+let how = false;
+/** Whether a to-do can hold steps and answers. */
+export async function howStored(db: Db) {
+  how ||= Boolean((await db.query("SELECT to_regclass('threadflo_hq.todo_how') IS NOT NULL AS found")).rows[0]?.found);
+  return how;
+}
 
 const has = async (db: Db, table: string) => Boolean((await db.query("SELECT to_regclass($1) IS NOT NULL AS found", [table])).rows[0]?.found);
 const nextPosition = `(SELECT coalesce(max(position), 0) + 1 FROM threadflo_hq.todos WHERE owner=$2 AND deleted_at IS NULL)`;
@@ -90,8 +99,10 @@ const untouchedReview = "t.updated_by IS NULL AND t.deleted_at IS NULL AND t.tex
 
 /** The to-do of a to-do a founder added from a Claude chat, in the same transaction as the chat's note (migration 011). */
 export async function insertChatTodo(db: Db, founder: { id: string; label: string | null }, todo: { note: string; owner: string; text: string; due: string | null }) {
+  const id = randomUUID();
   await db.query(`INSERT INTO threadflo_hq.todos(id, owner, text, due, position, source, source_ref, created_by, created_label)
-    VALUES ($1, $2, $3, $4::date, ${nextPosition}, 'chat', $5, $6, $7)`, [randomUUID(), todo.owner, todo.text, todo.due, todo.note, founder.id, founder.label]);
+    VALUES ($1, $2, $3, $4::date, ${nextPosition}, 'chat', $5, $6, $7)`, [id, todo.owner, todo.text, todo.due, todo.note, founder.id, founder.label]);
+  return id;
 }
 
 const jobKinds = new Set(["assess", "steward", "note", "part"]);
@@ -129,39 +140,43 @@ export async function syncJobTodos(db: Db, title: (objective: unknown) => string
 
 type Row = { id: string; owner: string; text: string; due: string | null; position: number; status: "open" | "done"; source: TodoView["source"];
   source_ref: string | null; permalink: string | null; created_by: string | null; created_label: string | null; created_at: string; updated_by: string | null;
-  updated_label: string | null; last_change: TodoChange | null; updated_at: string; done_at: string | null };
+  updated_label: string | null; last_change: TodoChange | null; updated_at: string; done_at: string | null; how: TodoHow | null };
 const view = (row: Row): TodoView => ({ id: row.id, owner: row.owner, text: row.text, due: row.due, position: Number(row.position), status: row.status,
   source: row.source, sourceRef: row.source_ref, permalink: row.permalink, createdBy: row.created_by, createdLabel: row.created_label, createdAt: row.created_at,
-  updatedBy: row.updated_by, updatedLabel: row.updated_label, lastChange: row.last_change, updatedAt: row.updated_at, doneAt: row.done_at });
+  updatedBy: row.updated_by, updatedLabel: row.updated_label, lastChange: row.last_change, updatedAt: row.updated_at, doneAt: row.done_at, how: readHow(row.how) });
 
-const todoSelect = (notes: boolean) => `SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
+const todoSelect = (notes: boolean, steps: boolean) => `SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
     t.source_ref, ${notes ? "n.permalink" : "NULL::text AS permalink"}, t.created_by::text AS created_by, t.created_label, ${stamp("t.created_at")} AS created_at,
     t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
-    CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at
-  FROM threadflo_hq.todos t ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
-  WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days')
+    CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at,
+    ${steps ? `CASE WHEN h.todo IS NOT NULL THEN jsonb_build_object('ask', h.ask, 'steps', h.steps, 'suggested', h.suggested, 'answer', h.answer, 'answeredLabel', h.answered_label,
+      'answeredAt', ${stamp("h.answered_at")}, 'seen', h.seen_at IS NOT NULL, 'parent', h.parent::text) END` : "NULL::jsonb"} AS how
+  FROM threadflo_hq.todos t ${steps ? "LEFT JOIN threadflo_hq.todo_how h ON h.todo=t.id" : ""} ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
+  WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days'
+    ${steps ? "OR (h.answered_at > clock_timestamp() - interval '60 days' AND (h.seen_at IS NULL OR EXISTS (SELECT 1 FROM threadflo_hq.todos p WHERE p.id=h.parent AND p.status='open' AND p.deleted_at IS NULL)))" : ""})
   ORDER BY t.owner, t.position, t.created_at LIMIT 500`;
 
 /** The open to-dos only, for a connected chat: a plain read that records nobody and makes nothing. Null before 008. */
 export async function openTodos(db: Db): Promise<TodoView[] | null> {
   if (!(await todosStored(db))) return null;
-  return (await db.query<Row>(todoSelect(false))).rows.map(view).filter(todo => todo.status === "open");
+  return (await db.query<Row>(todoSelect(false, await howStored(db)))).rows.map(view).filter(todo => todo.status === "open");
 }
 
 /**
  * What Today's to-do lists show: open to-dos and those done in the last seven days. Never throws: the rest of Today
  * must load whatever the database says. Records which founder label the viewer is, and adds the to-dos of finished jobs.
  */
-export async function todosView(db: Pool | null, { people, viewer, today, jobTitle }: { people: string[]; viewer: { id: string; label: string | null };
-  today: string; jobTitle: (objective: unknown) => string | null }): Promise<TodosView> {
-  const empty = { people, viewer, today, todos: [] };
+export async function todosView(db: Pool | null, { people, viewer, today, jobTitle, suggests = false }: { people: string[]; viewer: { id: string; label: string | null };
+  today: string; jobTitle: (objective: unknown) => string | null; suggests?: boolean }): Promise<TodosView> {
+  const empty = { people, viewer, today, todos: [], steps: false, suggests: false };
   if (!db) return { state: "unavailable", ...empty };
   try {
     if (!(await todosStored(db))) return { state: "unstored", ...empty };
     if (viewer.label) await recordFounder(db, viewer.id, viewer.label);
     await syncJobTodos(db, jobTitle);
-    const { rows } = await db.query<Row>(todoSelect(await has(db, "threadflo_hq.slack_notes")));
-    return { state: "ready", ...empty, todos: rows.map(view) };
+    const steps = await howStored(db);
+    const { rows } = await db.query<Row>(todoSelect(await has(db, "threadflo_hq.slack_notes"), steps));
+    return { state: "ready", ...empty, steps, suggests: steps && suggests, todos: rows.map(view) };
   } catch (error) {
     console.error("[hq-todos] view", (error as { code?: unknown })?.code ?? "unknown");
     return { state: unstored(error) ? "unstored" : "unavailable", ...empty };
@@ -232,4 +247,4 @@ async function missingOrChanged(db: Db, id: string) {
 
 /** HTTP status for a refusal. */
 export const todoStatus = (code: TodoError["code"]) =>
-  code === "invalid_command" || code === "private_text" ? 400 : code === "unknown_entry" ? 404 : code === "todos_unstored" ? 503 : 409;
+  ({ invalid_command: 400, private_text: 400, bad_link: 400, unknown_entry: 404, todos_unstored: 503, how_unstored: 503, suggest_unset: 503, suggest_failed: 502, suggest_limit: 429, entry_changed: 409 })[code];

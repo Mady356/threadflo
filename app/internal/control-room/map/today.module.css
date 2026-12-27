@@ -219,3 +219,52 @@
 /* The workspace styles every button 44px tall with padding; Today's small controls opt out. */
 .surface .check, .surface .more, .surface .fold, .surface .done, .surface .textButton, .surface .menu button { min-height: 0; }
 .surface .fold, .surface .done, .surface .textButton { border: 0; border-radius: 0; }
+
+/* How a to-do gets done, opened under its row (frames 123, 124). */
+.surface .openRow { display: grid; gap: 2px; justify-items: start; width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.surface .openRow small { color: var(--hq-accent); font-weight: 600; overflow-wrap: anywhere; }
+.surface .todo[data-open]:hover { background: none; }
+.surface .todo[data-open] .openRow strong { font-weight: 600; }
+.surface .how { grid-column: 1 / -1; display: grid; gap: 12px; margin: 2px 0; padding: 14px 16px; border-radius: 12px; background: var(--hq-hover); }
+.surface .how p { margin: 0; }
+.surface .how p[data-quiet] { color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.surface .steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.surface .steps > li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.surface .steps > li > span { display: grid; gap: 2px; min-width: 0; }
+.surface .steps > li[data-now] > span b { font-weight: 600; }
+.surface .steps > li > span b { font-weight: 500; }
+.surface .steps > li[data-done] > span b { color: var(--hq-muted); }
+.surface .steps small { color: var(--hq-muted); }
+.surface .mark { display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; padding: 0; border: 1px solid var(--hq-wire); border-radius: 50%; background: var(--hq-paper); color: var(--hq-muted); font-size: 11px; line-height: 1; font-weight: 600; cursor: pointer; }
+.surface li[data-now] > .mark { border-color: var(--hq-accent); color: var(--hq-accent); }
+.surface .mark[aria-checked="false"]:not(:disabled):hover { border-color: var(--hq-ok); color: var(--hq-ok); }
+.surface .mark[aria-checked="true"] { background: var(--hq-ok); border-color: var(--hq-ok); color: var(--hq-paper); }
+.surface .mark:disabled { cursor: default; }
+.surface .mark svg { width: 12px; height: 12px; }
+.surface .how .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.surface .how .row > [data-end] { margin-left: auto; }
+.surface .how :is(button, a, label):is([class*="btn"]) { min-height: 36px; font-size: 12px; white-space: nowrap; }
+.surface .plain { min-height: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; cursor: pointer; }
+.surface .plain[data-accent] { color: var(--hq-accent); }
+.surface .how textarea, .surface .how input:not([type="checkbox"], [type="file"]), .surface .how select {
+  box-sizing: border-box; width: 100%; min-height: 40px; padding: 9px 12px; border: 1px solid var(--hq-rule); border-radius: 10px; outline: 0; background: var(--hq-paper); color: var(--hq-ink); font: inherit;
+}
+.surface .how textarea { min-height: 66px; resize: vertical; field-sizing: content; }
+.surface .how :is(textarea, input, select):focus-visible { border-color: var(--hq-accent); }
+.surface .keep { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; color: var(--hq-muted); font-size: 12px; line-height: 18px; cursor: pointer; }
+.surface .keep input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--hq-accent); }
+.surface .upload { position: relative; display: inline-flex; align-items: center; overflow: hidden; cursor: pointer; }
+.surface .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.surface .upload:focus-within { outline: 2px solid var(--hq-accent); outline-offset: 2px; }
+.surface .editSteps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.surface .editSteps > li { display: grid; gap: 8px; }
+.surface .editSteps > li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.surface .editSteps > li > div[data-more] { grid-template-columns: 130px minmax(0, 1fr); padding-right: 44px; }
+.surface .editSteps > li > div[data-files] { grid-template-columns: 130px minmax(0, 1fr) 84px; }
+.surface .drop { display: grid; place-items: center; width: 36px; height: 36px; min-height: 0; padding: 0; border: 0; background: none; color: var(--hq-muted); cursor: pointer; }
+.surface .drop svg { width: 15px; height: 15px; }
+.surface .said { white-space: pre-wrap; }
+.surface .answers { display: grid; gap: 10px; margin-top: 28px; }
+.surface .answers > .how { margin: 0; }
+@media (pointer: coarse) { .surface .mark { width: 32px; height: 32px; } .surface .steps > li { grid-template-columns: 32px minmax(0, 1fr) auto; } .surface .plain { min-height: 44px; } }
+@media (max-width: 480px) { .surface .steps > li { align-items: start; } .surface .steps > li > :nth-child(3) { grid-column: 2; justify-self: start; } .surface .editSteps > li > div[data-more], .surface .editSteps > li > div[data-files] { grid-template-columns: 1fr; padding-right: 0; } }

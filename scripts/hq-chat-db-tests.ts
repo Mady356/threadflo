@@ -217,7 +217,7 @@ test("HQ in chats: nothing breaks before 011; then sign-in, six tools, and a dra
   assert.equal((await mcp(m.access, ping, { "mcp-protocol-version": "2026-07-28" })).status, 400);
   assert.equal((await mcp(m.access, ping, { "content-type": "text/plain" })).status, 415);
   assert.equal((await mcp(m.access, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
-  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 16);
+  assert.equal((await (await mcp(m.access, { jsonrpc: "2.0", id: 1, method: "tools/list" })).json()).result.tools.length, 17);
   // Refresh replaces the token. The old one at once is refused; later it ends the connection.
   const refresh = (refreshToken: string, over: Record<string, string> = {}) => token({ grant_type: "refresh_token", refresh_token: refreshToken, ...over });
   assert.equal((await refresh(m.refresh, { client_id: hqChatClients["claude-code"].id })).body.error, "invalid_grant");

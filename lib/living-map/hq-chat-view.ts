@@ -14,7 +14,7 @@ export type ChatRecapView = { id: string; title: string; recap: string; app: str
 
 /** What a founder agrees to, in the words of the consent page. The tests hold the tools to both lists. */
 export const chatCan = [
-  "Add a job draft, a decision, a question or a to-do to HQ, marked as coming from you in a chat",
+  "Add a job draft, a decision, a question or a to-do to HQ, marked as coming from you in a chat, and write the steps of a to-do",
   "Read what is running or waiting, a job’s plan and result in short, open to-dos, recent decisions and map items",
   "Save a recap of the chat when you ask, and find and read recaps of your other chats, saved by a chat or imported on Research, or ones the other founder shared",
   "Store a file in HQ when you ask, by sending it to a one-time upload address, and list the files HQ stores: their titles, notes, names and sizes, never what is in them",
@@ -29,7 +29,7 @@ export const chatRuns = [
 export const chatCannot = [
   "Confirm a job on the Mac. A person presses Run there. Only small jobs skip that, and only where someone at that Mac switched it on",
   "Merge anything, or open a pull request the approved plan didn’t include",
-  "Change a rating, or edit or delete anything already in HQ, except a person’s line in Sales",
+  "Change a rating, or edit or delete anything already in HQ, except a person’s line in Sales and how a to-do gets done",
   "Remove anyone from Sales, or change an address or a phone number that is already there",
   "Open, edit or delete a stored file",
   "See passwords, keys, Mac credentials, email addresses, WhatsApp chats, or anything in Logistics except the list of stored files",

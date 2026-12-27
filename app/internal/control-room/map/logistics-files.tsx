@@ -62,6 +62,19 @@ function put(url: string, headers: Record<string, string>, file: File, progress:
   });
 }
 
+/** Stores one file: HQ checks what is said about it, the browser sends it to the signed address, HQ looks that it arrived. */
+export async function uploadFile(file: File, fields: Record<string, unknown>, tell: (words: string) => void): Promise<{ ok: true; id: string } | { ok: false; problem: string }> {
+  tell("Getting ready…");
+  const started = await send({ action: "start", fields: { ...fields, name: file.name, bytes: file.size, type: file.type } });
+  const upload = started.ok ? started.value.upload as { url?: unknown; headers?: Record<string, string> } | undefined : undefined;
+  if (!started.ok || typeof upload?.url !== "string" || typeof started.value.id !== "string") return { ok: false, problem: fileProblem(started.ok ? "failed" : started.error) };
+  tell("Uploading 0%");
+  if (!(await put(upload.url, upload.headers ?? {}, file, percent => tell("Uploading " + percent + "%")))) return { ok: false, problem: "The upload didn’t finish. Check your connection and try again." };
+  tell("Checking…");
+  const finished = await send({ action: "finish", id: started.value.id });
+  return finished.ok ? { ok: true, id: started.value.id } : { ok: false, problem: fileProblem(finished.error) };
+}
+
 export type FileEditing = { kind: "upload" } | { kind: "file"; entry: FileView; confirm?: boolean };
 type Filter = "all" | "links" | FileCategory;
 
@@ -189,17 +202,9 @@ export function FilePanel({ editing, who, close, saved }: { editing: FileEditing
       setBusy(null);
       return result.ok ? saved() : setError(fileProblem(result.error));
     }
-    setBusy("Getting ready…");
-    const started = await send({ action: "start", fields: { ...fields, name: file!.name, bytes: file!.size, type: file!.type } });
-    const upload = started.ok ? started.value.upload as { url?: unknown; headers?: Record<string, string> } | undefined : undefined;
-    if (!started.ok || typeof upload?.url !== "string" || typeof started.value.id !== "string") { setBusy(null); return setError(fileProblem(started.ok ? "failed" : started.error)); }
-    setBusy("Uploading 0%");
-    const sent = await put(upload.url, upload.headers ?? {}, file!, percent => setBusy("Uploading " + percent + "%"));
-    if (!sent) { setBusy(null); return setError("The upload didn’t finish. Check your connection and try again."); }
-    setBusy("Checking…");
-    const finished = await send({ action: "finish", id: started.value.id });
+    const stored = await uploadFile(file!, fields, setBusy);
     setBusy(null);
-    return finished.ok ? saved() : setError(fileProblem(finished.error));
+    return stored.ok ? saved() : setError(stored.problem);
   }
   async function remove() {
     if (!entry) return;

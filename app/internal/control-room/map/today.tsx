@@ -10,12 +10,14 @@ import { attentionItems, recentDecisions, todayParts, type AttentionItem, type T
 import { isChatNote, readNotesView, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { dueChoices, dueText, editedBy, isOverdue, listCount, personName, positionBetween, readTodosView, sourceText, todoChangesSince,
   todoLists, todoProblem, todoSecretMessage, type TodoList, type TodosView, type TodoView } from "@/lib/living-map/hq-todos-view";
+import { howText } from "@/lib/living-map/hq-todo-how-view";
 import { errorText, jobStatus, type WorkerJobView } from "@/lib/living-map/hq-work";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import { ChangeIcon, RepositoryChanges, type Reviews } from "./github-changes";
 import { command, jobUrl, titleOf, type Queue } from "./hq-work";
 import { Note } from "./hq-slack-notes";
+import { Answers, HowPanel } from "./todo-how";
 import styles from "./today.module.css";
 import work from "./hq-work.module.css";
 
@@ -131,6 +133,8 @@ function Todos({ view, queue, jobs, snapshot, since }: { view: TodosView | null;
   // Shared by every list, so a to-do can be dragged from one founder's list to the other's.
   const [drag, setDrag] = useState<TodoView | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // One to-do at a time shows how it gets done.
+  const [open, setOpen] = useState<string | null>(null);
   const lists = useMemo(() => view?.state === "ready" ? todoLists(view) : [], [view]);
   async function send(body: Record<string, unknown>) {
     const result = await command(body);
@@ -147,9 +151,10 @@ function Todos({ view, queue, jobs, snapshot, since }: { view: TodosView | null;
   </section>;
   return <>
     {problem && <p className={work.notice} data-tone="warn" role="status">{problem}</p>}
+    {view.steps && <Answers view={view} send={send} />}
     <div id="today-todos" className={styles.columns}>{lists.map(list => <section key={list.owner} className={styles.section} aria-labelledby={"today-todos-" + list.owner}>
       <h2 id={"today-todos-" + list.owner}>{view.viewer.label === list.owner ? "Your to-dos" : personName(list.owner) + "’s to-dos"}<small>{listCount(list)}</small></h2>
-      <TodoListCard list={list} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} />
+      <TodoListCard list={list} view={view} jobs={jobs} snapshot={snapshot} since={since} drag={drag} setDrag={setDrag} send={send} open={open} setOpen={setOpen} />
     </section>)}</div>
   </>;
 }
@@ -157,9 +162,9 @@ const isToday = (todo: TodoView, today: string) => Boolean(todo.due && todo.due 
 /** How many to-dos without a date for today show before "n more". */
 const nextShown = 5;
 
-type Send = (body: Record<string, unknown>) => Promise<boolean>;
-function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send }: { list: TodoList; view: TodosView; jobs: WorkerJobView[]; snapshot: MapSnapshot;
-  since: string | null; drag: TodoView | null; setDrag: (todo: TodoView | null) => void; send: Send }) {
+export type Send = (body: Record<string, unknown>) => Promise<boolean>;
+function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send, open, setOpen }: { list: TodoList; view: TodosView; jobs: WorkerJobView[]; snapshot: MapSnapshot;
+  since: string | null; drag: TodoView | null; setDrag: (todo: TodoView | null) => void; send: Send; open: string | null; setOpen: (id: string | null) => void }) {
   const [showDone, setShowDone] = useState(false);
   const [target, setTarget] = useState<{ id: string | null; after: boolean } | null>(null);
   const name = personName(list.owner);
@@ -178,6 +183,7 @@ function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send }
   const [all, setAll] = useState(false);
   const first = list.open.filter(todo => isToday(todo, view.today)), later = list.open.filter(todo => !isToday(todo, view.today));
   const rows = (todos: TodoView[]) => <ul className={styles.list}>{todos.map(todo => <TodoRow key={todo.id} todo={todo} view={view} jobs={jobs} snapshot={snapshot} since={since} send={send}
+    open={open === todo.id} onOpen={view.steps ? () => setOpen(open === todo.id ? null : todo.id) : undefined}
     dragging={drag?.id === todo.id} line={target?.id === todo.id ? (target.after ? "after" : "before") : null}
     onDragStart={() => setDrag(todo)} onDragEnd={() => { setDrag(null); setTarget(null); }}
     onDragOver={event => { if (!drag) return; event.preventDefault(); event.stopPropagation();
@@ -261,8 +267,8 @@ function QuickAdd({ owner, people, today, send, mine }: { owner: string; people:
   </form>;
 }
 
-function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDragStart, onDragEnd, onDragOver, onDrop }: {
-  todo: TodoView; view: TodosView; jobs: WorkerJobView[]; snapshot: MapSnapshot; since: string | null; send: Send; dragging?: boolean;
+function TodoRow({ todo, view, jobs, snapshot, since, send, open, onOpen, dragging, line, onDragStart, onDragEnd, onDragOver, onDrop }: {
+  todo: TodoView; view: TodosView; jobs: WorkerJobView[]; snapshot: MapSnapshot; since: string | null; send: Send; open?: boolean; onOpen?: () => void; dragging?: boolean;
   line?: "before" | "after" | null; onDragStart?: () => void; onDragEnd?: () => void; onDragOver?: (event: DragEvent) => void; onDrop?: (event: DragEvent) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -288,8 +294,9 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDr
       {"From job" + (job ? " · " + titleOf(snapshot, job) : "")}</Link>
     : <span className={styles.muted}><Glyph name={todo.source === "chat" ? "message-circle" : "plus"} />{sourceText(todo)}</span>;
   const dueLabel = dueText(todo, view.today);
+  const where = view.steps ? howText(todo, view.todos) : null;
   return <li className={styles.todo} data-done={done || undefined} data-overdue={overdue || undefined} data-dragging={dragging || undefined}
-    data-line={line ?? undefined} draggable={!done && !editing} onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", todo.id); onDragStart?.(); }}
+    data-line={line ?? undefined} draggable={!done && !editing && !open} data-open={open || undefined} onDragStart={event => { event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", todo.id); onDragStart?.(); }}
     onDragEnd={onDragEnd} onDragOver={onDragOver} onDrop={onDrop}>
     {!done && !editing && <span className={styles.grip} aria-hidden="true"><Glyph name="grip-vertical" /></span>}
     <button type="button" role="checkbox" aria-checked={done} className={styles.check} disabled={busy}
@@ -314,7 +321,7 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDr
       </div>
       {problem && <p className={styles.problem} role="alert">{problem}</p>}
     </form> : <span className={styles.text}>
-      <strong>{todo.text}</strong>
+      {onOpen ? <button type="button" className={styles.openRow} aria-expanded={open} onClick={onOpen}><strong>{todo.text}</strong>{where && <small>{where}</small>}</button> : <strong>{todo.text}</strong>}
       {(todo.source === "job" || todo.source === "slack" || done) && <small className={styles.meta}>{source}{done && <><i>·</i><span>{dueLabel}</span></>}</small>}
       {edited && <small className={styles.edited}><Glyph name="pencil" />{edited.text} · {when(todo.updatedAt)}</small>}
     </span>}
@@ -337,6 +344,7 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, dragging, line, onDr
         }}><Glyph name="trash-2" />Delete</button>
       </div>}
     </span>}
+    {open && !editing && !done && <HowPanel key={todo.id} todo={todo} view={view} send={send} job={todo.source === "job" && todo.sourceRef ? jobUrl(todo.sourceRef) : null} />}
   </li>;
 }
 

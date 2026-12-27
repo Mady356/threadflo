@@ -13,11 +13,13 @@ import { cloudConfig } from "@/lib/living-map/hq-cloud-config";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { fileSlackMessage, SlackError, slackConfig, slackView } from "@/lib/living-map/hq-slack";
 import { chatJobActions } from "@/lib/living-map/hq-chat-oauth";
-import { deleteNote, editNote, isChatNote, NoteError, noteGoals, notesView, queueNewJob, queueNoteJob, retryJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
+import { deleteNote, editNote, gatewayModel, gatewayToken, isChatNote, NoteError, noteGoals, notesView, queueNewJob, queueNoteJob, retryJob, slackFounders } from "@/lib/living-map/hq-slack-notes";
 import { founderLabels, indiaToday, logisticsView } from "@/lib/living-map/hq-logistics";
 import { gmailConnection } from "@/lib/hq-mail/store";
 import { settingsStatus } from "@/lib/living-map/hq-logistics-settings";
 import { addTodo, deleteTodo, editTodo, todosView, todoStatus } from "@/lib/living-map/hq-todos";
+import { workTodo } from "@/lib/living-map/hq-todo-how";
+import { gatewayAsk } from "@/lib/living-map/hq-research";
 import { founderLabelFor, TodoError } from "@/lib/living-map/hq-todos-view";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 import { pilotEnabled, whatsappAttention, whatsappConnections } from "@/lib/communication-pilot/service";
@@ -27,6 +29,8 @@ import { SqlPilotStore } from "@/lib/communication-pilot/store";
 export const preferredRegion = "iad1";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+// Room for one model call (40 s at most), when a founder asks HQ for a to-do's steps.
+export const maxDuration = 60;
 
 // Refusals of the session ledger that a founder can act on. Anything else stays "unavailable".
 const ledgerErrors = ["decision_changed", "decision_conflict", "session_conflict", "invalid_transition", "scope_denied", "invalid_command"];
@@ -53,7 +57,7 @@ export async function GET(req: NextRequest) {
       pushStatus(db, founder.id), slackView(db, { goal, component }),
       notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders(), people }),
       goal || component ? null : todayActivity(db).catch(() => null),
-      goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle }),
+      goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle, suggests: Boolean(gatewayToken(process.env, req.headers.get("x-vercel-oidc-token"))) }),
       goal || component ? null : logisticsView(db, { people, settings, today }).then(({ state, today: day, accounts, settings: list }) =>
         ({ state, today: day, accounts, settings: list })),
       // WhatsApp on a founder's own number: only accounts that list this founder, and only who wrote when (no text).
@@ -89,7 +93,7 @@ export async function POST(req: NextRequest) {
   if (!db) return workerReply({ error: "not_found" }, 404);
   if (!sameOriginEngineeringCommand(req, founder.origin)) return workerReply({ error: "origin_denied" }, 403);
   try {
-    const body = await readEngineeringCommand(req).catch(() => null);
+    const body = await readEngineeringCommand(req, 32 * 1024).catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new WorkerError("invalid_command", 400);
     if (body.action === "enrol_code") return workerReply(await createEnrolment(db, founder.id));
     if (body.action === "revoke_device") return workerReply({ ok: await revokeDevice(db, body.device).then(() => true) });
@@ -144,12 +148,17 @@ export async function POST(req: NextRequest) {
     }
     // Today's to-do lists: any founder adds, changes or deletes any to-do on either list. Every text is screened for
     // secrets. A change made on an older copy is refused, so one founder never silently overwrites the other.
-    if (["todo_add", "todo_edit", "todo_delete"].includes(String(body.action))) {
+    if (["todo_add", "todo_edit", "todo_delete", "todo_work"].includes(String(body.action))) {
       const people = founderLabels();
       const who = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
       try {
         if (body.action === "todo_add") return workerReply(await addTodo(db, who, body, people));
         if (body.action === "todo_edit") return workerReply(await editTodo(db, who, body, people));
+        // Its steps, its answer, or a question to the other founder. HQ's AI is asked only when a founder presses for it.
+        if (body.action === "todo_work") {
+          const token = body.do === "suggest" ? gatewayToken(process.env, req.headers.get("x-vercel-oidc-token")) : null;
+          return workerReply(await workTodo(db, who, body, people, token ? gatewayAsk({ token, model: gatewayModel() }) : null));
+        }
         return workerReply(await deleteTodo(db, who, body));
       } catch (error) {
         throw error instanceof TodoError ? new WorkerError(error.code, todoStatus(error.code)) : error;

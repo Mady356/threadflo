@@ -205,7 +205,7 @@ test("every route answers 404 off the HQ host, and fails closed without a databa
 }));
 
 test("closed schemas; a chat sees queue, approve and control only when its founder allowed them", () => {
-  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_save_chat", "hq_find_chats", "hq_read_chat", "hq_files", "hq_store_file", "hq_file_stored", "hq_sales", "hq_sales_add", "hq_sales_update", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_build_part", "hq_approve", "hq_control"];
+  const plain = ["hq_add", "hq_status", "hq_job", "hq_plan", "hq_today", "hq_todo", "hq_save_chat", "hq_find_chats", "hq_read_chat", "hq_files", "hq_store_file", "hq_file_stored", "hq_sales", "hq_sales_add", "hq_sales_update", "hq_find_item", "hq_item"], running = ["hq_queue", "hq_build_part", "hq_approve", "hq_control"];
   assert.deepEqual(chatToolList().map(tool => tool.name), plain);
   const tools = chatToolList(true);
   assert.deepEqual(tools.map(tool => tool.name).sort(), [...plain, ...running].sort());
@@ -217,6 +217,12 @@ test("closed schemas; a chat sees queue, approve and control only when its found
       if (tool.name === "hq_add" && name === "loop") {
         const { additionalProperties, properties: { rounds, hours, until } } = property as unknown as { additionalProperties: boolean; properties: Record<string, { minimum: number; maximum: number; maxItems: number; items: { enum: string[] } }> };
         assert.deepEqual([additionalProperties, rounds.minimum, rounds.maximum, hours.minimum, hours.maximum, until.maxItems, until.items.enum.length > 0], [false, 2, 5, 1, 4, 3, true]);
+        continue;
+      }
+      // A to-do's steps: a closed list, at most twelve, each step closed and bounded itself.
+      if (["hq_add", "hq_todo"].includes(tool.name) && name === "steps") {
+        const { type, maxItems, items } = property as unknown as { type: string; maxItems: number; items: { additionalProperties: boolean; properties: Record<string, { maxLength?: number; additionalProperties?: boolean }> } };
+        assert.deepEqual([type, maxItems, items.additionalProperties, items.properties.text.maxLength, items.properties.link.maxLength, items.properties.files.additionalProperties], ["array", 12, false, 200, 400, false]);
         continue;
       }
       // A file's size is a whole number, bounded at 50 MB. The file itself is never an input.
@@ -233,7 +239,7 @@ test("closed schemas; a chat sees queue, approve and control only when its found
       assert.ok(property.maxLength || property.enum || property.format || property.pattern, tool.name + "." + name + " is bounded");
     }
     assert.ok(input.required.every(name => name in input.properties));
-    assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint, tool.annotations.openWorldHint], [!["hq_add", "hq_save_chat", "hq_store_file", "hq_file_stored", "hq_sales_add", "hq_sales_update", ...running].includes(tool.name), running.includes(tool.name), false], tool.name);
+    assert.deepEqual([tool.annotations.readOnlyHint, tool.annotations.destructiveHint, tool.annotations.openWorldHint], [!["hq_add", "hq_todo", "hq_save_chat", "hq_store_file", "hq_file_stored", "hq_sales_add", "hq_sales_update", ...running].includes(tool.name), running.includes(tool.name), false], tool.name);
   }
   assert.match(tools[0].description, /DRAFT/);
   assert.match(tools[0].description, /Never say a draft is queued/);
@@ -245,7 +251,9 @@ test("the tools reach a privileged action only through what the server hands a c
   // Everything it takes from the modules that hold founders' actions, by name.
   const from = (file: string) => imported.filter(([, path]) => path === file).map(([name]) => name).filter(Boolean).sort();
   assert.deepEqual(from("./hq-worker"), ["todayActivity", "workerOverview"]);
-  assert.deepEqual(from("./hq-todos"), ["insertChatTodo", "openTodos"]);
+  assert.deepEqual(from("./hq-todos"), ["howStored", "insertChatTodo", "openTodos"]);
+  // Writes a to-do's steps or what it asks for. Answering, ticking and finishing one are a founder's in HQ.
+  assert.deepEqual(from("./hq-todo-how"), ["describeTodo", "insertHow"]);
   assert.deepEqual(from("./hq-chat-oauth"), ["ChatCaller", "chatRecapsStored"]);
   // Saves a recap and reads: deleting one is a founder's action in HQ.
   assert.deepEqual(from("./hq-chat-recaps"), ["recapOf", "recapsFor", "saveRecap"]);
@@ -259,7 +267,7 @@ test("the tools reach a privileged action only through what the server hands a c
   for (const action of ["removePerson", "savePerson", "saveKit", "removeKit", "saveDraft", "draftFor", "suggestReply", "salesChat", "hq-sales/service"]) assert.ok(!source.includes(action), action);
   for (const file of ["./hq-slack-notes", "./hq-assess", "./hq-steward", "./hq-logistics", "./hq-worker-http", "./hosted-ledger", "./scoped-session-service", "./hq-notify"]) assert.deepEqual(from(file), [], file);
   assert.doesNotMatch(source, /\bimport\(|\brequire\(/);
-  for (const action of ["founderControl", "queueJob", "queueNoteJob", "queueAssessment", "queueSteward", "editNote", "deleteNote", "editTodo", "deleteTodo", "saveEntry", "deleteEntry", "proposeFromVerdict",
+  for (const action of ["founderControl", "queueJob", "queueNoteJob", "queueAssessment", "queueSteward", "editNote", "deleteNote", "editTodo", "deleteTodo", "workTodo", "saveEntry", "deleteEntry", "proposeFromVerdict",
     "sessionCommand", "createEnrolment", "revokeDevice", "mac_approved", "release_stalled", "release_to_any_mac"]) assert.ok(!source.includes(action), action);
   // Its own SQL adds a note and counts calls. It writes to no other table, and never updates or deletes an entry.
   const writes = [...source.matchAll(/\b(INSERT INTO|UPDATE|DELETE FROM|TRUNCATE)\s+(threadflo_hq\.\w+)/g)].map(([, verb, table]) => verb + " " + table);
@@ -283,7 +291,7 @@ test("the protocol: initialize, list, ping, notifications and refusals, before a
   assert.equal(((await ask({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "1999-01-01" } })).body!.result as { protocolVersion: string }).protocolVersion, "2025-11-25");
   assert.deepEqual(await ask({ jsonrpc: "2.0", id: "a", method: "ping" }), { status: 200, body: { jsonrpc: "2.0", id: "a", result: {} } });
   assert.deepEqual(await ask({ jsonrpc: "2.0", method: "notifications/initialized" }), { status: 202, body: null });
-  assert.equal(((await ask({ jsonrpc: "2.0", id: 2, method: "tools/list" })).body!.result as { tools: unknown[] }).tools.length, 16);
+  assert.equal(((await ask({ jsonrpc: "2.0", id: 2, method: "tools/list" })).body!.result as { tools: unknown[] }).tools.length, 17);
   assert.match(((await answerChat({ jsonrpc: "2.0", id: 1, method: "initialize" }, never as () => ChatDeps, true)).body!.result as { instructions: string }).instructions, /wait for their answer/);
   for (const bad of [null, [], "x", {}, { jsonrpc: "1.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: {}, method: "ping" }, { jsonrpc: "2.0", id: 1 }]) assert.equal((await ask(bad)).status, 400);
   for (const name of ["hq_queue", "hq_approve", "constructor", "__proto__", "toString", 3, undefined]) {
