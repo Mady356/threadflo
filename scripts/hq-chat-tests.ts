@@ -225,6 +225,7 @@ test("closed schemas; a chat sees queue, approve and control only when its found
         assert.deepEqual([type, maxItems, items.additionalProperties, items.properties.text.maxLength, items.properties.link.maxLength, items.properties.files.additionalProperties], ["array", 12, false, 200, 400, false]);
         continue;
       }
+      if (tool.name === "hq_todo" && name === "replace") { assert.equal(property.type, "boolean"); continue; }
       // A file's size is a whole number, bounded at 50 MB. The file itself is never an input.
       if (tool.name === "hq_store_file" && name === "bytes") {
         assert.deepEqual([property.type, (property as { minimum?: number }).minimum, (property as { maximum?: number }).maximum], ["integer", 1, 50 * 1024 * 1024]);
