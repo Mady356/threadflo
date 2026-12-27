@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { readSuggested } from "../lib/living-map/hq-todo-how";
 import { answersFor, asker, askOf, HowError, howText, linkProblem, places, readAnswer, readHow, readSteps, stepLink, type TodoHow, type TodoStep } from "../lib/living-map/hq-todo-how-view";
 
-const how = (over: Partial<TodoHow> = {}): TodoHow => ({ ask: "steps", steps: [], suggested: false, answer: null, answeredLabel: null, answeredAt: null, seen: false, parent: null, ...over });
+const how = (over: Partial<TodoHow> = {}): TodoHow => ({ ask: "steps", steps: [], suggested: false, answer: null, answeredLabel: null, answeredAt: null, seen: false, parent: null, writing: false, ...over });
 const todo = (over: Record<string, unknown> = {}) => ({ id: randomUUID(), owner: "mady", text: "Top up OpenAI", status: "open" as "open" | "done", source: "hq", createdLabel: "mady" as string | null, how: null as TodoHow | null, ...over });
 const refused = (code: string) => (error: unknown) => error instanceof HowError && error.code === code;
 
@@ -13,7 +13,7 @@ test("the line under a to-do says where it stands", () => {
   const steps = readSteps([{ text: "Add credit" }, { text: "Set a limit" }, { text: "Scan one bill" }]), done = (n: number): TodoStep[] => steps.map((step, at) => ({ ...step, done: at < n }));
   const say = (item: ReturnType<typeof todo>, all: ReturnType<typeof todo>[] = []) => howText(item, [item, ...all]);
   assert.equal(say(todo()), null); assert.equal(say(todo({ how: how({ steps }) })), "3 steps"); assert.equal(say(todo({ how: how({ steps: done(1) }) })), "Step 2 of 3"); assert.equal(say(todo({ how: how({ steps: steps.slice(0, 1) }) })), "1 step");
-  assert.equal(say(todo({ how: how({ steps, suggested: true }) })), "Suggested steps"); assert.equal(say(todo({ how: how({ ask: "choice" }) })), "Yes or no"); assert.equal(say(todo({ how: how({ ask: "choice", answer: "Not yet: after the pilot" }) })), "Not yet: after the pilot");
+  assert.equal(say(todo({ how: how({ steps, suggested: true }) })), "3 steps"); assert.equal(say(todo({ how: how({ writing: true }) })), "Writing the steps…"); assert.equal(say(todo({ how: how({ ask: "choice" }) })), "Yes or no"); assert.equal(say(todo({ how: how({ ask: "choice", answer: "Not yet: after the pilot" }) })), "Not yet: after the pilot");
   const bills = readSteps([{ text: "Add them here", files: { category: "supplier-bills", count: 20 } }]); assert.equal(say(todo({ how: how({ steps: [{ ...bills[0], stored: Array.from({ length: 8 }, () => randomUUID()) }] }) })), "8 of 20 added");
   // A question mark makes it a question until somebody says otherwise.
   assert.equal(say(todo({ text: "What does each prefix mean?", createdLabel: "advik" })), "Question from Advik"); assert.equal(say(todo({ text: "Which CA do we use?" })), "Question"); assert.equal(askOf({ text: "Which CA do we use?", how: how() }), "steps");

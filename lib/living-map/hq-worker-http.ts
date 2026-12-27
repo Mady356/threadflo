@@ -16,6 +16,7 @@ import { componentRegistry } from "./component-workspace-server";
 import { atlas } from "./atlas";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 import { refreshPlan, refreshResult, threadNotice, threadShip, threadStarted, type PlansDeps, type ThreadDeps } from "./hq-slack-plans";
+import { claimSteps, writeSteps } from "./hq-todo-how";
 import { configuredFounderLabel } from "./hq-todos-view";
 import { authenticateWorker, WorkerError, type WorkerDevice } from "./hq-worker";
 
@@ -119,6 +120,21 @@ export function kickCloud(db: Pool) {
     started: start => start.stage === "build" && deps ? threadStarted(db, start.goal, deps) : undefined,
     failed: (start, reason) => { announce(db, { kind: "failed", goal: start.goal, key: String(start.fence), reason }); redrawPlan(db, start.goal); },
   }));
+}
+
+/**
+ * HQ writes the steps of new to-dos by itself (hq-todo-how.ts). They are taken now, so the page can say they are being
+ * written, and written after this request was answered. Without a model, or before migration 024, nothing happens.
+ */
+export async function stepsSoon(db: Pool, req: Pick<NextRequest, "headers">) {
+  const token = gatewayToken(process.env, req.headers.get("x-vercel-oidc-token"));
+  if (!token) return;
+  try {
+    const todos = await claimSteps(db);
+    if (!todos.length) return;
+    const write = () => writeSteps(db, todos, gatewayAsk({ token, model: gatewayModel(), timeoutMs: 30_000 }));
+    try { after(write); } catch { void write(); }
+  } catch (error) { console.error("[hq-todos] steps", (error as { code?: unknown })?.code ?? "unknown"); }
 }
 
 /** What HQ needs to improve itself (hq-improve.ts): the deployed commit, the map, one model and the founders to tell. */

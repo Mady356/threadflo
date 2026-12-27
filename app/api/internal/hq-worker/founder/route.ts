@@ -3,7 +3,7 @@ import { requireEngineeringFounder } from "@/lib/observability/engineering-acces
 import { readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
 import { createEnrolment, founderControl, queuedLoop, queueJob, revokeDevice, todayActivity, WorkerError, workerJobTitle, workerOverview } from "@/lib/living-map/hq-worker";
-import { announce, changeDeps, kickCloud, redrawPlan, readableHandoffs as readable, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
+import { announce, changeDeps, kickCloud, redrawPlan, readableHandoffs as readable, stepsSoon, workerDatabase, workerFailure, workerReply } from "@/lib/living-map/hq-worker-http";
 import { noticeFrom, NotifyError, pushStatus, removePushSubscription, savePushSubscription, testPush } from "@/lib/living-map/hq-notify";
 import { assessGoals, proposeFromVerdict, queueAssessment } from "@/lib/living-map/hq-assess";
 import { changeResult } from "@/lib/living-map/hq-slack-plans";
@@ -29,7 +29,7 @@ import { SqlPilotStore } from "@/lib/communication-pilot/store";
 export const preferredRegion = "iad1";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-// Room for one model call (40 s at most), when a founder asks HQ for a to-do's steps.
+// Room for one model call (40 s at most), when HQ writes a to-do's steps.
 export const maxDuration = 60;
 
 // Refusals of the session ledger that a founder can act on. Anything else stays "unavailable".
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
       pushStatus(db, founder.id), slackView(db, { goal, component }),
       notesView(db, { goal, component }, { ready: Boolean(slackConfig()), founders: slackFounders(), people }),
       goal || component ? null : todayActivity(db).catch(() => null),
-      goal || component ? null : todosView(db, { people, viewer, today, jobTitle: workerJobTitle, suggests: Boolean(gatewayToken(process.env, req.headers.get("x-vercel-oidc-token"))) }),
+      goal || component ? null : stepsSoon(db, req).then(() => todosView(db, { people, viewer, today, jobTitle: workerJobTitle, suggests: Boolean(gatewayToken(process.env, req.headers.get("x-vercel-oidc-token"))) })),
       goal || component ? null : logisticsView(db, { people, settings, today }).then(({ state, today: day, accounts, settings: list }) =>
         ({ state, today: day, accounts, settings: list })),
       // WhatsApp on a founder's own number: only accounts that list this founder, and only who wrote when (no text).
@@ -152,9 +152,9 @@ export async function POST(req: NextRequest) {
       const people = founderLabels();
       const who = { id: founder.id, label: founderLabelFor(people, { id: founder.id, email: founder.email }) };
       try {
-        if (body.action === "todo_add") return workerReply(await addTodo(db, who, body, people));
+        if (body.action === "todo_add") { const added = await addTodo(db, who, body, people); await stepsSoon(db, req); return workerReply(added); }
         if (body.action === "todo_edit") return workerReply(await editTodo(db, who, body, people));
-        // Its steps, its answer, or a question to the other founder. HQ's AI is asked only when a founder presses for it.
+        // Its steps, its answer, or a question to the other founder. HQ's AI is asked here only when a founder presses for it.
         if (body.action === "todo_work") {
           const token = body.do === "suggest" ? gatewayToken(process.env, req.headers.get("x-vercel-oidc-token")) : null;
           return workerReply(await workTodo(db, who, body, people, token ? gatewayAsk({ token, model: gatewayModel() }) : null));

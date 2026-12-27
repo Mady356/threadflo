@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from "react";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { manifestoFor } from "@/lib/living-map/manifesto";
@@ -135,6 +135,13 @@ function Todos({ view, queue, jobs, snapshot, since }: { view: TodosView | null;
   const [problem, setProblem] = useState<string | null>(null);
   // One to-do at a time shows how it gets done.
   const [open, setOpen] = useState<string | null>(null);
+  // While HQ writes the steps of a new to-do, look again every few seconds. It stops when they are there, or after a minute.
+  const writing = Boolean(view?.todos.some(todo => todo.how?.writing)), { reload } = queue;
+  useEffect(() => {
+    if (!writing) return;
+    const timer = window.setInterval(() => { if (!document.hidden) reload(); }, 4000);
+    return () => window.clearInterval(timer);
+  }, [writing, reload]);
   const lists = useMemo(() => view?.state === "ready" ? todoLists(view) : [], [view]);
   async function send(body: Record<string, unknown>) {
     const result = await command(body);

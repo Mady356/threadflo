@@ -94,7 +94,8 @@ Asked for by Maadhavan on 27 December 2026. Figma page 13, frames `123` (243:109
 
 - **Who says which it is.** A to-do that ends with a question mark is a question. Otherwise a founder says so in the opened to-do, or a chat does when it adds it (`steps` or `answer` on `hq_add`, `hq_todo` for one already there). A chat cannot tick, answer or finish.
 - **Stuck.** "Ask Advik" puts a question on the other list. The to-do says "Waiting on Advik", and the answer shows on it for as long as it is open. One question at a time.
-- **Write the steps for me.** One call to the same model as Slack notes, with the to-do's words and nothing else. It may point only at places in `places` (`hq-todo-how-view.ts`), never at an address it wrote itself. It is a suggestion until a founder presses Use these. At most 60 a day.
+- **HQ writes the steps by itself** when a to-do is added in HQ, from a chat without steps, or from Slack (asked for by Maadhavan, 27 December 2026). It happens after the request was answered (`stepsSoon`, `claimSteps`, `writeSteps`), usually within seconds; the row says "Writing the steps…". Not for a question or a finished job's to-do. Each new to-do is taken once; one that was missed is taken when Today is next opened within a day. Whatever a founder or a chat wrote meanwhile stays.
+- **What the AI gets.** One call to the same model as Slack notes, with the to-do's words, and for one from a chat the details the chat saved. It may point only at places in `places` (`hq-todo-how-view.ts`), never at an address it wrote itself. The page says "HQ wrote these" until a founder ticks or changes one. "Try again" and "Write the steps for me" ask once more. At most 60 a day in all.
 - **Keep as a decision** saves the question and its answer under Recent decisions, unfiled.
 - Every text passes the same secret screen. A change made on an older copy is refused, except adding files.
 

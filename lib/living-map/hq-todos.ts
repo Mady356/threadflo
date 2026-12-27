@@ -50,9 +50,11 @@ const nextPosition = `(SELECT coalesce(max(position), 0) + 1 FROM threadflo_hq.t
 type NoteRow = { id: string; summary: string; owner: string | null; author_label: string | null; due: string | null; status: string;
   created_at: Date; updated_at: Date };
 const noteColumns = `id::text AS id, summary, owner, author_label, to_char(due, 'YYYY-MM-DD') AS due, status, created_at, updated_at`;
+/** The words of a to-do whose Slack message looks like it holds a secret. */
+export const withheldTodo = "A to-do from Slack. Open it in Slack to read it.";
 /** A to-do note becomes a to-do for its owner, or for whoever sent it when it names nobody. Its words are screened again. */
 const noteTodo = (note: NoteRow) => ({ owner: note.owner ?? note.author_label,
-  text: looksSecret(note.summary) ? "A to-do from Slack. Open it in Slack to read it." : note.summary.slice(0, 200) });
+  text: looksSecret(note.summary) ? withheldTodo : note.summary.slice(0, 200) });
 
 async function insertNoteTodo(db: Db, note: NoteRow, { refresh }: { refresh: boolean }) {
   const { owner, text } = noteTodo(note);
@@ -150,7 +152,8 @@ const todoSelect = (notes: boolean, steps: boolean) => `SELECT t.id::text AS id,
     t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
     CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at,
     ${steps ? `CASE WHEN h.todo IS NOT NULL THEN jsonb_build_object('ask', h.ask, 'steps', h.steps, 'suggested', h.suggested, 'answer', h.answer, 'answeredLabel', h.answered_label,
-      'answeredAt', ${stamp("h.answered_at")}, 'seen', h.seen_at IS NOT NULL, 'parent', h.parent::text) END` : "NULL::jsonb"} AS how
+      'answeredAt', ${stamp("h.answered_at")}, 'seen', h.seen_at IS NOT NULL, 'parent', h.parent::text,
+      'writing', h.ask='steps' AND h.steps='[]'::jsonb AND h.answer IS NULL AND coalesce(h.suggested_at > clock_timestamp() - interval '1 minute', false)) END` : "NULL::jsonb"} AS how
   FROM threadflo_hq.todos t ${steps ? "LEFT JOIN threadflo_hq.todo_how h ON h.todo=t.id" : ""} ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
   WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days'
     ${steps ? "OR (h.answered_at > clock_timestamp() - interval '60 days' AND (h.seen_at IS NULL OR EXISTS (SELECT 1 FROM threadflo_hq.todos p WHERE p.id=h.parent AND p.status='open' AND p.deleted_at IS NULL)))" : ""})

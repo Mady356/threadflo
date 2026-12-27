@@ -9,7 +9,7 @@ import { pictureReader } from "./hq-picture";
 import { filesConfig, filesMissing, filesStorage } from "./hq-files-storage";
 import { slackFileReader, storeSlackFiles } from "./hq-files-slack";
 import { commandTask, pressed, type PlansDeps } from "./hq-slack-plans";
-import { announce, founderAccount, founderOf, kickCloud, workerDatabase, workerReply } from "./hq-worker-http";
+import { announce, founderAccount, founderOf, kickCloud, stepsSoon, workerDatabase, workerReply } from "./hq-worker-http";
 import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 import type { Pool } from "pg";
 
@@ -52,7 +52,7 @@ export function slackNotesRoute(answer: Answer) {
         today: new Date().toISOString().slice(0, 10) }) : null;
       const result = await answer(db, config, raw, { timestamp: req.headers.get("x-slack-request-timestamp"), signature: req.headers.get("x-slack-signature") },
         { ...(founders && { plans: { command: task => commandTask(db, task, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))),
-          action: payload => pressed(db, payload, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))) } }), founders, send: notesApi(config), understand, items: () => items, later: task => { const all = async () => { try { return await task(); } finally { kickCloud(db); } }; try { after(all); } catch { void all(); } } });
+          action: payload => pressed(db, payload, plansDeps(db, config, founders, req.headers.get("x-vercel-oidc-token"))) } }), founders, send: notesApi(config), understand, items: () => items, later: task => { const all = async () => { try { return await task(); } finally { kickCloud(db); await stepsSoon(db, req); } }; try { after(all); } catch { void all(); } } });
       // Slack closes a form on an empty 200.
       return result.body === null ? new NextResponse(null, { status: result.status }) : workerReply(result.body, result.status);
     } catch (error) {

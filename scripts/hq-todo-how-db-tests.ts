@@ -4,9 +4,9 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { Pool } from "pg";
-import { describeTodo, workTodo } from "../lib/living-map/hq-todo-how";
+import { claimSteps, describeTodo, workTodo, writeSteps } from "../lib/living-map/hq-todo-how";
 import { howText } from "../lib/living-map/hq-todo-how-view";
-import { addTodo, editTodo, forgetTodosStored, openTodos, todosView } from "../lib/living-map/hq-todos";
+import { addTodo, editTodo, forgetTodosStored, insertChatTodo, openTodos, todosView } from "../lib/living-map/hq-todos";
 
 test("steps, answers, files, a yes, a question when stuck, and HQ's suggestions", async t => {
   const host = process.env.THREADFLO_HQ_TEST_SOCKET; assert.match(host ?? "", /^\/(?:private\/)?tmp\/threadflo-hq-pg\.[a-zA-Z0-9]+$/);
@@ -21,7 +21,7 @@ test("steps, answers, files, a yes, a question when stuck, and HQ's suggestions"
   const code = (expected: string) => ({ code: expected }), says = async (id: string) => { const { todos } = await view(); return howText(todos.find(todo => todo.id === id)!, todos); };
 
   // Before the file is run: to-dos work as before, and anything new says what is missing.
-  const top = await add("Top up OpenAI and set a spending limit"); let shown = await view(); assert.deepEqual([shown.state, shown.steps, shown.suggests, shown.todos[0].how], ["ready", false, false, null]); await assert.rejects(work(top, { do: "steps", steps: [{ text: "x" }] }), code("how_unstored"));
+  const top = await add("Top up OpenAI and set a spending limit"); let shown = await view(); assert.deepEqual([shown.state, shown.steps, shown.suggests, shown.todos[0].how], ["ready", false, false, null]); await assert.rejects(work(top, { do: "steps", steps: [{ text: "x" }] }), code("how_unstored")); assert.deepEqual(await claimSteps(app), []);
   await sql("024_todo_steps.sql"); await sql("024_todo_steps.sql"); assert.deepEqual([(await view()).steps, (await view()).suggests], [true, true]);
   for (const role of ["anon", "authenticated", "service_role"]) { const client = await admin.connect(); try { await client.query("SET ROLE " + role); await assert.rejects(client.query("SELECT 1 FROM threadflo_hq.todo_how"), code("42501")); } finally { await client.query("RESET ROLE"); client.release(); } }
   await assert.rejects(app.query("DELETE FROM threadflo_hq.todo_how"), code("42501"));
@@ -56,11 +56,26 @@ test("steps, answers, files, a yes, a question when stuck, and HQ's suggestions"
   const asked = (await view()).todos.find(todo => todo.how?.parent === form)!; assert.deepEqual([asked.owner, asked.how!.ask, await says(asked.id)], ["advik", "answer", "Question from Mady"]); await work(asked.id, { do: "answer", answer: "None. Say it is pending." }, advik); await work(asked.id, { do: "seen" }); assert.equal(await says(form), null);
   await admin.query("UPDATE threadflo_hq.todos SET done_at=clock_timestamp() - interval '20 days' WHERE id=$1", [asked.id]); assert.equal((await get(asked.id)).how!.answer, "None. Say it is pending."); await editTodo(app, mady, { id: form, since: (await get(form)).updatedAt, fields: { status: "done" } }, people); assert.equal(await get(asked.id), undefined);
 
+  // By itself: each new to-do once, whoever added it. Not a question, not a finished job's, not an old one, not one with steps.
+  await admin.query("UPDATE threadflo_hq.todos SET created_at=clock_timestamp() - interval '2 days'"); assert.deepEqual(await claimSteps(app), []);
+  const order = await add("Order tags for the pilot"), note = randomUUID(), told: { todo: string; details?: string }[] = []; await add("Which printer?"); await admin.query("INSERT INTO threadflo_hq.todos(id, owner, text, source, source_ref) VALUES (gen_random_uuid(), 'mady', 'Review the result of a job', 'job', gen_random_uuid()::text)");
+  await admin.query("INSERT INTO threadflo_hq.chat_notes(id, connection, author, author_label, key, request_sha256, kind, summary, detail) VALUES ($1, NULL, $2, 'mady', 'autosteps1', repeat('a', 64), 'todo', 'Call the CA', 'About the first GST invoice')", [note, mady.id]);
+  const call = await insertChatTodo(app, mady, { note, owner: "advik", text: "Call the CA", due: null }), before = await get(order);
+  const taken = (await Promise.all([claimSteps(app), claimSteps(app)])).flat(); assert.deepEqual(taken.sort(), [order, call].sort(), "two requests never write the same one"); assert.equal(await says(order), "Writing the steps…");
+  const writes = async (_rules: string, data: unknown) => { told.push(data as typeof told[number]); return { steps: [{ text: "Ask for a price", place: null, files: null }] }; };
+  await writeSteps(app, taken, writes); const after = await get(order); assert.deepEqual([await says(order), after.how!.suggested, after.how!.writing, after.updatedAt === before.updatedAt, after.updatedLabel], ["1 step", true, false, true, null]); assert.deepEqual(told.map(item => [item.todo, item.details]).sort(), [["Call the CA", "About the first GST invoice"], ["Order tags for the pilot", undefined]]);
+  // What a founder does meanwhile stays, and a failure leaves the button.
+  const own = await add("Pack the samples"), reworded = await add("Pack teh boxes"), silent = await add("Book a van"); await writeSteps(app, await claimSteps(app), async (_rules, data) => { const { todo } = data as { todo: string }; if (todo === "Book a van") throw new Error("no answer");
+    if (todo === "Pack the samples") await work(own, { do: "steps", steps: [{ text: "My own" }] }); if (todo === "Pack teh boxes") await editTodo(app, mady, { id: reworded, since: (await get(reworded)).updatedAt, fields: { text: "Pack the boxes" } }, people); return { steps: [{ text: "For " + todo }] }; });
+  assert.deepEqual([(await get(own)).how!.steps[0].text, (await get(reworded)).how!.steps[0].text, (await get(silent)).how!.steps.length], ["My own", "For Pack the boxes", 0]); await admin.query("UPDATE threadflo_hq.todo_how SET suggested_at=clock_timestamp() - interval '2 minutes' WHERE todo=$1", [silent]); assert.equal(await says(silent), null); assert.deepEqual(await claimSteps(app), []);
+
   // HQ's AI: a suggestion until a founder accepts it, asked with the to-do's words only, and never over a founder's own steps.
   const mac = await add("Finish HQ on your Mac", "advik"), heard: unknown[] = [], ai = async (_rules: string, data: unknown) => { heard.push(data); return { steps: [{ text: "Update HQ", place: null, files: null }, { text: "Turn on job pickup", place: "hq-work", files: null }] }; };
-  await assert.rejects(work(mac, { do: "suggest" }), code("suggest_unset")); await assert.rejects(work(mac, { do: "suggest" }, advik, async () => null), code("suggest_failed")); await work(mac, { do: "suggest" }, advik, ai); assert.equal((heard[0] as { todo: string }).todo, "Finish HQ on your Mac"); assert.equal(await says(mac), "Suggested steps");
-  const [first] = (await get(mac)).how!.steps; await assert.rejects(work(mac, { do: "tick", step: first.id, done: true }), code("invalid_command")); await work(mac, { do: "steps", steps: (await get(mac)).how!.steps }); assert.deepEqual([await says(mac), (await get(mac)).how!.steps[1].link], ["2 steps", "/internal/control-room/map?area=work"]); await assert.rejects(work(mac, { do: "suggest" }, advik, ai), code("entry_changed"));
+  await assert.rejects(work(mac, { do: "suggest" }), code("suggest_unset")); await assert.rejects(work(mac, { do: "suggest" }, advik, async () => null), code("suggest_failed")); await work(mac, { do: "suggest" }, advik, ai); assert.equal((heard[0] as { todo: string }).todo, "Finish HQ on your Mac"); assert.deepEqual([await says(mac), (await get(mac)).how!.suggested], ["2 steps", true]);
+  const [first] = (await get(mac)).how!.steps; await work(mac, { do: "tick", step: first.id, done: true }); assert.equal((await get(mac)).how!.suggested, false, "ticking one accepts them"); assert.deepEqual([await says(mac), (await get(mac)).how!.steps[1].link], ["Step 2 of 2", "/internal/control-room/map?area=work"]); await assert.rejects(work(mac, { do: "suggest" }, advik, ai), code("entry_changed"));
   await admin.query("INSERT INTO threadflo_hq.todos(id, owner, text, source) SELECT gen_random_uuid(), 'mady', 'n' || n, 'hq' FROM generate_series(1, 60) n"); await admin.query("INSERT INTO threadflo_hq.todo_how(todo, suggested_at) SELECT id, clock_timestamp() FROM threadflo_hq.todos WHERE text ~ '^n[0-9]+$'"); const more = await add("One more"); await assert.rejects(work(more, { do: "suggest" }, mady, ai), code("suggest_limit"));
+
+  assert.deepEqual(await claimSteps(app), [], "the same limit holds for the steps HQ writes by itself");
 
   // A chat writes steps for one that is already there, and the list a chat reads has them.
   const listed = (await openTodos(app))!.find(todo => todo.id === more)!; await describeTodo(app, mady, { id: more, since: listed.updatedAt }, { ask: "steps", steps: [{ text: "Do it" }] }, people); assert.equal((await openTodos(app))!.find(todo => todo.id === more)!.how!.steps[0].text, "Do it");

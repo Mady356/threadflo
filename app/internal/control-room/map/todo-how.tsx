@@ -48,15 +48,15 @@ export function HowPanel({ todo, view, send, job }: Props) {
       : ask === "choice" ? <Choice busy={Boolean(busy)} press={press} />
       : steps.length ? <>
         <Steps todo={todo} steps={steps} busy={Boolean(busy)} press={press} send={send} />
-        {todo.how?.suggested ? <div className={styles.row}>
-          <button type="button" className={work.btn} data-primary disabled={Boolean(busy)} onClick={() => void press("steps", { steps })}>Use these</button>
-          <button type="button" className={work.btn} disabled={Boolean(busy)} onClick={() => setWriting(true)}>Change them</button>
-          {view.suggests && <button type="button" className={styles.plain} disabled={Boolean(busy)} onClick={() => void press("suggest")}>{busy === "suggest" ? "Writing…" : "Try again"}</button>}
-        </div> : <div className={styles.row}>
+        {todo.how?.suggested && <p data-quiet>HQ wrote these. Change any that are wrong.</p>}
+        <div className={styles.row}>
           {other && !waits && <button type="button" className={styles.plain} data-accent onClick={() => setStuck(true)}>Ask {personName(other)}</button>}
-          <button type="button" className={styles.plain} onClick={() => setWriting(true)}>Change the steps</button>{finish}
-        </div>}
+          <button type="button" className={styles.plain} onClick={() => setWriting(true)}>Change the steps</button>
+          {todo.how?.suggested && view.suggests && <button type="button" className={styles.plain} disabled={Boolean(busy)} onClick={() => void press("suggest")}>{busy === "suggest" ? "Writing…" : "Try again"}</button>}{finish}
+        </div>
       </> : job ? <div className={styles.row}><Link className={work.btn} data-primary href={job} prefetch={false}>Open the job</Link>{finish}</div>
+      : todo.how?.writing && busy !== "suggest" ? <><p data-quiet role="status">HQ is writing the steps…</p>
+        <div className={styles.row}><button type="button" className={styles.plain} onClick={() => setWriting(true)}>Write my own</button>{finish}</div></>
       : <>
         <p data-quiet>Nobody has written how to do this yet.</p>
         <div className={styles.row}>
@@ -82,14 +82,14 @@ const Said = ({ todo }: { todo: TodoView }) => <div>
 </div>;
 
 function Steps({ todo, steps, busy, press, send }: { todo: TodoView; steps: TodoStep[]; busy: boolean; press: (what: string, more?: Record<string, unknown>) => Promise<boolean>; send: Send }) {
-  const now = steps.findIndex(step => !step.done), fixed = Boolean(todo.how?.suggested);
-  return <ol className={styles.steps}>{steps.map((step, at) => <li key={step.id} data-done={step.done || undefined} data-now={!fixed && at === now || undefined}>
-    <button type="button" role="checkbox" aria-checked={step.done} className={styles.mark} disabled={busy || fixed} title={fixed ? undefined : step.done ? "Not done after all" : "Done"}
+  const now = steps.findIndex(step => !step.done);
+  return <ol className={styles.steps}>{steps.map((step, at) => <li key={step.id} data-done={step.done || undefined} data-now={at === now || undefined}>
+    <button type="button" role="checkbox" aria-checked={step.done} className={styles.mark} disabled={busy} title={step.done ? "Not done after all" : "Done"}
       aria-label={(step.done ? "Not done: " : "Done: ") + step.text} onClick={() => void press("tick", { step: step.id, done: !step.done })}>{step.done ? <Glyph name="check" /> : at + 1}</button>
     <span><b>{step.text}</b>{step.files && <small>{step.stored.length ? step.stored.length + (step.files.count ? " of " + step.files.count : "") + " added. " : ""}Kept under {categoryLabel(step.files.category)}, for founders only.</small>}</span>
-    {step.files ? !fixed && <AddFiles todo={todo} step={step} main={at === now} send={send} />
-      : step.link && !step.done ? step.link.startsWith("/") ? <Link className={work.btn} data-primary={!fixed && at === now || undefined} href={step.link} prefetch={false}>{step.button ?? "Open"}</Link>
-        : <a className={work.btn} data-primary={!fixed && at === now || undefined} href={step.link} target="_blank" rel="noreferrer noopener">{step.button ?? "Open"}</a> : null}
+    {step.files ? <AddFiles todo={todo} step={step} main={at === now} send={send} />
+      : step.link && !step.done ? step.link.startsWith("/") ? <Link className={work.btn} data-primary={at === now || undefined} href={step.link} prefetch={false}>{step.button ?? "Open"}</Link>
+        : <a className={work.btn} data-primary={at === now || undefined} href={step.link} target="_blank" rel="noreferrer noopener">{step.button ?? "Open"}</a> : null}
   </li>)}</ol>;
 }
 

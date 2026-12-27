@@ -19,6 +19,7 @@ export type TodoHow = {
   ask: TodoAsk; steps: TodoStep[]; suggested: boolean;
   answer: string | null; answeredLabel: string | null; answeredAt: string | null; seen: boolean;
   /** The to-do that waits for this answer. */ parent: string | null;
+  /** HQ is writing the steps now. */ writing: boolean;
 };
 export const howLimits = { steps: 12, text: 200, button: 24, link: 400, answer: 800, files: 100, count: 500, suggestions: 60 } as const;
 export class HowError extends Error {
@@ -115,7 +116,7 @@ export function readHow(value: unknown): TodoHow | null {
     return [{ id: step.id, text: step.text, link, button: text(step.button), files, stored: Array.isArray(step.stored) ? step.stored.filter(id => typeof id === "string" && uuid.test(id)) : [], done: step.done === true }];
   });
   return { ask: raw.ask as TodoAsk, steps, suggested: raw.suggested === true, answer: text(raw.answer), answeredLabel: text(raw.answeredLabel), answeredAt: text(raw.answeredAt), seen: raw.seen === true,
-    parent: typeof raw.parent === "string" && uuid.test(raw.parent) ? raw.parent : null };
+    parent: typeof raw.parent === "string" && uuid.test(raw.parent) ? raw.parent : null, writing: raw.writing === true };
 }
 
 // ------------------------------------------------------------------ Words
@@ -139,8 +140,7 @@ export function howText(todo: Asked, todos: readonly Asked[]): string | null {
   if (ask === "choice") return todo.how?.answer ?? "Yes or no";
   if (ask === "answer") return from ? "Question from " + name(from) : "Question";
   const steps = todo.how?.steps ?? [];
-  if (!steps.length) return null;
-  if (todo.how?.suggested) return "Suggested steps";
+  if (!steps.length) return todo.how?.writing ? "Writing the steps…" : null;
   const at = steps.findIndex(step => !step.done), now = steps[at];
   if (now?.files?.count && now.stored.length) return now.stored.length + " of " + now.files.count + " added";
   if (at <= 0) return steps.length === 1 ? "1 step" : steps.length + " steps";

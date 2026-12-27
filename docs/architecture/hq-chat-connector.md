@@ -75,7 +75,7 @@ HQ → Connections → Connected chats → **Revoke**. It works on the next call
 
 | Tool | Does | Changes HQ |
 | --- | --- | --- |
-| `hq_add` | Adds one job draft, decision, question or to-do: `kind`, `text` (one line, 200 characters), optional `details` (640), for jobs an optional `loop` (2 to 5 rounds, 1 to 4 hours, up to three repository tests; only a suggestion that fills in the queue form), `item` (a map item's id), and for to-dos `owner`, `due` and how it gets done: `steps`, or `answer` (`words` or `yes_no`). `key` is a random id: the same call again saves nothing new. | Adds a draft or a note |
+| `hq_add` | Adds one job draft, decision, question or to-do: `kind`, `text` (one line, 200 characters), optional `details` (640), for jobs an optional `loop` (2 to 5 rounds, 1 to 4 hours, up to three repository tests; only a suggestion that fills in the queue form), `item` (a map item's id), and for to-dos `owner`, `due` and how it gets done: `steps`, or `answer` (`words` or `yes_no`). Without either HQ writes the steps itself ([hq-today.md](hq-today.md)). `key` is a random id: the same call again saves nothing new. | Adds a draft or a note |
 | `hq_status` | Jobs that are queued, running, waiting, paused or stalled, in plain words | No |
 | `hq_job` | One job: state, a short plan and result, its pull request if it recorded one | No |
 | `hq_plan` | The whole plan of one job, and the value that approves exactly it | No |
