@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { Mic } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 /** Native 1764:209 instance: a 36px affordance inside its 44px tap target. */
 export function ProductionAddAction({
@@ -42,6 +43,8 @@ export function ProductionSearchScan({
   onOpen,
   onScan,
   scanLabel,
+  onSpeak,
+  speakLabel = "Speak to record",
   disabled = false,
 }: {
   label: string;
@@ -51,6 +54,9 @@ export function ProductionSearchScan({
   onOpen?: () => void;
   onScan: () => void;
   scanLabel?: string;
+  /** Voice entry (docs/voice-entry.md). Not wired to a Production screen yet. */
+  onSpeak?: () => void;
+  speakLabel?: string;
   disabled?: boolean;
 }) {
   return (
@@ -75,6 +81,11 @@ export function ProductionSearchScan({
       >
         <ApprovedIcon name="scan" />
       </button>
+      {onSpeak ? (
+        <button type="button" className="tf-search-speak" aria-label={speakLabel} disabled={disabled} onClick={onSpeak}>
+          <Mic size={21} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   );
 }

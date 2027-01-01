@@ -160,7 +160,7 @@ export function RetailPurchaseReview({
   const itemsFirst = !expanded && !matching && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
   const checkingTax = doc.lines.find(item => item.id === expanded && item.id === taxConfirmation),
     validTaxDetails = !checkingTax || (/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(checkingTax.hsn || "").trim()) && checkingTax.gst !== "" && checkingTax.gst !== undefined && Number.isFinite(Number(checkingTax.gst)) && Number(checkingTax.gst) >= 0 && Number(checkingTax.gst) <= 100 && number(checkingTax.qty) > 0 && Number.isFinite(Number(checkingTax.rate)) && number(checkingTax.rate) >= 0),
-    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : "Step 1 of 2 · Check invoice";
+    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `${doc.h.purchase_voice_entry ? "Spoken" : "Invoice read"} · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : "Step 1 of 2 · Check invoice";
   // The goods are confirmed on step 2. Everything else that would stop the
   // purchase being recorded is shown here, before staff start receiving.
   const stepErrors = useMemo(() => {
@@ -282,7 +282,7 @@ export function RetailPurchaseReview({
             <strong>{String(doc.h.supplier_name || "Choose supplier")}</strong>
             <small>
               {String(doc.h.bill_no || "Unnumbered invoice")} · {date}
-              {doc.h.purchase_manual_entry ? " · entered by hand" : ""}
+              {doc.h.purchase_voice_entry ? " · spoken" : doc.h.purchase_manual_entry ? " · entered by hand" : ""}
             </small>
           </button>
           {original && (hasOriginal || hasPurchaseSource(doc)) ? (
@@ -290,6 +290,12 @@ export function RetailPurchaseReview({
           ) : (
             <button type="button" className="purchase-source-link" onClick={() => edit("invoice")}>Edit details <span aria-hidden="true">›</span></button>
           )}
+          {doc.h.purchase_voice_entry && doc.h.voice_words ? (
+            <details className="purchase-voice-words">
+              <summary>What you said</summary>
+              <p>{String(doc.h.voice_words)}</p>
+            </details>
+          ) : null}
         </section>
   );
   const chargeCard = (
