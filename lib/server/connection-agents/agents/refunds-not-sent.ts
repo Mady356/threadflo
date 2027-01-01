@@ -4,6 +4,7 @@
  * a refund sent twice is money lost.
  */
 import { count, daysBetween, money, shortDay, type Line } from "@/lib/connection-agents/lines";
+import { urgency } from "@/lib/connection-agents/registry";
 import { orderGid, paymentWords } from "@/lib/threadflo/online-orders";
 import { GatewayUnavailable, gatewayOfOrders, type GatewayLine } from "../gateway";
 import { OPEN_RAZORPAY, everyLine, linesBy, ordersByRef, type OnlineOrderRow } from "../gateway-links";
@@ -41,7 +42,7 @@ async function onOrder(ctx: AgentContext, params: URLSearchParams): Promise<Line
   const failed = found.some(one => one.why === "failed");
   return [
     { kind: "values", heading: "Refund", values: [["Shopify says", paymentWords(order.financial_status)], ...found.map((one): [string, string] => [found.length > 1 ? `Razorpay says, ${money(one.refund.amount)}` : "Razorpay says", says(one, ctx.now)])],
-      note: failed ? "The customer has not had her money. Send the refund again in Razorpay or Shopify." : "The customer may not have had her money yet. Look in Razorpay before you send it again." },
+      note: failed ? "The customer has not had the money back. Send the refund again in Razorpay or Shopify." : "The customer may not have had the money back yet. Look in Razorpay before you send it again." },
     { ...OPEN_RAZORPAY, kind: "action" },
   ];
 }
@@ -65,7 +66,7 @@ export const agent: AgentModule = {
   },
   lines: { online_order: onOrder },
   async needs(ctx): Promise<Need[]> {
-    return (await found(ctx)).map(({ order, trouble }) => ({ order: order.id, title: order.name, value: money(trouble.refund.amount), href: orderHref(order.id), what: ["refund not sent", "refunds not sent"], rank: 22,
+    return (await found(ctx)).map(({ order, trouble }) => ({ order: order.id, title: order.name, value: money(trouble.refund.amount), href: orderHref(order.id), what: ["refund not sent", "refunds not sent"], rank: urgency("refunds-not-sent"),
       text: trouble.why === "failed" ? `Refund of ${shortDay(trouble.refund.happened_at, ctx.now)} failed` : `Refund waiting since ${shortDay(trouble.refund.happened_at, ctx.now)}` }));
   },
 };

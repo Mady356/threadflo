@@ -4,6 +4,7 @@
  * Razorpay's own word for this, "dispute", never reaches a screen.
  */
 import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
+import { urgency } from "@/lib/connection-agents/registry";
 import { dayTime } from "@/lib/threadflo/online-orders";
 import { billOfOrder, type OrderBill } from "../books-step";
 import { type GatewayLine } from "../gateway";
@@ -107,6 +108,6 @@ export const agent: AgentModule = {
   },
   async needs(ctx) {
     return (await waiting(ctx)).map(one => ({ order: one.order?.id ?? null, title: one.order?.name ?? money(one.line.amount), text: `A bank is questioning it · ${answerBy(one, ctx.now)}`, value: money(one.line.amount), href: pageOf(one),
-      what: ["questioned payment", "questioned payments"], rank: 21 }));
+      what: ["questioned payment", "questioned payments"], rank: urgency("questioned-payments") }));
   },
 };

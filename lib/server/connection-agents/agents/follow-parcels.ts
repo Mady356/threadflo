@@ -22,6 +22,19 @@ function says(one: Parcel) {
   return [SAYS[one.state] ?? word, reason].filter(Boolean).join(" · ");
 }
 
+/**
+ * What the other lines on this order already say of its one parcel, so that it is not said again here. An order with several
+ * parcels is spelled out whole: which of them the others speak of could not be told.
+ */
+async function saidElsewhere(ctx: AgentContext, one: Parcel): Promise<{ state: boolean; tries: boolean; scan: boolean }> {
+  const [where, failed, stuck, back] = await Promise.all(["orders-need-you", "failed-deliveries", "parcels-not-moving", "came-back"].map(key => ctx.says(key)));
+  const first = where.some(line => line.kind === "values" && line.values.some(([label]) => ["Delivered", "Delivery", "Now", "Coming back", "Came back"].includes(label)));
+  const state = one.state !== "unknown" && (first || failed.length > 0 || back.length > 0 || (stuck.length > 0 && ["booked", "lost", "damaged"].includes(one.state)));
+  // The last try, the last news and the day it arrived are each the last scan as well, where another line gives them.
+  const tried = failed.length > 0 && Date.parse(one.last_scan_at ?? "") === Date.parse(one.state_at ?? ""), quiet = stuck.length > 0 && ["picked_up", "moving", "out_for_delivery"].includes(one.state), arrived = state && Boolean(one.state === "delivered" ? one.delivered_at : one.state === "returned" && one.returned_at);
+  return { state, tries: failed.length > 0, scan: tried || quiet || arrived };
+}
+
 async function onOrder(ctx: AgentContext, params: URLSearchParams): Promise<Line[]> {
   const order = await sentOrder(ctx.db, ctx.actor.businessId, ctx.connected.get("shopify"), params.get("id") || "");
   if (!order || !ctx.connected.has("delhivery")) return [];
@@ -36,8 +49,10 @@ async function onOrder(ctx: AgentContext, params: URLSearchParams): Promise<Line
   ];
   // A number that was typed wrong gives way to one Delhivery knows.
   const told = parcels.some(one => !notKnown(one)) ? parcels.filter(one => !notKnown(one)) : parcels;
+  const said = all.length === 1 && told.length === 1 && !unread.length ? await saidElsewhere(ctx, told[0]) : { state: false, tries: false, scan: false };
+  const place = (one: Parcel) => ["moving", "returning", "picked_up"].includes(one.state) ? one.state_words?.split(" · ")[1] : undefined;
   const shown: [string, string][][] = [
-    ...told.map(one => [["Waybill", spaced(one.waybill!)], ["Delhivery says", says(one)], ...(one.state === "failed" && one.tries ? [["Tries", String(one.tries)]] : []), ...(one.last_scan_at && one.state !== "unknown" ? [["Last scan", dayTime(one.last_scan_at, ctx.now)]] : [])] as [string, string][]),
+    ...told.map(one => [["Waybill", spaced(one.waybill!)], ...(!said.state ? [["Delhivery says", says(one)]] : place(one) ? [["Last at", place(one)!]] : []), ...(one.state === "failed" && one.tries && !said.tries ? [["Tries", String(one.tries)]] : []), ...(one.last_scan_at && one.state !== "unknown" && !said.scan ? [["Last scan", dayTime(one.last_scan_at, ctx.now)]] : [])] as [string, string][]),
     ...unread.map(number => [["Waybill", spaced(number)], ["Delhivery says", "Not read yet"]] as [string, string][]),
   ].slice(0, 4);
   const lines: Line[] = shown.map((values, i) => ({ kind: "values", heading: shown.length > 1 ? `Parcel ${i + 1}` : "Parcel", values, ...(i === shown.length - 1 && { note: "Read from Delhivery. Threadflo only reads tracking." }) }));

@@ -15,6 +15,7 @@ On Online orders, under To send, in place of the row's usual note. On the order,
 
 | What is known | On the row | On the item |
 |---|---|---|
+| "Custom orders to make" (4) is on, and a line of the order has something to print or choose | To be made first | to be made first |
 | Every item is matched and free in this shop | Can go today | in the shop |
 | A karigar has enough | Waits for Ramesh · 1 pc due Thursday | with Ramesh · due Thursday |
 | Free in another shop of the business | In another shop of yours | in another shop of yours |
@@ -24,16 +25,18 @@ On Online orders, under To send, in place of the row's usual note. On the order,
 | Not matched, no size written on the piece, or never counted | the usual words stay | the usual words stay |
 
 - It reads the stored orders, the pieces by the same rule Sell uses, and pieces with karigars counted as [sold out pieces](sold-out-pieces.md) counts them.
-- It says nothing of an order on hold, cancelled, a test, or more than 60 days old. Of an order sent in part, only the rest counts.
+- It says nothing of an order on hold, cancelled, a test, or more than 60 days old. Of an order sent in part, only the rest counts. While 4 is off, a custom piece is not known, and its order can say "Can go today".
 - A karigar's name shows only to somebody who may see the shop the job belongs to. With several jobs, the last due date is given, and none if one job has no date.
 - **It never** holds a piece or promises a date. Two orders wanting the same last piece both say "Can go today".
 - No starting numbers.
 
 ## 3 · Sent, sale not recorded
 
-On Online orders, under Sent: "2 with no sale recorded" comes first, ten rows and then "See all". Each opens **Record sale**. On the order: the same button, or "Sale recorded" with a link to it. It also feeds "Orders that need you".
+On Online orders, under Sent: "2 with no sale recorded" comes last of the groups, because nothing runs out on it: ten rows and then "See all". Each opens **Record sale**. On the order: the same button, or "Sale recorded" with a link to it. It also feeds "Orders that need you".
 
 Record sale shows the items, which of them cannot go in because they are not matched, and the total. "Open the sale" saves an ordinary draft and opens it in Sell. Staff choose the exact piece, answer the GST question, say how it was paid, and confirm there. The price is what the customer paid for each item. If that differs from the shop's own price, Sell asks for a manager, as it does today. Delivery charges are not added: the screen shows Shopify's total beside the sale's.
+
+**No sale is asked for when the parcel did not arrive.** While the courier says an order's parcel is coming back, came back, is lost, is damaged or was cancelled, the order is not listed, and Record is not offered. The order says "The courier says this parcel came back, so there is no sale to record unless it is sent again." It is listed again once another parcel is known, or Shopify holds more tracking numbers than there are parcels known. When the parcels cannot be looked up, nothing is said. With no parcel known, it is asked for as before.
 
 **How the order is remembered.** The draft carries the order's number. When staff confirm the sale, the database ties the two in the same step (`online_order_sales`). One order has one sale: a second is refused whole, with no sale, stock or money recorded. A cart from which all the order's items were removed is not tied. The tie outlives disconnecting Shopify, so connecting again does not ask twice.
 
@@ -67,7 +70,9 @@ FINAL_TEST_BASE=http://localhost:3198 node --import tsx scripts/connection-agent
 
 The database test runs every migration and confirms sales through the app's own function, with the agent off and on. It also takes a piece of a recorded sale back, which is how agent 12 knows a parcel was checked in. The browser test opens the draft in the real Sell screen with made-up answers from the server. The Sell screen and its server route were not changed, and `test:sales:v2` passes.
 
-**Not checked:** a draft taken from Record sale through checkout to a confirmed sale in one run (the draft and the confirming were tested apart); two people confirming the same order at the same moment; a shop with thousands of orders.
+On 1 January 2027 the whole of it was also done in a browser on a made-up shop: Record, Sell, checkout with "collected here", an issued invoice, the order no longer listed, and the piece out of stock.
+
+**Not checked:** the same with "Deliver to customer"; two people confirming the same order at the same moment; a shop with thousands of orders.
 
 **Only a real shop can say:** whether Shopify gives a tracking number and time for its orders; whether line totals include GST, which the sale assumes; how often pieces lack a size.
 

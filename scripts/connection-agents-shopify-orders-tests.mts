@@ -51,6 +51,16 @@ test("2 · an order goes today only when every piece to send is matched, counted
   assert.deepEqual(await flag({ units, orders: [order(1, [line("a", "v-olive")], { fulfilment_status: "ON_HOLD" }), order(2, [line("a", "v-olive")], { cancelled_at: ago(1) }), order(3, [line("a", "v-olive")], { is_test: true }), sent(4, [line("a", "v-olive")]), order(5, [line("a", "v-olive")], { placed_at: ago(70) })] }), {}, "on hold, cancelled, a test, sent, too old");
 });
 
+test("2 · an order with something to print or choose is to be made first, whatever plain pieces are here", async () => {
+  const units = [unit(olive, "here", 9), unit(sand, "here", 9)], orders = [order(1, [line("a", "v-olive"), line("b", "v-sand")]), order(2, [line("c", "v-olive")]), order(3, [line("d", null)]), order(4, [line("e", "v-olive")], { fulfilment_status: "ON_HOLD" }), order(5, [line("f", "v-olive", 2, 0), line("g", "v-sand")])], on = ["can-go-today", "custom-orders"];
+  const with4 = (setup: Setup) => { start(setup); fake.rpc.channel_custom_orders = body => { assert.deepEqual([body.p_business, body.p_account], [business, shop]); return [["1", "a"], ["3", "d"], ["4", "e"], ["5", "f"]].map(([n, id]) => ({ id: gid(Number(n)), name: "#" + n, placedAt: ago(1), lines: [id] })); }; };
+  const rows = async () => Object.fromEntries((await ask("online_orders", { view: "to_send", orders: "1,2,3,4,5" }, "sales") as any[]).map(one => [one.order, one.text]));
+  with4({ on, units, orders }); assert.deepEqual(await rows(), { 1: "To be made first", 2: "Can go today", 3: "To be made first", 5: "Can go today" }, "one on hold keeps its own words, and a custom piece already sent is not waited for");
+  with4({ on, units, orders }); assert.deepEqual((await ask("online_order", { id: "1" }) as any[]).filter(one => one.kind === "line_note").map(one => [one.line, one.text]), [["a", "to be made first"], ["b", "in the shop"]]);
+  with4({ on, units, orders }); fake.broken.add("channel_custom_orders"); assert.deepEqual(await rows(), {}, "when that cannot be read, no order is said to go");
+  with4({ on: ["can-go-today"], units, orders }); assert.equal((await rows())[1], "Can go today"); assert.ok(fake.calls.every(call => !call.path.includes("channel_custom_orders")), "while 4 is off nothing is known, and nothing is asked");
+});
+
 test("2 · a piece nobody wrote a size on is never counted as there, and never as missing", async () => {
   const units = [unit(olive, "here", 3, { metadata: { pieceSize: null } })], orders = [order(1, [line("a", "v-olive")])];
   assert.deepEqual(await flag({ units, orders, size: null }), {});

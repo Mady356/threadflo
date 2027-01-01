@@ -4,6 +4,7 @@
  * Days are counted to when the courier was last asked: a parcel Threadflo has not asked about is not called stuck.
  */
 import { count, shortDay } from "@/lib/connection-agents/lines";
+import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, daysAgo, daysKnown, NEWS_DAYS, orderOf, orderValue, ordersFor, parcelNeed, parcelsOnOrder, parcelTitle, stillNews, withLastRead, type Known } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref } from "../parcels";
@@ -55,5 +56,5 @@ export const agent: AgentModule = {
       return why ? [{ kind: "values", heading: "Parcel", values: [["Not moving", why.text]], note: "From the courier’s own tracking. Threadflo does not contact the courier." }] : [];
     },
   },
-  needs: async ctx => (await found(ctx)).map(({ one, why, order }) => parcelNeed(one, order, why.short, WHAT, 11)),
+  needs: async ctx => (await found(ctx)).map(({ one, why, order }) => parcelNeed(one, order, why.short, WHAT, urgency("parcels-not-moving"))),
 };

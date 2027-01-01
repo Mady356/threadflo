@@ -65,7 +65,7 @@ export async function answerCard(authorization: string | null, body: () => Promi
   const group = (groups.data as { id: string }[])[0]?.id ?? business, shops = await db.from("company_entities").select("id").eq("business_group_id", group);
   if (shops.error) throw new Error("unavailable");
   const ctx: AgentContext = { actor: { userId: "", businessId: business, businessGroupId: group, role: "viewer", isDemo: false } as unknown as AgentContext["actor"], db, entity: "", entities: (shops.data as { id: string }[]).map(row => row.id),
-    now, settings: {}, connected: new Map([["shopify", shop]]), on: new Set([KEY]), needs: async () => [] };
+    now, settings: {}, connected: new Map([["shopify", shop]]), on: new Set([KEY]), needs: async () => [], says: async () => [] };
   const found = await facts(ctx, await choicesOf(ctx, shop, product ? [product] : null));
   // Only the time is kept, for the agent's own page. The card is answered whether or not it could be.
   await db.rpc("shopify_card_asked", { p_business: business, p_account: shop, p_at: now.toISOString() });

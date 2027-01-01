@@ -3,6 +3,7 @@
  * It never marks an order paid. An empty payout state means Shiprocket has not said, which is not the same as unpaid.
  */
 import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
+import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, daysKnown, orderOf, ordersFor, panel, parcelNeed, parcelTitle, readContext, SENT, withLastRead, type Known } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref, type Parcel } from "../parcels";
@@ -64,12 +65,13 @@ export const agent: AgentModule = {
     async online_orders(ctx, params) {
       if (params.get("view") !== "done") return [];
       const { late } = await read(ctx), total = sum(late, one => one.collect);
-      return late.length ? [{ kind: "row", title: `${count(late.length, "cash payout")} ${late.length === 1 ? "is" : "are"} late`, detail: "Cash on delivery not paid out, says Shiprocket", value: total.without === late.length ? undefined : money(total.value), href: viewHref("cash-owed", "list") }] : [];
+      // Under a heading of its own, so that it keeps its place among the other groups.
+      return late.length ? [{ kind: "group", view: "done", heading: "Cash on delivery", rows: [{ title: `${count(late.length, "cash payout")} ${late.length === 1 ? "is" : "are"} late`, detail: "Cash on delivery not paid out, says Shiprocket", value: total.without === late.length ? undefined : money(total.value), href: viewHref("cash-owed", "list") }] }] : [];
     },
   },
   views: { list },
   async needs(ctx) {
     const { late } = await read(ctx), orders = await ordersFor(ctx, late);
-    return late.map(one => parcelNeed(one, orderOf(orders, one), `Cash not paid out · ${count(daysKnown(one.delivered_at!, one, ctx.now), "day")}`, WHAT, 13, one.collect === null ? undefined : money(one.collect)));
+    return late.map(one => parcelNeed(one, orderOf(orders, one), `Cash not paid out · ${count(daysKnown(one.delivered_at!, one, ctx.now), "day")}`, WHAT, urgency("cash-owed"), one.collect === null ? undefined : money(one.collect)));
   },
 };

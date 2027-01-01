@@ -32,7 +32,13 @@ While nothing is released for a business, its screens ask the server nothing new
 | Where lines can appear on existing screens | `SlotLines`, `TellsRow`, `InvoiceLines` in `components/threadflo/agents/slots.tsx` |
 | Tables and functions | `supabase/migrations/20270101090000_connection_agents.sql` |
 
-An agent's file exports `agent: AgentModule` with any of: `count` (the words beside its name in the list), `lines` (one function for each screen it speaks on), `views` (its own pages), `needs` (things that need a person, which "Orders that need you" gathers) and `file` (a file the shop chose on one of its pages). An agent that is not built yet exports `{}` and says nothing.
+An agent's file exports `agent: AgentModule` with any of: `count` (the words beside its name in the list), `lines` (one function for each screen it speaks on), `views` (its own pages), `needs` (things that need a person, which "Orders that need you" gathers, each with its rank from `URGENT`) and `file` (a file the shop chose on one of its pages). An agent that is not built yet exports `{}` and says nothing.
+
+**Most urgent first.** `URGENT` in `lib/connection-agents/registry.ts` is the one list: failed deliveries, questioned payments, parcels not moving, parcels that came back, refunds not sent, cash owed, sale not recorded. "Orders that need you" goes by it, and gives each order once, with its most urgent reason, so the kinds on its row add up to its count. The groups on Online orders, under Sent, go by it too.
+
+**Said once.** Several agents can speak of one parcel on an order's page. An agent asks `ctx.says(key)` what another has said there, and leaves it out. Where 10, 11 or 12 gives the reason, the tries or the day, "Where it is" gives only the state ("Could not be delivered"), and 17 gives only what is left, such as the waybill and the last place. An order with several Delhivery parcels is spelled out whole.
+
+**What was paid out, and what went to the bank,** shows in "Where it is" to an owner or admin only. Anyone else sees where the parcel is.
 
 The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `online_order`, `stock_differences`, `items`, `item`, `item_returns`, `jobs`, `invoice`, `supplier`.
 

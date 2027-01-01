@@ -77,6 +77,6 @@ node --import tsx --test scripts/connection-agents-ads-and-card-tests.mts
 PATH=/usr/lib/postgresql/16/bin:$PATH node --import tsx scripts/connection-agents-ads-and-card-db-tests.mts   # not as root
 ```
 
-**Not checked:** no screen was opened. No real Meta account or Shopify shop. The card's file was only parsed, not built.
+For 27 and the page of 9, its screens were looked at in a browser on a made-up shop, at phone size, and the card's question was asked with a token we signed. **Not checked:** no real Meta account or Shopify shop. The card's file was only parsed, not built.
 
 **Only a real account can confirm:** that Meta accepts the two questions as written, above all the one that asks for an advert's address inside its creative (the field names are on Meta's pages, the exact nested question is not); how many real adverts give an address at all, since those made from an existing post may not; that Meta's "yesterday" is India's, which holds only when the advert account is on India time; and that Shopify's product address carries the shop's own domain.

@@ -281,13 +281,13 @@ const open = (key: string, view: string, params: Record<string, string> = {}, ro
 
 test("19 · one row on an invoice with money outstanding, and none otherwise", async () => {
   start(["check-payment"], { sales_visits: [invoice(20000)] });
-  assert.deepEqual(await ask("invoice", { invoice: visit }, "staff"), [{ kind: "row", title: "Says she paid?", detail: "Look for the payment in Razorpay", value: "Look", href: `/more/integrations/tells/view?agent=check-payment&view=look&invoice=${visit}&entity=${entity}`, agent: "check-payment" }]);
+  assert.deepEqual(await ask("invoice", { invoice: visit }, "staff"), [{ kind: "row", title: "Says it is paid?", detail: "Look for the payment in Razorpay", value: "Look", href: `/more/integrations/tells/view?agent=check-payment&view=look&invoice=${visit}&entity=${entity}`, agent: "check-payment" }]);
   for (const [why, visits] of [["paid", [invoice(0)]], ["a draft", [invoice(20000, { status: "active" })]], ["another store", [invoice(20000, { company_entity_id: uuid(4) })]], ["another business", [invoice(20000, { business_id: otherBusiness })]]] as const) { start(["check-payment"], { sales_visits: [...visits] }); assert.deepEqual(await ask("invoice", { invoice: visit }), [], why); assert.equal(await open("check-payment", "look", { invoice: visit }), null, why); }
   assert.deepEqual(await ask("invoice", { invoice: "not-an-id" }), []);
   start([], { sales_visits: [invoice(20000)] }); assert.deepEqual(await ask("invoice", { invoice: visit }), []);
 });
 
-test("19 · a payment of that amount, never called hers, and how many days back", async () => {
+test("19 · a payment of that amount, never called the customer's, and how many days back", async () => {
   const two = line("pay_Made3391", "payment", { amount: 20000, happened_at: "2027-01-01T08:32:00Z" });
   assert.equal(matching([two], 20000, 7, NOW).length, 1);
   assert.equal(matching([{ ...two, happened_at: "2026-12-24T18:31:00Z" }], 20000, 7, NOW).length, 1, "the first minute of the seventh day back, in India");
@@ -299,7 +299,7 @@ test("19 · a payment of that amount, never called hers, and how many days back"
   assert.equal(found.context, "SI-2056"); assert.equal(found.sections[0].heading, "Found · 2 payments of this amount");
   assert.match(found.sections[0].rows![0].detail, /^(?:Today|Yesterday), \d+:\d\d [ap]m · reference ending 3391$/); assert.equal(found.sections[0].rows![0].title, "₹20,000 · UPI");
   assert.match(found.sections[0].rows![1].detail, /reference ending 7777 · for online order #1042$/);
-  assert.match(found.bottom!, /does not mark the invoice paid\. Record the payment if this one is hers\.$/); assert.doesNotMatch(JSON.stringify(found), /her payment|Meera/);
+  assert.match(found.bottom!, /does not mark the invoice paid\. Record the payment if this one is the customer’s\.$/); assert.doesNotMatch(JSON.stringify(found), /\b(?:she|her|hers)\b|Meera/i);
   assert.deepEqual(found.actions!.map(one => one.label), ["Record payment", "Read Razorpay again"]);
   assert.deepEqual(found.actions!.map(one => one.kind === "link" && one.href), [`/sales/record-sale?visit=${visit}&action=payment`, "/more/integrations/razorpay/again?" + new URLSearchParams({ back: `/more/integrations/tells/view?agent=check-payment&view=look&invoice=${visit}&entity=${entity}` })]);
   const staff = (await open("check-payment", "look", { invoice: visit }, "staff"))!;
@@ -397,7 +397,7 @@ test("22 · on a refunded online order, and among the orders that need someone",
     start(["refunds-not-sent", "orders-need-you"], { channel_orders: [order("1027", "REFUNDED")], gateway_lines: [line("pay_1", "payment", { order_ref: written, amount: 749 }), refund] });
     const mine = (await ask("online_order", { id: "5550001027" }, "staff")).filter(one => one.agent === "refunds-not-sent");
     assert.ok(mine[0]?.kind === "values", written); assert.equal(mine[0].heading, "Refund"); assert.deepEqual(mine[0].values[0], ["Shopify says", "Refunded"]); assert.match(mine[0].values[1][1], /^Refund of .+ failed · not sent again$/);
-    assert.equal(mine[0].note, "The customer has not had her money. Send the refund again in Razorpay or Shopify."); assert.deepEqual([mine[1].kind, mine[1].kind === "action" && mine[1].label], ["action", "Open Razorpay"]);
+    assert.equal(mine[0].note, "The customer has not had the money back. Send the refund again in Razorpay or Shopify."); assert.deepEqual([mine[1].kind, mine[1].kind === "action" && mine[1].label], ["action", "Open Razorpay"]);
     const [needs] = await ask("sales_orders"); assert.ok(needs.kind === "row"); assert.equal(needs.detail, "1 refund not sent");
     const list = (await open("orders-need-you", "list"))!; assert.deepEqual([list.sections[0].rows![0].title, list.sections[0].rows![0].value, list.sections[0].rows![0].href], ["#1027", "₹749", "/sales/orders/online/order?id=5550001027"]);
   }

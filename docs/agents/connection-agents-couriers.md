@@ -7,7 +7,7 @@ Status: **proposed, built for review, off for everyone.** Nothing is released, a
 | 10 | `failed-deliveries` | Online orders, under Sent: "2 could not be delivered", each with the courier's reason and which try. On the order: the reason, the tries, and a button that opens the courier's own panel | Parcels marked failed, at Shiprocket and Delhivery |
 | 11 | `parcels-not-moving` | Online orders, under Sent: "3 not moving". On the order: one line | Booked, moving, lost and damaged parcels, at both |
 | 12 | `came-back` | Online orders, under Sent: "3 came back" and "On the way back". "Not checked in" where that is known. On the order: the courier's date, and a button to Threadflo's returns screen | Returned and returning parcels, at both; and for a sale recorded from the online order (agent 3), whether its pieces were taken back |
-| 13 | `cash-owed` | Its own list: late, due, not known, paid out. One row on Online orders, under Sent, when something is late | Delivered cash-on-delivery parcels at Shiprocket |
+| 13 | `cash-owed` | Its own list: late, due, not known, paid out. One row on Online orders, under Sent, under "Cash on delivery", when something is late | Delivered cash-on-delivery parcels at Shiprocket |
 | 14 | `weight-charges` | Its own list, each charge beside what the same piece usually weighs | Shiprocket's weight differences, parcels, and what is on each online order |
 | 15 | `risky-orders` | On a cash-on-delivery order not sent yet: "Shiprocket marks this order high risk" | The risk band Shiprocket put on the order |
 | 16 | `wallet-low` | Online orders, under To send: the wallet and what a usual day's labels cost | `courier_wallets`, and the freight of recent parcels |
@@ -58,6 +58,6 @@ All are first guesses.
 
 `scripts/connection-agents-together-tests.mts` runs the real reader on a made-up Shiprocket and asks 11, 13, 14, 15 and 16 about what it stored. `scripts/connection-agents-shopify-orders-db-tests.mts` takes a sold piece back through the app's own returns function.
 
-**Not checked:** the screens in a browser or on a phone.
+The screens were looked at in a browser on a made-up shop, at phone size. **Not checked:** a real phone.
 
 **Only a real account can tell:** whether Shiprocket fills in payouts, weights, freight and the risk band; the names of its bands (its reference does not list them, so any band with the word "high" counts); the words it uses for a settled weight charge; how it writes the shop's order number.

@@ -23,12 +23,17 @@ export type AgentContext = {
   on: Set<string>;
   /** What every other agent that is on has found that needs a person. Asked once for each request, however often it is called. */
   needs: () => Promise<Need[]>;
+  /**
+   * What another agent that is on adds to the same screen, so that nothing is said twice on it. Empty when it is off, silent or
+   * failed, and outside `lines`. Ask only one that never asks back: 1 asks 10, 11 and 12; 3 asks 1; 17 asks 1, 10, 11 and 12.
+   */
+  says: (key: string) => Promise<Line[]>;
 };
 
 /**
  * Something that needs a person, for "Orders that need you" to gather. `order` is Shopify's own number for the order
  * (the one in a Threadflo address), or null when it is not about one order. `what` names the kind, one and many:
- * ["failed delivery", "failed deliveries"]. `rank`: lower comes first; use the agent's own number.
+ * ["failed delivery", "failed deliveries"]. `rank`: lower comes first; `urgency(key)` of the registry gives it.
  */
 export type Need = { order: string | null; title: string; text: string; value?: string; href?: string; what: [one: string, many: string]; rank: number };
 

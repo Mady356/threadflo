@@ -5,6 +5,7 @@
  * most `keepDays` after the courier's date.
  */
 import { shortDay } from "@/lib/connection-agents/lines";
+import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, checkedIn, daysAgo, orderOf, orderValue, ordersFor, parcelNeed, parcelsOnOrder, parcelTitle, RETURNS, stillNews } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref, type Parcel } from "../parcels";
@@ -55,6 +56,6 @@ export const agent: AgentModule = {
     },
   },
   async needs(ctx) {
-    return (await back(ctx)).here.map(({ one, order }) => parcelNeed(one, order, one.returned_at ? `Came back ${shortDay(one.returned_at, ctx.now)}, says the courier` : "Came back, says the courier", WHAT, 12));
+    return (await back(ctx)).here.map(({ one, order }) => parcelNeed(one, order, one.returned_at ? `Came back ${shortDay(one.returned_at, ctx.now)}, says the courier` : "Came back, says the courier", WHAT, urgency("came-back")));
   },
 };

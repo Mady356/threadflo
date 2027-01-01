@@ -1,10 +1,11 @@
 /** Agents on a shop's connections: the list itself, Threadflo's own switch, and the words for an order. Pure; no database, no network. */
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { AGENTS, CONNECTIONS, SLOTS, agentInfo, agentsOf, settingsOf } from "../lib/connection-agents/registry";
+import { AGENTS, CONNECTIONS, SLOTS, agentInfo, agentsOf, isAgentKey, settingsOf, URGENT, urgency } from "../lib/connection-agents/registry";
 import { releasedAgents } from "../lib/connection-agents/release";
 import { count, daysBetween, money, shortDay, viewHref } from "../lib/connection-agents/lines";
-import { needsCount, needsSummary, parcelSteps } from "../lib/server/connection-agents/agents/orders-need-you";
+import { needsCount, needsSummary, oneReasonEach, parcelSteps } from "../lib/server/connection-agents/agents/orders-need-you";
 import type { Need } from "../lib/server/connection-agents/module";
 import type { Parcel } from "../lib/server/connection-agents/parcels";
 
@@ -66,11 +67,12 @@ test("money, days and counts are written the way the screens write them", () => 
 });
 
 const need = (order: string | null, one: string, many: string, rank: number): Need => ({ order, title: "#" + order, text: one, what: [one, many], rank });
-test("what needs a person is counted once for each order and named by its commonest kinds", () => {
+test("what needs a person is counted once for each order, with its most urgent reason", () => {
   const needs = [need("1", "failed delivery", "failed deliveries", 10), need("2", "failed delivery", "failed deliveries", 10), need("3", "parcel came back", "parcels came back", 12),
     need("4", "late payout", "late payouts", 13), need("5", "refund not sent", "refunds not sent", 22), need("1", "late payout", "late payouts", 13)];
   assert.equal(needsCount(needs), 5, "order 1 is spoken of twice and counted once");
-  assert.equal(needsSummary(needs), "2 failed deliveries · 2 late payouts · 2 others");
+  assert.equal(needsSummary(needs), "2 failed deliveries · 1 parcel came back · 2 others", "order 1's late payout is not a second reason, and the kinds add up to five");
+  assert.deepEqual(oneReasonEach([...needs].reverse()).map(one => one.order + " " + one.text).sort(), ["1 failed delivery", "2 failed delivery", "3 parcel came back", "4 late payout", "5 refund not sent"], "whatever order they come in");
   assert.equal(needsSummary(needs.slice(0, 3)), "2 failed deliveries · 1 parcel came back");
   assert.equal(needsSummary([need(null, "questioned payment", "questioned payments", 21)]), "1 questioned payment");
   assert.equal(needsCount([need(null, "a", "a", 1), need(null, "a", "a", 1)]), 2, "things that are not about an order are each counted");
@@ -90,4 +92,20 @@ test("where an order is, in the courier's own terms and no more", () => {
   assert.deepEqual(parcelSteps(parcel({ state: "lost", delivered_at: null }), 1498, now).at(-1), ["Parcel", "Marked lost by the courier"]);
   assert.deepEqual(parcelSteps(parcel({ state: "booked", picked_up_at: null, delivered_at: null, courier: null }), 1498, now), [["Booked", "19 Dec 2026 · Shiprocket"], ["Now", "Waiting to be picked up"]], "booked is not sent");
   assert.deepEqual(parcelSteps(parcel({ state: "unknown", booked_at: null, picked_up_at: null, delivered_at: null }), 1498, now), [], "nothing known, nothing said");
+  // Where another line of the page gives the reason or the day, only the state. Payouts are for an owner or admin.
+  const at = (over: Partial<Parcel>, around: object) => parcelSteps(parcel({ delivered_at: null, ...over }), 1498, now, around).slice(1);
+  assert.deepEqual(at({ state: "failed", failure_reason: "Customer not available" }, { short: true }), [["Delivery", "Could not be delivered"]]);
+  assert.deepEqual(at({ state: "returned", returned_at: "2026-12-28T05:00:00Z" }, { short: true }), [["Now", "Came back"]]);
+  assert.deepEqual(at({ state: "lost" }, { short: true }), [["Now", "Lost"]]);
+  assert.deepEqual(at({ state: "booked" }, { silent: true }), []);
+  assert.deepEqual(at({ delivered_at: "2026-12-21T08:00:00Z" }, { money: false }), [["Delivered", "21 Dec 2026"]]);
+});
+
+test("one list says what is most urgent, and it holds the seven that need a person", () => {
+  assert.deepEqual([...URGENT], ["failed-deliveries", "questioned-payments", "parcels-not-moving", "came-back", "refunds-not-sent", "cash-owed", "sale-not-recorded"]);
+  assert.ok(URGENT.every(isAgentKey)); assert.deepEqual([urgency("failed-deliveries"), urgency("sale-not-recorded"), urgency("wallet-low")], [0, 6, 7]);
+});
+test("no customer is called she, her, he or his, in any word a shop reads", () => {
+  const folder = "lib/server/connection-agents/agents/", words = [...AGENTS.map(one => JSON.stringify(one)), ...readdirSync(folder).map(name => readFileSync(folder + name, "utf8"))];
+  for (const text of words) assert.doesNotMatch(text, /\b(?:she|her|hers|he|him|his)\b/i);
 });

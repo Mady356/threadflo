@@ -17,6 +17,7 @@ Status: **proposed, built for review, off for everyone.** Base and rules: `docs/
 - **Says**, on a sent online order: "Parcel", with the waybill, what Delhivery says and its last scan. With no number known: one line, and "Add".
 - **Add the waybill** (`/sales/orders/online/waybill`): staff type it, or press Scan, which reuses the app's scanner. A number already on another order is refused. Where the parcel is shows after the next reading.
 - **Never** books, cancels or changes a parcel. It stays silent when Shopify names another courier or the parcel was booked through Shiprocket.
+- **Says nothing twice.** What "Orders that need you" and agents 10 to 12 already say of the order's one parcel is left out here: the state, the tries, the last scan. The last place stays, as "Last at".
 - No starting numbers.
 
 ## 18 · Payout file (owner and admin)
@@ -53,7 +54,7 @@ Additive, one function replaced. In the base, a waybill typed at noon could neve
 
 ## Not checked
 
-- No screen was opened. The scanner was never tried on a parcel label or a real phone.
+- The scanner was never tried on a parcel label or a real phone.
 - No real Delhivery account, answer or file was ever seen.
 
 Sources read on 1 January 2027: Delhivery's help pages for [weights](https://help.delhivery.com/docs/weight-reconciliation), [claims](https://help.delhivery.com/docs/billing-b2c) and [payouts](https://help.delhivery.com/docs/cod-remittance), and its older developer pages for the [answer](https://delhivery-express-api-doc.readme.io/reference/testtrack-order), [statuses](https://delhivery-express-api-doc.readme.io/reference/prepaid-and-cod-shipments) and [pickups](https://delhivery-express-api-doc.readme.io/reference/reverse-pickups). Its current developer portal showed no text.

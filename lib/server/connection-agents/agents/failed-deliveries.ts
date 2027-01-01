@@ -3,6 +3,7 @@
  * It tells only: nothing here answers the courier or contacts the customer.
  */
 import type { Line } from "@/lib/connection-agents/lines";
+import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, daysAgo, orderOf, ordersFor, panel, parcelNeed, parcelsOnOrder, parcelTitle, reason, stillNews, when } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref, providerName, type Parcel } from "../parcels";
@@ -46,5 +47,5 @@ export const agent: AgentModule = {
       return one ? onOrder(one, ctx.now) : [];
     },
   },
-  needs: async ctx => (await failed(ctx)).map(({ one, order }) => parcelNeed(one, order, "Could not be delivered · answer today", WHAT, 10)),
+  needs: async ctx => (await failed(ctx)).map(({ one, order }) => parcelNeed(one, order, "Could not be delivered · answer today", WHAT, urgency("failed-deliveries"))),
 };

@@ -47,8 +47,8 @@ async function look(ctx: AgentContext, params: URLSearchParams): Promise<View | 
       { heading: "Payment", values: [["Outstanding", money(invoice.owed)], ["Recorded here", "Not yet"]] },
     ],
     bottom: [readWords(state, ctx.now), again.length ? "" : "An owner or admin can read it again.",
-      found.length ? "The same amount is not proof that it is for this invoice. Threadflo does not mark the invoice paid. Record the payment if this one is hers."
-        : "She may have paid another way, in two parts, or after Razorpay was last read. Threadflo does not mark the invoice paid."].filter(Boolean).join(" "),
+      found.length ? "The same amount is not proof that it is for this invoice. Threadflo does not mark the invoice paid. Record the payment if this one is the customer’s."
+        : "The customer may have paid another way, in two parts, or after Razorpay was last read. Threadflo does not mark the invoice paid."].filter(Boolean).join(" "),
     actions: found.length ? [pay, ...again] : [...again, pay],
   };
 }
@@ -57,7 +57,7 @@ export const agent: AgentModule = {
   lines: {
     async invoice(ctx, params) {
       const invoice = await invoiceOwed(ctx, params.get("invoice") || "");
-      return invoice ? [{ kind: "row", title: "Says she paid?", detail: "Look for the payment in Razorpay", value: "Look", href: viewHref("check-payment", "look", { invoice: invoice.id, entity: invoice.entity }) }] : [];
+      return invoice ? [{ kind: "row", title: "Says it is paid?", detail: "Look for the payment in Razorpay", value: "Look", href: viewHref("check-payment", "look", { invoice: invoice.id, entity: invoice.entity }) }] : [];
     },
   },
   views: { look },

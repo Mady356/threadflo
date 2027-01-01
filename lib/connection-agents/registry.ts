@@ -48,7 +48,7 @@ export const AGENTS: AgentInfo[] = [
   agent(2, "can-go-today", "Orders that can go today", ["shopify"], ["online_orders", "online_order"], ["#1041", "Waits for Ramesh · 1 pc due Thursday", "₹749"], "Online orders, and on each order",
     "From Shopify: the items on each order. From Threadflo: pieces in the shop and pieces with a karigar.", "It does not hold a piece, promise the customer a date or change the order."),
   agent(3, "sale-not-recorded", "Sent, sale not recorded", ["shopify"], ["online_orders", "online_order"], ["#1036", "Sent 29 Dec · no sale recorded", "Record"], "Online orders, under Sent",
-    "From Shopify: which orders were sent. From Threadflo: which of them have a sale recorded.", "It does not record the sale or change stock. Staff do.",
+    "From Shopify: which orders were sent. From Threadflo: which of them have a sale recorded. From the courier, if one is connected: whether the parcel is lost or came back.", "It does not record the sale or change stock. Staff do.",
     { mainView: "list", settings: [{ key: "days", label: "List orders sent in the last", unit: "days", start: 30, min: 1, max: 60 }] }),
   agent(4, "custom-orders", "Custom orders to make", ["shopify"], ["jobs", "online_order"], ["4 custom orders to make", "Oldest ordered 2 days ago", "See"], "Production, under Jobs",
     "From Shopify: what the customer asked for on a custom piece, such as the words to print. Only while the order waits to be sent, and not phone numbers or e-mail addresses.", "It does not start a job or message the customer.", { mainView: "list" }),
@@ -86,7 +86,7 @@ export const AGENTS: AgentInfo[] = [
     "The payout file you download from Delhivery One. Only waybill numbers, dates, references and amounts are kept.", "It never marks an order paid.", { mainView: "list" , ownerOnly: true }),
   agent(18, "weight-claim", "Weight claim file", ["delhivery"], [], ["Waybill ending 7781", "Charged 1.5 kg · entered 0.45 kg", "₹96"], "Its own list, from Delhivery",
     "The weight file you download from Delhivery One, with the weight you entered when you booked each parcel. Nothing from it is kept.", "It does not send the claim. You upload the file in Delhivery One.", { mainView: "list" , ownerOnly: true }),
-  agent(19, "check-payment", "Check a payment", ["razorpay"], ["invoice"], ["Says she paid?", "Look for the payment in Razorpay", "Look"], "Invoice record",
+  agent(19, "check-payment", "Check a payment", ["razorpay"], ["invoice"], ["Says it is paid?", "Look for the payment in Razorpay", "Look"], "Invoice record",
     "From Razorpay: payments of that amount in the last few days. No name, phone number or e-mail address is kept.", "It never marks an invoice paid.",
     { settings: [{ key: "lookDays", label: "Look back", unit: "days", start: 7, min: 1, max: 30 }] }),
   agent(20, "online-payments", "Online payments", ["razorpay"], [], ["30 Dec · ₹41,302", "14 orders · ₹42,300 less ₹998 fees", "Ref 8810"], "Its own list, from Razorpay",
@@ -108,6 +108,15 @@ export const AGENTS: AgentInfo[] = [
   agent(27, "adverts-sold-out", "Adverts for sold-out pieces", ["meta_ads"], ["item"], ["Advert running", "₹640 spent yesterday · XL is sold out", ""], "Item details",
     "From Meta: what each advert spent, and the product it points to.", "It does not pause, edit or create an advert.", { mainView: "list", ownerOnly: true }),
 ];
+
+/**
+ * What needs a person, most urgent first. The one list for what "Orders that need you" says first, which reason it gives for an
+ * order that has several, and the order of the groups on Online orders, under Sent. First what runs out today or on a date, then
+ * parcels, then money, and last the sale nobody recorded: that one waits for nobody.
+ */
+export const URGENT = ["failed-deliveries", "questioned-payments", "parcels-not-moving", "came-back", "refunds-not-sent", "cash-owed", "sale-not-recorded"] as const;
+/** Lower comes first. One that is not in the list comes after all that are. */
+export const urgency = (key: string) => { const at = (URGENT as readonly string[]).indexOf(key); return at < 0 ? URGENT.length : at; };
 
 const byKey = new Map(AGENTS.map(item => [item.key, item]));
 export const agentInfo = (key: string) => byKey.get(key) ?? null;

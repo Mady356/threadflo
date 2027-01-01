@@ -16,7 +16,7 @@ export async function onlineSale(actor: OperationalActor, entity: string, number
   if (!state || !gid || !account) return null;
   const entities = await stores(actor);
   if (!entities.includes(entity)) throw new AuthError("Store not authorised.", 403);
-  const ctx: AgentContext = { actor, db, entity, entities, now: new Date(), settings: state.settings, connected, on: new Set(["sale-not-recorded"]), needs: async () => [] };
+  const ctx: AgentContext = { actor, db, entity, entities, now: new Date(), settings: state.settings, connected, on: new Set(["sale-not-recorded"]), needs: async () => [], says: async () => [] };
   const [row] = await ordersById(ctx, [gid]);
   if (!row || !isSent(row)) return null;
   const [{ orders: [order], matched }, sales, drafts] = await Promise.all([presentWith(db, actor, entity, account, [row]), salesOf(ctx, [gid]),

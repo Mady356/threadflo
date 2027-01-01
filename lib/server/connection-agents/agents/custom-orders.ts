@@ -9,13 +9,8 @@ import { count, daysBetween, viewHref, type Line, type View } from "@/lib/connec
 import { dayTime, onlineOrder, orderGid, orderMoney, orderNumber, type StoredOrder } from "@/lib/threadflo/online-orders";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref } from "../parcels";
-import { askShop, shopOfContext } from "../shopify-shop";
+import { customOrders as waiting, shopOfContext } from "../shopify-shop";
 
-type Waiting = { id: string; name: string; placedAt: string; lines: string[] };
-async function waiting(ctx: AgentContext): Promise<Waiting[]> {
-  const shop = shopOfContext(ctx);
-  return shop ? askShop<Waiting[]>(ctx, shop, "channel_custom_orders") : [];
-}
 const ago = (iso: string, now: Date) => { const days = Math.max(daysBetween(iso, now), 0); return days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`; };
 const pageOf = (id: string) => viewHref("custom-orders", "order", { id });
 

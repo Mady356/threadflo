@@ -27,7 +27,7 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
 }) as typeof fetch;
 
 const { seal } = await import("../lib/integrations/providers/store");
-const { AGENTS } = await import("../lib/connection-agents/registry");
+const { AGENTS, urgency } = await import("../lib/connection-agents/registry");
 const { readersOf } = await import("../lib/connection-agents/released-on");
 const { namedBusinesses } = await import("../lib/connection-agents/release");
 const { readAllDue, advertsHour, BEGIN_MS, STOP_MS } = await import("../lib/server/connection-agents/readers/timer");
@@ -251,7 +251,7 @@ test("21 · the bill's number and date are in the proof when a sale is tied to t
 
 // ---- Everything that needs a person ----
 test("1 · all seven that feed it at once: each its own number and words, each order counted once", async () => {
-  const SEVEN = ["sale-not-recorded", "failed-deliveries", "parcels-not-moving", "came-back", "cash-owed", "questioned-payments", "refunds-not-sent"], numbers = new Map(AGENTS.map(one => [one.key, one.number]));
+  const SEVEN = ["sale-not-recorded", "failed-deliveries", "parcels-not-moving", "came-back", "cash-owed", "questioned-payments", "refunds-not-sent"];
   assert.deepEqual(Object.entries(MODULES).filter(([, one]) => one.needs).map(([key]) => key).sort(), [...SEVEN].sort(), "no other agent feeds it");
   const orders = [1036, 1038, 1035, 1031, 1029, 1019, 1027], tables = { channel_orders: orders.map(n => order(n, n === 1027 ? { financial_status: "REFUNDED" } : {})), online_order_sales: orders.filter(n => n !== 1036).map((n, i) => tie(n, uuid(700 + i))), sales_visit_lines: orders.map((_, i) => ({ id: uuid(800 + i), visit_id: uuid(700 + i), quantity: 1, returned: 0 })),
     courier_parcels: [parcel("delhivery", "1", "failed", { order_ref: "#1038", tries: 2, failure_reason: "Customer not available" }), parcel("shiprocket", "2", "moving", { order_ref: "1035", last_scan_at: ago(5) }), parcel("delhivery", "3", "returned", { order_ref: "#1031", returned_at: ago(4) }),
@@ -260,22 +260,83 @@ test("1 · all seven that feed it at once: each its own number and words, each o
   start(["orders-need-you", ...SEVEN], undefined, tables);
   const list = (await open("orders-need-you", "list"))!;
   assert.equal(list.sections[0].heading, "7 need you");
-  assert.deepEqual(list.sections[0].rows!.map(one => [one.title, one.detail]), [["#1036", "Sent · no sale recorded"], ["#1038", "Could not be delivered · answer today"], ["#1035", "No news since 27 Dec 2026"], ["#1031", "Came back 28 Dec 2026, says the courier"], ["#1029", "Cash not paid out · 11 days"], ["#1019", "A bank is questioning it · answer by 6 Jan"], ["#1027", "Refund of 29 Dec 2026 failed"]]);
+  assert.deepEqual(list.sections[0].rows!.map(one => [one.title, one.detail]), [["#1038", "Could not be delivered · answer today"], ["#1019", "A bank is questioning it · answer by 6 Jan"], ["#1035", "No news since 27 Dec 2026"], ["#1031", "Came back 28 Dec 2026, says the courier"], ["#1027", "Refund of 29 Dec 2026 failed"], ["#1029", "Cash not paid out · 11 days"], ["#1036", "Sent · no sale recorded"]]);
   assert.ok(list.sections[0].rows!.every(one => one.href));
   const [row] = (await ask("sales_orders")).filter(one => one.agent === "orders-need-you");
-  assert.deepEqual([row.title, row.detail], ["7 online orders need you", "1 sent order with no sale recorded · 1 failed delivery · 5 others"]);
+  assert.deepEqual([row.title, row.detail], ["7 online orders need you", "1 failed delivery · 1 questioned payment · 5 others"]);
   // Each one's own rank and words, one and many.
   const kinds = new Map<string, any>();
-  const spied = Object.fromEntries(Object.entries(MODULES).map(([key, one]) => [key, one.needs ? { ...one, needs: async (ctx: any) => { const found = await one.needs!(ctx); for (const need of found) { assert.equal(need.rank, numbers.get(key), key); kinds.set(key, need.what); } return found; } } : one]));
+  const spied = Object.fromEntries(Object.entries(MODULES).map(([key, one]) => [key, one.needs ? { ...one, needs: async (ctx: any) => { const found = await one.needs!(ctx); for (const need of found) { assert.equal(need.rank, urgency(key), key); kinds.set(key, need.what); } return found; } } : one]));
   await viewFor(actor(), "orders-need-you", "list", new URLSearchParams(), entity, spied, stores);
   assert.equal(kinds.size, 7); assert.equal(new Set([...kinds.values()].flat()).size, 14, "no two share a word, and one and many differ");
   for (const words of [...kinds.values()].flat()) assert.doesNotMatch(words, /NDR|RTO|COD|dispute|remittance|AWB|agent/i);
-  // One order with two troubles is one order, and the page says there is more to look at.
+  // One order with two troubles is one order, with the more urgent of the two.
   start(["orders-need-you", ...SEVEN], undefined, { ...tables, courier_parcels: [parcel("delhivery", "1", "failed", { order_ref: "#1027" })], online_order_sales: orders.map((n, i) => tie(n, uuid(700 + i))), gateway_lines: tables.gateway_lines.slice(1) });
-  assert.equal((await open("orders-need-you", "list"))!.sections[0].heading, "1 needs you · 2 things to look at");
-  assert.deepEqual([(await ask("sales_orders"))[0].title, (await ask("sales_orders"))[0].detail], ["1 online order needs you", "1 failed delivery · 1 refund not sent"]);
+  assert.equal((await open("orders-need-you", "list"))!.sections[0].heading, "1 needs you");
+  assert.deepEqual((await open("orders-need-you", "list"))!.sections[0].rows!.map(one => one.detail), ["Could not be delivered · answer today"]);
+  assert.deepEqual([(await ask("sales_orders"))[0].title, (await ask("sales_orders"))[0].detail], ["1 online order needs you", "1 failed delivery"]);
   assert.equal((await listFor(actor(), "shopify", MODULES, stores)).find(one => one.key === "orders-need-you")!.count, "1 needs you");
   // Staff: nothing about the shop's money, in the list or in the count.
   start(["orders-need-you", ...SEVEN], undefined, tables);
   assert.equal((await ask("sales_orders", {}, "staff"))[0].title, "5 online orders need you");
+});
+
+const ALL = () => AGENTS.map(one => one.key), page = async (n: number, role = "owner") => ask("online_order", { id: "555000" + n }, role);
+/** Every labelled value, note and text on one order, as [label, value]. */
+const facts = (lines: any[]) => lines.flatMap(one => one.kind === "values" ? one.values : one.kind === "notice" ? [["notice", one.title + ". " + one.text]] : one.kind === "row" ? [[one.title, one.detail]] : []) as [string, string][];
+const silent = () => { fake.rpc.channel_custom_orders = () => []; fake.rpc.channel_matches = () => []; fake.rpc.sales_catalogue_stock_summary = () => []; fake.rpc.pieces_with_karigars = () => ({ unsaid: 0, held: [] }); };
+
+test("Online orders, under Sent: the most urgent groups come first, and no sale recorded comes last", async () => {
+  start(ALL(), undefined, { inventory_locations: [], company_entities: [], courier_wallets: [], channel_orders: [1036, 1038, 1035, 1031, 1030, 1029].map(n => order(n)), online_order_sales: [tie(1029, uuid(700))], courier_parcels: [parcel("delhivery", "1", "failed", { order_ref: "#1038" }), parcel("shiprocket", "2", "moving", { order_ref: "1035", last_scan_at: ago(5) }),
+    parcel("delhivery", "3", "returned", { order_ref: "#1031", returned_at: ago(4) }), parcel("delhivery", "5", "returning", { order_ref: "#1030", return_started_at: ago(1) }), parcel("shiprocket", "4", "delivered", { order_ref: "#1029", cash_on_delivery: true, collect: "1498.00", delivered_at: ago(11), payout_state: "due" })] }); silent();
+  const lines = await ask("online_orders", { view: "done", orders: "5550001031,5550001030,5550001036,5550001029" });
+  assert.deepEqual(lines.filter(one => one.kind === "group").map(one => one.heading), ["1 could not be delivered", "1 not moving", "1 came back", "On the way back", "Cash on delivery", "3 with no sale recorded"]);
+  assert.ok(lines.every(one => one.kind !== "row"), "a row with no heading would stand in another group");
+  // The two that did not arrive are not asked for, and say so in the list below.
+  assert.deepEqual(lines.filter(one => one.heading === "3 with no sale recorded").flatMap(one => one.rows.map((row: any) => row.title)).sort(), ["#1035", "#1036", "#1038"]);
+  assert.deepEqual(lines.filter(one => one.kind === "flag").map(one => one.text.replace(/^Sent · ordered [^·]+ · /, "")).sort(), ["came back, says the courier", "coming back, says the courier", "no sale recorded", "sale recorded"]);
+});
+
+test("3 · no sale is asked for while the courier says the parcel did not reach the buyer", async () => {
+  const at = async (parcels: any[], over: object = {}, connected?: string[]) => { start(["sale-not-recorded"], connected, { channel_orders: [order(1031, over)], courier_parcels: parcels }); const lines = await page(1031), list = (await open("sale-not-recorded", "list"))!; return [lines.map(one => one.label ?? one.title + ". " + one.text), list.sections[0].rows!.length] as const; };
+  const one = (state: string, over: object = {}) => parcel("shiprocket", "1", state, { order_ref: "#1031", ...over }), no = (words: string) => [[`No sale to record. The courier says this parcel ${words}, so there is no sale to record unless it is sent again.`], 0];
+  for (const [state, words] of [["returning", "is coming back"], ["returned", "came back"], ["lost", "is lost"], ["damaged", "is damaged"], ["cancelled", "was cancelled"]]) assert.deepEqual(await at([one(state)]), no(words), state);
+  const asks = async (why: string, ...given: Parameters<typeof at>) => { const [lines, listed] = await at(...given); assert.equal(listed, 1, why); assert.match(lines[0], /^No sale recorded\. Sent, ordered 23 Dec 2026\. Until staff/, why); assert.equal(lines[1], "Record the sale", why); };
+  await asks("no parcel known", []);
+  for (const state of ["booked", "moving", "delivered", "failed", "unknown"]) await asks(state, [one(state)]);
+  await asks("sent again", [one("returned"), parcel("delhivery", "2", "moving", { order_ref: "1031" })]);
+  await asks("a second number at Shopify that no courier told of", [one("returned")], { tracking: [{ number: "1" }, { number: "9" }] });
+  await asks("a courier no longer connected", [one("returned")], {}, ["shopify", "delhivery"]);
+  assert.deepEqual(await at([one("cancelled"), one("returned", { parcel_ref: "2" })]), no("came back"));
+  start(["sale-not-recorded"], undefined, { channel_orders: [order(1031)] }); fake.broken.add("courier_parcels"); assert.deepEqual(await page(1031), [], "when the parcels cannot be looked up, no sale is asked for");
+  // It feeds "Orders that need you" by the same rule.
+  start(["sale-not-recorded", "orders-need-you"], undefined, { channel_orders: [order(1031)], courier_parcels: [one("returned")] }); assert.deepEqual(await ask("sales_orders"), []);
+});
+
+test("1 · what was paid out and what went to the bank is told to an owner or admin only", async () => {
+  const tables = { channel_orders: [order(1029)], online_order_sales: [tie(1029, uuid(700))], courier_parcels: [parcel("shiprocket", "4", "delivered", { order_ref: "#1029", cash_on_delivery: true, collect: "1498.00", picked_up_at: ago(13), delivered_at: ago(11), payout_state: "due" })], gateway_lines: [paid("pay_1", { order_ref: "#1029", settled_at: ago(2) })] };
+  const labels = async (role: string, parcels = tables.courier_parcels) => { start(["orders-need-you"], undefined, { ...tables, courier_parcels: parcels }); return facts(await page(1029, role)).map(([label]) => label); };
+  for (const role of ["owner", "admin"]) assert.deepEqual(await labels(role), ["Sent", "Delivered", "Cash on delivery", "Paid online"], role);
+  for (const role of ["manager", "sales", "staff"]) assert.deepEqual(await labels(role), ["Sent", "Delivered"], role);
+  assert.deepEqual(await labels("staff", [{ ...tables.courier_parcels[0], payout_state: "paid", payout_at: ago(1) }]), ["Sent", "Delivered"]);
+  assert.deepEqual(await labels("staff", []), [], "nothing else to say, so no heading either");
+});
+
+test("with everything on, an order says each thing once, whichever courier and state", async () => {
+  const states: [string, object][] = [["booked", {}], ["moving", { last_scan_at: ago(5), state_words: "In Transit · Pune hub" }], ["moving", { last_scan_at: ago(0.2), state_words: "In Transit · Pune hub" }], ["failed", { failure_reason: "Premises closed", tries: 1, state_at: ago(1), last_scan_at: ago(1) }], ["returning", { return_started_at: ago(2), state_words: "In Transit · Pune hub" }],
+    ["returned", { returned_at: ago(4), last_scan_at: ago(4) }], ["lost", { state_at: ago(2) }], ["damaged", { state_at: ago(2) }], ["delivered", { delivered_at: ago(3), last_scan_at: ago(3) }]];
+  const seen: Record<string, [string, string][]> = {};
+  for (const provider of ["delhivery", "shiprocket"]) for (const [at, [state, over]] of states.entries()) {
+    start(ALL(), undefined, { inventory_locations: [], company_entities: [], channel_orders: [order(1037, { tracking: [{ number: "59100000001037", company: provider, at: ago(8) }] })], courier_parcels: [parcel(provider, "59100000001037", state, { order_ref: "#1037", booked_at: ago(7), ...(state !== "booked" && { picked_up_at: ago(6) }), ...over })] }); silent();
+    const told = facts(await page(1037)), name = `${provider} ${state} ${at}`, all = told.map(([, value]) => value).join(" | ");
+    seen[name] = told;
+    assert.equal(new Set(told.map(([, value]) => value)).size, told.length, name + ": " + JSON.stringify(told));
+    for (const words of [/Premises closed/g, /Pune hub/g, /Marked lost/g, /Not picked up|Waiting to be picked up/g]) assert.ok((all.match(words) ?? []).length <= 1, `${name}: ${words}: ${all}`);
+    const days = all.match(/\d+ Dec/g) ?? [];
+    assert.equal(new Set(days).size, days.length, `${name}: no day is given twice: ${all}`);
+  }
+  const plain = (name: string) => seen[name].filter(([label]) => label !== "notice");
+  assert.deepEqual(plain("delhivery failed 3"), [["Sent", "26 Dec 2026 · Delhivery"], ["Delivery", "Could not be delivered"], ["Courier says", "Premises closed"], ["Tries", "1, the last yesterday at 11:30 am"], ["Waybill", "5910 0000 0010 37"]]);
+  assert.deepEqual(plain("delhivery moving 1"), [["Sent", "26 Dec 2026 · Delhivery"], ["Now", "On the way"], ["Not moving", "No news since 27 Dec 2026 · 5 days"], ["Waybill", "5910 0000 0010 37"], ["Last at", "Pune hub"]]);
+  assert.deepEqual(plain("delhivery booked 0"), [["Booked", "25 Dec 2026 · Delhivery"], ["Not moving", "Not picked up · 7 days"], ["Waybill", "5910 0000 0010 37"]]);
 });

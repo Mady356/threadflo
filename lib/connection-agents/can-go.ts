@@ -66,12 +66,17 @@ export function findAll(order: OnlineOrder, away: Map<string, Elsewhere>): Map<s
   return new Map([...needed(order)].map(([item, need]) => [item, whereItem(need, line.get(item)!.inStock, line.get(item)!.unsure, away.get(item))]));
 }
 
+const NO_LINES = new Set<string>();
+/** A line with something to print or choose (4 · Custom orders keeps which): a plain piece in the shop is not what was ordered. */
+const toMake = (line: OnlineLine, custom: Set<string>) => line.toSend > 0 && custom.has(line.id);
+
 /**
  * The words on the order's row. The screen adds how many items it has. Null: nothing certain to say, and the row stays as it was.
  * The worst news comes first. "Can go today" is said only when every single thing to send is matched and counted here.
  */
-export function orderWords(order: OnlineOrder, found: Map<string, Found>, now: Date): string | null {
+export function orderWords(order: OnlineOrder, found: Map<string, Found>, now: Date, custom: Set<string> = NO_LINES): string | null {
   if (!speaksOf(order)) return null;
+  if (order.lines.some(line => toMake(line, custom))) return "To be made first";
   const all = [...found.values()], of = (spot: Spot) => all.filter(one => one.spot === spot);
   const missing = of("none").reduce((sum, one) => sum + one.missing, 0);
   if (missing) return `No piece anywhere for ${missing}`;
@@ -88,7 +93,8 @@ export function orderWords(order: OnlineOrder, found: Map<string, Found>, now: D
 }
 
 /** What to say of one item on the order, after the number of pieces. Null: the usual stock words stay. */
-export function lineWords(line: OnlineLine, found: Found | undefined, now: Date): string | null {
+export function lineWords(line: OnlineLine, found: Found | undefined, now: Date, custom: Set<string> = NO_LINES): string | null {
+  if (toMake(line, custom)) return "to be made first";
   if (!found || !line.item || line.toSend <= 0) return null;
   const sent = line.quantity - line.toSend, before = [sent > 0 && `${sent} sent`, found.spot !== "here" && found.here > 0 && `${found.here} in the shop`].filter(Boolean), rest = found.here > 0 ? "the rest " : "";
   const words: Partial<Record<Spot, string>> = {

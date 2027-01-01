@@ -37,7 +37,7 @@ Status: **proposed, built for review, off for everyone.** Read `connection-agent
 
 ## How it was checked
 
-`scripts/connection-agents-zoho-tests.mts` (made-up Zoho and database) and `scripts/connection-agents-zoho-db-tests.mts` (real Postgres, every migration; it must not run as root). **Not checked:** any screen in a browser, and anything on a real Zoho account.
+`scripts/connection-agents-zoho-tests.mts` (made-up Zoho and database) and `scripts/connection-agents-zoho-db-tests.mts` (real Postgres, every migration; it must not run as root). The screens were looked at in a browser on a made-up shop, at phone size. **Not checked:** anything on a real Zoho account.
 
 ## What only a real account can confirm
 

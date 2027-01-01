@@ -63,7 +63,7 @@ test("10 · failed deliveries: the courier's reason and try, on the list and the
   assert.deepEqual(values.values, [["Courier says", "Refused at the door"], ["Tries", "1, the last yesterday at 11:30 am"]], "how long Delhivery waits is not known, so it is not said");
   assert.deepEqual([button.label, button.href], ["Answer in Delhivery", "https://one.delhivery.com"]);
   const found = await needs("failed-deliveries");
-  assert.deepEqual(found[0], { order: "5550001038", title: "#1038", text: "Could not be delivered · answer today", value: "₹1,498", href: href(1038), what: ["failed delivery", "failed deliveries"], rank: 10 });
+  assert.deepEqual(found[0], { order: "5550001038", title: "#1038", text: "Could not be delivered · answer today", value: "₹1,498", href: href(1038), what: ["failed delivery", "failed deliveries"], rank: 0 });
   assert.equal(found[2].order, null);
   assert.equal((await sent("failed-deliveries", {}, [["shopify", shop], ["delhivery", "dl-1"]]))[0].rows.length, 1, "only the courier that is connected");
   start({ channel_orders: [order(1038)], courier_parcels: [parcel("#1038", "failed", { tries: 0, state_at: now.toISOString() })] });
@@ -104,7 +104,7 @@ test("11 · parcels not moving: on the list, the order, and for what needs you",
     { title: "#1034", detail: "Not picked up · 2 days", value: "₹1,498", href: href(1034) }, { title: "#1030", detail: "Marked lost by the courier", value: "₹1,498", href: href(1030) }] }]);
   assert.deepEqual((await sent("parcels-not-moving", { pickupDays: 3, scanDays: 6 }))[0].heading, "1 not moving", "the shop's own numbers");
   assert.deepEqual((await onOrder("parcels-not-moving", 1035))[0].values, [["Not moving", "No news since 10 Jan · 5 days"]]);
-  assert.deepEqual((await needs("parcels-not-moving")).map(one => [one.title, one.text, one.what[1], one.rank]), [["#1035", "No news since 10 Jan", "parcels not moving", 11], ["#1034", "Not picked up", "parcels not moving", 11], ["#1030", "Marked lost by the courier", "parcels not moving", 11]]);
+  assert.deepEqual((await needs("parcels-not-moving")).map(one => [one.title, one.text, one.what[1], one.rank]), [["#1035", "No news since 10 Jan", "parcels not moving", 2], ["#1034", "Not picked up", "parcels not moving", 2], ["#1030", "Marked lost by the courier", "parcels not moving", 2]]);
   assert.equal(await MODULES["parcels-not-moving"].count!(context("parcels-not-moving")), "3");
 });
 
@@ -120,7 +120,7 @@ test("12 · came back: the courier's day, never that nobody checked it in, and o
   assert.deepEqual(detail, [{ kind: "values", heading: "Came back", values: [["Reached you", "13 Jan, says the courier"]], note: "Stock changes only when you check each piece in." }, { kind: "action", label: "Check the pieces in", href: "/sales/sales-returns" }]);
   assert.equal((await onOrder("came-back", 1033)).length, 1, "nothing to check in while it is on its way");
   const found = await needs("came-back");
-  assert.deepEqual(found.map(one => [one.title, one.text, one.rank]), [["#1031", "Came back 13 Jan, says the courier", 12], ["#6", "Came back, says the courier", 12], ["#1028", "Came back 1 Jan, says the courier", 12]]);
+  assert.deepEqual(found.map(one => [one.title, one.text, one.rank]), [["#1031", "Came back 13 Jan, says the courier", 3], ["#6", "Came back, says the courier", 3], ["#1028", "Came back 1 Jan, says the courier", 3]]);
   assert.deepEqual(found[0].what, ["parcel that came back", "parcels that came back"]);
   assert.doesNotMatch(JSON.stringify([lines, detail, found]), /not checked in|not yet/i);
 });
@@ -169,9 +169,9 @@ test("13 · cash owed: late is more than the shop's number, and a state not give
   assert.deepEqual(page.sections[3].rows![0], { title: "11 Jan", value: "₹2,198", detail: "2 parcels · bank reference ending 4471" });
   assert.doesNotMatch(JSON.stringify(page), /EXAMPLEUTR/);
   assert.match(page.bottom!, /Threadflo never marks an order paid\. Ask Shiprocket about the late ones\.$/);
-  assert.deepEqual(await sent("cash-owed"), [{ kind: "row", title: "2 cash payouts are late", detail: "Cash on delivery not paid out, says Shiprocket", value: "₹3,745", href: "/more/integrations/tells/view?agent=cash-owed&view=list" }]);
+  assert.deepEqual(await sent("cash-owed"), [{ kind: "group", view: "done", heading: "Cash on delivery", rows: [{ title: "2 cash payouts are late", detail: "Cash on delivery not paid out, says Shiprocket", value: "₹3,745", href: "/more/integrations/tells/view?agent=cash-owed&view=list" }] }]);
   assert.equal(await MODULES["cash-owed"].count!(context("cash-owed", { lateDays: 8 })), "3 late");
-  assert.deepEqual((await needs("cash-owed")).map(one => [one.title, one.text, one.value, one.rank, one.what[0]]), [["#1029", "Cash not paid out · 10 days", "₹1,498", 13, "late cash payout"], ["#1026", "Cash not paid out · 12 days", "₹2,247", 13, "late cash payout"]]);
+  assert.deepEqual((await needs("cash-owed")).map(one => [one.title, one.text, one.value, one.rank, one.what[0]]), [["#1029", "Cash not paid out · 10 days", "₹1,498", 5, "late cash payout"], ["#1026", "Cash not paid out · 12 days", "₹2,247", 5, "late cash payout"]]);
 });
 test("13 · when Shiprocket says nothing of payouts, nothing is late", async () => {
   start({ courier_parcels: [delivered("#1", 40, { payout_state: null }), delivered("#2", 30, { payout_state: null })] });
@@ -283,7 +283,7 @@ const real = (days: number) => new Date(Date.now() - days * DAY).toISOString(), 
 const live = () => ({ channel_orders: [order(1038), order(1031), order(1029)], courier_parcels: [parcel("#1038", "failed", { ...fresh, state_at: real(1) }), parcel("#1031", "returned", { ...fresh, returned_at: real(2) }), parcel("#1029", "delivered", { ...fresh, delivered_at: real(12), payout_state: "due" })] });
 test("each works alone, all work together, and money is for an owner or admin only", async () => {
   const done = new URLSearchParams({ view: "done" });
-  for (const [key, text] of [["failed-deliveries", "1 could not be delivered"], ["came-back", "1 came back"], ["cash-owed", "1 cash payout is late"]]) {
+  for (const [key, text] of [["failed-deliveries", "1 could not be delivered"], ["came-back", "1 came back"], ["cash-owed", "Cash on delivery"]]) {
     released([key], live());
     const lines = await linesFor(actor(), "online_orders", entity, done, MODULES, stores) as any[];
     assert.deepEqual(lines.map(one => [one.agent, one.heading ?? one.title]), [[key, text]]);

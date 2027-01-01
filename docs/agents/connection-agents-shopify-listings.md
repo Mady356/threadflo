@@ -70,6 +70,6 @@ node --import tsx --test scripts/connection-agents-shopify-listings-tests.mts
 PATH=/usr/lib/postgresql/16/bin:$PATH node --import tsx scripts/connection-agents-shopify-listings-db-tests.mts   # not as root
 ```
 
-**Not checked:** no real shop, no screen opened in a browser, no speed test on a large shop. Shopify's field names come from its own pages for version 2026-10 (listed in `commerce-extras.ts`), not from an answer.
+The screens were looked at in a browser on a made-up shop, at phone size. **Not checked:** no real shop, no speed test on a large shop. Shopify's field names come from its own pages for version 2026-10 (listed in `commerce-extras.ts`), not from an answer.
 
 **Only a real shop can confirm:** that Shopify accepts these six questions at their size. What shops' apps put in a custom line's boxes. Whether an order's changed time moves when a return is added; if it does not, a later return is missed. Whether Shopify gives its newer reasons, its older ones or both.

@@ -21,7 +21,7 @@ Status: **proposed, built for review, off for everyone.** Not applied, not relea
 
 | # | Says, and where | Reads | Never | Starting number |
 |---|---|---|---|---|
-| 19 | On an invoice with money outstanding: "Says she paid? · Look". Its page lists payments of exactly that amount, and when Razorpay was last read. "Record payment" opens the existing screen | Stored payments, the invoice's balance | Says whose payment it is, or marks the invoice paid | Look back 7 days |
+| 19 | On an invoice with money outstanding: "Says it is paid? · Look". Its page lists payments of exactly that amount, and when Razorpay was last read. "Record payment" opens the existing screen | Stored payments, the invoice's balance | Says whose payment it is, or marks the invoice paid | Look back 7 days |
 | 20 | Its own list, for owners and admins: each amount sent to the bank, the orders in it, fees, the last four characters of the bank reference; on top, what has not gone yet | Stored payments, refunds and amounts sent | Changes anything | The latest 20 amounts |
 | 21 | On Sales, for owners and admins: "A bank is questioning ₹3,499 · answer by 6 Jan". Its page: the bank's reason, the facts stored about the order and parcel, and "Copy the proof" | Stored questioned payments, the order, the courier's word | Answers the bank | none |
 | 22 | On an order Shopify shows as refunded: "Refund of 29 Dec failed · not sent again", or waiting | Stored refunds, the order | Sends a refund | Waiting 3 days or more |
@@ -39,7 +39,7 @@ Apply `20270101090000_connection_agents`, then `20270101140000_gateway_reading` 
 
 ## Not checked
 
-- No screen was opened in a browser, including the page that reads Razorpay again.
+- The page that reads Razorpay again was seen only when it was refused. The other screens were looked at in a browser on a made-up shop, at phone size.
 - No request was ever sent to Razorpay. Field names come from its public pages (addresses in the code).
 
 ## Only a real account can tell
@@ -50,6 +50,7 @@ Apply `20270101090000_connection_agents`, then `20270101140000_gateway_reading` 
 
 ## Where it differs from the drawings
 
+- **No customer is called "she" or "her".** 19 says "Says it is paid?", and 22 "The customer has not had the money back."
 - **19:** the invoice number is shown without the customer's name, as the base's rule says. Payments are "of this amount", not "this invoice". An owner or admin can read Razorpay again with one tap; staff cannot, as on the Razorpay screen.
 - **20:** "Sent to your bank", not "Reached": only the bank knows it arrived. "Payments" replaces "orders" when a payment names no order.
 - **21:** the bill's number and date show only when the sale was recorded from the online order. No "with proof" for the delivery: no courier file is kept. The proof is copied, not downloaded.

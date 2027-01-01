@@ -6,8 +6,8 @@ import { AuthError } from "@/lib/server/auth";
 import type { OperationalActor } from "@/lib/server/operational/authz";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { allowedEntities } from "@/lib/server/sales-workspace";
-import { AGENTS, agentInfo, agentsOf, type AgentInfo, type Connection, type Slot } from "@/lib/connection-agents/registry";
-import type { AgentLine, View } from "@/lib/connection-agents/lines";
+import { AGENTS, agentInfo, agentsOf, urgency, type AgentInfo, type Connection, type Slot } from "@/lib/connection-agents/registry";
+import type { AgentLine, Line, View } from "@/lib/connection-agents/lines";
 import type { AgentContext, AgentModule, Need } from "./module";
 import { MODULES } from "./modules";
 import { agentStates, manages, type AgentState } from "./state";
@@ -29,18 +29,27 @@ async function asked(actor: OperationalActor, entity: string | null, modules: Re
     actor, db, entity: store, entities, now, settings: state.settings, connected, on,
     needs: () => (gathered ||= Promise.all(states.filter(other => other.on && other.info.key !== "orders-need-you" && modules[other.info.key]?.needs)
       .map(other => modules[other.info.key].needs!(context(other)).catch(() => [] as Need[]))).then(all => all.flat())),
+    says: async () => [],
   });
   return { states, context };
 }
 
-/** The lines every switched-on agent adds to one screen, in the agents' own order. */
+/** The lines every switched-on agent adds to one screen, in the agents' own order. On Online orders the most urgent come first. */
 export async function linesFor(actor: OperationalActor, slot: Slot, entity: string, params: URLSearchParams, modules = MODULES, stores: Stores = allowedEntities): Promise<AgentLine[]> {
   const found = await asked(actor, entity, modules, stores);
   if (!found) return [];
   const speaking = found.states.filter(state => state.on && state.info.slots.includes(slot) && modules[state.info.key]?.lines?.[slot]);
-  const all = await Promise.all(speaking.map(state => modules[state.info.key].lines![slot]!(found.context(state), params)
-    .then(lines => lines.map(line => ({ ...line, agent: state.info.key })), () => [] as AgentLine[])));
-  return all.flat().sort((a, b) => order.get(a.agent)! - order.get(b.agent)!);
+  // Each is asked once, also when another agent asks what it says.
+  const said = new Map<string, Promise<Line[]>>();
+  const says = (key: string): Promise<Line[]> => {
+    const state = speaking.find(one => one.info.key === key);
+    if (!state) return Promise.resolve([]);
+    if (!said.has(key)) said.set(key, modules[key].lines![slot]!({ ...found.context(state), says }, params).catch(() => [] as Line[]));
+    return said.get(key)!;
+  };
+  const all = await Promise.all(speaking.map(async state => (await says(state.info.key)).map((line): AgentLine => ({ ...line, agent: state.info.key }))));
+  const first = (key: string) => (slot === "online_orders" ? urgency(key) : 0);
+  return all.flat().sort((a, b) => first(a.agent) - first(b.agent) || order.get(a.agent)! - order.get(b.agent)!);
 }
 
 /** One of an agent's own pages. Null: the agent is not on, has no such page, or has nothing to show there. */
