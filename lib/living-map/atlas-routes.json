@@ -490,6 +490,7 @@
   "app/more/integrations/meta-ads/page.tsx",
   "app/more/integrations/meta-ads/performance/page.tsx",
   "app/more/integrations/page.tsx",
+  "app/more/integrations/razorpay/again/page.tsx",
   "app/more/integrations/razorpay/page.tsx",
   "app/more/integrations/shiprocket/page.tsx",
   "app/more/integrations/shopify-variants/page.tsx",
