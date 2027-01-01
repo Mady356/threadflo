@@ -1,6 +1,8 @@
 /**
  * Pilot Pulse: run every snapshot statement against the real migration chain on
- * a throwaway local Postgres. Nothing here touches a hosted database.
+ * a throwaway local Postgres. Nothing here touches a hosted database. It also
+ * runs Pilot health's function (public.pilot_pulse_rows), which wraps the same
+ * statements for the app, as the server's own login.
  *
  * It needs `initdb` and `pg_ctl` on PATH and a non-root user, so it is not part
  * of the fast checks. Without them it reports BLOCKED and skips.
@@ -19,6 +21,8 @@ import {
   validateSnapshot,
 } from "../../lib/intelligence/pilot-pulse/snapshot";
 import { runPilotPulse } from "../../lib/intelligence/pilot-pulse/pulse";
+import { linkOf, pilotsView, receive } from "../../lib/hq-pilots/rules";
+import { PILOT_SIGNALS } from "../../lib/pilot-health/signals";
 import {
   PLATFORM,
   migrationText,
@@ -28,6 +32,8 @@ import {
 const DIR = new URL("../../supabase/migrations/", import.meta.url);
 const FROM = "2026-10-01T00:00:00Z";
 const TO = "2026-12-25T00:00:00Z";
+// Pilot health reads 35 days at most (its own run asks for seven).
+const NEAR = "2026-11-20T00:00:00Z";
 
 // Invented values. None of them may appear in any statement's output.
 const SECRETS = [
@@ -38,11 +44,12 @@ const SECRETS = [
   "Bill 4471 from the wholesaler",
   "The label printer ate my labels",
   "ECONNREFUSED",
+  "Second Invented",
 ];
 const SEED = `
-  with b as (insert into businesses(id, name) values ($1, 'Zari Test Traders') returning id),
+  with b as (insert into businesses(id, name, created_at) values ($1, 'Zari Test Traders', $4) returning id),
   u as (insert into auth.users(id, email, last_sign_in_at) values ($2, 'invented@example.test', $4) returning id),
-  m as (insert into business_memberships(business_id, user_id, role) select b.id, u.id, 'owner' from b, u),
+  m as (insert into business_memberships(business_id, user_id, role, created_at) select b.id, u.id, 'owner', $4 from b, u),
   e as (insert into company_entities(id, name) values ($3, 'Zari Test Traders') returning id),
   ev as (insert into ops_events(business_id, name, workflow, status, actor_user_id, occurred_at, metadata)
     select b.id, 'inventory.search_completed', 'inventory', 'success', $2, $4::timestamptz, x.meta
@@ -60,6 +67,13 @@ const SEED = `
     select b.id, $2, x.key, 1, jsonb_build_object('form', 'pe', 'id', x.key, 'supplier', 'Meera Invented', 'lines', '[]'::jsonb), $4
     from b, (values ('draft-open'), ('draft-gone')) x(key))
   select 1`;
+// A second business, to show that Pilot health's function keeps to the businesses it is given.
+const SEED_SECOND = `
+  with b as (insert into businesses(id, name, created_at) values ($1, 'Second Invented Shop', $3) returning id),
+  ev as (insert into ops_events(business_id, name, workflow, status, actor_user_id, occurred_at, metadata)
+    select b.id, 'inventory.search_completed', 'inventory', 'success', $2, $3::timestamptz, '{"resultCount":0,"queryLength":4}'::jsonb from b)
+  insert into sync_jobs(business_id, category, operation, direction, title, status, error_code, error_message, error_detail, created_at)
+    select b.id, 'erp', 'create_purchase', 'push', 'Second Invented Shop bill', 'failed', 'tally_not_running', 'Second Invented', 'ECONNREFUSED', $3 from b`;
 // Separate, as the app does it: a draft exists first and is discarded afterwards.
 const SEED_DISCARD = `
   insert into purchase_draft_discards(business_id, draft_id, user_id, draft_key, document, discarded_at)
@@ -196,8 +210,100 @@ test("every statement runs read-only on the real schema, empty and with invented
     assert.deepEqual(report.authorizedActions, []);
     for (const secret of SECRETS)
       assert.ok(!JSON.stringify(report).includes(secret));
+
+    // Pilot health (docs/architecture/hq-pilots.md): the function the app counts the pilot's shops with, called as the
+    // server's own login. It must return what the statements return, for the listed businesses and for nobody else.
+    const B2 = "44444444-4444-4444-8444-444444444444";
+    await db.query("set session characteristics as transaction read write");
+    await db.query(SEED_SECOND, [B2, U, at]);
+    await db.query("set session characteristics as transaction read only");
+    const call = (signal: string, businesses: string[] | null, from: string | null = NEAR, to: string | null = TO) =>
+      db.query("select public.pilot_pulse_rows($1, $2, $3, $4::uuid[]) as rows", [signal, from, to, businesses]);
+    const refused = async (run: Promise<unknown>, code: string, what: string) =>
+      assert.equal(await run.then(() => "ran", (error: { code?: string }) => error.code), code, what);
+    type Row = Record<string, unknown>;
+    const direct: Record<string, Row[]> = {}, one: Record<string, Row[]> = {}, two: Record<string, Row[]> = {};
+    for (const name of PILOT_SIGNALS)
+      direct[name] = (await db.query(PULSE_STATEMENTS.find((s) => s.name === name)!.sql, [NEAR, TO])).rows;
+    await db.query("set role service_role");
+    for (const name of PILOT_SIGNALS) {
+      one[name] = (await call(name, [B]).catch((error: Error) => { throw new Error(`${name}: ${error.message}`); })).rows[0].rows;
+      two[name] = (await call(name, [B2, B])).rows[0].rows;
+    }
+    await db.query("reset role");
+    // Compared as the app sends them: a number reads the same whether it came as a number or as text.
+    const sent = (rows: Record<string, Row[]>, only: string[]) => {
+      const kept = Object.fromEntries(Object.entries(rows).map(([name, list]) => [name, list.filter((row) => only.includes(String(row.business_id)))]));
+      const { snapshot } = assembleSnapshot({ generatedAt: TO, window: { from: NEAR, to: TO }, rows: kept, organisations: {} });
+      return Object.fromEntries(PILOT_SIGNALS.map((name) => [name, snapshot.signals[name]!.rows.map((row) => JSON.stringify(row)).sort()]));
+    };
+    assert.deepEqual(sent(one, [B]), sent(direct, [B]), "for one business, the function returns what the statements return");
+    assert.deepEqual(sent(two, [B, B2]), sent(direct, [B, B2]), "and for two");
+    for (const name of PILOT_SIGNALS) {
+      assert.ok(one[name].every((row) => row.business_id === B), `${name}: only the business that was asked for`);
+      assert.ok(two[name].every((row) => row.business_id === B || row.business_id === B2), name);
+    }
+    for (const name of ["organisations", "people_active", "ops_events", "search_results", "sync_jobs"])
+      for (const business of [B, B2])
+        assert.ok(two[name].some((row) => row.business_id === business), `${name} has rows for ${business}`);
+    for (const name of ["ops_errors", "support_reports", "capture_runs", "saved_drafts", "open_drafts", "purchase_discards"])
+      assert.ok(one[name].length > 0, `${name} has the invented records`);
+    for (const secret of SECRETS)
+      assert.ok(!JSON.stringify([one, two]).includes(secret), `"${secret}" is not in what the function returns`);
+
+    // Anything but a listed kind of record, a short window and a short list is refused before a table is read.
+    await db.query("set role service_role");
+    const many = Array.from({ length: 41 }, (_, index) => `55555555-5555-4555-8555-${String(index).padStart(12, "0")}`);
+    for (const [what, run] of [
+      ["a kind of record that does not exist", () => call("nothing", [B])],
+      ["sign-ins", () => call("sign_ins", [B])],
+      ["records of no business", () => call("health_unattributed", [B])],
+      ["text that is not a name", () => call("organisations'; drop table businesses; --", [B])],
+      ["no business", () => call("organisations", [])],
+      ["no list", () => call("organisations", null)],
+      ["41 businesses", () => call("organisations", many)],
+      ["85 days", () => call("organisations", [B], FROM, TO)],
+      ["a window that ends before it starts", () => call("organisations", [B], TO, NEAR)],
+      ["no start", () => call("organisations", [B], null, TO)],
+      ["no end", () => call("organisations", [B], NEAR, null)],
+    ] as [string, () => Promise<unknown>][]) await refused(run(), "22023", what);
+    assert.equal((await call("organisations", many.slice(0, 40))).rows[0].rows.length, 0, "40 businesses, none of them real, is an empty answer");
+    await db.query("reset role");
+    // Only the server's own login may call it, and it runs with that login's rights.
+    for (const role of ["anon", "authenticated"]) {
+      await db.query(`set role ${role}`);
+      await refused(call("organisations", [B]), "42501", `${role} may not call it`);
+      await db.query("reset role");
+    }
+    const made = (await db.query(
+      "select prosecdef, provolatile, proacl::text as acl from pg_proc where oid = 'public.pilot_pulse_rows(text, timestamptz, timestamptz, uuid[])'::regprocedure",
+    )).rows[0];
+    assert.equal(made.prosecdef, false);
+    assert.equal(made.provolatile, "s");
+    assert.ok(/service_role=X\//.test(made.acl) && !/[{,]=X\//.test(made.acl) && !/anon=|authenticated=/.test(made.acl), made.acl);
+
+    // What HQ makes of it: only the shop on HQ's list is kept, and the page says what failed without a name in it.
+    const both = assembleSnapshot({ generatedAt: TO, window: { from: NEAR, to: TO }, rows: two, organisations: { [B]: {}, [B2]: {} } }).snapshot;
+    const checkedBoth = validateSnapshot(JSON.parse(JSON.stringify(both)));
+    assert.ok(checkedBoth.ok, JSON.stringify(checkedBoth));
+    const kept = receive(JSON.parse(JSON.stringify(both)), {}, [B], TO);
+    assert.deepEqual(kept.snapshot.organisations.map((org) => org.id), [B]);
+    assert.ok(!JSON.stringify(kept).includes(B2));
+    const view = pilotsView({
+      shops: [{ id: "66666666-6666-4666-8666-666666666666", version: 1, name: "Shop A", business: B, kind: "real", startedOn: "2026-11-20", agreedOn: "2026-11-19", lastActiveOn: null }],
+      counts: kept, seen: {}, now: TO,
+      link: linkOf({ keyMadeAt: NEAR, askedAt: TO, reportedAt: TO, failedAt: null, failedCode: null }, TO),
+    });
+    const tile = view.tiles[0];
+    assert.equal(tile.state, "ready");
+    assert.deepEqual(tile.failing.map((item) => [item.topic, item.text]), [["books:none", "1 of 3 failed"]], "the entry that failed for a reason of its own");
+    assert.ok(tile.expected?.startsWith("2 tries found Tally closed"), "Tally being closed is not a failure");
+    assert.ok(tile.hard.some((item) => item.topic === "help") && tile.hard.some((item) => item.topic === "unfinished:pe"));
+    assert.deepEqual(tile.working.map((item) => item.key), ["search"]);
+    for (const secret of SECRETS)
+      assert.ok(!JSON.stringify(view).includes(secret));
     t.diagnostic(
-      `${files.length} migrations applied; ${PULSE_STATEMENTS.length} statements ran read-only on PostgreSQL ${(await db.query("show server_version")).rows[0].server_version}`,
+      `${files.length} migrations applied; ${PULSE_STATEMENTS.length} statements ran read-only on PostgreSQL ${(await db.query("show server_version")).rows[0].server_version}; pilot_pulse_rows matched ${PILOT_SIGNALS.length} statements as service_role`,
     );
   } finally {
     await cluster.stop();

@@ -2,6 +2,8 @@
 
 Status: **design + implementation + synthetic test evidence only.** Built for review under INT-AGT-008, asked for by Maadhavan on 24 Dec 2026. It is not one of the six approved agents and is not accepted scope. Nothing is scheduled, deployed or wired into HQ, and **no statement here has been run against a real database.** The Brain was not reachable while this was built; the limits it must keep were taken from the build brief.
 
+Since 1 January 2027 the same statements and sums are used by the Pilots page in HQ ([hq-pilots.md](../architecture/hq-pilots.md)), where the app sends the counts for the shops a founder lists. That page is built and not switched on, so the line above still holds: nothing has run against a real database.
+
 ## Purpose
 
 Pilot Pulse answers one question for the founders: **while people actually use the merchant app, how does that use show up, and where does it hurt?**
@@ -288,7 +290,7 @@ All three are synthetic and say so in `synthetic` and `note`.
 
 1. **Who labels the organisations?** Three of the four production organisations have no kind anywhere in the database. Until a founder names them `real` or `test`, the report shows them as "not confirmed" and counts no adoption.
 2. **Which role runs the query?** A dedicated read-only database role would be the safe way. None exists in the repository.
-3. **Should HQ show these?** Today has no attention kind for a merchant-app finding, and the proposals are only shaped for the existing `record_output` path. Wiring either is a separate decision.
+3. **Should HQ show these?** Today has no attention kind for a merchant-app finding, and the proposals are only shaped for the existing `record_output` path. Wiring either is a separate decision. Asked for per shop by Maadhavan on 1 January 2027: the Pilots page shows them ([hq-pilots.md](../architecture/hq-pilots.md)). Today still shows none.
 4. **Is "expected" right for every Tally hold?** `tally_company_mismatch` is treated as a real failure, since the app does not resume from it by itself.
 5. **Day boundaries** use India time for every organisation, not each entity's `reporting_timezone`.
 6. **Which of the signals to add come first?** Field corrections and a start event for purchase and sale would answer the most.

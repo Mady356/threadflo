@@ -60,7 +60,8 @@ export async function sendPilotHealth(deps: Deps = {}): Promise<SendResult> {
       return { status: response.status, answer: answer && typeof answer === "object" && !Array.isArray(answer) ? answer : null };
     } catch { return { status: 0, answer: null }; }
   };
-  const refused = (status: number, answer: Record<string, unknown> | null) => "hq_" + (typeof answer?.error === "string" && CODE.test(answer.error) ? answer.error : status || "unreachable");
+  // Why HQ did not take it, as a short code. A 200 that is not HQ's own answer (a page in front of HQ, say) is named as that.
+  const refused = (status: number, answer: Record<string, unknown> | null) => "hq_" + (typeof answer?.error === "string" && CODE.test(answer.error) ? answer.error : status === 200 ? "answer_unreadable" : status || "unreachable");
 
   const asked = await post({ action: "shops" });
   if (asked.status !== 200 || !Array.isArray(asked.answer?.shops)) return { state: "failed", reason: refused(asked.status, asked.answer) };
@@ -73,8 +74,10 @@ export async function sendPilotHealth(deps: Deps = {}): Promise<SendResult> {
   const waiting = [...PILOT_SIGNALS];
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let signal = waiting.shift(); signal; signal = waiting.shift()) {
-      const result = await read(signal, window.from, window.to, businesses).catch((): Rows => ({ code: "rows_unreadable" }));
-      if ("rows" in result) rows[signal] = result.rows; else unread[signal] = CODE.test(result.code) ? result.code : "rows_unreadable";
+      // Whatever goes wrong with one read, that kind of record is sent as unread and the run goes on.
+      const result: unknown = await Promise.resolve().then(() => read(signal, window.from, window.to, businesses)).catch(() => null);
+      const found: { rows?: unknown; code?: unknown } = result && typeof result === "object" ? result : {};
+      if (Array.isArray(found.rows)) rows[signal] = found.rows; else unread[signal] = typeof found.code === "string" && CODE.test(found.code) ? found.code : "rows_unreadable";
     }
   }));
   if (!Object.keys(rows).length) {
@@ -85,6 +88,6 @@ export async function sendPilotHealth(deps: Deps = {}): Promise<SendResult> {
   // No name leaves the app: a business is its id, and HQ puts the founders' own name for it on the page.
   const { snapshot } = assembleSnapshot({ generatedAt: window.to, window, rows, organisations: Object.fromEntries(businesses.map(id => [id, {}])) });
   const sent = await post({ action: "snapshot", snapshot, unread });
-  return sent.status === 200 ? { state: "sent", shops: businesses.length, read: Object.keys(rows).length, unread: Object.keys(unread).length }
+  return sent.status === 200 && sent.answer?.ok === true ? { state: "sent", shops: businesses.length, read: Object.keys(rows).length, unread: Object.keys(unread).length }
     : { state: "failed", reason: refused(sent.status, sent.answer) };
 }
