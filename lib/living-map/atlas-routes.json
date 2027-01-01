@@ -330,6 +330,7 @@
   "app/api/shop-ask/route.ts",
   "app/api/shop-chat/profile/route.ts",
   "app/api/shop-chat/route.ts",
+  "app/api/shopify-card/route.ts",
   "app/api/support/issues/route.ts",
   "app/api/team/active/route.ts",
   "app/api/team/invitations/[id]/route.ts",

@@ -10,11 +10,11 @@ import { agentStates } from "./state";
 /** Shopify's name for the permission to read returns. Threadflo does not ask for it yet. */
 export const RETURNS_PERMISSION = "read_returns";
 const OURS = ["custom-orders", "not-on-website", "listing-check", "return-reasons"];
-export type Wanted = { orders: Set<Extra>; listings: boolean; /** Custom orders is not even released here any more, so what it kept can go. */ customGone: boolean };
+export type Wanted = { orders: Set<Extra>; listings: boolean; /** Where each product's page is. */ pages: boolean; /** Custom orders is not even released here any more, so what it kept can go. */ customGone: boolean };
 
 export async function wantedFromShopify(business: string, scopes: string[]): Promise<Wanted> {
   const released = releasedAgents(business), orders = new Set<Extra>(), customGone = !released.has("custom-orders");
-  if (!released.size) return { orders, listings: false, customGone };
+  if (!released.size) return { orders, listings: false, pages: false, customGone };
   // The timer has no person behind it. What is on is asked as the owner would see it, and only the keys are used.
   const { states } = await agentStates({ businessId: business, role: "owner" } as OperationalActor);
   const on = states.filter(state => state.on), has = (key: string) => on.some(state => state.info.key === key);
@@ -22,5 +22,5 @@ export async function wantedFromShopify(business: string, scopes: string[]): Pro
   if (on.some(state => OURS.includes(state.info.key) || state.info.homes.includes("delhivery"))) orders.add("tracking");
   if (has("custom-orders")) orders.add("custom");
   if (has("return-reasons") && scopes.includes(RETURNS_PERMISSION)) orders.add("returns");
-  return { orders, listings: has("listing-check"), customGone };
+  return { orders, listings: has("listing-check"), pages: has("adverts-sold-out"), customGone };
 }

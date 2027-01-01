@@ -1,18 +1,19 @@
 /**
  * The little more that some agents on a shop's connections need from Shopify, beside commerce-read.ts: the tracking numbers of sent
- * orders, what was asked for on a custom piece, the reason chosen for a return, and what a listing has. Asked for only while an agent
+ * orders, what was asked for on a custom piece, the reason chosen for a return, what a listing has, and the address of each product's page. Asked for only while an agent
  * that needs it is on (lib/server/connection-agents/shopify-wanted.ts). While none is, nothing here runs and the usual reading is as it was.
  *
- * The only requests built here are the six queries below. There is no mutation. None asks for a customer, a contact, an address, a
+ * The only requests built here are the seven queries below. There is no mutation. None asks for a customer, a contact, an address, a
  * customer's note or a file's address.
  *
  * Field names checked on Shopify's own pages for version 2026-10 on 1 January 2027, not on a real shop. Each under
  * https://shopify.dev/docs/api/admin-graphql/2026-10/ : objects/Fulfillment (trackingInfo), objects/FulfillmentTrackingInfo, enums/FulfillmentStatus,
  * objects/LineItem (customAttributes), objects/Attribute, objects/Order (returns, returnStatus), enums/OrderReturnStatus, objects/Return, enums/ReturnStatus,
- * interfaces/ReturnLineItemType, objects/ReturnReasonDefinition, enums/ReturnReason, objects/FulfillmentLineItem, objects/Product (media, description, status),
+ * interfaces/ReturnLineItemType, objects/ReturnReasonDefinition, enums/ReturnReason, objects/FulfillmentLineItem, objects/Product (media, description, status, handle, onlineStoreUrl),
  * interfaces/Media, enums/MediaContentType, objects/ProductVariant, enums/ProductVariantInventoryPolicy.
  * One question may cost 1,000 points at most, so the page sizes stay well under it: https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits
  */
+import { plainHost } from "../meta-ads/adverts";
 import { ProviderError } from "../providers/store";
 import type { Query, Rpc, StoredRow } from "./commerce-read";
 
@@ -27,6 +28,8 @@ export const RETURNS_QUERY = `query ThreadfloReturns($ids: [ID!]!) { nodes(ids: 
   id quantity returnReason returnReasonDefinition { handle name } ... on ReturnLineItem { fulfillmentLineItem { lineItem { id variant { id } } } } } } } } } } }`;
 export const SOLD_OUT_QUERY = `query ThreadfloSoldOut($after: String) { productVariants(first: ${CHOICES}, after: $after) { pageInfo { hasNextPage endCursor } nodes { id inventoryQuantity inventoryPolicy inventoryItem { tracked } product { id } } } }`;
 export const LISTINGS_QUERY = `query ThreadfloListings($after: String) { products(first: ${LISTINGS}, after: $after) { pageInfo { hasNextPage endCursor } nodes { id status description(truncateAt: 500) media(first: ${MEDIA}) { pageInfo { hasNextPage } nodes { mediaContentType } } } } }`;
+/** Where each product's own page is. Shopify gives no address for a product that is not on the shop's website. */
+export const PAGES_QUERY = "query ThreadfloProductPages($after: String) { products(first: 250, after: $after) { pageInfo { hasNextPage endCursor } nodes { id handle onlineStoreUrl } } }";
 
 type Nodes<T> = { nodes: (T | null)[] };
 const unreadable = () => new ProviderError("Shopify sent something Threadflo could not read. Nothing was changed.", "read_failed", 502);
@@ -149,5 +152,16 @@ export async function readListings(query: Query, rpc: Rpc, at: { businessId: str
     if (nodes.length) await rpc("record_channel_listings", { ...base, p_complete: false, p_listings: nodes.map(one => listingRow(one, out.get(one.id) ?? [])) });
   }, at.deadline)) return false;
   await rpc("record_channel_listings", { ...base, p_listings: [], p_complete: true });
+  return true;
+}
+
+/** Each product's page, for adverts that open one: its handle, and the website it is on without "www.". The same rule for a broken read. */
+export async function readProductPages(query: Query, rpc: Rpc, at: Parameters<typeof readListings>[2], pages: Parameters<typeof readListings>[3]) {
+  const base = { p_business: at.businessId, p_account: at.account, p_observed_at: new Date(at.now ?? Date.now()).toISOString() };
+  if (await pages<{ id: string; handle: string; onlineStoreUrl: string | null }>(async after => (await query<{ products: Page<{ id: string; handle: string; onlineStoreUrl: string | null }> }>(PAGES_QUERY, { after })).products, async nodes => {
+    const shown = nodes.flatMap(one => { try { return one.handle && one.onlineStoreUrl ? [{ id: one.id, handle: one.handle.toLowerCase(), host: plainHost(new URL(one.onlineStoreUrl).hostname) }] : []; } catch { return []; } });
+    if (shown.length) await rpc("record_channel_product_pages", { ...base, p_complete: false, p_pages: shown });
+  }, at.deadline)) return false;
+  await rpc("record_channel_product_pages", { ...base, p_pages: [], p_complete: true });
   return true;
 }

@@ -30,7 +30,7 @@ test("the list is the 27 agreed, each with its own key, a home and words to show
 });
 
 test("the ones about money are for an owner or admin only", () => {
-  assert.deepEqual(AGENTS.filter(a => a.ownerOnly).map(a => a.number), [13, 14, 16, 18, 18, 20, 21, 24, 25, 26]);
+  assert.deepEqual(AGENTS.filter(a => a.ownerOnly).map(a => a.number), [13, 14, 16, 18, 18, 20, 21, 24, 25, 26, 27]);
 });
 
 test("Threadflo's own switch is off unless a business is named exactly", () => {
