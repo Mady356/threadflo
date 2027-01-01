@@ -83,3 +83,22 @@ test("listening joins settled words, reports problems in plain words, and stops 
   assert.equal(stops.length, 1); assert.match(stops[0], /microphone is blocked/);
   const none: string[] = []; listen("hi-IN", { words: () => undefined, stop: (why) => none.push(why) }, {}); assert.match(none[0], /not available/);
 });
+
+// The heard list: Sales and Production never add from speech alone; a person taps the matching stock.
+import { findCandidates, heardRows, quantityFor, searchPlan, searchWords } from "../../lib/voice/heard-list";
+
+test("searching for what was heard leaves out counts and units, and widens only when nothing is found", async () => {
+  assert.deepEqual(searchWords("2 Red cotton kurta pieces"), ["cotton", "kurta", "red"]);
+  assert.deepEqual(searchPlan("red cotton kurta"), ["red cotton kurta", "cotton kurta", "cotton"]);
+  assert.deepEqual(searchPlan("kurta"), ["kurta"]);
+  const asked: string[] = [];
+  const result = await findCandidates("red cotton kurta", async (query) => { asked.push(query); return query === "cotton kurta" ? Array.from({ length: 9 }, (_, i) => ({ id: String(i), name: "Kurta", detail: "", value: i })) : []; });
+  assert.deepEqual(asked, ["red cotton kurta", "cotton kurta"]); assert.equal(result.query, "cotton kurta"); assert.equal(result.found.length, 6);
+  assert.deepEqual((await findCandidates("silk saree", async () => [])).found, []);
+});
+
+test("a tap adds what was said, one when no count was heard, and never more than is there", () => {
+  const rows = heardRows(checked(answer(), WORDS, "2027-01-01").items);
+  assert.deepEqual(rows.map((r) => [r.key, r.description, r.quantity]), [["heard-0", "Cotton kurta", 20], ["heard-1", "Dupatta", 10]]);
+  assert.equal(quantityFor(rows[0], 50), 20); assert.equal(quantityFor(rows[0], 8), 8); assert.equal(quantityFor({ quantity: null }, 8), 1); assert.equal(quantityFor({ quantity: 3 }, 0), 1);
+});

@@ -33,7 +33,9 @@ export function JobIssueComposer({
   command,
   onClose,
   onSaved,
+  voice = false,
 }: {
+  voice?: boolean;
   entity: string;
   user: string;
   data: ProductionData;
@@ -469,6 +471,7 @@ export function JobIssueComposer({
   return (
     <>
       <JobIssueSurface
+        voice={voice}
         job={job}
         data={data}
         orders={orders}

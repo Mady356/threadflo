@@ -3,7 +3,7 @@ import { retailVisitEvent, setReaction } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { useCallback, useState, useMemo, type ReactNode } from "react";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
-import { Heart } from "lucide-react";
+import { Heart, Mic } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
@@ -26,6 +26,7 @@ export function SalesCatalogue({
   hearts,
   customerControl,
   scan,
+  speak,
 }: {
   catalogue: ReturnType<typeof useSalesCatalogue>;
   ready: boolean;
@@ -41,6 +42,8 @@ export function SalesCatalogue({
   hearts?: boolean;
   customerControl?: ReactNode;
   scan: () => void;
+  /** Voice entry (docs/voice-entry.md). Passed only when voice is switched on. */
+  speak?: () => void;
 }) {
   const [panel, setPanel] = useState<"filter" | "sort" | null>(null),
     workspace = useSalesWorkspace();
@@ -99,6 +102,7 @@ export function SalesCatalogue({
         <button aria-label="Scan sales item" onClick={scan}>
           <ApprovedIcon name="scan" />
         </button>
+        {speak ? <button className="tf-search-speak" aria-label="Speak a sale" onClick={speak}><Mic size={21} strokeWidth={1.7} aria-hidden="true" /></button> : null}
       </div>
       {catalogue.items.length || catalogue.loading ? <div className="final-catalogue-tools">
         {filterCount ? (

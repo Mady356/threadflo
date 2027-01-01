@@ -11,6 +11,9 @@ import { countText } from "@/lib/production/presentation";
 import type { ProductionOrder } from "@/lib/production/orders";
 import "./production-issue.css";
 import { ProductionSearchScan } from "./ProductionActions";
+import { VoiceEntry } from "../voice/VoiceEntry";
+import { HeardList } from "../voice/HeardList";
+import { heardRows, type HeardRow } from "@/lib/voice/heard-list";
 import { formatAccountingDate } from "@/lib/format";
 import { workerUnavailable } from "@/lib/production/workers";
 import { validProductionPlan } from "@/lib/production/plan-work-state";
@@ -18,6 +21,8 @@ import { validProductionPlan } from "@/lib/production/plan-work-state";
 const WorkerScanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog));
 
 type Props = {
+  /** Voice entry (docs/voice-entry.md): speak the material, then tap the right stock. */
+  voice?: boolean;
   job: Job;
   data: ProductionData;
   orders: ProductionOrder[];
@@ -89,6 +94,10 @@ export function JobIssueSurface(props: Props) {
       item: string;
     } | null>(null),
     [editing, setEditing] = useState<Material | null>(null);
+  // Voice entry: what was heard, and which stock was tapped for each line (it counts as added once it is on the Job Issue).
+  const [speaking, setSpeaking] = useState(""),
+    [heard, setHeard] = useState<{ party: string | null; rows: HeardRow[] } | null>(null),
+    [tapped, setTapped] = useState<Record<string, { stock: string; name: string }>>({});
   const locations = data.locations.filter(
       (location) => location.company_entity_id === job.entity,
     ),
@@ -270,7 +279,33 @@ export function JobIssueSurface(props: Props) {
       {!job.orderGroups?.length ? rateRow : null}
       <ProductionSearchScan label="Find Production Order" placeholder="Find Production Order"
         onOpen={openOrders} disabled={disabled} scanLabel="Scan Production Order"
-        onScan={() => { openOrders(); props.scanOrder(); }} />
+        onScan={() => { openOrders(); props.scanOrder(); }}
+        onSpeak={props.voice && !disabled ? () => setSpeaking(crypto.randomUUID()) : undefined} speakLabel="Speak a job issue" />
+      {speaking ? <VoiceEntry form="ji" draftId={speaking} onClose={() => setSpeaking("")}
+        onDraft={draft => { setSpeaking(""); setTapped({}); setHeard({ party: draft.heard.party_name, rows: heardRows(draft.heard.items) }); }} /> : null}
+      {heard ? <HeardList<{ stock: Stock; query: string }> title="What you said" party={heard.party} rows={heard.rows} hidden={Boolean(picker)} addLabel="Choose"
+        added={Object.fromEntries(Object.entries(tapped).filter(([, value]) => job.inputs.some(input => input.stockId === value.stock)).map(([key, value]) => [key, value.name]))}
+        search={async words => {
+          if (!job.source) return [];
+          const response = await fetch(`/api/production/stock/search?${new URLSearchParams({ entity: job.entity, location: job.source, q: words, offset: "0" })}`, { cache: "no-store" });
+          const body = await response.json(); if (!response.ok) throw Error(body.error || "Stock unavailable");
+          const titles = new Map<string, any>((body.products || []).map((product: any) => [product.id, product]));
+          return (body.stocks as Stock[] || []).filter(stock => stock.quantity > 0).map(stock => ({ id: stock.id, name: titles.get(stock.product_id)?.title || stock.sku,
+            detail: [stock.barcode || stock.sku, `${stock.quantity} ${stock.metadata.unit || "pcs"} here`].filter(Boolean).join(" · "), value: { stock, query: words } }));
+        }}
+        pick={(row, candidate) => {
+          const groups = job.orderGroups || [];
+          if (!groups.length) return "Choose a Production Order first, then add the material.";
+          if (groups.length > 1) return "This Job Issue has more than one order. Use + Add material under the right order.";
+          const group = groups[0], stock = candidate.value.stock;
+          // The usual material sheet opens with this stock chosen, so which item it is for and how much are still confirmed there.
+          setSelectedStock(stock); setQuantity(row.quantity ? String(Math.min(row.quantity, stock.quantity)) : "");
+          setPlanned(group.snapshot.items.length === 1 ? group.snapshot.items[0].id : ""); setEditing(null);
+          setTapped(all => ({ ...all, [row.key]: { stock: stock.id, name: candidate.name } }));
+          props.setQuery(candidate.value.query); props.setPicker(group.id);
+          return "opened";
+        }}
+        done={() => setHeard(null)} searchInstead={() => setHeard(null)} /> : null}
       {!job.orderGroups?.length && <p className="production-caption">Choose an order, then the material to give.</p>}
       {job.orderGroups?.map(group => {
         const instructions = group.snapshot.items.map(item => item.instructions.text).filter(Boolean);

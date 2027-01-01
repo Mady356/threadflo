@@ -1,9 +1,10 @@
 # Voice entry
 
 A mic beside the scan button in the search bar. A person taps it, speaks, sees the words appear, and taps **Create draft**.
-The app opens that tab's ordinary draft, filled from what was said, for the person to check. Nothing is saved by speaking.
+In Purchase the app opens an ordinary draft, filled from what was said, for the person to check. In Sales and Production
+it shows what was heard with the matching stock, and the person taps the right one. Nothing is saved by speaking.
 
-Design: Figma, page "90 · Proposed · not approved yet", sections V3 and V4. The design is a proposal, not approved yet.
+Design: Figma, page "90 · Proposed · not approved yet", sections V3, V4 and V5. The design is a proposal, not approved yet.
 
 ## What is built
 
@@ -15,7 +16,9 @@ Design: Figma, page "90 · Proposed · not approved yet", sections V3 and V4. Th
 | Mic in the search bar | `SearchInput` and `ProductionSearchScan` take `onSpeak` | Shown only where a screen passes it |
 | Speaking screen | `components/threadflo/voice/VoiceEntry.tsx` | Built |
 | Purchase | Purchase home, then Purchase Entry | Wired end to end |
-| Production, Sales | | Not wired yet. The route already answers for them |
+| Sales | `SalesCatalogue` mic, then the heard list | Wired: a tap adds to the bill through the usual `add` |
+| Production | Job Issue mic, then the heard list | Wired: a tap opens the usual Add material sheet with that stock chosen |
+| Heard list | `lib/voice/heard-list.ts`, `components/threadflo/voice/HeardList.tsx` | Built |
 
 ## How a spoken purchase becomes a draft
 
@@ -29,6 +32,21 @@ Design: Figma, page "90 · Proposed · not approved yet", sections V3 and V4. Th
 6. The draft is marked "spoken" and keeps the words under "What you said".
 
 **Search instead** puts the words in the search bar and makes no draft.
+
+## Sales and Production: the heard list
+
+A line there must point to real stock (an item, colour, size or piece; in a Job Issue also a Production Order and a planned
+item). So speech never adds anything. Each thing heard becomes a row; the row searches the screen's own stock lookup with
+what was said, then with fewer words if nothing is found, and lists up to six matches.
+
+- Sales: tapping a match calls the cart's usual `add` with the quantity that was said (one for a single piece, never more
+  than is at the location). An item with several colours or sizes opens the usual chooser instead.
+- Production: tapping a match opens the usual Add material sheet with that stock and quantity filled in. The person still
+  confirms which planned item it is for. It needs one Production Order on the Job Issue first. The karigar that was heard
+  is shown but not set.
+
+Two other ways were considered and not built: adding items that have exactly one match without a tap, and using the mic
+only to fill the search bar.
 
 ## Rules it keeps
 

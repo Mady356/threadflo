@@ -368,6 +368,7 @@
   "app/api/visual-decomposition/refine/route.ts",
   "app/api/visual-decomposition/session/route.ts",
   "app/api/visual-decomposition/similarity/route.ts",
+  "app/api/voice/draft/route.ts",
   "app/api/webhooks/zoho/route.ts",
   "app/api/whatsapp/media/[id]/route.ts",
   "app/api/whatsapp/records/[id]/route.ts",

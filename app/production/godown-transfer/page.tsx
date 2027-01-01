@@ -1,3 +1,4 @@
 import { Suspense } from "react";
 import {ProductionWorkspace} from '@/components/threadflo/production/ProductionWorkspace';
-export default function Page() { return <Suspense fallback={null}><ProductionWorkspace entry="move" /></Suspense>; }
+import { voiceOn } from '@/lib/voice/release';
+export default function Page() { return <Suspense fallback={null}><ProductionWorkspace entry="move" voice={voiceOn()} /></Suspense>; }

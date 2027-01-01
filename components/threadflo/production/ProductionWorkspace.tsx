@@ -91,8 +91,11 @@ type SheetName =
   | null;
 export function ProductionWorkspace({
   entry = "overview",
+  voice = false,
 }: {
   entry?: "overview" | "new" | "receive" | "move";
+  /** Voice entry (docs/voice-entry.md): the mic in Job Issue. */
+  voice?: boolean;
 }) {
   const router = useRouter(),
     auth = useAuth(),
@@ -2048,7 +2051,7 @@ export function ProductionWorkspace({
         run={(action,payload)=>run(action,payload)} check={()=>void api.check()} retry={()=>void api.retry()}
         onReceive={()=>{setRateFirst(false);openSheet('receive');}} onBack={()=>{setRateFirst(false);void back();}}/>:null}
       {batchReceive?batchReceive.jobs.every(job=>job.receiptWorkflowVersion===2)?<IncrementalReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} selectionCache={`threadflo:receive-selection:v1:${scope}`} onClose={returnToJobs} onRecorded={returnToJobs} onOpenJob={openReceivedJob}/>:<MultiIssueReceive jobs={batchReceive.jobs} data={batchReceive.data} user={auth.user?.id||''} onClose={()=>{setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});}} onRecorded={()=>{localStorage.removeItem(`threadflo:receive-selection:v1:${scope}`);setBatchReceive(null);setSelectingReceipts(false);setReceiptSelections({});void api.load();}}/>:null}
-      {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
+      {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} voice={voice} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
     </section>
   );
 }
