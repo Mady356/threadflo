@@ -59,7 +59,7 @@ test('speak a purchase: the mic opens the speaking screen and a draft to check a
  expect(doc.lines.map((l:any)=>[l.name,l.qty,l.rate,Boolean(l.ocrUnresolved)])).toEqual([['Cotton kurta',20,450,false],['Dupatta',10,0,true]]);
  expect(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('threadflo:voice:'))),'the hand-off is used once').toBe(false);
  await expect(page.getByText('Sharma Textiles',{exact:true})).toBeVisible();await expect(page.getByText(/· spoken/)).toBeVisible();
- await page.getByText('What you said',{exact:true}).click();await expect(page.getByText(WORDS,{exact:true})).toBeVisible();
+ await expect(page.getByText('What you said',{exact:true})).toHaveCount(0);
  if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-draft.png`,animations:'disabled'});
  expect(errors).toEqual([]);
 });

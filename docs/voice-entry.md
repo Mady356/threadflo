@@ -12,7 +12,7 @@ Design: Figma, page "90 · Proposed · not approved yet", sections V3, V4 and V5
 | --- | --- | --- |
 | Switch | `THREADFLO_VOICE=on` (server only, `lib/voice/release.ts`) | Off by default |
 | Words to fields | `lib/voice/understand.ts`, `POST /api/voice/draft` | Purchase, Job Issue and Sale are all understood |
-| Live speech | `lib/voice/listen.ts` (the browser's own speech recognition) | Hindi and English |
+| Live speech | `lib/voice/listen.ts` (the browser's own speech recognition) | No language picker: the phone's Indian language, else Hindi |
 | Mic in the search bar | `SearchInput` and `ProductionSearchScan` take `onSpeak` | Shown only where a screen passes it |
 | Speaking screen | `components/threadflo/voice/VoiceEntry.tsx` | Built |
 | Purchase | Purchase home, then Purchase Entry | Wired end to end |
@@ -29,7 +29,7 @@ Design: Figma, page "90 · Proposed · not approved yet", sections V3, V4 and V5
 4. The answer is shaped like a scanned bill (`purchaseReading`) and handed to Purchase Entry once, through session storage.
 5. Purchase Entry applies it with the same code as a scanned bill (`applyCapturedInvoice`), so the supplier and the items
    are matched against the shop's records the same way, and anything missing is flagged before the purchase can be received.
-6. The draft is marked "spoken" and keeps the words under "What you said".
+6. The draft is marked "spoken". The words are kept on the draft record (`h.voice_words`) but not shown on the review page.
 
 **Search instead** puts the words in the search bar and makes no draft.
 

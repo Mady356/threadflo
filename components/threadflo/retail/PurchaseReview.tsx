@@ -290,12 +290,6 @@ export function RetailPurchaseReview({
           ) : (
             <button type="button" className="purchase-source-link" onClick={() => edit("invoice")}>Edit details <span aria-hidden="true">›</span></button>
           )}
-          {doc.h.purchase_voice_entry && doc.h.voice_words ? (
-            <details className="purchase-voice-words">
-              <summary>What you said</summary>
-              <p>{String(doc.h.voice_words)}</p>
-            </details>
-          ) : null}
         </section>
   );
   const chargeCard = (

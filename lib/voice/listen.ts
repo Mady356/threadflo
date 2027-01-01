@@ -3,11 +3,16 @@
  * at no cost to Threadflo. Where the browser has none, the speaking screen lets the person type or use their keyboard's
  * own mic. A paid speech service can take this place later without the screen changing: it only needs to call onWords.
  */
-export const VOICE_LANGUAGES = [{ code: "hi-IN", label: "Hindi" }, { code: "en-IN", label: "English" }] as const;
-export type VoiceLanguage = (typeof VOICE_LANGUAGES)[number]["code"];
-const LANGUAGE_KEY = "threadflo:voice:language";
-export const savedLanguage = (storage: Pick<Storage, "getItem">): VoiceLanguage => { try { const saved = storage.getItem(LANGUAGE_KEY); return VOICE_LANGUAGES.find((l) => l.code === saved)?.code || "hi-IN"; } catch { return "hi-IN"; } };
-export const saveLanguage = (storage: Pick<Storage, "setItem">, language: VoiceLanguage) => { try { storage.setItem(LANGUAGE_KEY, language); } catch { /* The choice is a convenience only. */ } };
+/**
+ * Nobody is asked which language they speak. The browser's recogniser needs one, so it gets the phone's own language when
+ * that is an Indian language, and Hindi otherwise: the Hindi recogniser also takes the English words shop staff mix in.
+ * The model that reads the words afterwards handles any language and script. True detection needs a speech service.
+ */
+const INDIAN = ["hi", "gu", "mr", "bn", "ta", "te", "kn", "ml", "pa", "ur"];
+export function spokenLanguage(languages: readonly string[] = typeof navigator === "undefined" ? [] : navigator.languages || [navigator.language]): string {
+  const found = languages.map((l) => String(l || "").toLowerCase().split("-")[0]).find((l) => INDIAN.includes(l));
+  return `${found || "hi"}-IN`;
+}
 
 type Result = { isFinal: boolean; 0: { transcript: string } };
 type Recogniser = { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void; onresult: ((event: { resultIndex: number; results: ArrayLike<Result> }) => void) | null; onerror: ((event: { error: string }) => void) | null; onend: (() => void) | null };
@@ -28,7 +33,7 @@ export const WHY: Record<string, string> = {
  * Starts listening. onWords gets what has been heard since start: settled words, and words still changing. The browser
  * stops by itself after a pause; onStop says so, with a reason only when something went wrong.
  */
-export function listen(language: VoiceLanguage, on: { words: (settled: string, changing: string) => void; stop: (problem: string) => void }, host: unknown = window) {
+export function listen(language: string, on: { words: (settled: string, changing: string) => void; stop: (problem: string) => void }, host: unknown = window) {
   const Make = (host as Host).SpeechRecognition || (host as Host).webkitSpeechRecognition;
   if (!Make) { on.stop("Live speech is not available in this browser. Type below, or use the mic on your keyboard."); return () => undefined; }
   const recogniser = new Make(); let settled = "", problem = "", over = false;

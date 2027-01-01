@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { normalizeIndianInvoicePayload } from "../../lib/invoice-ocr";
-import { canListen, joined, listen, savedLanguage, takeVoiceHandoff, voiceHandoffKey } from "../../lib/voice/listen";
+import { canListen, joined, listen, spokenLanguage, takeVoiceHandoff, voiceHandoffKey } from "../../lib/voice/listen";
 import { voiceOn } from "../../lib/voice/release";
 import { checked, heardSchema, instructionsFor, purchaseReading, summary, understand, type Heard } from "../../lib/voice/understand";
 import { validateSchema } from "../../lib/vision/contracts";
@@ -71,7 +71,7 @@ test("a spoken purchase is handed over once, and only to its own draft", () => {
 });
 
 test("listening joins settled words, reports problems in plain words, and stops once", () => {
-  assert.equal(joined(" bees kurta ", " aaye "), "bees kurta aaye"); assert.equal(canListen({}), false); assert.equal(savedLanguage(storage()), "hi-IN");
+  assert.equal(joined(" bees kurta ", " aaye "), "bees kurta aaye"); assert.equal(canListen({}), false); assert.equal(spokenLanguage(["en-US"]), "hi-IN"); assert.equal(spokenLanguage(["en-IN", "gu-IN"]), "gu-IN"); assert.equal(spokenLanguage([]), "hi-IN");
   let made: any = null; const seen: string[] = [], stops: string[] = [];
   class Fake { lang = ""; continuous = false; interimResults = false; onresult: any = null; onerror: any = null; onend: any = null; constructor() { made = this; } start() {} stop() { this.onend?.(); } abort() {} }
   const stop = listen("en-IN", { words: (settled, changing) => seen.push(`${settled}|${changing}`), stop: (why) => stops.push(why) }, { webkitSpeechRecognition: Fake });

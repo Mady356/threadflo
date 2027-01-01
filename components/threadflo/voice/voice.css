@@ -3,9 +3,6 @@
 .tf-voice-head { display:flex; align-items:center; gap:8px; min-height:48px; }
 .tf-voice-head h2 { flex:1; margin:0; font:600 17px/24px var(--tf-font,inherit); }
 .tf-voice-close { width:44px; height:44px; margin-left:-10px; display:grid; place-items:center; border:0; background:transparent; color:inherit; border-radius:10px; }
-.tf-voice-language { display:flex; padding:3px; border-radius:10px; background:var(--tf-primary-soft,#eef0f4); }
-.tf-voice-language button { min-height:34px; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--tf-muted,#685f6d); font:500 12px/16px var(--tf-font,inherit); }
-.tf-voice-language button[aria-pressed=true] { background:var(--tf-card,#fff); color:var(--tf-ink,#1a1a2e); box-shadow:0 1px 2px rgb(26 26 46 / .12); }
 .tf-voice-body { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px; padding-top:12px; }
 .tf-voice-words { flex:1; min-height:120px; width:100%; resize:none; border:0; outline:0; padding:0; background:transparent; color:inherit; font:500 22px/32px var(--tf-font,inherit); }
 .tf-voice-words::placeholder { color:var(--tf-muted,#787282); font-weight:400; }
