@@ -5,12 +5,13 @@ import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, RecordRow, Value, day, when } from "./parts";
 import { TellsRow } from "../agents/slots";
+import { KeepSignedIn, ParcelNews, type Reading } from "./ShiprocketReading";
 
 type Connection = {
   accountId: string; accountName: string | null; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null;
-  lastRead: { shipments?: number | null; latestStatus?: string | null } | null; needsSignIn: boolean; signInBy: string | null;
+  lastRead: { shipments?: number | null; latestStatus?: string | null } | null; needsSignIn: boolean; signInBy: string | null; keptSignedIn?: boolean;
 };
-type Status = { configured: boolean; connection?: Connection | null };
+type Status = { configured: boolean; connection?: Connection | null; reading?: Reading };
 type Message = { tone: "success" | "error"; title: string; text: string };
 const HOME = "/more/integrations/shiprocket";
 /** step: [number shown, Figma frame]. The step is in the address so the phone's own Back button moves one step. */
@@ -18,13 +19,14 @@ const STEPS = { start: [1, "3058:829"], settings: [2, "3058:907"], form: [3, "30
 type Step = keyof typeof STEPS;
 const isStep = (value: string | null): value is Step => value !== null && Object.hasOwn(STEPS, value);
 
-/** Connect Shiprocket, Figma section 3058:700. The password lives only in this component until it is used once. */
+/** Connect Shiprocket, Figma section 3058:700. The password lives only in this component until it is used. */
 export function ShiprocketConnection() {
   const requested = useSearchParams().get("step");
   const [status, setStatus] = useState<Status | null>(null);
   const [loadError, setLoadError] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [keep, setKeep] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [loginError, setLoginError] = useState("");
   const [notAllowed, setNotAllowed] = useState(false);
@@ -43,7 +45,7 @@ export function ShiprocketConnection() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const connection = status?.connection;
+  const connection = status?.connection, reading = status?.reading;
   const step: Step | null = isStep(requested) ? requested : connection ? null : "start";
   useEffect(() => { document.querySelector(".cx-screen > .more-body")?.scrollTo({ top: 0 }); }, [step]);
   const go = (next: Step | null, replace = false) => {
@@ -51,10 +53,10 @@ export function ShiprocketConnection() {
     window.history[replace ? "replaceState" : "pushState"](null, "", next ? `${HOME}?step=${next}` : HOME);
   };
 
-  const post = async (path: string, body?: unknown) => {
+  const post = async (path: string, body?: unknown, method = "POST") => {
     setBusy(true); setMessage(null);
     try {
-      const response = await fetch(`/api/integrations/shiprocket/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
+      const response = await fetch(`/api/integrations/shiprocket/${path}`, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
       const result = await response.json().catch(() => ({}));
       return { ok: response.ok, code: result.code as string | undefined, error: (result.error as string | undefined) || "Try again." };
     } catch { return { ok: false, code: undefined, error: "Check your internet connection and try again." }; }
@@ -62,9 +64,9 @@ export function ShiprocketConnection() {
   };
   const connect = async () => {
     setEmailError(""); setLoginError("");
-    const result = await post("connect", { email, password });
+    const result = await post("connect", reading ? { email, password, keep } : { email, password });
     setNotAllowed(result.code === "shipments_not_allowed");
-    if (result.ok) { setPassword(""); await load(); go(null, true); }
+    if (result.ok) { setPassword(""); setKeep(false); await load(); go(null, true); }
     else if (result.code === "email_invalid") setEmailError(result.error);
     else if (result.code === "login_refused") setLoginError(result.error);
     else if (result.code !== "shipments_not_allowed") setMessage({ tone: "error", title: "Shiprocket was not connected", text: `${result.error} Nothing was saved.` });
@@ -76,6 +78,13 @@ export function ShiprocketConnection() {
       : result.code ? null : { tone: "error", title: "Shiprocket could not be read", text: result.error });
   };
 
+  /** Only ever off from here: to turn it on Threadflo needs the password, so that is part of signing in. */
+  const forget = async () => {
+    const result = await post("keep", undefined, "DELETE");
+    await load();
+    setMessage(result.ok ? { tone: "success", title: "The password is deleted", text: "Shiprocket will ask you to sign in again when this sign-in ends." } : { tone: "error", title: "The password is still kept", text: result.error });
+  };
+
   const surface = (node: string | undefined, footer: React.ReactNode, children: React.ReactNode, onBack?: () => void) => (
     <MoreSurface title="Shiprocket" context={step ? `Step ${STEPS[step][0]} of 4` : undefined} back="/more/integrations" onBack={onBack} node={node} operationalHeader className="cx-screen" footer={footer}>
       {message ? <Notice tone={message.tone} title={message.title}>{message.text}</Notice> : null}
@@ -83,11 +92,11 @@ export function ShiprocketConnection() {
       {confirm ? (
         <DisconnectSheet name="Shiprocket" busy={busy} onClose={() => setConfirm(false)} onConfirm={async () => {
           const result = await post("disconnect");
-          if (result.ok) { setEmail(""); setPassword(""); }
+          if (result.ok) { setEmail(""); setPassword(""); setKeep(false); }
           await load();
           if (!result.ok) setMessage({ tone: "error", title: "Shiprocket is still connected", text: result.error });
           setConfirm(false);
-        }}>Threadflo signs out and stops reading. What was already read stays in Threadflo. To finish, remove the Threadflo API user in Shiprocket.</DisconnectSheet>
+        }}>{reading ? "Threadflo signs out, stops reading, and deletes what it read from Shiprocket: parcels, costs, payouts and the wallet." : "Threadflo signs out and stops reading. What was already read stays in Threadflo."} To finish, remove the Threadflo API user in Shiprocket.</DisconnectSheet>
       ) : null}
     </MoreSurface>
   );
@@ -102,6 +111,7 @@ export function ShiprocketConnection() {
       <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} readOnly={busy} autoComplete="new-password" />
     </ConnectField>
   </>;
+  const tick = reading ? <KeepSignedIn checked={keep} busy={busy} onChange={setKeep} /> : null;
   const ready = Boolean(email.trim() && password);
   const wrong = <Notice tone="error" title="Check both details">Use the API user’s email and password, not your own Shiprocket login.</Notice>;
   const find = <NavRow title="I cannot find the password" onClick={() => go("lost")} />;
@@ -117,6 +127,7 @@ export function ShiprocketConnection() {
         <Notice tone="attention" title="Sign in to Shiprocket again">Shiprocket ends each sign-in after 10 days. What was already read is kept.</Notice>
         {fields}
         {loginError ? wrong : null}
+        {tick}
         {find}
         <Heading>Manage</Heading>
         {disconnect}
@@ -125,13 +136,15 @@ export function ShiprocketConnection() {
     return surface("3058:1170", null, <>
       {connection.lastError
         ? <Notice tone="error" title="Shiprocket could not be read">{connection.lastError}</Notice>
-        : <Notice tone="success" title="Connected">Threadflo only reads shipments. Last read {when(connection.lastReadAt)}.</Notice>}
+        : <Notice tone="success" title="Connected">{reading ? "Threadflo only reads. It never books, changes or cancels a shipment." : "Threadflo only reads shipments."} Last read {when(connection.lastReadAt)}.</Notice>}
       <Value label="Company ID" value={connection.accountId} />
       <Value label="Shipments found" value={typeof total === "number" ? total.toLocaleString("en-IN") : "Not given"} />
       <Value label="Latest status" value={connection.lastRead?.latestStatus || (total === 0 ? "No shipments yet" : "Not given")} />
-      <Value label="Sign in again by" value={day(connection.signInBy)} />
+      {connection.keptSignedIn ? null : <Value label="Sign in again by" value={day(connection.signInBy)} />}
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
+      {connection.keptSignedIn ? <KeepSignedIn checked busy={busy} onChange={() => void forget()} /> : null}
       <TellsRow connection="shiprocket" heading />
+      {reading ? <ParcelNews reading={reading} onMade={load} /> : null}
       <Heading>Manage</Heading>
       <Button loading={busy} onClick={() => void read()}>Read again now</Button>
       {disconnect}
@@ -151,7 +164,7 @@ export function ShiprocketConnection() {
     return surface("3058:984", have, <>
       <Heading>Choose these in the form</Heading>
       <Value label="Email" value="Your second email" />
-      <Value label="Modules to Access" value="Shipments" />
+      <Value label="Modules to Access" value={reading ? "Shipments and Orders" : "Shipments"} />
       <Value label="Buyer’s Details Access" value="Not Allowed" />
       <Notice tone="attention" title="Save the password straight away">Press Create User, then copy the password. Shiprocket may show it only once, or email it to your registered address.</Notice>
       {find}
@@ -167,7 +180,9 @@ export function ShiprocketConnection() {
         {fields}
         {busy ? <Notice title="Checking with Shiprocket">This can take a few seconds. Nothing is saved until it works.</Notice>
           : loginError ? <>{wrong}{find}</>
-            : <Notice title="Use the new API user">Not your own Shiprocket login. Threadflo uses this password once and does not keep it. Shiprocket will ask you to sign in again after 10 days.</Notice>}
+            : reading ? <Notice title="Use the new API user">Not your own Shiprocket login. Threadflo uses this password once, unless you tick the box below.</Notice>
+              : <Notice title="Use the new API user">Not your own Shiprocket login. Threadflo uses this password once and does not keep it. Shiprocket will ask you to sign in again after 10 days.</Notice>}
+        {tick}
       </>, busy ? () => {} : () => go("form", true));
 
   return surface("3058:829", <Button variant="primary" disabled={!status.configured} onClick={() => go("settings")}>Continue</Button>, <>
@@ -178,5 +193,6 @@ export function ShiprocketConnection() {
     <Value label="A second email" value="Not your Shiprocket login" />
     <Heading>Threadflo will read</Heading>
     <Value label="Shipments" value="Number and latest status" />
+    {reading ? <Value label="Orders" value="Where each parcel is, and what it cost" /> : null}
   </>, connection ? () => go(null, true) : undefined);
 }
