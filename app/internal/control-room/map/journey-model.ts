@@ -17,6 +17,8 @@ export const salesUrl = mapRoute + "?area=sales";
 export const logisticsUrl = mapRoute + "?area=logistics";
 export const researchUrl = mapRoute + "?area=research";
 export const connectUrl = mapRoute + "?area=connect";
+/** Pilots: the sixth tab of the Map (Figma page 13, frame 125). */
+export const pilotsUrl = mapRoute + "?area=pilots";
 export type MapDirectory = keyof typeof directories;
 export const directoryKeys = Object.keys(directories) as MapDirectory[];
 export function pathFor(id: string) {

@@ -3,7 +3,8 @@
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "crons": [
     { "path": "/api/online-agent/daily", "schedule": "47 20 * * *" },
-    { "path": "/api/integrations/shopify/timer", "schedule": "*/15 * * * *" }
+    { "path": "/api/integrations/shopify/timer", "schedule": "*/15 * * * *" },
+    { "path": "/api/pilot-health/send", "schedule": "7 * * * *" }
   ],
   "git": {
     "deploymentEnabled": {
@@ -86,7 +87,8 @@
       "claude/supplier-agents": false,
       "claude/standalone-readers": false,
       "claude/shop-floor-agents": false,
-      "claude/pilot-pulse": false
+      "claude/pilot-pulse": false,
+      "claude/project-thread-h4peb4": false
     }
   }
 }
