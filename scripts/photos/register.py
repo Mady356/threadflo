@@ -4,6 +4,10 @@ photos:score can use, so nobody has to judge photos by hand. The answers come fr
   python3 scripts/photos/register.py register.pdf out-folder --kinds S=saree,GH=lehenga [--limit 250]
   npm run photos:read -- "out-folder"     then     npm run photos:score -- "out-folder"
 
+It also writes designs.json, which says which photos are one design in different colours (by the first two parts of the
+code). npm run photos:alike -- "out-folder" uses it to measure Find from a photo. For that, pass --limit 100000 so every
+colour of a design is there.
+
 Codes and prices are often printed on the photo. They give the answer away and are private, so they are covered, and a
 photo whose tag is not found, or still shows, is left out. The check is a text search, not a person: look at the folder
 before sending it anywhere. The folder holds a shop's photos: keep it out of git. Needs tesseract and:
@@ -78,13 +82,16 @@ def main():
     with pdfplumber.open(a.pdf) as pdf:
         for code, stream in items(pdf):
             parts = re.split(r"[/\- ]+", code); colours = [p for i, p in enumerate(parts) if i >= 2 and p in WORDS]
-            if len(colours) == 1 and parts[0] in kinds: todo.append((code, kinds[parts[0]], WORDS[colours[0]], picture(stream)))
-    random.Random(1).shuffle(todo); todo = todo[: a.limit]; answers = {}
+            if len(colours) == 1 and parts[0] in kinds: todo.append((code, kinds[parts[0]], WORDS[colours[0]], picture(stream), " ".join(parts[:2])))
+    random.Random(1).shuffle(todo); todo = todo[: a.limit]; answers = {}; designs = {}; numbers = {}
     with cf.ThreadPoolExecutor(4) as pool:
-        for n, ((code, kind, names, _), img) in enumerate(zip(todo, pool.map(lambda t: cover(t[3], t[0]), todo)), 1):
+        for n, ((code, kind, names, _, design), img) in enumerate(zip(todo, pool.map(lambda t: cover(t[3], t[0]), todo)), 1):
             if img is None: continue
             file = f"{kind} {n}.png"; cv2.imwrite(os.path.join(a.out, file), img); answers[file] = {"colour.primary": names}
+            # Which photos are the same design in another colour, as a number of our own: the shop's code is not written down.
+            designs[file] = f"design {numbers.setdefault(design, len(numbers) + 1)}"
     with open(os.path.join(a.out, "people-codes.json"), "w") as f: json.dump(answers, f, indent=1)
+    with open(os.path.join(a.out, "designs.json"), "w") as f: json.dump(designs, f, indent=1)
     print(f"{len(todo)} photos with a colour in the code, {len(answers)} usable after covering tags. Look through the folder, then run photos:read and photos:score.")
 
 if __name__ == "__main__": main()

@@ -44,6 +44,7 @@ import { newSaleDocument } from '@/lib/threadflo/sales-new-document';
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import {
   retailVisitEvent,
+  setReaction,
   VISIT_OPTIONS,
   visitTotals,
   paymentAllocation,
@@ -86,6 +87,7 @@ const InvoiceCollectionFooter = dynamic(() => import("./IssuedInvoiceRecord").th
 const RecordInvoicePayment = dynamic(() => import("./RecordInvoicePayment").then((m) => m.RecordInvoicePayment));
 const PaymentReceipt = dynamic(() => import("./PaymentReceipt").then((m) => m.PaymentReceipt));
 const SendPicks = dynamic(() => import("./Picks").then((m) => m.SendPicks));
+const PhotoSearch = dynamic(() => import("../photo-search/PhotoSearch").then((m) => m.PhotoSearch));
 const SalesCustomer = dynamic(() => import("./SalesCustomer").then((m) => m.SalesCustomer));
 const CustomerProfile = dynamic(() => import("./CustomerProfile").then((m) => m.CustomerProfile));
 /** Choosing a customer is often the first tap: fetch its code as soon as the catalogue is idle. */
@@ -256,6 +258,8 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
   const [customerProfile,setCustomerProfile]=useState(false);
   // Picks (docs/integrations/picks-link.md): what she liked, sent as a page. A walk-in needs a name first.
   const wantPicks=useRef(false),[picksOpen,setPicksOpen]=useState(false),picksOn=workspace.data?.picks===true,liked=picksOn?Object.keys(visit.reactions).filter(id=>visit.reactions[id]==='like'):[];
+  // Find from a photo (docs/integrations/photo-search.md): she shows a picture, and the closest pieces the shop has come up.
+  const [photoOpen,setPhotoOpen]=useState(false),photoOn=workspace.data?.photoSearch===true;
   const [sheet, setSheet] = useState<string | null>(null),
     [scan, setScan] = useState(false),
     [product, setProduct] = useState<CatalogueItem | null>(null),
@@ -916,6 +920,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
               customerControl={<>{customerControl}{!issued&&state.ready&&visit.document.h.party?<CustomerAccountPeek key={`${scope}:${visit.document.h.party}`} entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} disabled={state.busy||state.uncertain||guardBusy} onOpen={()=>void (async()=>{if(await state.resumeLater())router.push(`/more/customers/${visit.document.h.party}/account?${new URLSearchParams({entity:String(visit.document.h.company_entity_id),sale:visit.id,entry:visit.document.lines.length?'sale':'empty-sale'})}`);})()}/>:null}</>}
               filters={() => setSheet("filters")}
               scan={()=>{pieceScanIntent.current=null;setScan(true);}}
+              photo={photoOn&&!readOnly&&state.ready?()=>setPhotoOpen(true):undefined}
               request={() => {
                 setRequest(
                   [
@@ -1023,6 +1028,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
       {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite" data-figma-node="2459:8349"><span className="sales-v2-added-check"><img src="/approved/icons/sales-cart-check.svg" width="20" height="20" alt=""/></span><div><strong>{quantityUpdated?'Quantity updated':'Added to cart'}</strong><small>{addedMessage}</small><button type="button" onClick={()=>setAddedMessage('')}>Keep browsing</button></div><Button disabled={state.busy} onClick={()=>{setAddedMessage('');setCartOpen(true);}}>View cart ›</Button></div>:null}
       {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:!readOnly&&liked.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy||!state.ready} onClick={()=>{if(visit.document.h.party)setPicksOpen(true);else{wantPicks.current=true;setSheet('customer');}}}>{liked.length} liked · Send picks</Button></footer>:null}
+      {photoOpen&&photoOn&&!readOnly?<PhotoSearch entity={String(visit.document.h.company_entity_id)} location={loc} hidden={sheet!==null||scan||pieceLineId!==null||cartOpen||checkoutOpen||customerProfile||picksOpen||Boolean(saleGuard)} limit={Number(visit.filters.maxPrice)||null} hearts={picksOn} reactions={visit.reactions} bill={visit.document.lines.filter(l=>!l.service&&!l.reference).map(l=>String(l.pid||''))} onClose={()=>setPhotoOpen(false)} onOpen={async id=>{const [found]=await catalogueData.lookup({ids:[id]});if(!found)throw Error('This item cannot be opened in Sales here.');update(v=>retailVisitEvent(v,'viewed',id));setProduct(found);setSheet('product');}} onHeart={id=>update(v=>{setReaction(v,id,'like');retailVisitEvent(v,v.reactions[id]==='like'?'saved':'unsaved',id);})} onRequest={text=>update(v=>{v.requests.push({id:crypto.randomUUID(),text});})}/>:null}
       {picksOpen&&!readOnly&&visit.document.h.party?<SendPicks entity={String(visit.document.h.company_entity_id)} location={loc} customer={{id:String(visit.document.h.party),name:String(visit.document.h.customer_name||'Customer'),phone:String(visit.document.h.mobile||'')}} liked={liked} onClose={()=>setPicksOpen(false)} onRemove={id=>update(v=>{delete v.reactions[id];retailVisitEvent(v,'unsaved',id);})} onSent={()=>update(v=>{for(const id of Object.keys(v.reactions))if(v.reactions[id]==='like')delete v.reactions[id];})}/>:null}
       {cartOpen&&!readOnly?<SalesCartSheet visit={visit} busy={state.busy} update={update} onClose={()=>{setCartOpen(false);if(visit.view==='bill')update(v=>{v.view='items';});}} onCheckout={showPayment} onPiece={id=>{setCartOpen(false);setScannedPiece(undefined);setPieceLineId(id);}} onOrder={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}`);}} onCustom={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}&custom=1`);}}/>:null}
       {checkoutOpen&&!readOnly?<SalesCheckout onStockReviewed={setStockRecoveryDisplay} visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} pendingAction={state.pendingAction} reconciliation={state.reconciliation} confirmationRejected={state.lastAttemptRejected} update={update} onBack={leaveCheckout} onKeepDraft={async()=>{if(state.busy||state.uncertain)return false;update(v=>{v.document.h.draft_state='parked';});const retained=await state.resumeLater();if(retained){setCheckoutOpen(false);setCartOpen(false);router.push(`/sales?visit=${crypto.randomUUID()}`);}return retained;}} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} handNow={handNow} setHandNow={setHandNow} onChoosePieces={()=>void chooseOrderPieces()} onReconcile={()=>state.reconcile()} onAcknowledgeKnownFailure={state.acknowledgeKnownFailure} onRetry={()=>state.retry()}/>:null}

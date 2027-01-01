@@ -14,7 +14,8 @@ import {invoiceProgressLabel,type InvoiceProgress} from '@/lib/threadflo/purchas
 import {mayCheckPurchases,toCheckHref,type PurchaseToCheck} from '@/lib/threadflo/purchase-to-check';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
-import {Button,IconButton,SearchInput,money,TaskHeader,RecordIdentity} from '../ui';
+import {ActionLink,Button,IconButton,SearchInput,money,TaskHeader,RecordIdentity} from '../ui';
+import {mayCheckPieces} from '@/lib/photo-search/model';
 import {HomeHeader,RecordList,PrimaryActionBar} from '../foundation';
 import './purchase-entry.css';
 import './purchase-home.css';
@@ -100,7 +101,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
   <div className="purchase-home-content">
   <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly||returnPicker?"Search supplier, invoice or item code":"Search supplier or invoice"} onScan={recordsOnly?undefined:()=>setScanning(true)} scanLabel={returnPicker?"Scan item or invoice":"Scan purchase reference"}/>
   {scanning?<ReferenceScanner open title={returnPicker?"Scan item or invoice":"Scan purchase reference"} manualPlaceholder={returnPicker?"Item code or invoice":"Supplier or invoice reference"} onClose={()=>setScanning(false)} onScanValue={async value=>{setSearch(value);setScanning(false);return true;}}/>:null}
-  {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
+  {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<>{workspace.photoSearch===true&&mayCheckPieces(workspace.user.role)?<ActionLink href="/purchase/check">Check a piece</ActionLink>:null}<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button></>}</div>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
   {notice?<p role="status" className="pe-notice">{notice}</p>:null}
