@@ -3,7 +3,8 @@
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "crons": [
     { "path": "/api/online-agent/daily", "schedule": "47 20 * * *" },
-    { "path": "/api/integrations/shopify/timer", "schedule": "*/15 * * * *" }
+    { "path": "/api/integrations/shopify/timer", "schedule": "*/15 * * * *" },
+    { "path": "/api/integrations/couriers/timer", "schedule": "8,38 * * * *" }
   ],
   "git": {
     "deploymentEnabled": {
