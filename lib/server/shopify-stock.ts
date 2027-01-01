@@ -12,7 +12,7 @@ import { compareStock, type ShopifyNext, type StockPage } from "@/lib/threadflo/
 const unavailable = () => new AuthError("Stock could not be compared. Try again.", 503);
 type Matches = { readAt: string | null; unmatched: number; items: (Matched & { title: string | null; available: number | null; waiting: number })[] };
 
-async function compared(actor: OperationalActor) {
+async function compared(actor: OperationalActor, allowed?: string[]) {
   if (!["owner", "admin"].includes(actor.role)) throw new AuthError("Only an owner or admin can compare stock.", 403);
   if (!shopifyCommerceEnabled()) throw new AuthError("Not found", 404);
   const db = salesDatabase(), row = await shopRow(db, actor), shop = shopFor(actor, row);
@@ -24,7 +24,7 @@ async function compared(actor: OperationalActor) {
   const matches = data as Matches;
   if (!matches.readAt) return without("never");
   // Shopify gives one number for the whole shop, so every store of the business is counted beside it.
-  const stores = await allowedEntities(actor), stock = await storeStock(db, actor, stores, matches.items);
+  const stores = allowed ?? await allowedEntities(actor), stock = await storeStock(db, actor, stores, matches.items);
   const pairs = matches.items.map(item => ({ item: item.product, name: [item.title || "Untitled product", optionText(item.options)].filter(Boolean).join(" · "),
     threadflo: stock.get(item.product)?.pieces ?? null, unsure: stock.get(item.product)?.unsure ?? 0, shopify: item.available, waiting: item.waiting }));
   // Products are read last, so an error in the last update means they did not finish, even when orders did.
@@ -42,6 +42,12 @@ export async function stockDifferences(actor: OperationalActor, offset = 0): Pro
     shopifyCounts = data?.source === "provider_account" && data.provider_account_id === row.account_id;
   }
   return { shop, stores, shopifyCounts, differences: differences.slice(offset, next), total: differences.length, next: next < differences.length ? next : null, agree, unmatched: matches?.unmatched ?? 0, noStock, noSize, notCounted };
+}
+
+/** The differences of these items only, with the match behind each. `stores`: every store of the business this person may see. */
+export async function differencesOf(actor: OperationalActor, items: Set<string>, stores: string[]) {
+  const { matches, differences } = await compared(actor, stores);
+  return { differences: differences.filter(one => items.has(one.item)), matched: new Map((matches?.items ?? []).filter(one => items.has(one.product)).map(one => [one.product, one as Matched])) };
 }
 
 /** The numbers on the Shopify page. One that is not known is null, never zero. */

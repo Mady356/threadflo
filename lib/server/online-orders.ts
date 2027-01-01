@@ -38,7 +38,7 @@ export async function shopOf(db: Db, actor: OperationalActor): Promise<{ shop: O
 /** An item a person matched, and which size and colour the shop sells it as. */
 export type Matched = ItemFacts & { product: string; options: Record<string, string> };
 /** What is known of the shop's items on these orders. Which match still holds is decided in one place, channel_matches. */
-async function shopItems(db: Db, actor: OperationalActor, account: string, variants: string[]) {
+export async function shopItems(db: Db, actor: OperationalActor, account: string, variants: string[]) {
   const items = new Map<string, ShopItem>(), matched: Matched[] = [], parts = await Promise.all(chunks([...new Set(variants)], 500).map(part => db.rpc("channel_matches", { p_business: actor.businessId, p_account: account, p_variants: part })));
   if (parts.some(part => part.error || !Array.isArray(part.data))) throw unavailable();
   for (const row of parts.flatMap(part => part.data as { variant: string; product: string | null; on_sale: boolean; options: Record<string, string>; size: string | null; colour: string | null }[])) {
@@ -69,10 +69,12 @@ export async function storeStock(db: Db, actor: OperationalActor, entities: stri
   return stock;
 }
 
-async function present(db: Db, actor: OperationalActor, entity: string, account: string, rows: StoredOrder[]) {
+/** The orders as the screens show them, with the match and the stock behind each item. */
+export async function presentWith(db: Db, actor: OperationalActor, entity: string, account: string, rows: StoredOrder[], now?: Date) {
   const { items, matched } = await shopItems(db, actor, account, rows.flatMap(row => row.lines.flatMap(line => line.variant ?? []))), stock = await storeStock(db, actor, [entity], matched);
-  return rows.map(row => onlineOrder(row, items, stock));
+  return { orders: rows.map(row => onlineOrder(row, items, stock, now)), matched, stock };
 }
+const present = async (...args: Parameters<typeof presentWith>) => (await presentWith(...args)).orders;
 
 export async function onlineOrders(actor: OperationalActor, input: { entity: string; view: "to_send" | "done"; query: string; offset: number; limit?: number }): Promise<OnlinePage> {
   const db = salesDatabase(), { shop, account } = await shopOf(db, actor), limit = input.limit ?? pageSize;
