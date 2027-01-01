@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { JOURNEYS, journeyByComponent, type Journey } from "@/lib/living-map/journeys";
 import { mapRoute } from "@/lib/living-map/component-workspace";
-import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, salesUrl, logisticsUrl, researchUrl, connectUrl } from "./journey-model";
+import { directoryFor, directoryKeys, directories, directoryUrl, detailUrl, journeyState, mapUrl, pathFor, todayUrl, workUrl, salesUrl, logisticsUrl, researchUrl, connectUrl, pilotsUrl } from "./journey-model";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
 import { SearchHq } from "./hq-search";
@@ -46,8 +46,15 @@ function Tools({ id }: { id?: string }) {
   </details>;
 }
 
-export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0, sales = 0, logistics = 0 }: {
+/** Where a page under the Map puts a few words at the right end of the tab bar (Pilots: the days its counts cover). */
+export const PARTS_END = "hq-parts-end";
+
+export function JourneyShell({ selection, place, detail, children, fixture, snapshot, waiting = 0, sales = 0, logistics = 0, pilots = false, split = false }: {
   selection: Selection; place: Place; detail?: string; children: ReactNode; fixture?: boolean; snapshot?: MapSnapshot | null;
+  /** The Pilots page is on screen: the sixth tab beside the Map's five parts (Figma page 13, frame 125). */
+  pilots?: boolean;
+  /** The page on screen has a reading pane of its own open, laid out like an item's. */
+  split?: boolean;
   /** What waits on a founder: Today's "Waiting on you". Shown beside Today wherever the founder is in HQ. */
   waiting?: number;
   /** WhatsApp chats that wait for a reply or a follow-up. Shown beside Sales. */
@@ -60,7 +67,7 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
   const item = detail ? journeyByComponent[detail] : undefined;
   const group = item ? directoryFor(item.id) : selection.group;
   // The path ends at the open item. With nothing open it ends at the branch on screen.
-  const path = !map ? [] : pathFor(item && item.id !== group ? item.id : selection.parent.id);
+  const path = !map || pilots ? [] : pathFor(item && item.id !== group ? item.id : selection.parent.id);
   const shell = useRef<HTMLDivElement>(null);
   const previous = useRef(detail);
   useEffect(() => {
@@ -72,6 +79,15 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
     }
     previous.current = detail;
   }, [detail, map]);
+  // On a phone the tabs scroll sideways. The one on screen is brought into view.
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = tabs.current, current = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (!nav || !current) return;
+    const box = nav.getBoundingClientRect(), tab = current.getBoundingClientRect();
+    if (tab.right > box.right) nav.scrollLeft += tab.right - box.right + 3;
+    else if (tab.left < box.left) nav.scrollLeft -= box.left - tab.left + 3;
+  }, [group, pilots, map]);
   const crumbs = path.map((id, i) => {
     const entry = JOURNEYS[id];
     const label = i ? entry.name : directories[group].name;
@@ -83,7 +99,7 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
     </span>;
   });
 
-  return <div ref={shell} className={styles.shell} data-split={Boolean(detail)}>
+  return <div ref={shell} className={styles.shell} data-split={Boolean(detail) || split}>
     <header className={styles.top}>
       <Link href={todayUrl} className={styles.brand} prefetch={false}><strong>threadflo</strong><span>HQ</span></Link>
       <nav aria-label="Threadflo HQ">{places.map(([key, label, icon, url]) =>
@@ -107,15 +123,17 @@ export function JourneyShell({ selection, place, detail, children, fixture, snap
     </header>
     <div className={styles.room}>
       {map && <div className={styles.parts}>
-        <nav aria-label="Map directories">{directoryKeys.map(key =>
-          <Link key={key} href={directoryUrl(key)} prefetch={false} aria-current={key === group ? "page" : undefined}>
+        <nav ref={tabs} aria-label="Map directories">{directoryKeys.map(key =>
+          <Link key={key} href={directoryUrl(key)} prefetch={false} aria-current={!pilots && key === group ? "page" : undefined}>
             {directories[key].name}
-          </Link>)}</nav>
+          </Link>)}
+          <Link href={pilotsUrl} prefetch={false} aria-current={pilots ? "page" : undefined}>Pilots</Link></nav>
         <nav aria-label="Component path">
           <Link href={directoryUrl("modules")} prefetch={false}>Map</Link>
-          {crumbs}
-          {item?.id === "modules" && <span><Glyph name="chevron-right" /><strong>Product goal</strong></span>}
+          {pilots ? <span><Glyph name="chevron-right" /><strong aria-current="page">Pilots</strong></span> : crumbs}
+          {!pilots && item?.id === "modules" && <span><Glyph name="chevron-right" /><strong>Product goal</strong></span>}
         </nav>
+        <div id={PARTS_END} className={styles.partsEnd} />
       </div>}
       {children}
     </div>

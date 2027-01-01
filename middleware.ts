@@ -42,6 +42,10 @@ const PICKS_PAGE = /^\/p\/[a-hjkmnp-z2-9]{12}$/, PICKS_PHOTO = /^\/p\/[a-hjkmnp-
 const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile", "/api/shop-ask"];
 // A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
 const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
+// The merchant app sends pilot shops' counts to HQ (docs/architecture/hq-pilots.md). The route checks the app's key itself. POST only.
+const HQ_PILOTS_ROUTE = "/api/internal/hq-pilots/report";
+// The app's side of that: Vercel's timer calls it once an hour. The route checks the timer's secret itself.
+const PILOT_HEALTH_TIMER = "/api/pilot-health/send";
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
@@ -102,7 +106,7 @@ async function handleRequest(request: NextRequest) {
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
       "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
       "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
-      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/files", "/api/internal/hq-worker/research", "/api/internal/hq-worker/mail", "/api/internal/hq-worker/sales", "/api/internal/hq-worker/improve", "/api/auth/me", "/api/auth/signout",
+      "/api/internal/hq-worker/founder", "/api/internal/hq-worker/logistics", "/api/internal/hq-worker/files", "/api/internal/hq-worker/research", "/api/internal/hq-worker/mail", "/api/internal/hq-worker/sales", "/api/internal/hq-worker/improve", "/api/internal/hq-worker/pilots", "/api/auth/me", "/api/auth/signout",
       "/internal/communication-pilot", ...(config?.pilot ? [] : [hqChatConsentPath, hqChatDecidePath, hqChatConnectionsPath])];
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
@@ -123,6 +127,7 @@ async function handleRequest(request: NextRequest) {
     }
     if (pathname === HQ_CLOUD_ROUTE && !config.pilot) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     if (pathname === HQ_MAIL_ROUTE) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
+    if (pathname === HQ_PILOTS_ROUTE) return request.method === "POST" ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
     // Meta also sends a GET to confirm the subscription; Periskope only POSTs.
     if (HQ_WHATSAPP_ROUTES.includes(pathname)) {
       return request.method === "POST" || (request.method === "GET" && pathname.endsWith("/meta")) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
@@ -195,6 +200,7 @@ async function handleRequest(request: NextRequest) {
   if (SHOP_CHAT_ROUTES.includes(pathname)) return NextResponse.next();
   // The daily clean-up is called by Vercel's timer. The route checks the secret itself.
   if (pathname === "/api/online-agent/daily") return NextResponse.next();
+  if (pathname === PILOT_HEALTH_TIMER) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   // This loopback-only route authenticates connector credentials in its handler.
   if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&
