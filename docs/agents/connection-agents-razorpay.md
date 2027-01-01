@@ -6,15 +6,16 @@ Status: **proposed, built for review, off for everyone.** Not applied, not relea
 
 `lib/integrations/providers/razorpay.ts` lists in its first comment every request it can build. All are reads: payments, one payment, refunds, questioned payments, amounts sent to the bank, and which payments were in them. Signing in and out are the only other requests. A test proves nothing else can be built.
 
-`readRazorpayPayments(business)` in `lib/server/connection-agents/readers/razorpay.ts` is one run for one business. "Read again now" on the Razorpay screen calls it. **A timer should call the same function; there is none yet.**
+`readRazorpayPayments(business)` in `lib/server/connection-agents/readers/razorpay.ts` is one run for one business. "Read again now" on the Razorpay screen calls it, and the one timer, twice an hour.
 
-- It does nothing unless one of 19 to 22 is released for the business and switched on. Line 26 (Sending costs) alone does not start it.
+- It does nothing unless one of 19 to 22, 24 (Unexplained bank lines) or 26 (Sending costs) is released for the business, connected and switched on.
 - First run: the last 30 days. Later: from two days before the last one, and further back for what was not finished: payments not sent to the bank (30 days), refunds (90 days), questioned payments (180 days).
-- At most 60 requests in one run. A run that stops goes on from the same page next time. Only a run that reached the end moves the date of the last read.
+- At most 60 requests, and about a minute, in one run. A run that stops goes on from the same page next time. Only a run that reached the end moves the date of the last read.
 - Kept: amounts in rupees, fees, GST, dates, how it was paid, Razorpay's own references, the bank's reference, the bank's reason (at most 200 characters, long numbers and addresses with @ removed), and an order number. The payer's name, phone, e-mail, UPI address, card and notes are never stored.
 - An order number is looked for in ten named notes (such as `shopify_order_id`) and in the order's receipt on the settlement line. Anything not plainly an order number is dropped, and so is any value shaped like an Indian mobile number.
 - Disconnecting now also removes what was read. Signing in to another Razorpay account removes the first one's payments.
 - Payments in another currency are left out.
+- **A fee holds its GST.** Razorpay's page on [payments](https://razorpay.com/docs/api/payments/fetch-all-payments/) says "Fee (including tax)", and the sample on its [settlement page](https://razorpay.com/docs/api/settlements/fetch-recon/) adds up that way. So amount less fee is what goes to the bank, and the tax is never counted beside it. 20, 24 and 26 all use `feesOf` in `gateway.ts`.
 
 ## The four
 
@@ -51,5 +52,5 @@ Apply `20270101090000_connection_agents`, then `20270101140000_gateway_reading` 
 
 - **19:** the invoice number is shown without the customer's name, as the base's rule says. Payments are "of this amount", not "this invoice". An owner or admin can read Razorpay again with one tap; staff cannot, as on the Razorpay screen.
 - **20:** "Sent to your bank", not "Reached": only the bank knows it arrived. "Payments" replaces "orders" when a payment names no order.
-- **21:** no bill line, because this branch cannot tie an online order to a bill. No "with proof" for the delivery: no courier file is kept. The proof is copied, not downloaded.
+- **21:** the bill's number and date show only when the sale was recorded from the online order. No "with proof" for the delivery: no courier file is kept. The proof is copied, not downloaded.
 - **22:** no date beside "Shopify says", because Threadflo does not store one. Razorpay gives the day a refund was asked for, not the day it failed, so the line says "Refund of 29 Dec failed". While one is waiting, the note says to look in Razorpay before sending it again, so nobody is refunded twice.

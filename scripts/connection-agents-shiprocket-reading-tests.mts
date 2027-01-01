@@ -141,7 +141,7 @@ test("nothing is read while nothing is on", async () => {
 test("the timer: off asks nothing, only the secret is answered, and a shop that must sign in is left alone", async () => {
   const call = async (authorization?: string) => timer.GET(new Request("https://app.threadflo.in/api/integrations/couriers/timer", { headers: authorization ? { authorization } : {} }));
   delete process.env.CRON_SECRET; start(); for (const guess of [undefined, "Bearer ", "Bearer undefined"]) assert.equal((await call(guess)).status, 401);
-  process.env.CRON_SECRET = "a-made-up-secret"; assert.equal((await call("Bearer wrong")).status, 401); start({}, " "); const off = await call("Bearer a-made-up-secret"); assert.deepEqual([off.status, await off.json(), database.calls.length], [200, { read: 0, failed: 0, left: 0 }, 0]);
+  process.env.CRON_SECRET = "a-made-up-secret"; assert.equal((await call("Bearer wrong")).status, 401); start({}, " "); const off = await call("Bearer a-made-up-secret"); assert.deepEqual([off.status, await off.json(), database.calls.length], [200, {}, 0]);
   const due = (until = Date.now() + 60_000) => readDue(until, http);
   start(); shiprocket.orders = [order(10042)]; database.tables.provider_connections.push(connection({ business_id: otherBusiness })); assert.deepEqual(await due(), { read: 1, failed: 0, left: 0 }); assert.equal(database.saved.length, 1);
   start({ updated_at: new Date().toISOString() }); assert.deepEqual([await due(), shiprocket.asked.length], [{ read: 0, failed: 0, left: 0 }, 0], "just read"); start(); assert.deepEqual(await due(0), { read: 0, failed: 0, left: 1 });

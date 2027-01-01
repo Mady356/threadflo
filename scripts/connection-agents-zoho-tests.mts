@@ -261,7 +261,7 @@ test("23 · on the invoice screen, with the same balance that screen shows", asy
   assert.deepEqual(await show(), []);
 });
 
-const parcel = (n: number, over: object = {}) => ({ business_id: business, provider: "shiprocket", parcel_ref: "p" + n, waybill: String(n), courier: null, order_ref: "#10" + n, cash_on_delivery: true, collect: "1000.00", state: "delivered", delivered_at: "2026-12-19T08:00:00Z", payout_state: "paid", payout_at: "2026-12-27T05:00:00Z", payout_reference: "SRPAY1", payout_amount: null, state_at: at, observed_at: at, ...over });
+const parcel = (n: number, over: object = {}) => ({ business_id: business, provider: "shiprocket", provider_account_id: "s1", parcel_ref: "p" + n, waybill: String(n), courier: null, order_ref: "#10" + n, cash_on_delivery: true, collect: "1000.00", state: "delivered", delivered_at: "2026-12-19T08:00:00Z", payout_state: "paid", payout_at: "2026-12-27T05:00:00Z", payout_reference: "SRPAY1", payout_amount: null, state_at: at, observed_at: at, ...over });
 const gateway = (ref: string, over: object = {}) => ({ business_id: business, line_ref: ref, kind: "payment", payment_ref: null, order_ref: "20" + ref, amount: "1000.00", fee: "23.60", tax: "3.60", state: "captured", happened_at: "2026-12-28T05:00:00Z", settlement_ref: "setl_1", settled_at: "2026-12-30T05:00:00Z", bank_reference: "UTR88101234", observed_at: at, ...over });
 const bank = (id: string, amount: number, over: object = {}) => ({ id, day: "2026-12-28", amount, way: null, words: null, reference: null, ...over });
 const numbers = (rows: any[]) => rows.map(row => ({ ...row, collect: row.collect === null ? null : Number(row.collect), amount: Number(row.amount), fee: row.fee === null ? null : Number(row.fee) })) as any[];
@@ -347,10 +347,10 @@ test("25 · one row on a supplier, for owners and admins only", async () => {
   assert.deepEqual(await show(), []);
 });
 
-test("in the books: nothing for an online order yet, and the words are ready for when a sale is tied to one", async () => {
+test("in the books: what Zoho holds for one sale, and nothing without a tie", async () => {
   start(["invoices-disagree"], { accounting_financial_cache: [stored("books_invoice", "1", theirs({ number: "INV-204" }))] });
   const ctx = { actor: actor(), db: salesDatabase(), entity, entities: [entity], now, settings: {}, connected: new Map([["zoho_books", ORG]]) as any, on: new Set(["invoices-disagree"]), needs: async () => [] };
-  assert.equal(await booksStep(ctx, { id: "5551", name: "#101" }), null);
+  assert.equal(await booksStep(ctx, { id: "5551", name: "#101" }), null, "Shopify is not connected here, so there is no tie");
   assert.equal(await booksOfSale(ctx, sale), "Invoice INV-204, paid 28 Dec");
   assert.equal(await booksOfSale(ctx, sale2), null);
   assert.equal(await booksOfSale({ ...ctx, on: new Set() }, sale), null);

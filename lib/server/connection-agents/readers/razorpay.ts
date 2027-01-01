@@ -1,7 +1,7 @@
 /**
- * Reads one business's Razorpay account into the store (gateway_lines), for the lines about payments (19 to 22).
- * It asks only what lib/integrations/providers/razorpay.ts can build, and nothing at all unless Threadflo released a
- * Razorpay line for the business and an owner or admin switched one on.
+ * Reads one business's Razorpay account into the store (gateway_lines), for the lines about payments (19 to 22),
+ * sending costs (26) and bank lines (24). It asks only what lib/integrations/providers/razorpay.ts can build, and nothing at
+ * all unless one of those is released for the business, and an owner or admin switched it on (readersOf in released-on.ts).
  *
  * Razorpay's answers carry the payer's e-mail, phone number, UPI address, card and free-form notes. The functions below
  * pick named values out of each answer, so nothing else can reach the store. Money comes in paise and is kept in rupees.
@@ -11,13 +11,12 @@
  *   https://razorpay.com/docs/api/disputes/entity/               https://razorpay.com/docs/api/settlements/fetch-all/
  *   https://razorpay.com/docs/api/settlements/fetch-recon/
  */
-import { paymentsReader, type RazorpayRead } from "@/lib/integrations/providers/razorpay";
+import { CONNECT_AGAIN, paymentsReader, razorpayConfig, type RazorpayRead } from "@/lib/integrations/providers/razorpay";
 import { ProviderError } from "@/lib/integrations/providers/store";
-import { agentsOf } from "@/lib/connection-agents/registry";
-import { releasedAgents } from "@/lib/connection-agents/release";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { recordGatewayLines, type GatewayNews } from "../gateway";
 import type { Db } from "../module";
+import { inTurn, neededOn, noTurns, quietFor } from "./turns";
 
 type Raw = Record<string, unknown>;
 const DAY = 86_400, FIRST_DAYS = 30, OVERLAP_DAYS = 2;
@@ -25,6 +24,8 @@ const DAY = 86_400, FIRST_DAYS = 30, OVERLAP_DAYS = 2;
 const AGAIN_DAYS = { payment: 30, refund: 90, dispute: 180, settlement: 30 } as const;
 /** Razorpay is asked at most this many times in one run. The next run goes on from there. */
 export const MOST_CALLS = 60;
+/** And for about this long. */
+const RUN_MS = 60_000;
 
 const ID = { payment: /^pay_[A-Za-z0-9]{1,40}$/, refund: /^rfnd_[A-Za-z0-9]{1,40}$/, dispute: /^disp_[A-Za-z0-9]{1,40}$/, settlement: /^setl_[A-Za-z0-9]{1,40}$/ };
 const id = (kind: keyof typeof ID, value: unknown) => typeof value === "string" && ID[kind].test(value) ? value : undefined;
@@ -130,32 +131,24 @@ async function held(db: Db, business: string, refs: string[]) {
   return found;
 }
 
-/** True when a Razorpay line is released for the business and switched on. While none is released the database is not asked. */
-export async function readsPayments(business: string, db?: Db): Promise<boolean> {
-  const released = releasedAgents(business), keys = agentsOf("razorpay").map(info => info.key).filter(key => released.has(key));
-  if (!keys.length) return false;
-  const { data, error } = await (db ?? salesDatabase()).rpc("connection_agent_switches_of", { p_business: business });
-  return !error && Boolean(data) && typeof data === "object" && keys.some(key => (data as Record<string, { on?: boolean }>)[key]?.on === true);
-}
-
 export type RazorpayRun = { ran: false } | { ran: true; complete: boolean; calls: number; stored: number };
 /**
  * One run for one business: after "Read again now", or a timer. Safe to repeat, and safe to stop half way: what a run did
  * not reach, the next one goes on with. Only a run that got through everything moves the date of the last read.
  */
-export async function readRazorpayPayments(business: string, options: { http?: typeof fetch; now?: Date; most?: number } = {}): Promise<RazorpayRun> {
+export async function readRazorpayPayments(business: string, options: { http?: typeof fetch; now?: Date; most?: number; until?: number } = {}): Promise<RazorpayRun> {
   const db = salesDatabase();
-  if (!(await readsPayments(business, db))) return { ran: false };
-  const reader = await paymentsReader(business, options.http), now = options.now ?? new Date(), most = options.most ?? MOST_CALLS;
+  if (!(await neededOn(business, "razorpay", db))) return { ran: false };
+  const reader = await paymentsReader(business, options.http), now = options.now ?? new Date(), most = options.most ?? MOST_CALLS, until = options.until ?? Date.now() + RUN_MS;
   let calls = 0, stored = 0, plan: Plan | null = null;
-  const spent = () => calls >= most;
+  const spent = () => calls >= most || Date.now() >= until;
   const ask = <T>(read: RazorpayRead) => { calls += 1; return reader.ask<T>(read); };
   const save = async (lines: (GatewayNews | undefined)[]) => {
     const once = [...new Map(lines.flatMap(one => one ? [[one.ref, one] as const] : [])).values()];
     try { stored += await recordGatewayLines(db, { business, account: reader.account, lines: once, at: now }); } catch { throw broken(); }
     return once;
   };
-  /** A refund or questioned payment is joined to an order through its payment, which is asked for by itself when it is older than what was read. False: the run's calls are used up. */
+  /** A refund or questioned payment is joined to an order through its payment, which is asked for by itself when it is older than what was read. False: the run's calls or its time are used up. */
   const withOrders = async (lines: GatewayNews[]): Promise<boolean> => {
     const payments = [...new Set(lines.flatMap(one => one.paymentRef ?? []))], known = await held(db, business, payments);
     let all = true;
@@ -196,4 +189,10 @@ export async function readRazorpayPayments(business: string, options: { http?: t
     await reader.keep(plan ? { linesLeft: plan } : {}, { error: known.message });
     throw known;
   }
+}
+
+/** The timer's work for Razorpay. A shop Razorpay refused is left alone: its page already asks the owner to connect again. */
+export async function readRazorpayDue(until: number, http: typeof fetch = fetch) {
+  if (!razorpayConfig().configured) return noTurns();
+  return inTurn((await quietFor("razorpay")).filter(row => row.last_error !== CONNECT_AGAIN).map(row => row.business_id), until, async business => (await readRazorpayPayments(business, { http })).ran);
 }

@@ -38,7 +38,8 @@ export function parcelSteps(parcel: Parcel, owed: number, now: Date): [string, s
   else if (moving[parcel.state]) steps.push(["Now", moving[parcel.state]!]);
   if (parcel.cash_on_delivery && parcel.state === "delivered") {
     if (parcel.payout_state === "paid") steps.push(["Cash on delivery", ["Paid out", parcel.payout_at ? shortDay(parcel.payout_at, now) : ""].filter(Boolean).join(" ")]);
-    else if (parcel.delivered_at) steps.push(["Cash on delivery", `${money(parcel.collect ?? owed)} not paid out · ${count(Math.max(daysBetween(parcel.delivered_at, now), 0), "day")}`]);
+    // No word of a payout is not the same as "not paid out".
+    else if (parcel.payout_state === "due" && parcel.delivered_at) steps.push(["Cash on delivery", `${money(parcel.collect ?? owed)} not paid out · ${count(Math.max(daysBetween(parcel.delivered_at, now), 0), "day")}`]);
   }
   return steps;
 }
@@ -51,8 +52,9 @@ async function whereItIs(ctx: AgentContext, params: URLSearchParams): Promise<Li
   const order = { id, name: (data as { order_name: string }).order_name }, owed = Number((data as { outstanding: string | number }).outstanding);
   const [parcels, payments, books] = await Promise.all([parcelsOfOrders(ctx, [order]), gatewayOfOrders(ctx, [order]), booksStep(ctx, order)]);
   const newest = parcels.get(id)?.[0], paid = payments.get(id)?.find(line => line.kind === "payment" && line.state === "captured");
+  // Razorpay says it sent the money. Only the bank can say that it arrived.
   const values: [string, string][] = newest ? parcelSteps(newest, owed, ctx.now) : [];
-  if (paid) values.push(["Paid online", paid.settled_at ? `Reached your bank ${shortDay(paid.settled_at, ctx.now)}` : "Not sent to your bank yet"]);
+  if (paid) values.push(["Paid online", paid.settled_at ? `Sent to your bank ${shortDay(paid.settled_at, ctx.now)}` : "Not sent to your bank yet"]);
   if (books) values.push(["In the books", books]);
   return values.length ? [{ kind: "values", heading: "Where it is", values, note: "Each line comes from a connection you switched on. Threadflo changes nothing there." }] : [];
 }
@@ -60,7 +62,7 @@ async function whereItIs(ctx: AgentContext, params: URLSearchParams): Promise<Li
 export const agent: AgentModule = {
   async count(ctx) {
     const n = needsCount(await ctx.needs());
-    return n ? `${n} need you` : null;
+    return n ? `${n} ${n === 1 ? "needs" : "need"} you` : null;
   },
   lines: {
     async sales_orders(ctx) {
@@ -71,9 +73,9 @@ export const agent: AgentModule = {
   },
   views: {
     async list(ctx): Promise<View> {
-      const needs = (await ctx.needs()).sort((a, b) => a.rank - b.rank), n = needsCount(needs);
+      const needs = (await ctx.needs()).sort((a, b) => a.rank - b.rank), n = needsCount(needs), more = needs.length > n ? ` · ${needs.length} things to look at` : "";
       return { title: "Online orders", context: "Need you", back: "/sales/orders",
-        sections: [{ heading: n ? `${n} need you` : "Nothing needs you", rows: needs.map(need => ({ title: need.title, detail: need.text, value: need.value, href: need.href })) }],
+        sections: [{ heading: n ? `${n} ${n === 1 ? "needs" : "need"} you${more}` : "Nothing needs you", rows: needs.map(need => ({ title: need.title, detail: need.text, value: need.value, href: need.href })) }],
         bottom: n ? undefined : "When a line you switched on finds something, it shows here." };
     },
   },

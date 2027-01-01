@@ -5,6 +5,7 @@
  */
 import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
 import { dayTime } from "@/lib/threadflo/online-orders";
+import { billOfOrder, type OrderBill } from "../books-step";
 import { type GatewayLine } from "../gateway";
 import { OPEN_RAZORPAY, ending, everyLine, linesBy, methodName, ordersByRef, type OnlineOrderRow } from "../gateway-links";
 import type { AgentContext, AgentModule } from "../module";
@@ -29,11 +30,12 @@ const pageOf = (one: Question) => viewHref("questioned-payments", "one", { ref: 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The facts already stored that could answer the bank. Each courier fact is the courier's word. */
-export function proofOf(one: Question, parcels: Parcel[], refunds: GatewayLine[], now: Date): [string, string][] {
+export function proofOf(one: Question, parcels: Parcel[], refunds: GatewayLine[], now: Date, bill: Pick<OrderBill, "number" | "day"> | null = null): [string, string][] {
   const facts: [string, string][] = [], { order, payment } = one;
   if (payment) facts.push(["Paid", [dayTime(payment.happened_at, now), methodName(payment.method), money(payment.amount)].filter(Boolean).join(" · ")]);
   if (order) {
     facts.push(["Order placed", dayTime(order.placedAt, now)]);
+    if (bill) facts.push(["Bill", `${bill.number} · ${shortDay(bill.day, now)}`]);
     const parcel = parcels.find(item => item.state === "delivered") ?? parcels[0], tracked = order.tracking.find(item => item.at);
     if (parcel?.picked_up_at) facts.push(["Sent", `${shortDay(parcel.picked_up_at, now)} · ${carrier(parcel)}`]);
     else if (tracked?.at) facts.push(["Sent", `${shortDay(tracked.at, now)}, says Shopify`]);
@@ -53,9 +55,11 @@ async function page(ctx: AgentContext, params: URLSearchParams): Promise<View | 
   const [one] = await questions(ctx, await linesBy(ctx, "dispute", "line_ref", [ref]));
   if (!one) return null;
   const { line, order } = one, now = ctx.now, answer = toAnswer(line, now), by = line.answer_by ? shortDay(line.answer_by, now) : "";
-  const [refunds, couriers] = await Promise.all([linesBy(ctx, "refund", "payment_ref", [line.payment_ref ?? ""]),
+  const [refunds, bill, couriers] = await Promise.all([linesBy(ctx, "refund", "payment_ref", [line.payment_ref ?? ""]),
+    // Only a sale recorded from the order. Without one, or when it cannot be looked up, the line is left out.
+    order ? billOfOrder(ctx, order.id).catch(() => null) : null,
     order ? parcelsOfOrders(ctx, [order]).then(found => ({ parcels: found.get(order.id) ?? [], known: true }), error => { if (error instanceof ParcelsUnavailable) return { parcels: [], known: false }; throw error; }) : { parcels: [], known: true }]);
-  const facts = proofOf(one, couriers.parcels, refunds, now), full = facts.map(([label, value]) => `${label}: ${value}`);
+  const facts = proofOf(one, couriers.parcels, refunds, now, bill), full = facts.map(([label, value]) => `${label}: ${value}`);
   const ended: Record<string, string> = { won: "Settled for you, says Razorpay", lost: "The money was taken back, says Razorpay", closed: "Closed, says Razorpay", under_review: "The bank is looking at your answer, says Razorpay" };
   const says: [string, string][] = [["Reason", line.reason ?? "Razorpay gave none"], ["Amount", money(line.amount)], ["Raised", `${shortDay(line.happened_at, now)} by the customer’s bank`], ...(line.answer_by ? [["Answer by", dayTime(line.answer_by, now)] as [string, string]] : [])];
   const text = [`${named(one)} · ${money(line.amount)}`, `Razorpay payment: ${line.payment_ref ?? "not given"}`, `Razorpay’s reference for the question: ${line.line_ref}`, `The bank’s reason: ${line.reason ?? "not given"}`, "", ...full].join("\n");

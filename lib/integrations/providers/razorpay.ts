@@ -13,14 +13,17 @@
  * and, at auth.razorpay.com, what signing in needs: the sign-in page, POST /token and POST /revoke.
  */
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { agentsOf } from "@/lib/connection-agents/registry";
-import { releasedAgents } from "@/lib/connection-agents/release";
+import { releasedOn } from "@/lib/connection-agents/released-on";
 import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, saveRow, seal, storageReady, type Row } from "./store";
 
 const AUTH = "https://auth.razorpay.com";
 const API = "https://api.razorpay.com";
 const ACCOUNT = /^acc_[a-zA-Z0-9_]+$/;
 type Fetch = typeof fetch;
+/** So that an answer that never comes cannot hold up a reading, or the timer. */
+const soon = () => AbortSignal.timeout(20_000);
+/** Also how a stored connection shows that the owner must connect again. */
+export const CONNECT_AGAIN = "Razorpay no longer accepts this connection. Connect again.";
 
 export function razorpayConfig() {
   const clientId = process.env.RAZORPAY_OAUTH_CLIENT_ID?.trim() ?? "";
@@ -59,7 +62,7 @@ export async function beginConnect(businessId: string, userId: string) {
 
 async function tokenRequest(params: Record<string, string>, http: Fetch, previous?: Row) {
   const c = requireConfig();
-  const res = await http(`${AUTH}/token`, { method: "POST", cache: "no-store", headers: { "content-type": "application/json", accept: "application/json" },
+  const res = await http(`${AUTH}/token`, { method: "POST", cache: "no-store", signal: soon(), headers: { "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, ...params }) });
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const bearer = body.access_token;
@@ -100,8 +103,8 @@ export function razorpayPath(ask: RazorpayRead): string {
 }
 /** An answer that could not be read is described by its number only: Razorpay's own words can repeat what a payer typed. */
 async function api<T>(bearer: string, ask: RazorpayRead, http: Fetch): Promise<T> {
-  const res = await http(`${API}${razorpayPath(ask)}`, { method: "GET", cache: "no-store", headers: { accept: "application/json", authorization: `Bearer ${bearer}` } });
-  if (res.status === 401 || res.status === 403) throw new ProviderError("Razorpay no longer accepts this connection. Connect again.", "reauthorise", 401);
+  const res = await http(`${API}${razorpayPath(ask)}`, { method: "GET", cache: "no-store", signal: soon(), headers: { accept: "application/json", authorization: `Bearer ${bearer}` } });
+  if (res.status === 401 || res.status === 403) throw new ProviderError(CONNECT_AGAIN, "reauthorise", 401);
   if (res.status === 429) throw new ProviderError("Razorpay asked Threadflo to slow down. Read again in a few minutes.", "slow_down", 503);
   // A payment Razorpay does not have: 400 on its pages, 404 by custom.
   if (ask.read === "payment" && (res.status === 400 || res.status === 404)) throw new ProviderError("Razorpay does not have this payment", "not_there", 404);
@@ -147,7 +150,7 @@ async function forget(businessId: string) {
   if (error) throw new ProviderError("Could not remove what was read. Try again.", "storage_error", 500);
 }
 /** True when Threadflo released any of the lines that need payments read. Then the connection's own screen says so, before anyone signs in. */
-const keepsPayments = (businessId: string) => { const released = releasedAgents(businessId); return agentsOf("razorpay").some(info => released.has(info.key)); };
+const keepsPayments = (businessId: string) => releasedOn(businessId, "razorpay");
 
 /** What the reader (lib/server/connection-agents/readers/razorpay.ts) keeps of its place, beside the two dates `check` brings. */
 export type ReadPlace = { linesReadAt?: string | null; linesLeft?: unknown };

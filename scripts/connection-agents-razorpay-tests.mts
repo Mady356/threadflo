@@ -246,7 +246,7 @@ test("a reading after the shop disconnected, or signed in again, writes nothing 
   await read(world);
   assert.equal(row().last_read_at, created, "another sign-in's row is left alone");
   start(ALL); fake.tables.provider_connections = [];
-  await assert.rejects(read(world), (error: any) => error.code === "not_connected");
+  assert.deepEqual(await read(world), { ran: false }); await assert.rejects(provider.readNow(business, world.http), (error: any) => error.code === "not_connected", "and the button says so");
 });
 
 test("disconnecting removes what was read, and still works where the database update is not there", async () => {

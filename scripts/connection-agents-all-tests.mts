@@ -1,0 +1,276 @@
+/**
+ * All the parts at once: the one timer for the four readers, who starts which, the real Delhivery reader with the agents that
+ * read its store, what a fee holds, an online order's bill, and "Orders that need you" with all seven agents feeding it.
+ * Each part was built apart; this holds what each expects of the others. Made-up data; no network.
+ */
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { mock, test } from "node:test";
+import { actor, business, entity, group, installFakeDatabase, noTokensRead, otherBusiness, otherEntity, stores, userId, uuid } from "./connection-agents/fake-db.mts";
+
+Object.assign(process.env, { PROVIDER_TOKEN_ENCRYPTION_KEY: "a made-up passphrase for tests", RAZORPAY_OAUTH_CLIENT_ID: "made-up-client", RAZORPAY_OAUTH_CLIENT_SECRET: "made-up-secret", RAZORPAY_OAUTH_REDIRECT_URI: "https://app.example.test/callback" });
+const fake = installFakeDatabase(), readsOnly = globalThis.fetch;
+/** What a provider was asked. The made-up database keeps its own list. */
+let asked: string[] = [], answer: (url: URL) => unknown = () => ({});
+globalThis.fetch = (async (input: any, init: any = {}) => {
+  const url = new URL(String(input.url ?? input));
+  if (url.host === "127.0.0.1:59997") {
+    if (init.method !== "PATCH") return readsOnly(input, init);
+    assert.ok(url.pathname.endsWith("/provider_connections"));
+    const match = (row: any) => [...url.searchParams].every(([key, value]) => !value.startsWith("eq.") || String(row[key]) === value.slice(3));
+    for (const row of fake.tables.provider_connections.filter(match)) Object.assign(row, JSON.parse(init.body));
+    return new Response(null, { status: 204 });
+  }
+  assert.equal(init.method, "GET", "nothing is ever sent to a provider: " + url.href);
+  asked.push(url.host + url.pathname);
+  return Response.json(answer(url));
+}) as typeof fetch;
+
+const { seal } = await import("../lib/integrations/providers/store");
+const { AGENTS } = await import("../lib/connection-agents/registry");
+const { readersOf } = await import("../lib/connection-agents/released-on");
+const { namedBusinesses } = await import("../lib/connection-agents/release");
+const { readAllDue, BEGIN_MS, STOP_MS } = await import("../lib/server/connection-agents/readers/timer");
+const { readDelhiveryParcels, readDelhiveryDue } = await import("../lib/server/connection-agents/readers/delhivery");
+const { readRazorpayPayments, readRazorpayDue } = await import("../lib/server/connection-agents/readers/razorpay");
+const { shiprocketAgentOn } = await import("../lib/server/connection-agents/readers/shiprocket");
+const { BOOKS_CALLS_A_DAY, BOOKS_CALLS_A_RUN, TIMER_SECONDS_BETWEEN, readBooksDue } = await import("../lib/server/connection-agents/books-reader");
+const { linesFor, listFor, viewFor } = await import("../lib/server/connection-agents/index");
+const { MODULES } = await import("../lib/server/connection-agents/modules");
+const { feesOf } = await import("../lib/server/connection-agents/gateway");
+const { sentRow } = await import("../lib/server/connection-agents/agents/online-payments");
+const { courierPayouts, explain, settlements } = await import("../lib/server/connection-agents/agents/bank-lines");
+const { costs } = await import("../lib/server/connection-agents/agents/sending-costs");
+const { paymentFees } = await import("../lib/server/connection-agents/courier-lines");
+const { salesDatabase } = await import("../lib/server/sales-database");
+const timer = await import("../app/api/integrations/couriers/timer/route");
+
+const NOW = new Date("2027-01-01T06:00:00Z"), DAY = 86_400_000, ORG = "60000000001", shop = "example-caps.myshopify.com", client = "EXAMPLE CAPS SURFACE", acc = "acc_Made1Up", sr = "1234567";
+// The screens ask with the real clock. It is held still, so these pass on any day.
+mock.timers.enable({ apis: ["Date"], now: NOW });
+const ago = (days: number) => new Date(NOW.getTime() - days * DAY).toISOString();
+const ACCOUNTS: Record<string, string> = { shopify: shop, shiprocket: sr, delhivery: client, razorpay: acc };
+const connection = (provider: string, over: object = {}) => ({ business_id: business, provider, connected_by: userId, account_id: ACCOUNTS[provider], account_name: null, access_ciphertext: seal("made.up.token"), refresh_ciphertext: null, access_expires_at: null, refresh_expires_at: null, granted_scope: [],
+  last_read_at: ago(1), last_read_summary: null, last_error: null, created_at: ago(60), updated_at: ago(1), ...over });
+const PARCEL = { courier: null, order_ref: null, cash_on_delivery: null, collect: null, state_words: null, state_at: null, booked_at: null, picked_up_at: null, delivered_at: null, return_started_at: null, returned_at: null, last_scan_at: null, tries: null, failure_reason: null, risk: null,
+  charged_grams: null, entered_grams: null, freight: null, cash_fee: null, return_freight: null, payout_state: null, payout_at: null, payout_reference: null, payout_amount: null, source: "read", observed_at: ago(0) };
+const parcel = (provider: string, ref: string, state: string, over: object = {}) => ({ ...PARCEL, business_id: business, provider, provider_account_id: ACCOUNTS[provider], parcel_ref: ref, waybill: ref, state, state_at: ago(1), ...over });
+const order = (n: number, over: object = {}) => ({ business_id: business, provider: "shopify", provider_account_id: shop, external_order_id: "gid://shopify/Order/555000" + n, order_name: "#" + n, placed_at: ago(9), cancelled_at: null, gone_at: null, is_test: false, financial_status: "PAID", fulfilment_status: "FULFILLED", currency: "INR", total: "1498.00", outstanding: "0.00",
+  payment_methods: ["UPI"], lines: [{ id: "l1", title: "Trail Cap", option: "Olive", sku: null, variant: "v1", quantity: 1, toSend: 0, total: "1498.00" }], lines_complete: true, tracking: [], ...over });
+const paid = (ref: string, over: object = {}) => ({ business_id: business, line_ref: ref, kind: "payment", payment_ref: null, order_ref: null, amount: "1498.00", fee: null, tax: null, method: "upi", state: "captured", happened_at: ago(5), settlement_ref: null, settled_at: null, bank_reference: null, answer_by: null, reason: null, observed_at: ago(0), ...over });
+const tie = (n: number, visit: string) => ({ business_id: business, provider: "shopify", provider_account_id: shop, external_order_id: "gid://shopify/Order/555000" + n, order_name: "#" + n, visit_id: visit, recorded_at: ago(3) });
+const snake = (key: string) => ({ ref: key === "ref" ? "parcel_ref" : "" }[key] || key.replace(/[A-Z]/g, letter => "_" + letter.toLowerCase()));
+
+function start(on: string[], connected = ["shopify", "shiprocket", "delhivery", "razorpay", "zoho"], tables: Record<string, any[]> = {}, released = business) {
+  process.env.THREADFLO_CONNECTION_AGENTS = released; asked = []; answer = () => ({});
+  fake.reset({ provider_connections: connected.filter(one => one !== "zoho").map(one => connection(one)), accounting_connections: connected.includes("zoho") ? [{ id: uuid(50), business_id: business, provider: "zoho_books", status: "connected", provider_organization_id: ORG, api_domain: "https://www.zohoapis.in" }] : [],
+    meta_ads_connections: [], business_groups: [{ id: group, auth_business_id: business, is_demo: false }], accounting_financial_cache: [], accounting_entity_links: [], channel_orders: [], courier_parcels: [], gateway_lines: [], online_order_sales: [], sales_visits: [], sales_visit_lines: [], sale_entries: [], ...tables });
+  fake.rpc.connection_agent_switches_of = body => body.p_business === business ? Object.fromEntries(on.map(key => [key, { on: true }])) : {};
+  // The store's own rules are tested on a real Postgres. Here: the newest word wins, and nothing known is lost.
+  fake.rpc.record_courier_parcels = body => {
+    for (const one of body.p_parcels) {
+      const held = fake.tables.courier_parcels.find(row => row.parcel_ref === one.ref && row.provider === body.p_provider), row: any = held ?? parcel(body.p_provider, one.ref, "unknown");
+      if (!held) fake.tables.courier_parcels.push(row);
+      for (const [key, value] of Object.entries(one)) if (key !== "ref" && value !== undefined) row[snake(key)] = value;
+      row.observed_at = body.p_observed_at;
+    }
+    return body.p_parcels.length;
+  };
+  fake.rpc.record_gateway_lines = body => body.p_lines.length;
+}
+const ask = (slot: any, params: Record<string, string> = {}, role = "owner") => linesFor(actor(role), slot, entity, new URLSearchParams(params), MODULES, stores) as Promise<any[]>;
+const open = (key: string, view: string, params: Record<string, string> = {}) => viewFor(actor(), key, view, new URLSearchParams(params), entity, MODULES, stores);
+
+// ---- Delhivery, read by the real reader, told by 10, 11 and 12 ----
+const person = { Name: "Madeup Receiver", Telephone1: ["9000012345"], Address1: ["Flat 7 Invented Lane"], City: "Pune", PinCode: 411099 };
+const india = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 19);
+const shipment = (AWB: string, status: object, over: object = {}) => ({ Shipment: { AWB, Client: client, ReferenceNo: "9000012345", OrderType: "COD", CODAmount: 749, DispatchCount: 0, PickUpDate: india(ago(8)), Consignee: person, ...over, Status: { Status: "In Transit", StatusType: "UD", StatusDateTime: india(ago(6)), StatusLocation: "Pune_Hub (Maharashtra)", Instructions: "", ...status } } });
+const bill = (n: number) => String(12345678000000 + n);
+const at = (day: number) => new Date(NOW.getTime() - day * DAY);
+
+test("10, 11 and 12 speak of Delhivery's parcels as its own reader stored them, in days up to its last whole reading", async () => {
+  const ON = ["failed-deliveries", "parcels-not-moving", "came-back"], waybills = [1, 2, 3, 4].map(n => ({ number: bill(n), company: "Delhivery", at: ago(8) }));
+  const answers: Record<string, any> = { [bill(1)]: shipment(bill(1), { Status: "Pending", StatusDateTime: india(ago(1)), Instructions: "Customer not available. Called 90000 12345, Madeup" }, { DispatchCount: 2 }), [bill(2)]: shipment(bill(2), {}),
+    [bill(3)]: shipment(bill(3), { Status: "RTO", StatusType: "DL", StatusDateTime: india(ago(1)) }, { ReturnedDate: india(ago(1)) }), [bill(4)]: shipment(bill(4), { Status: "In Transit", StatusDateTime: india(ago(1)) }) };
+  const delhivery = (url: URL) => ({ ShipmentData: url.searchParams.get("waybill")!.split(",").flatMap(one => answers[one] ?? []) });
+  start(ON, ["shopify", "delhivery"], { channel_orders: waybills.map((one, i) => order(1041 + i, { tracking: [one] })) });
+  answer = delhivery;
+  assert.deepEqual(await readDelhiveryParcels(business, { now: at(0) }), { asked: 4, found: 4, complete: true });
+  const row = fake.tables.provider_connections.find(one => one.provider === "delhivery")!;
+  assert.deepEqual([row.last_read_at, row.last_read_summary], [NOW.toISOString(), { parcels: { upTo: NOW.toISOString() } }], "both, as the Shiprocket reader sets them");
+  const groups = (await ask("online_orders", { view: "done" })).map(one => [one.heading, one.rows.map((each: any) => [each.title, each.detail])]);
+  assert.deepEqual(groups, [["1 could not be delivered", [["#1041", "Customer not available. Called · 2nd try"]]], ["1 not moving", [["#1042", "No news since 26 Dec 2026 · 6 days"]]], ["1 came back", [["#1043", "Reached you 31 Dec 2026, says the courier"]]]]);
+  const said = JSON.stringify([groups, await ask("online_order", { id: "5550001041" }), fake.tables.courier_parcels]);
+  assert.doesNotMatch(said, /Madeup|Invented|90000|411099|Shiprocket/);
+  assert.match(JSON.stringify(await ask("online_order", { id: "5550001041" })), /one\.delhivery\.com/);
+
+  // Only the first reading, five days ago, got through its list. Today's was refused: the days stop there, and nothing turns "stuck".
+  for (const [fails, days] of [[false, 6], [true, 0]] as const) {
+    start(ON, ["shopify", "delhivery"], { channel_orders: [order(1042, { tracking: [waybills[1]] })] }); answer = delhivery;
+    await readDelhiveryParcels(business, { now: at(5) });
+    if (fails) await assert.rejects(readDelhiveryParcels(business, { now: at(0), http: (async () => new Response("{}", { status: 500 })) as typeof fetch })); else await readDelhiveryParcels(business, { now: at(0) });
+    const held = fake.tables.provider_connections.find(one => one.provider === "delhivery")!;
+    assert.equal(held.last_read_summary.parcels.upTo, at(fails ? 5 : 0).toISOString()); assert.equal(held.last_read_at, held.last_read_summary.parcels.upTo);
+    assert.deepEqual((await ask("online_orders", { view: "done" })).map(one => one.rows[0].detail), days ? [`No news since 26 Dec 2026 · ${days} days`] : []);
+  }
+  // A person's plain check while nothing was on asks about one waybill. It is not a reading of the parcels.
+  start(ON, ["shopify", "delhivery"], { channel_orders: [order(1042)], courier_parcels: [parcel("delhivery", bill(2), "moving", { order_ref: "#1042", last_scan_at: ago(6), observed_at: ago(6) })] });
+  Object.assign(fake.tables.provider_connections.find(one => one.provider === "delhivery")!, { last_read_at: ago(0), last_read_summary: { waybill: bill(9) } });
+  assert.deepEqual(await ask("online_orders", { view: "done" }), []);
+});
+
+// ---- One timer ----
+const route = () => timer.GET(new Request("https://app.threadflo.in/api/integrations/couriers/timer", { headers: { authorization: "Bearer a-made-up-secret" } }));
+test("the timer: blank asks nothing, and each reader goes only where something that needs it is on", async () => {
+  process.env.CRON_SECRET = "a-made-up-secret";
+  for (const off of ["", "  ", "everyone", "*", ":cash-owed"]) { start(["follow-parcels"], undefined, {}, off); const said = await route(); assert.deepEqual([said.status, await said.json(), fake.calls.length, asked.length], [200, {}, 0, 0], `"${off}"`); }
+  assert.deepEqual(namedBusinesses(`${business}:cash-owed, ${otherBusiness},${business},x`), [business, otherBusiness]);
+  // Released, and nothing switched on: no provider is asked.
+  start([]); assert.deepEqual(await (await route()).json(), Object.fromEntries(["shiprocket", "delhivery", "razorpay", "zoho_books"].map(one => [one, { read: 0, failed: 0, left: 0 }]))); assert.equal(asked.length, 0);
+  // Released for one connection's agents only: the other three are not even looked up.
+  start(["follow-parcels"], undefined, {}, `${business}:follow-parcels`); answer = () => ({ ShipmentData: [] });
+  await readAllDue(); assert.ok(fake.calls.every(call => !/provider=eq\.(shiprocket|razorpay)/.test(call.path) && !/begin_books/.test(call.path)));
+  start(["check-payment"]); answer = () => ({ items: [] });
+  const done = await readAllDue(); assert.deepEqual([done.razorpay, done.delhivery, done.shiprocket, done.zoho_books], [{ read: 1, failed: 0, left: 0 }, ...Array(3).fill({ read: 0, failed: 0, left: 0 })]);
+  assert.ok(asked.length > 0 && asked.every(one => one.startsWith("api.razorpay.com/v1/")));
+  const { crons } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")); assert.deepEqual(crons.map((one: { path: string }) => one.path).filter((path: string) => /courier|delhivery|razorpay|zoho|shiprocket/.test(path)), ["/api/integrations/couriers/timer"], "one timer for all four");
+});
+
+test("the timer: just read, refused, and out of time", async () => {
+  const gateway = () => fake.tables.provider_connections.find(one => one.provider === "razorpay")!, none = { read: 0, failed: 0, left: 0 }, soon = Date.now() + 60_000;
+  start(["check-payment"]); gateway().updated_at = ago(0); assert.deepEqual(await readRazorpayDue(soon), none, "somebody has just read it");
+  start(["check-payment"]); gateway().last_error = "Razorpay no longer accepts this connection. Connect again."; assert.deepEqual(await readRazorpayDue(soon), none);
+  start(["follow-parcels"]); fake.tables.provider_connections.find(one => one.provider === "delhivery")!.last_error = "Delhivery did not accept this token."; assert.deepEqual(await readDelhiveryDue(soon), none);
+  assert.equal(asked.length, 0);
+  start(["check-payment"]); assert.deepEqual(await readRazorpayDue(Date.now()), { ...none, left: 1 }); assert.equal(asked.length, 0);
+  // Half way, the time of a run is up: what was read is kept, and the date of the last whole reading stays.
+  start(["check-payment"]); answer = () => ({ items: [] });
+  assert.deepEqual(await readRazorpayPayments(business, { now: NOW, until: Date.now() }), { ran: true, complete: false, calls: 0, stored: 0 }); assert.equal(gateway().last_read_at, ago(1));
+});
+
+test("the timer: a provider that hangs or breaks holds up no other, and the answer comes within the time a call may take", async () => {
+  process.env.THREADFLO_CONNECTION_AGENTS = business;
+  const good = { read: 1, failed: 0, left: 0 }, told: number[] = [], readers = { slow: () => new Promise<never>(() => {}), broken: async () => { throw Error("down"); }, good: async (until: number) => { told.push(until - Date.now()); return good; } };
+  assert.deepEqual(await readAllDue({ readers, stop: 30 }), { slow: "stopped", broken: "failed", good });
+  assert.deepEqual(told, [BEGIN_MS]);
+  assert.ok(BEGIN_MS + 60_000 + 20_000 < STOP_MS && STOP_MS < timer.maxDuration * 1000, "the last run begun, its own minute and its last question still fit");
+});
+
+test("the timer leaves Zoho Books within 20 calls a run and 200 a day, with some left for a person", async () => {
+  assert.deepEqual([BOOKS_CALLS_A_RUN, BOOKS_CALLS_A_DAY], [20, 200]);
+  assert.ok(Math.ceil(DAY / 1000 / TIMER_SECONDS_BETWEEN) * BOOKS_CALLS_A_RUN < BOOKS_CALLS_A_DAY);
+  for (const on of [[], ["check-payment"]]) { start(on); assert.deepEqual(await readBooksDue(Date.now() + 1000), { read: 0, failed: 0, left: 0 }); }
+  start(["bank-lines"]); const gaps: number[] = [], finished: any[] = [];
+  fake.rpc.begin_books_reading = body => { gaps.push(body.p_gap); return gaps.length === 1 ? { calls: 190 } : null; };
+  fake.rpc.finish_books_reading = body => { finished.push(body); return null; }; fake.rpc.replace_books_bank_lines = () => 0;
+  const zoho = { calls: 0, fetch: (async () => { zoho.calls += 1; return Response.json({ code: 0, banktransactions: [], page_context: { has_more_page: true } }); }) as typeof fetch };
+  assert.deepEqual(await readBooksDue(Date.now() + 1000, { fetch: zoho.fetch, token: async () => "made-up" }), { read: 1, failed: 0, left: 0 });
+  assert.ok(zoho.calls > 0 && zoho.calls <= 10, "only what is left of the day"); assert.equal(finished[0].p_calls, zoho.calls);
+  assert.deepEqual(await readBooksDue(Date.now() + 1000), { read: 0, failed: 0, left: 0 }, "read less than three hours ago"); assert.deepEqual(gaps, [TIMER_SECONDS_BETWEEN, TIMER_SECONDS_BETWEEN]);
+});
+
+test("a reader is started by every agent that reads its store, and by no other", async () => {
+  // From the code itself: an agent that looks at payments is either on the list, or is 1, whose page promises that it reads nothing new.
+  const folder = new URL("../lib/server/connection-agents/agents/", import.meta.url), uses = readdirSync(folder).filter(name => /from "\.\.\/gateway(-links)?"|paymentFees/.test(readFileSync(new URL(name, folder), "utf8"))).map(name => name.replace(".ts", "")).sort();
+  assert.deepEqual(uses, [...readersOf("razorpay"), "orders-need-you"].sort());
+  const runs = async (key: string, connected?: string[]) => { start([key], connected); answer = () => ({ items: [] }); return (await readRazorpayPayments(business, { now: NOW })).ran; };
+  for (const { key } of AGENTS) assert.equal(await runs(key), readersOf("razorpay").includes(key), key);
+  assert.equal(await runs("sending-costs", ["shiprocket"]), false, "Razorpay is not connected");
+  assert.equal(await runs("sending-costs", ["razorpay"]), false, "Shiprocket, where this one lives, is not connected");
+  assert.equal(await runs("bank-lines", ["razorpay", "zoho"]), true);
+  // 24 explains Shiprocket's payouts as well.
+  start(["bank-lines"]); assert.equal(await shiprocketAgentOn(business), true); start(["bank-lines"], ["shiprocket"]); assert.equal(await shiprocketAgentOn(business), false);
+  for (const key of ["bank-lines", "sending-costs"]) for (const name of readersOf("razorpay").includes(key) ? ["Razorpay"] : []) assert.match(AGENTS.find(one => one.key === key)!.reads, new RegExp(name), "its page says that it reads it");
+  assert.match(AGENTS.find(one => one.key === "bank-lines")!.reads, /Shiprocket/);
+});
+
+// ---- What a fee holds ----
+test("Razorpay's fee has its GST inside: never added again, never taken off, in 20, 24 and 26 alike", async () => {
+  // ₹42,300 taken. The fee is ₹998.28 with ₹152.28 of GST in it, so ₹41,301.72 goes to the bank. Read the other way it would be ₹41,149.44, or fees of ₹846.
+  const when = ago(2), two = [["30000.00", "708.00", "108.00"], ["12300.00", "290.28", "44.28"]].map(([amount, fee, tax], i) => paid("pay_" + i, { amount, fee, tax, order_ref: "#10" + i, settlement_ref: "setl_1", settled_at: when, bank_reference: "UTR88108810" }));
+  const typed = two.map(one => ({ ...one, amount: Number(one.amount), fee: Number(one.fee), tax: Number(one.tax) })) as any[];
+  assert.deepEqual(feesOf(typed), { total: 998.28, unknown: 0 }); assert.deepEqual(feesOf([...typed, { fee: null }]), { total: 998.28, unknown: 1 }); assert.deepEqual(feesOf([{ fee: .1 }, { fee: .2 }]), { total: .3, unknown: 0 });
+  const sending = { ...paid("setl_1"), kind: "settlement", amount: 41301.72, happened_at: when, bank_reference: "UTR88108810" } as any;
+  assert.equal(sentRow(sending, typed, [], NOW).detail, "2 orders · ₹42,300 less ₹998.28 fees", "and nothing is left over \"for other reasons\"");
+  assert.match(sentRow({ ...sending, amount: 41149.44 }, typed, [], NOW).detail!, /₹152\.28 less for other reasons/);
+  const [payout] = settlements(typed, [], NOW), line = (amount: number) => [{ id: "1", day: when.slice(0, 10), amount, way: null, words: null, reference: null }];
+  assert.deepEqual([payout.amount, payout.fees], [41301.72, 998.28]);
+  assert.deepEqual([41301.72, 41149.44, 41454].map(amount => explain(line(amount), [payout], 3).size), [1, 0, 0]);
+  start(["sending-costs"], undefined, { gateway_lines: two });
+  const ctx: any = { actor: actor(), db: salesDatabase(), connected: new Map([["razorpay", acc]]) }, fees = await paymentFees(ctx, ago(10), ago(0));
+  assert.deepEqual(fees, { fees: 998.28, payments: 2, unknown: 0 });
+  assert.equal(costs([{ ...PARCEL, state: "delivered", freight: 100 } as any], fees).total, 1098.28);
+});
+
+test("24 · a payout counts with what was paid out where that is stored, and with the amount to collect where it is not", async () => {
+  const paidOut = (provider: string, n: number, collect: number | null, amount: number | null, over: object = {}) => parcel(provider, "p" + n, "delivered", { order_ref: "#20" + n, cash_on_delivery: true, collect, payout_state: "paid", payout_at: ago(4), payout_reference: provider === "delhivery" ? "DLPAY77" : "SRPAY77", payout_amount: amount, ...over });
+  // Delhivery's file: ₹749 to collect, ₹700 paid. One parcel whose file line is not there counts with what was to be collected.
+  const all = [paidOut("delhivery", 1, 749, 700), paidOut("delhivery", 2, 500, null), paidOut("delhivery", 3, null, 300, { state: "moving" }), paidOut("shiprocket", 4, 999, null)] as any[];
+  assert.deepEqual(courierPayouts(all, NOW).map(one => [one.name, one.amount]), [["Delhivery", 1500], ["Shiprocket", 999]]);
+  assert.deepEqual(courierPayouts([...all.slice(0, 3), paidOut("delhivery", 5, null, null)] as any[], NOW), [], "one amount nobody knows");
+  const bank = (id: string, amount: number) => ({ business_id: business, provider: "zoho_books", organization_id: ORG, remote_type: "books_bank_line", remote_id: id, retrieved_at: ago(0), normalized: { on: ago(4).slice(0, 10), amount, way: null, words: null, reference: null } });
+  start(["bank-lines"], undefined, { courier_parcels: [...all, paidOut("delhivery", 9, 40, 40, { provider_account_id: "AN OLDER ACCOUNT" })], accounting_financial_cache: [bank("1", 1500), bank("2", 1549), bank("3", 999)] });
+  const rows = (await open("bank-lines", "list"))!.sections[0].rows!.map(one => one.detail);
+  assert.deepEqual(rows, ["Delhivery’s payout for 3 orders", "Threadflo cannot explain this one", "Shiprocket’s payout for 1 order"]);
+  // More payments than one answer gives: a settlement is added up from all of them or from none.
+  fake.broken.add("gateway_lines"); assert.equal((await open("bank-lines", "list"))!.sections[0].rows!.length, 3);
+});
+
+// ---- The bill of an online order ----
+const visit = uuid(71), sale = uuid(61), question = (over: object = {}) => paid("disp_1", { kind: "dispute", payment_ref: "pay_9", order_ref: "#1019", amount: "3499.00", state: "open", answer_by: "2027-01-06T12:00:00Z", reason: "Goods not received", ...over });
+const books = (over: object = {}) => ({ business_id: business, provider: "zoho_books", organization_id: ORG, remote_type: "books_invoice", remote_id: "7", retrieved_at: ago(0), "normalized->>localId": sale, normalized: { localId: sale, tie: "link", number: "INV-204", state: "paid", total: 1498, due: 0, paidOn: "2026-12-28", paidAmount: 1498, ...over } });
+const sold = (over: object = {}) => ({ id: visit, business_id: business, company_entity_id: entity, status: "confirmed", sale_id: sale, ...over });
+const entry = { id: sale, business_group_id: group, invoice_number: "SI-2056", sale_date: "2026-12-29", customer_name: "Meera Invented" };
+const everything = (over: Record<string, any[]> = {}) => ({ channel_orders: [order(1019)], online_order_sales: [tie(1019, visit)], sales_visits: [sold()], sale_entries: [entry], accounting_financial_cache: [books()], gateway_lines: [question()], ...over });
+
+test("1 · \"In the books\" says what Zoho holds for the sale tied to the order, and nothing without a tie, Zoho or its agent", async () => {
+  const last = async (on: string[], tables: object = {}, connected?: string[], role = "staff") => { start(["orders-need-you", ...on], connected, everything(tables as any)); const [where] = await ask("online_order", { id: "5550001019" }, role); return Object.fromEntries(where?.values ?? [])["In the books"]; };
+  const ON = ["invoices-disagree"];
+  assert.equal(await last(ON), "Invoice INV-204, paid 28 Dec 2026"); assert.ok(noTokensRead(fake));
+  assert.equal(await last(ON, { accounting_financial_cache: [books({ state: "overdue", due: 1498, paidOn: null })] }), "Invoice INV-204, not paid yet");
+  assert.equal(await last([]), undefined, "the one that reads invoices is off"); assert.ok(!fake.calls.some(call => /online_order_sales|accounting_financial_cache/.test(call.path)), "and nothing is looked up");
+  assert.equal(await last(["bank-lines"]), undefined, "24 has no invoices read, so what is stored may be old");
+  assert.equal(await last(ON, {}, ["shopify"]), undefined, "Zoho Books is not connected");
+  for (const [why, tables] of Object.entries({ "no sale was recorded from it": { online_order_sales: [] }, "a sale tied to another order": { online_order_sales: [tie(1018, visit)] }, "Zoho holds no invoice for it": { accounting_financial_cache: [] }, "a store this person may not see": { sales_visits: [sold({ company_entity_id: otherEntity })] } })) assert.equal(await last(ON, tables), undefined, why);
+  // Not being able to look must not take the other lines away.
+  start(["orders-need-you", ...ON], undefined, everything({ courier_parcels: [parcel("delhivery", "1", "delivered", { order_ref: "#1019", delivered_at: ago(3), picked_up_at: ago(6), cash_on_delivery: true, collect: 749 })] })); fake.broken.add("online_order_sales");
+  assert.deepEqual((await ask("online_order", { id: "5550001019" }))[0].values.map(([name]: string[]) => name), ["Sent", "Delivered"], "nor is a payout nobody spoke of called \"not paid out\"");
+});
+
+test("21 · the bill's number and date are in the proof when a sale is tied to the order, and the line is left out when not", async () => {
+  const proof = async (tables: object = {}) => { start(["questioned-payments"], undefined, everything(tables as any)); const view = (await open("questioned-payments", "one", { ref: "disp_1" }))!; return { facts: Object.fromEntries(view.sections[1].values!), text: (view.actions!.find(one => one.kind === "copy") as any).text as string }; };
+  const tied = await proof(); assert.equal(tied.facts.Bill, "SI-2056 · 29 Dec 2026"); assert.match(tied.text, /\nBill: SI-2056 · 29 Dec 2026\n/); assert.doesNotMatch(tied.text, /Meera/);
+  for (const tables of [{ online_order_sales: [] }, { sales_visits: [] }, { sale_entries: [] }]) { const { facts, text } = await proof(tables); assert.ok(!("Bill" in facts) && !/Bill/.test(text)); assert.ok(facts["Order placed"]); }
+  start(["questioned-payments"], undefined, everything()); fake.broken.add("online_order_sales"); assert.ok(await open("questioned-payments", "one", { ref: "disp_1" }), "the page still opens");
+});
+
+// ---- Everything that needs a person ----
+test("1 · all seven that feed it at once: each its own number and words, each order counted once", async () => {
+  const SEVEN = ["sale-not-recorded", "failed-deliveries", "parcels-not-moving", "came-back", "cash-owed", "questioned-payments", "refunds-not-sent"], numbers = new Map(AGENTS.map(one => [one.key, one.number]));
+  assert.deepEqual(Object.entries(MODULES).filter(([, one]) => one.needs).map(([key]) => key).sort(), [...SEVEN].sort(), "no other agent feeds it");
+  const orders = [1036, 1038, 1035, 1031, 1029, 1019, 1027], tables = { channel_orders: orders.map(n => order(n, n === 1027 ? { financial_status: "REFUNDED" } : {})), online_order_sales: orders.filter(n => n !== 1036).map((n, i) => tie(n, uuid(700 + i))), sales_visit_lines: orders.map((_, i) => ({ id: uuid(800 + i), visit_id: uuid(700 + i), quantity: 1, returned: 0 })),
+    courier_parcels: [parcel("delhivery", "1", "failed", { order_ref: "#1038", tries: 2, failure_reason: "Customer not available" }), parcel("shiprocket", "2", "moving", { order_ref: "1035", last_scan_at: ago(5) }), parcel("delhivery", "3", "returned", { order_ref: "#1031", returned_at: ago(4) }),
+      parcel("shiprocket", "4", "delivered", { order_ref: "#1029", cash_on_delivery: true, collect: "1498.00", delivered_at: ago(11), payout_state: "due" })],
+    gateway_lines: [question(), paid("pay_27", { order_ref: "#1027" }), paid("rfnd_1", { kind: "refund", payment_ref: "pay_27", state: "failed", happened_at: ago(3) })] };
+  start(["orders-need-you", ...SEVEN], undefined, tables);
+  const list = (await open("orders-need-you", "list"))!;
+  assert.equal(list.sections[0].heading, "7 need you");
+  assert.deepEqual(list.sections[0].rows!.map(one => [one.title, one.detail]), [["#1036", "Sent · no sale recorded"], ["#1038", "Could not be delivered · answer today"], ["#1035", "No news since 27 Dec 2026"], ["#1031", "Came back 28 Dec 2026, says the courier"], ["#1029", "Cash not paid out · 11 days"], ["#1019", "A bank is questioning it · answer by 6 Jan"], ["#1027", "Refund of 29 Dec 2026 failed"]]);
+  assert.ok(list.sections[0].rows!.every(one => one.href));
+  const [row] = (await ask("sales_orders")).filter(one => one.agent === "orders-need-you");
+  assert.deepEqual([row.title, row.detail], ["7 online orders need you", "1 sent order with no sale recorded · 1 failed delivery · 5 others"]);
+  // Each one's own rank and words, one and many.
+  const kinds = new Map<string, any>();
+  const spied = Object.fromEntries(Object.entries(MODULES).map(([key, one]) => [key, one.needs ? { ...one, needs: async (ctx: any) => { const found = await one.needs!(ctx); for (const need of found) { assert.equal(need.rank, numbers.get(key), key); kinds.set(key, need.what); } return found; } } : one]));
+  await viewFor(actor(), "orders-need-you", "list", new URLSearchParams(), entity, spied, stores);
+  assert.equal(kinds.size, 7); assert.equal(new Set([...kinds.values()].flat()).size, 14, "no two share a word, and one and many differ");
+  for (const words of [...kinds.values()].flat()) assert.doesNotMatch(words, /NDR|RTO|COD|dispute|remittance|AWB|agent/i);
+  // One order with two troubles is one order, and the page says there is more to look at.
+  start(["orders-need-you", ...SEVEN], undefined, { ...tables, courier_parcels: [parcel("delhivery", "1", "failed", { order_ref: "#1027" })], online_order_sales: orders.map((n, i) => tie(n, uuid(700 + i))), gateway_lines: tables.gateway_lines.slice(1) });
+  assert.equal((await open("orders-need-you", "list"))!.sections[0].heading, "1 needs you · 2 things to look at");
+  assert.deepEqual([(await ask("sales_orders"))[0].title, (await ask("sales_orders"))[0].detail], ["1 online order needs you", "1 failed delivery · 1 refund not sent"]);
+  assert.equal((await listFor(actor(), "shopify", MODULES, stores)).find(one => one.key === "orders-need-you")!.count, "1 needs you");
+  // Staff: nothing about the shop's money, in the list or in the count.
+  start(["orders-need-you", ...SEVEN], undefined, tables);
+  assert.equal((await ask("sales_orders", {}, "staff"))[0].title, "5 online orders need you");
+});

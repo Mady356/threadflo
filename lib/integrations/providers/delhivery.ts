@@ -14,7 +14,7 @@ import { ProviderError, UNSCOPED_TOKEN, deleteRow, loadRow, open, patchRow, publ
 
 const TRACK = "https://track.delhivery.com/api/v1/packages/json/";
 /** Also how a stored connection shows that it needs a new token rather than another try. */
-const TOKEN_REFUSED = "Delhivery did not accept this token.";
+export const TOKEN_REFUSED = "Delhivery did not accept this token.";
 type Fetch = typeof fetch;
 type Obj = Record<string, unknown>;
 const obj = (value: unknown): Obj | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as Obj) : null);

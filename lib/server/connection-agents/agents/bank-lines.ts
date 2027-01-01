@@ -4,23 +4,25 @@
  */
 import { count, daysBetween, money, shortDay, viewHref, type Row, type View, type ViewAction } from "@/lib/connection-agents/lines";
 import { bankLines, booksAddress, same, type BankLine } from "../books";
-import { gatewayLines, type GatewayLine } from "../gateway";
+import { feesOf, type GatewayLine } from "../gateway";
+import { everyLine } from "../gateway-links";
 import type { AgentContext, AgentModule } from "../module";
-import { orderHref, ordersOfParcels, parcelsIn, providerName, type Parcel } from "../parcels";
+import { allParcels } from "../courier-lines";
+import { orderHref, ordersOfParcels, providerName, type Parcel } from "../parcels";
 
 type Part = { order: string | null; amount: number; note: string };
 /** Money that reached the bank in one go, and the orders it is made of. `amount` is worked out from those orders, never asked of anyone. */
 export type Payout = { key: string; who: "courier" | "razorpay"; name: string; reference: string; day: string | null; amount: number; fees: number; refunds: number; parts: Part[];
   /** Every parcel in it is one the courier says it delivered for cash. */
   delivered?: boolean };
-const round = (value: number) => Math.round(value * 100) / 100, MOST = 1000;
+const round = (value: number) => Math.round(value * 100) / 100;
 
-/** Parcels that share one payout reference. Shiprocket gives no payout amount, so the amounts to collect are added up. */
+/** Parcels that share one payout reference. Each counts with what was paid out for it where that is stored (Delhivery's payout file says), and with the amount to collect where it is not (Shiprocket never says). */
 export function courierPayouts(parcels: Parcel[], now: Date): Payout[] {
   const groups = new Map<string, Parcel[]>();
   for (const one of parcels) if (one.payout_state === "paid" && one.payout_reference?.trim()) { const key = `${one.provider}:${one.payout_reference.trim()}`; groups.set(key, [...(groups.get(key) ?? []), one]); }
   return [...groups].flatMap(([key, all]) => {
-    const amounts = all.every(one => one.payout_amount !== null) ? all.map(one => one.payout_amount!) : all.map(one => one.collect);
+    const amounts = all.map(one => one.payout_amount ?? one.collect);
     // One parcel whose amount is not known makes the whole sum unknown.
     if (amounts.some(amount => amount === null)) return [];
     const days = all.flatMap(one => one.payout_at ?? []).sort();
@@ -30,14 +32,14 @@ export function courierPayouts(parcels: Parcel[], now: Date): Payout[] {
   });
 }
 
-/** One settlement: its payments less Razorpay's fees (which include the GST on them) and less the refunds taken from it. */
+/** One settlement: its payments less Razorpay's fees (with the GST in them: feesOf in gateway.ts) and less the refunds taken from it. */
 export function settlements(payments: GatewayLine[], refunds: GatewayLine[], now: Date): Payout[] {
   const groups = new Map<string, GatewayLine[]>();
   for (const one of [...payments, ...refunds]) if (one.settlement_ref) groups.set(one.settlement_ref, [...(groups.get(one.settlement_ref) ?? []), one]);
   return [...groups].flatMap(([key, all]) => {
     const paid = all.filter(one => one.kind === "payment"), back = all.filter(one => one.kind === "refund");
-    if (!paid.length || paid.some(one => one.fee === null)) return [];
-    const fees = round(all.reduce((sum, one) => sum + (one.fee ?? 0), 0)), refunded = round(back.reduce((sum, one) => sum + Math.abs(one.amount), 0));
+    if (!paid.length || feesOf(paid).unknown) return [];
+    const fees = feesOf(all).total, refunded = round(back.reduce((sum, one) => sum + Math.abs(one.amount), 0));
     return [{ key: "razorpay:" + key, who: "razorpay" as const, name: "Razorpay", reference: all.find(one => one.bank_reference)?.bank_reference ?? key, day: all.flatMap(one => one.settled_at ?? []).sort().at(-1) ?? null,
       amount: round(paid.reduce((sum, one) => sum + one.amount, 0) - fees - refunded), fees, refunds: refunded,
       parts: [...paid.map(one => ({ order: one.order_ref, amount: one.amount, note: `Paid ${shortDay(one.happened_at, now)}${one.fee ? ` · ${money(one.fee)} fees` : ""}` })), ...back.map(one => ({ order: one.order_ref, amount: -Math.abs(one.amount), note: `Refund ${shortDay(one.happened_at, now)}${one.fee ? ` · ${money(one.fee)} fees` : ""}` }))] }];
@@ -71,8 +73,9 @@ export const madeOf = (payout: Payout) => payout.who === "courier" ? `${payout.n
 
 async function look(ctx: AgentContext) {
   const held = await bankLines(ctx), since = new Date(ctx.now.getTime() - (ctx.settings.lookBackDays + 30) * 86_400_000).toISOString();
+  // All of them, or none: a part of a payout would add up to a sum nobody paid.
   // Couriers or Razorpay that cannot be read leave their lines unexplained. The lines themselves still show.
-  const [parcels, payments, refunds] = held.lines.length ? await Promise.all([parcelsIn(ctx, ["delivered", "unknown"], MOST).catch(() => []), ...(["payment", "refund"] as const).map(kind => gatewayLines(ctx, kind, { since, limit: MOST }).catch(() => null))]) : [[], [], []];
+  const [parcels, payments, refunds] = held.lines.length ? await Promise.all([allParcels(ctx, { equals: { payout_state: "paid" } }).catch(() => []), ...(["payment", "refund"] as const).map(kind => everyLine(ctx, query => query.eq("kind", kind).gte("happened_at", since)).catch(() => null))]) : [[], [], []];
   // A refund list that could not be read would leave a settlement looking larger than it was: then none is worked out.
   return { ...held, found: explain(held.lines, [...courierPayouts(parcels as Parcel[], ctx.now), ...(payments && refunds ? settlements(payments as GatewayLine[], refunds as GatewayLine[], ctx.now) : [])], ctx.settings.payoutDays) };
 }

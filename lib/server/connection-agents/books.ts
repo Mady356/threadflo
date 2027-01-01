@@ -54,7 +54,7 @@ export async function booksAddress(ctx: AgentContext): Promise<string | null> {
   return region ? region.accounts.replace("//accounts.", "//books.") : null;
 }
 
-/** "Invoice INV-204, paid 28 Dec", for a sale whose invoice Zoho holds. For "In the books", once a sale is tied to an online order. */
+/** "Invoice INV-204, paid 28 Dec", for a sale whose invoice Zoho holds. For "In the books" (books-step.ts). */
 export async function booksOfSale(ctx: AgentContext, sale: string): Promise<string | null> {
   if (!ctx.on.has("invoices-disagree")) return null;
   const one = (await documentsOf(ctx, "invoice", [sale])).get(sale);

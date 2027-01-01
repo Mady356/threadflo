@@ -1,6 +1,6 @@
 /**
  * Reads Zoho Books for one business and stores what agents 23 to 25 need. `readBooks` is the one function to call: from
- * the Zoho screen's "Test connection" today, and from a timer later. It reads nothing unless one of the three is released,
+ * the Zoho screen's "Test connection", and from the timer (readers/timer.ts). It reads nothing unless one of the three is released,
  * switched on and connected, and then only the part that agent needs. Safe to repeat, and safe to stop half way: what was
  * read is kept, and the next reading goes on from there.
  *
@@ -15,9 +15,12 @@ import { releasedAgents } from "@/lib/connection-agents/release";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { businessToday } from "@/lib/threadflo/business-calendar";
 import type { Db } from "./module";
+import { inTurn, releasedFor } from "./readers/turns";
 
 /** Zoho allows 100 calls a minute and, on its free plan, 1,000 a day. First guesses of ours. */
 export const BOOKS_CALLS_A_RUN = 20, BOOKS_CALLS_A_DAY = 200;
+/** The timer leaves 3 hours between two readings of a shop: 8 readings of 20 calls are 160 a day, and 40 are left for a person who presses Test connection. */
+export const TIMER_SECONDS_BETWEEN = 3 * 3_600;
 const SECONDS_A_RUN = 25, SECONDS_BETWEEN = 60, FIRST_READ_DAYS = 180, OVERLAP_DAYS = 7, DAY = 86_400_000;
 const PAGES = { bank: 3, paymentsReceived: 2, invoices: 5, paymentsMade: 1, bills: 4 };
 
@@ -148,7 +151,7 @@ async function knownReferences(db: Db, business: string) {
   return known;
 }
 
-export type ReadBooksOptions = { now?: Date; calls?: number; fetch?: typeof fetch; token?: (connection: AccountingConnection) => Promise<string>; clock?: () => number };
+export type ReadBooksOptions = { now?: Date; calls?: number; fetch?: typeof fetch; token?: (connection: AccountingConnection) => Promise<string>; clock?: () => number; /** Seconds since the last reading began, or this one does not start. */ gap?: number };
 /** Null: none of the three is on for this business, it is not connected, or another reading has just started. It never throws for what Zoho answers. */
 export async function readBooks(business: string, options: ReadBooksOptions = {}): Promise<BooksReading | null> {
   if (!agentsOf("zoho_books").some(info => releasedAgents(business).has(info.key))) return null;
@@ -159,7 +162,7 @@ export async function readBooks(business: string, options: ReadBooksOptions = {}
   const { data: group, error } = await db.from("business_groups").select("id,is_demo").eq("auth_business_id", business).maybeSingle();
   if (error || !group || (group as { is_demo?: boolean }).is_demo) return null;
   const now = options.now ?? new Date(), at = now.toISOString(), clock = options.clock ?? Date.now, scope = { p_business: business, p_connection: connection.id, p_org: connection.provider_organization_id };
-  const begun = await db.rpc("begin_books_reading", { ...scope, p_at: at, p_day: businessToday(undefined, now), p_gap: SECONDS_BETWEEN });
+  const begun = await db.rpc("begin_books_reading", { ...scope, p_at: at, p_day: businessToday(undefined, now), p_gap: options.gap ?? SECONDS_BETWEEN });
   if (begun.error) fail("the last reading");
   if (!begun.data) return null;
   const held = begun.data as { calls?: number; progress?: Progress }, progress: Progress = { ...held.progress };
@@ -187,6 +190,9 @@ export async function readBooks(business: string, options: ReadBooksOptions = {}
   }
   return done;
 }
+
+/** The timer's work for Zoho Books. One read in the last 3 hours is passed over, so those that had no time go first next time. */
+export const readBooksDue = async (until: number, options: ReadBooksOptions = {}) => inTurn(releasedFor("zoho_books"), until, async business => Boolean(await readBooks(business, { gap: TIMER_SECONDS_BETWEEN, ...options })));
 
 const dayBefore = (now: Date, days: number) => businessToday(undefined, new Date(now.getTime() - days * DAY));
 type Scope = { p_business: string; p_connection: string; p_org: string };

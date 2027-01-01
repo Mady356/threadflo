@@ -5,12 +5,12 @@ Status: **proposed, built for review, off for everyone.** Base and rules: `docs/
 ## The reading
 
 - `lib/integrations/providers/delhivery.ts` can build one request only: read tracking, for 1 to 50 waybills. The saved token could also book parcels, so this file is the only guard. A test proves there is one address, one method and one place that asks.
-- `readDelhiveryParcels(businessId)` in `lib/server/connection-agents/readers/delhivery.ts` reads one business. It does nothing unless an agent that lives on Delhivery (10, 11, 12, 17 or 18) is released and on. "Read again now" calls it. A timer can call it too; none is built here.
+- `readDelhiveryParcels(businessId)` in `lib/server/connection-agents/readers/delhivery.ts` reads one business. It does nothing unless an agent that lives on Delhivery (10, 11, 12, 17 or 18) is released and on. "Read again now" calls it, and the one timer, twice an hour. A shop whose token Delhivery refused is left alone until the owner pastes a new one.
 - Waybill numbers come from sent orders in Shopify of the last 90 days (`channel_orders.tracking`, filled by another branch), and from staff. Numbers booked through Shiprocket are left to Shiprocket.
 - It asks about unfinished parcels only, in groups of 50, at most 10 calls and about 45 seconds a run. New numbers go first, then the ones left alone the longest.
-- `last_read_at` moves only after the whole list was asked about. With more than 500 unfinished parcels one run is not the whole list, so it does not move.
+- `last_read_at` and `last_read_summary.parcels.upTo` are set to when the run began, and only after the whole list was asked about: 11 counts its days up to there. With more than 500 unfinished parcels one run is not the whole list, so neither moves. Each parcel then counts only to when it was itself asked about.
 - The receiver's name, phone number and address are dropped inside the provider file. So is Delhivery's "reference", which can hold a phone number. A failed delivery's reason loses the receiver's own words, e-mail addresses and any six digits or more, and is cut to 120 characters. What remains was typed by a person, so a name the answer does not give elsewhere could still be in it.
-- Disconnecting also removes the parcels, where something was released for the business. The disconnect sheet then says so.
+- Disconnecting also removes the parcels, and the payouts kept on them. The disconnect sheet says so while something is released.
 
 ## 17 · Follow parcels
 
@@ -43,12 +43,13 @@ Status: **proposed, built for review, off for everyone.** Base and rules: `docs/
 
 ## The database update
 
-Additive, one function replaced. In the base, a waybill typed at noon could never take news from before noon, so a parcel already delivered stayed "unknown" for good. The first news is now always taken. If another branch also replaces `record_courier_parcels`, the last one to run must hold both changes.
+Additive, one function replaced. In the base, a waybill typed at noon could never take news from before noon, so a parcel already delivered stayed "unknown" for good. The first news is now always taken, for both couriers. No other update changes `record_courier_parcels`; a test holds that.
 
 ## Checked
 
 - `scripts/connection-agents-delhivery-tests.mts`: 18 tests with a made-up Delhivery and database.
 - `scripts/connection-agents-delhivery-db-tests.mts`: 4 checks on a real Postgres 16 with every migration. It must not run as root.
+- `scripts/connection-agents-all-tests.mts`: this reader, and what 10, 11 and 12 then say of its parcels.
 
 ## Not checked
 
@@ -65,7 +66,3 @@ Sources read on 1 January 2027: Delhivery's help pages for [weights](https://hel
 - That 50 waybills in one call is still allowed. It is from the repository's earlier research, not from a page that could be opened now.
 - What Delhivery answers when it knows none of the numbers.
 - The headings of both files, whether they are CSV, and the headings of the blank claim file. Excel files are refused with a message.
-
-## Known limit
-
-If the shop turns everything off for some weeks, presses "Read again now", then turns "Parcels not moving" on, old parcels can look quiet until the next reading.

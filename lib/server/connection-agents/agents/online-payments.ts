@@ -5,7 +5,7 @@
  */
 import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
 import { updatedTime } from "@/lib/threadflo/online-orders";
-import { gatewayLines, type GatewayLine } from "../gateway";
+import { feesOf, gatewayLines, type GatewayLine } from "../gateway";
 import { OPEN_RAZORPAY, ending, everyLine, linesBy, readAgain, readState, readWords } from "../gateway-links";
 import type { AgentContext, AgentModule } from "../module";
 
@@ -15,7 +15,7 @@ const howMany = (payments: GatewayLine[]) => payments.every(one => one.order_ref
 
 /** One amount sent to the bank, in a row. */
 export function sentRow(sent: GatewayLine, payments: GatewayLine[], refunds: GatewayLine[], now: Date): Row {
-  const taken = total(payments, one => one.amount), fees = total(payments, one => one.fee) + total(refunds, one => one.fee), back = total(refunds, one => one.amount), other = paise(sent.amount) - (taken - fees - back);
+  const taken = total(payments, one => one.amount), fees = paise(feesOf([...payments, ...refunds]).total), back = total(refunds, one => one.amount), other = paise(sent.amount) - (taken - fees - back);
   const less = [`${money(fees / 100)} fees`, back ? `${money(back / 100)} refunds` : ""].filter(Boolean).join(" and ");
   return {
     title: `${shortDay(sent.happened_at, now)} · ${money(sent.amount)}`, value: sent.bank_reference ? `Ref ${ending(sent.bank_reference)}` : undefined,

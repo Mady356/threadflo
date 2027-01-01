@@ -3,19 +3,17 @@
  * that is signed in and has at least one Shiprocket agent released and switched on. Safe to repeat, and safe to stop half
  * way: each part is stored as it arrives, and a list of orders that was not finished goes on where it stopped.
  */
-import { releasedOn } from "@/lib/connection-agents/released-on";
 import { LAST_PAGE, listFailed, listOrders, listWeights, mustSignIn, oneOrder, readFailed, readShipments, session, shiprocketConfig, walletBalance } from "@/lib/integrations/providers/shiprocket";
-import { ProviderError, loadRow, patchRow, quietRows, type Row } from "@/lib/integrations/providers/store";
-import type { OperationalActor } from "@/lib/server/operational/authz";
+import { ProviderError, loadRow, patchRow, type Row } from "@/lib/integrations/providers/store";
 import { salesDatabase } from "@/lib/server/sales-database";
 import type { Db } from "../module";
 import { recordParcels, type ParcelNews } from "../parcels";
-import { agentStates } from "../state";
 import { failedDelivery, hasReason, indiaDay, orderMoney, orderParcels, weightDifferences, type Failed } from "./shiprocket-parcels";
+import { inTurn, neededOn, noTurns, quietFor, type Turns } from "./turns";
 
 /** First guesses of ours, all of them. */
 export const ONE_ORDER_LIMIT = 100;
-const AT_ONCE = 4, ASK_AGAIN_MS = 20 * 3_600_000, ASK_FOR_DAYS = 90, WEIGHT_DAYS = 30, RUN_MS = 60_000, QUIET_MS = 20 * 60_000, LEFT_LASTS_MS = 86_400_000;
+const AT_ONCE = 4, ASK_AGAIN_MS = 20 * 3_600_000, ASK_FOR_DAYS = 90, WEIGHT_DAYS = 30, RUN_MS = 60_000, LEFT_LASTS_MS = 86_400_000;
 /** Shiprocket refuses changes older than 30 days. One less, because its 30 days end at this hour and ours begin at midnight. */
 const CHANGED_DAYS = 29;
 type Fetch = typeof fetch;
@@ -24,13 +22,7 @@ type Progress = { upTo?: string; left?: { began: string; from: string; page: num
 const unavailable = () => new ProviderError("What Shiprocket said could not be saved. Try again.", "storage_error", 503);
 
 /** Whether any agent that reads Shiprocket is on for a business. While none is released, nothing is asked of the database. */
-export async function shiprocketAgentOn(businessId: string, db?: Db): Promise<boolean> {
-  if (!releasedOn(businessId, "shiprocket")) return false;
-  // Asked for the business, not for a person: an agent only an owner sees still needs its parcels.
-  const actor = { businessId, role: "owner", userId: "", businessGroupId: "", isDemo: false } as OperationalActor;
-  const { states, connected } = await agentStates(actor, db ?? salesDatabase());
-  return connected.has("shiprocket") && states.some(state => state.on && state.info.homes.includes("shiprocket"));
-}
+export const shiprocketAgentOn = async (businessId: string, db?: Db): Promise<boolean> => Boolean(await neededOn(businessId, "shiprocket", db));
 
 /** What the store holds of these parcels. A list that does not say why a delivery failed must not wipe out the reason a push gave. */
 async function held(db: Db, row: Row, refs: string[]) {
@@ -149,20 +141,13 @@ export async function readForAgents(businessId: string, { http = fetch, now = ()
 }
 
 /**
- * The timer's work. A shop anyone read in the last 20 minutes waits for the next turn, and the one left alone longest goes first.
- * While THREADFLO_CONNECTION_AGENTS is blank it asks the database nothing. A shop whose sign-in ended and who did not tick
- * "Keep Threadflo signed in" is left alone: its page already asks the owner to sign in.
+ * The timer's work for Shiprocket. A shop whose sign-in ended and who did not tick "Keep Threadflo signed in" is left alone:
+ * its page already asks the owner to sign in.
  */
-export async function readDue(until: number, http: Fetch = fetch) {
-  const done = { read: 0, failed: 0, left: 0 };
-  if (!(process.env.THREADFLO_CONNECTION_AGENTS ?? "").trim() || !shiprocketConfig().configured) return done;
-  const due = (await quietRows("shiprocket", new Date(Date.now() - QUIET_MS).toISOString())).filter(row => releasedOn(row.business_id, "shiprocket"));
-  for (const [i, { business_id }] of due.entries()) {
-    if (Date.now() >= until) { done.left = due.length - i; break; }
-    try {
-      const row = await loadRow(business_id, "shiprocket");
-      if (row && !mustSignIn(row) && await readForAgents(business_id, { http })) done.read += 1;
-    } catch { done.failed += 1; /* readForAgents has written why on the shop's own page. */ }
-  }
-  return done;
+export async function readDue(until: number, http: Fetch = fetch): Promise<Turns> {
+  if (!shiprocketConfig().configured) return noTurns();
+  return inTurn((await quietFor("shiprocket")).map(row => row.business_id), until, async business => {
+    const row = await loadRow(business, "shiprocket");
+    return Boolean(row && !mustSignIn(row) && await readForAgents(business, { http }));
+  });
 }

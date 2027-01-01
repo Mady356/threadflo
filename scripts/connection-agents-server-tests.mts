@@ -168,7 +168,7 @@ test("1 · orders that need you: one row on Sales, and where an order is", async
     assert.equal(where.heading, "Where it is");
     assert.deepEqual(where.values.map(([label]) => label), ["Sent", "Delivered", "Cash on delivery", "Paid online"]);
     assert.match(where.values[2][1], /^₹1,498 not paid out · \d+ days$/);
-    assert.match(where.values[3][1], /^Reached your bank 20 Dec/);
+    assert.match(where.values[3][1], /^Sent to your bank 20 Dec/);
   }
   assert.deepEqual(await linesFor(actor(), "online_order", entity, new URLSearchParams({ id: "77" }), modules, stores), [], "an order Threadflo has not read");
   assert.deepEqual(await linesFor(actor(), "online_order", entity, new URLSearchParams({ id: "not-a-number" }), modules, stores), []);

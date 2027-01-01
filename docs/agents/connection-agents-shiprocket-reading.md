@@ -1,6 +1,6 @@
 # Reading Shiprocket for the agents
 
-Status: **proposed, built for review, off for everyone.** Part of `docs/agents/connection-agents.md`. This part has no agent of its own. It reads Shiprocket and stores what it said, so that agents 10 to 16 and 26 have something to read. The database update is not applied anywhere.
+Status: **proposed, built for review, off for everyone.** Part of `docs/agents/connection-agents.md`. This part has no agent of its own. It reads Shiprocket and stores what it said, so that agents 10 to 16, 24 and 26 have something to read. The database update is not applied anywhere.
 
 ## What it reads, and what is kept
 
@@ -25,10 +25,10 @@ It never answers a failed delivery, books, cancels, questions a charge, adds mon
 
 ## When it reads
 
-Only for a business named in `THREADFLO_CONNECTION_AGENTS`, signed in to Shiprocket, with at least one Shiprocket agent switched on.
+Only for a business named in `THREADFLO_CONNECTION_AGENTS`, signed in to Shiprocket, with at least one Shiprocket agent switched on, or 24 (Unexplained bank lines), which explains its payouts.
 
 - **When an owner or admin presses "Read again now".** With no agent on, the button does exactly what it did before.
-- **Every half hour**, on a timer (`/api/integrations/couriers/timer`, in `vercel.json`). It needs `CRON_SECRET`. While the setting is blank it answers at once and asks the database nothing.
+- **Every half hour**, on the one timer all readers share (`/api/integrations/couriers/timer`, in `vercel.json`). It needs `CRON_SECRET`. While the setting is blank it answers at once and asks the database nothing.
 - **When Shiprocket sends news by itself**, if the shop set that up (below).
 
 A read can stop half way. What was read is stored, and the next one goes on from there. The time of the last read moves only when every changed order was gone through, and then to when that was begun. A read that stopped half way or was refused leaves it alone, because agents 11 and 13 count days up to it.

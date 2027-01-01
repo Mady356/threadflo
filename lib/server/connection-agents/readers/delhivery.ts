@@ -4,14 +4,13 @@
  * agents that live on Delhivery is released for the business and switched on.
  */
 import { ProviderError, loadRow, open, patchRow } from "@/lib/integrations/providers/store";
-import { MOST_WAYBILLS, cleanWaybill, connect, disconnect, readNow, trackMany, type Tracked } from "@/lib/integrations/providers/delhivery";
+import { MOST_WAYBILLS, TOKEN_REFUSED, cleanWaybill, connect, disconnect, readNow, trackMany, type Tracked } from "@/lib/integrations/providers/delhivery";
 import { releasedAgents } from "@/lib/connection-agents/release";
-import type { OperationalActor } from "@/lib/server/operational/authz";
 import { salesDatabase } from "@/lib/server/sales-database";
 import type { Db } from "../module";
 import { recordParcels, type ParcelNews, type ParcelState } from "../parcels";
-import { agentStates } from "../state";
 import { chunks, shopifyWaybills } from "../waybills";
+import { inTurn, neededOn, quietFor } from "./turns";
 
 /** Delhivery allows 750 calls in 5 minutes. One run stays far below it, and below what one web request may take. */
 export const MOST_CALLS = 10;
@@ -63,12 +62,6 @@ export function parcelNews(one: Tracked, orderRef?: string): ParcelNews {
   };
 }
 
-/** Whether any agent that lives on Delhivery is released for this business, connected and on. Asks nothing while none is released. */
-async function wanted(business: string, db: Db) {
-  const { states, connected } = await agentStates({ businessId: business, role: "owner" } as OperationalActor, db);
-  return connected.has("delhivery") && states.some(state => state.on && state.info.homes.includes("delhivery")) ? connected : null;
-}
-
 /** The waybills to ask about, the ones never asked about first, then the ones left alone the longest. With each, its order's own number when Shopify gave it. */
 async function due(db: Db, business: string, account: string, shop: string | undefined, now: Date) {
   const list = new Map<string, string | undefined>(), sent = await shopifyWaybills(db, business, shop, now), known = new Set<string>();
@@ -90,11 +83,12 @@ async function due(db: Db, business: string, account: string, shop: string | und
 export type DelhiveryRun = { asked: number; found: number; complete: boolean };
 /**
  * Reads one business's unfinished Delhivery parcels. Null: no agent needs it, and nothing was asked of Delhivery.
- * `provider_connections.last_read_at` moves only after the whole list was asked about: other agents count days without
- * news up to that time, so a run that stopped, was refused or was cut short must leave it where it was.
+ * `last_read_at` and `last_read_summary.parcels.upTo` say when the run began, and move only after the whole list was asked
+ * about: 11 and 13 count days up to the earlier of the two (readTo in parcels.ts), as they do for Shiprocket. A run that
+ * stopped, was refused or was cut short leaves both where they were.
  */
 export async function readDelhiveryParcels(business: string, { http = fetch, db = salesDatabase(), now = new Date() }: { http?: typeof fetch; db?: Db; now?: Date } = {}): Promise<DelhiveryRun | null> {
-  const connected = await wanted(business, db);
+  const connected = await neededOn(business, "delhivery", db);
   if (!connected) return null;
   const row = await loadRow(business, "delhivery");
   if (!row) return null;
@@ -104,14 +98,14 @@ export async function readDelhiveryParcels(business: string, { http = fetch, db 
     let checked = "";
     try { checked = cleanWaybill(row.last_read_summary?.waybill); } catch { /* an older connection without one */ }
     const all = [...new Set([...(checked ? [checked] : []), ...list.keys()])], groups = chunks(all, MOST_WAYBILLS);
-    let summary: Record<string, unknown> | undefined, asked = 0, found = 0;
+    let summary: Record<string, unknown> = { ...row.last_read_summary }, asked = 0, found = 0;
     for (const group of groups.slice(0, MOST_CALLS)) {
       if (Date.now() - started > MOST_MS) break;
       const answers = new Map((await trackMany(token, group, http)).map(one => [one.waybill, one]));
       for (const one of answers.values()) if (one.client && row.account_id !== one.client && row.account_id !== "Not shown by Delhivery")
         throw new ProviderError("Delhivery answered for a different account. Connect again.", "account_mismatch", 403);
       const check = answers.get(checked);
-      if (check) summary = { waybill: checked, shipmentStatus: check.status, statusAt: check.at };
+      if (check) summary = { ...summary, waybill: checked, shipmentStatus: check.status, statusAt: check.at };
       // One Delhivery does not know is stored with no news, so that it takes its turn after the others next time.
       const parcels = group.filter(waybill => list.has(waybill)).map(waybill => { const one = answers.get(waybill), order = list.get(waybill); return one ? parcelNews(one, order) : { ref: waybill, waybill, courier: "Delhivery", ...(order && { orderRef: order }) }; });
       await recordParcels(db, { business, provider: "delhivery", account: row.account_id, source: "read", parcels, at: now });
@@ -119,13 +113,17 @@ export async function readDelhiveryParcels(business: string, { http = fetch, db 
     }
     if (!list.size && !found) throw new ProviderError("No shipment found in this account.", "waybill_not_found", 404);
     const complete = asked === all.length;
-    await patchRow(business, "delhivery", { ...(complete && { last_read_at: now.toISOString() }), ...(summary && { last_read_summary: summary }), last_error: null }, row);
+    await patchRow(business, "delhivery", { ...(complete && { last_read_at: now.toISOString() }), last_read_summary: { ...summary, ...(complete && { parcels: { upTo: now.toISOString() } }) }, last_error: null }, row);
     return { asked, found, complete };
   } catch (error) {
     await patchRow(business, "delhivery", { last_error: error instanceof ProviderError ? error.message : "Delhivery could not be read" }, row);
     throw error;
   }
 }
+
+/** The timer's work for Delhivery. A shop whose token was refused is left alone: its page already asks the owner for a new one. */
+export const readDelhiveryDue = async (until: number, http: typeof fetch = fetch) =>
+  inTurn((await quietFor("delhivery")).filter(row => row.last_error !== TOKEN_REFUSED).map(row => row.business_id), until, async business => Boolean(await readDelhiveryParcels(business, { http })));
 
 /** "Read again now" on the Delhivery screen. While nothing is on it is what it always was: the one waybill, asked about again. */
 export async function refreshDelhivery(business: string, http: typeof fetch = fetch) {
@@ -134,7 +132,7 @@ export async function refreshDelhivery(business: string, http: typeof fetch = fe
 /** Connecting checks one waybill, which is not a reading of the shop's parcels. So where agents are already on, the parcels are read before any day is counted. */
 export async function connectDelhivery(input: Parameters<typeof connect>[0], http: typeof fetch = fetch) {
   const done = await connect(input, http);
-  if (await wanted(input.businessId, salesDatabase()).catch(() => null)) {
+  if (await neededOn(input.businessId, "delhivery").catch(() => null)) {
     await patchRow(input.businessId, "delhivery", { last_read_at: null });
     await readDelhiveryParcels(input.businessId, { http }).catch(() => { /* the connection holds, and its screen says what went wrong */ });
   }

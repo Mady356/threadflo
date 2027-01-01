@@ -12,6 +12,10 @@ import { AGENTS, isAgentKey } from "./registry";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** Every business the setting names, whatever it names for it. Empty while it is blank. */
+export const namedBusinesses = (setting = process.env.THREADFLO_CONNECTION_AGENTS): string[] =>
+  [...new Set((setting || "").toLowerCase().split(",").map(entry => entry.trim().split(":")[0]).filter(id => UUID.test(id)))];
+
 export function releasedAgents(business: string, setting = process.env.THREADFLO_CONNECTION_AGENTS): Set<string> {
   const id = business.trim().toLowerCase(), released = new Set<string>();
   if (!UUID.test(id)) return released;

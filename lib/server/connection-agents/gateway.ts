@@ -17,6 +17,18 @@ export type GatewayNews = { ref: string; kind: GatewayKind; paymentRef?: string;
 
 export const COLUMNS = "line_ref,kind,payment_ref,order_ref,amount,fee,tax,method,state,happened_at,settlement_ref,settled_at,bank_reference,answer_by,reason,observed_at";
 export const line = (row: Record<string, unknown>): GatewayLine => ({ ...(row as GatewayLine), amount: Number(row.amount), fee: row.fee === null || row.fee === undefined ? null : Number(row.fee), tax: row.tax === null || row.tax === undefined ? null : Number(row.tax) });
+/**
+ * What `fee` and `tax` mean here, in the one place that settles it. `fee` is everything Razorpay kept of a payment, with the GST
+ * on it inside. `tax` is that part of the fee which is GST. So tax is never added to a fee, and never taken off one:
+ *   amount − fee = what goes to the bank.
+ * "Fee (including tax) charged by Razorpay": https://razorpay.com/docs/api/payments/fetch-all-payments/ for India. The sample on
+ * https://razorpay.com/docs/api/settlements/fetch-recon/ agrees: a transfer of 100000 with fee 296 and tax 46 takes 100296, and a
+ * payment of 100000 with fee 2900 brings 97100. Both read 1 January 2027; not seen on a real account. The reader stores both as given.
+ * `unknown`: how many lines came with no fee. Their fee is not in `total`.
+ */
+export function feesOf(lines: Pick<GatewayLine, "fee">[]): { total: number; unknown: number } {
+  return { total: lines.reduce((sum, one) => sum + Math.round((one.fee ?? 0) * 100), 0) / 100, unknown: lines.filter(one => one.fee === null).length };
+}
 export class GatewayUnavailable extends Error { constructor() { super("Payments could not be read."); } }
 
 /** The gateway's lines for these online orders, by the order's own number. */

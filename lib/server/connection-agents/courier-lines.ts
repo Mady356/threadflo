@@ -4,7 +4,7 @@
  */
 import { shortDay } from "@/lib/connection-agents/lines";
 import { dayTime, orderGid, orderMoney, updatedTime, type StoredOrder } from "@/lib/threadflo/online-orders";
-import { gatewayLines, GatewayUnavailable } from "./gateway";
+import { feesOf, gatewayLines, GatewayUnavailable } from "./gateway";
 import type { AgentContext, Need } from "./module";
 import { salesOf } from "./shopify-orders";
 import { orderHref, ordersOfParcels, parcelsOfOrders, ParcelsUnavailable, readTo, type Courier, type Parcel, type ParcelOrder, type ParcelState } from "./parcels";
@@ -152,13 +152,12 @@ export async function parcelsOnOrder(ctx: AgentContext, params: URLSearchParams)
 /**
  * What the gateway took for the payments of these days. Null: not connected, or no payment. It fails when there are too many
  * to be sure of them all: a part would look like the whole.
- * Razorpay's fee already holds its GST ("Fee (including GST) charged by Razorpay", razorpay.com/docs/api/payments/entity),
- * and a settlement line pays out the amount less the fee alone, so the tax beside it is not added again.
+ * The fee already holds its GST (feesOf in gateway.ts).
  */
 export async function paymentFees(ctx: AgentContext, from: string, to: string): Promise<{ fees: number; payments: number; unknown: number } | null> {
   if (!ctx.connected.has("razorpay")) return null;
   const lines = await gatewayLines(ctx, "payment", { since: from, limit: PAGE });
   if (lines.length >= PAGE) throw new GatewayUnavailable();
-  const taken = lines.filter(line => Date.parse(line.happened_at) < Date.parse(to) && !/^(created|authorized|failed)$/i.test(line.state));
-  return taken.length ? { fees: taken.reduce((sum, line) => sum + (line.fee ?? 0), 0), payments: taken.length, unknown: taken.filter(line => line.fee === null).length } : null;
+  const taken = lines.filter(line => Date.parse(line.happened_at) < Date.parse(to) && !/^(created|authorized|failed)$/i.test(line.state)), fees = feesOf(taken);
+  return taken.length ? { fees: fees.total, payments: taken.length, unknown: fees.unknown } : null;
 }
