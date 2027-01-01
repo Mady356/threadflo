@@ -1,6 +1,9 @@
 /* Find from a photo (docs/integrations/photo-search.md). Not in Figma yet: it uses the Sales card (2188:13401) and the
    layout of the picks screens (3232:5028) as they are, and adds only what those do not have. */
-.tf-app .pr-flow-page.ps-flow[open], .tf-app .ps-page { display: flex; flex-direction: column; height: 100dvh; background: var(--tf-card); }
+.tf-app .pr-flow-page.ps-flow[open] { display: flex; flex-direction: column; height: 100dvh; background: var(--tf-card); }
+/* The owner's page fills what Purchase gives a page, as Purchase's own pages do, and scrolls inside it. */
+.tf-app .ps-page { display: flex; flex: 1; flex-direction: column; height: 100%; min-height: 0; background: var(--tf-card); }
+.tf-app .ps-page > .ps-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .tf-app .ps-flow { padding: 0; }
 .tf-app :is(.ps-flow, .ps-page) > .tf-task-header { flex: none; padding: 16px 16px 14px; border: 1px solid var(--tf-border); }
 .tf-app .ps-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 16px; background: var(--tf-card); }
