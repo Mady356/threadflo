@@ -3426,3 +3426,23 @@
 /* "Remove piece" on return and exchange uses the link colour (Figma 04.02, 04.14). */
 .tf-app .exchange-remove-piece,
 .tf-app .sold-return-remove { color: var(--tf-link); }
+
+/* Sell: who the sale is for, at the top right, with the list it opens (Figma page 90, SH2). Off unless built on. */
+.tf-app .sales-v2 .sell-who { position: relative; display: flex; flex: 1; justify-content: flex-end; min-width: 0; margin-left: 12px; }
+.tf-app .sales-v2 .sell-who > button { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 11px; border: 1px solid var(--tf-border); border-radius: 12px; background: var(--tf-card); font: 500 13px/18px var(--tf-font); color: var(--tf-ink); }
+.tf-app .sales-v2 .sell-who > button strong { min-width: 0; overflow: hidden; font: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.tf-app .sales-v2 .sell-who > button img { flex: none; }
+.tf-app .sales-v2 .sell-who-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; display: flex; flex-direction: column; width: min(272px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--tf-border); border-radius: 14px; background: var(--tf-card); box-shadow: 0 8px 24px rgb(26 26 46 / 0.16); }
+.tf-app .sales-v2 .sell-who-list button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: 500 14px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app .sales-v2 .sell-who-list button[aria-current="true"] { background: var(--tf-primary-soft); font-weight: 600; }
+.tf-app .sales-v2 .sell-who-list button:disabled { opacity: 0.5; }
+.tf-app .sales-v2 .sell-who-list button small { display: block; font: 400 11px/15px var(--tf-font); color: var(--tf-muted); }
+.tf-app .sales-v2 .sell-who-list button > i { flex: none; font-style: normal; color: var(--tf-muted); }
+.tf-app .sales-v2 .sell-who-list button[aria-current="true"] > i { color: var(--tf-ink); }
+.tf-app .sales-v2 .sell-who-list hr { margin: 5px 10px; border: 0; border-top: 1px solid var(--tf-border); }
+/* The space the row under the tabs used to give. */
+.tf-app .sales-v2 .sell-who-gap { height: 14px; }
+.tf-app .sales-v2 .sell-who-gap + .tf-customer-account-peek { margin-bottom: 10px; }
+/* A tap outside the list closes it and does nothing else. */
+.tf-app .sales-v2 .sell-who-away { position: fixed; inset: 0; z-index: 59; }
+.tf-app .sales-v2 .sell-who > button[aria-expanded="true"] { position: relative; z-index: 60; }
