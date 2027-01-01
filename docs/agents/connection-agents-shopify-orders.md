@@ -1,0 +1,78 @@
+# Shopify orders: what can go today, sales not recorded, why stock differs
+
+Status: **proposed, built for review, off for everyone.** Agents 2, 3 and 5 of [the list](connection-agents.md). They need no new permission from Shopify. The database update `20270101110000_online_order_sales` is not applied anywhere.
+
+## For the founder to decide
+
+1. **Which number does the sale carry?** Built the way that changes least: an ordinary sale with Threadflo's own next bill number. Shopify's order number is kept with it as a reference, and does not print on the bill. If Zoho Books or an accountant also takes orders straight from Shopify, the same order would be counted twice there. The other choice is to carry Shopify's number as the bill number. Ask the accountant before the first real shop.
+2. **Where was it delivered, for GST?** GST goes by the buyer's state, which Threadflo never reads. A counter sale says "collected here" by itself. This one does not: Sell asks, and the sale cannot be recorded until staff answer. "Deliver to customer" in Sell wants the state **and an address** typed in, and each item set to "Deliver". So a correct bill for another state means typing an address today. Choose: accept that, ask only for the state, or read only the state from Shopify.
+3. **How was it paid?** Sell knows cash, UPI, card and bank. There is no "online, through Shopify". Staff choose the nearest, and nothing is filled in for them.
+4. **Sales already recorded the ordinary way.** Only a sale opened from the order counts. On the first day every order sent in the last 30 days is listed, also those staff already typed into Sell. Recording one again counts it twice. The order says so, but there is no "already recorded" button. Should there be one?
+
+## 2 · Orders that can go today
+
+On Online orders, under To send, in place of the row's usual note. On the order, after the number of pieces.
+
+| What is known | On the row | On the item |
+|---|---|---|
+| Every item is matched and free in this shop | Can go today | in the shop |
+| A karigar has enough | Waits for Ramesh · 1 pc due Thursday | with Ramesh · due Thursday |
+| Free in another shop of the business | In another shop of yours | in another shop of yours |
+| A piece exists but is held, damaged or on its way | No free piece in the shop | no free piece |
+| An open job typed by hand names no item, or the item has several sizes | Not in the shop · karigar not known | none in the shop · karigar not known |
+| None of these, in any shop | No piece anywhere for 1 | no piece anywhere |
+| Not matched, no size written on the piece, or never counted | the usual words stay | the usual words stay |
+
+- It reads the stored orders, the pieces by the same rule Sell uses, and pieces with karigars counted as [sold out pieces](sold-out-pieces.md) counts them.
+- It says nothing of an order on hold, cancelled, a test, or more than 60 days old. Of an order sent in part, only the rest counts.
+- A karigar's name shows only to somebody who may see the shop the job belongs to. With several jobs, the last due date is given, and none if one job has no date.
+- **It never** holds a piece or promises a date. Two orders wanting the same last piece both say "Can go today".
+- No starting numbers.
+
+## 3 · Sent, sale not recorded
+
+On Online orders, under Sent: "2 with no sale recorded" comes first, ten rows and then "See all". Each opens **Record sale**. On the order: the same button, or "Sale recorded" with a link to it. It also feeds "Orders that need you".
+
+Record sale shows the items, which of them cannot go in because they are not matched, and the total. "Open the sale" saves an ordinary draft and opens it in Sell. Staff choose the exact piece, answer the GST question, say how it was paid, and confirm there. The price is what the customer paid for each item. If that differs from the shop's own price, Sell asks for a manager, as it does today. Delivery charges are not added: the screen shows Shopify's total beside the sale's.
+
+**How the order is remembered.** The draft carries the order's number. When staff confirm the sale, the database ties the two in the same step (`online_order_sales`). One order has one sale: a second is refused whole, with no sale, stock or money recorded. A cart from which all the order's items were removed is not tied. The tie outlives disconnecting Shopify, so connecting again does not ask twice.
+
+- **It never** records the sale, changes stock, marks anything paid, guesses that another sale was for the order, or asks for the customer.
+- **Starting number:** orders sent in the last **30 days** (1 to 60). Where Shopify holds no tracking number the day it was sent is not known, and the day it was ordered counts. An older order still has the button on its own page.
+- An order sent in part is not listed until the rest has gone.
+- If the owner switches this off while such a draft is open, confirming it is an ordinary sale and is not tied. Switched on again, the order is listed.
+
+## 5 · Why stock differs
+
+On Stock differences, one line under an item when a reason fits:
+
+- "Likely: 1 sent on order #1036, and no sale is recorded." Shopify has fewer, and no more were sent than are missing.
+- "Likely: 2 sold in the shop since Shopify was last right." Shopify has more, and at least that many of that size were sold at the counter lately. Sales opened from an online order are left out.
+- "No piece here. Shopify still sells 3." Only the two counts again, so it does not say "Likely".
+
+Otherwise nothing. Like the screen, it is for an owner or admin only. **It never** changes either count; the drawn screen to set Shopify's number is not built. It works with agent 3 off, but then no order has a sale tied to it, so "no sale is recorded" can be wrong for a sale typed into Sell. **Starting number:** shop sales from the last **30 days** (1 to 90). Threadflo does not know when Shopify was last right.
+
+## Where the code is
+
+`lib/server/connection-agents/shopify-orders.ts` answers "has a sale been recorded for this order?" for both 3 and 5. The words are in `lib/connection-agents/can-go.ts` and `stock-why.ts`, the draft in `lib/threadflo/online-sale.ts`, karigar pieces in `lib/server/connection-agents/karigar-pieces.ts`, and the screen in `components/threadflo/sales/OnlineOrderSale.tsx`.
+
+## How it was checked
+
+```
+node --import tsx --test scripts/connection-agents-shopify-orders-tests.mts
+PATH=/usr/lib/postgresql/16/bin:$PATH node --import tsx scripts/connection-agents-shopify-orders-db-tests.mts   # not as root
+FINAL_TEST_BASE=http://localhost:3198 node --import tsx scripts/connection-agents-shopify-orders-browser-tests.cjs   # beside `npx next dev -p 3198`
+```
+
+The database test runs every migration and confirms sales through the app's own function, with the agent off and on. The browser test opens the draft in the real Sell screen with made-up answers from the server. The Sell screen and its server route were not changed, and `test:sales:v2` passes.
+
+**Not checked:** a draft taken from Record sale through checkout to a confirmed sale in one run (the draft and the confirming were tested apart); two people confirming the same order at the same moment; a shop with thousands of orders.
+
+**Only a real shop can say:** whether Shopify gives a tracking number and time for its orders (another branch reads them; until then rows say "Sent · ordered 27 Dec"); whether line totals include GST, which the sale assumes; how often pieces lack a size.
+
+## Different from the drawing
+
+- The row ends with how many items the order has, which the screen adds. So "No piece anywhere · 1 of 3 items" became "No piece anywhere for 1 · 3 items".
+- Record sale opens Sell instead of recording by itself. The exact piece, GST and payment are asked there.
+- Orders with no sale also stay in the list below, marked, because that list is the shop's whole history.
+- "Paid · Online, through Shopify" became "Shopify says · Paid".
