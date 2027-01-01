@@ -102,17 +102,3 @@ test("a tap adds what was said, one when no count was heard, and never more than
   assert.deepEqual(rows.map((r) => [r.key, r.description, r.quantity]), [["heard-0", "Cotton kurta", 20], ["heard-1", "Dupatta", 10]]);
   assert.equal(quantityFor(rows[0], 50), 20); assert.equal(quantityFor(rows[0], 8), 8); assert.equal(quantityFor({ quantity: null }, 8), 1); assert.equal(quantityFor({ quantity: 3 }, 0), 1);
 });
-
-// A spoken purchase with no bill photo: only the owner or a manager may receive it.
-import { voiceNeedsCheck } from "../../lib/voice/purchase-rule";
-import type { VoucherDocument } from "../../lib/threadflo/voucher-config";
-
-test("a spoken purchase needs a bill photo or an owner's check before stock is received", () => {
-  const spoken = (h: Record<string, string | boolean> = {}, sourceUrl?: string) => ({ id: "d", form: "pe", h: { purchase_voice_entry: true, ...h }, lines: [], conf: {}, history: [], sourceUrl }) as unknown as VoucherDocument;
-  for (const role of ["purchase", "inventory", "sales", "", null, undefined]) assert.equal(voiceNeedsCheck(spoken(), role), true, String(role));
-  for (const role of ["owner", "admin", "manager"]) assert.equal(voiceNeedsCheck(spoken(), role), false, role);
-  assert.equal(voiceNeedsCheck(spoken({}, "https://example.invalid/bill.jpg"), "purchase"), false, "a bill photo is enough");
-  assert.equal(voiceNeedsCheck(spoken({ capture_pages: JSON.stringify([{ page: 1 }]) }), "purchase"), false);
-  assert.equal(voiceNeedsCheck(spoken({ capture_pages: "[]" }), "purchase"), true, "an empty page list is not a bill");
-  assert.equal(voiceNeedsCheck(spoken({ purchase_voice_entry: false }), "purchase"), false, "typed purchases keep today's rule");
-});

@@ -50,9 +50,6 @@ only to fill the search bar.
 
 ## Rules it keeps
 
-- A spoken purchase with no bill photo can be received only by the owner, an admin or a manager. Other staff add the
-  bill photo or send it to be checked. `lib/voice/purchase-rule.ts` holds the rule; the purchase screen and
-  `/api/purchase-invoices/lifecycle` both apply it. A purchase typed by hand keeps its existing rule.
 - Speaking never saves, posts, receives or creates a supplier. Only the existing purchase steps do, after a person checks.
 - A quantity or rate that was not said stays empty and blocks "Receive" until a person enters it.
 - Every field heard is shown as "to check", never as sure.
