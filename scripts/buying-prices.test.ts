@@ -7,7 +7,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { costsFor, seesBuyingPrices, shopRecordsFor } from "../lib/buying-prices";
 import { mapOperationalQueryToLocalData } from "../lib/operational/map-query";
 
-const MAY = ["owner", "admin", "manager", "purchase", "accounts"], MAY_NOT = ["sales", "production", "warehouse", "viewer", "", undefined, null];
+const MAY = ["owner", "admin", "manager", "purchase", "accounts"], MAY_NOT = ["staff", "sales", "production", "warehouse", "viewer", "", undefined, null];
 // One bill: 3 pieces at 43.21, taxable 129.63, with GST 136.11.
 const PAID = /43\.21|129\.63|136\.11/;
 const line = { rate: 43.21, qty: 3 };

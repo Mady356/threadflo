@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { AppRole } from "@/lib/auth-types";
 import { ROLE_FUNCTION_PRESETS, type FunctionKey } from "@/lib/function-access";
 import { AuthError, requireAuth } from "@/lib/server/auth";
+import { seesBuyingPrices } from "@/lib/buying-prices";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -14,7 +15,7 @@ export type OperationalActor = {
   isDemo: boolean;
 };
 
-const WRITE_ROLES: AppRole[] = ["owner", "admin", "manager", "purchase", "production", "inventory", "sales"];
+const WRITE_ROLES: AppRole[] = ["owner", "admin", "manager", "staff", "purchase", "production", "inventory", "sales"];
 
 const OPERATION_FUNCTIONS: Record<string, FunctionKey[]> = {
   godown_transfer: ["godown_transfer"],
@@ -30,6 +31,8 @@ export function assertOperationRole(role: AppRole, operation: string) {
   const required = OPERATION_FUNCTIONS[operation];
   if (!required) throw new AuthError(`Unsupported operation: ${operation}`, 400);
   if (role === "owner" || role === "admin" || role === "manager") return;
+  // Sending goods back or correcting an amount shows what was paid, so it stays with the people who may see that.
+  if (operation === "purchase_return" && !seesBuyingPrices(role)) throw new AuthError("Ask a manager to return or correct a saved purchase.", 403);
   const allowed = ROLE_FUNCTION_PRESETS[role] || [];
   if (!required.some((key) => allowed.includes(key))) {
     throw new AuthError("Your role cannot post this operation.", 403);

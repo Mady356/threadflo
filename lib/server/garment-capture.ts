@@ -18,7 +18,7 @@ export async function enqueueCaptureGarment(a:OperationalActor,row:any){
 }
 export async function workerActor(job:Pick<GarmentJob,'business_id'|'job_input'>):Promise<OperationalActor>{
  const db=captureDB();const user=captureCheck(await db.from('user_profiles').select('business_id,role').eq('user_id',job.job_input.userId).eq('business_id',job.business_id).maybeSingle());
- if(!user||!['owner','admin','manager','purchase','inventory','production'].includes(user.role))throw Error('Capture permission revoked');
+ if(!user||!['owner','admin','manager','staff','purchase','inventory','production'].includes(user.role))throw Error('Capture permission revoked');
  const group=captureCheck(await db.from('business_groups').select('id,is_demo').or(`auth_business_id.eq.${job.business_id},id.eq.${job.business_id}`).maybeSingle());
  return {userId:job.job_input.userId,businessId:job.business_id,businessGroupId:group?.id||job.business_id,role:user.role,isDemo:Boolean(group?.is_demo)};
 }

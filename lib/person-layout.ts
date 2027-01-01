@@ -102,7 +102,7 @@ export function appRoleForPerson(person: PersonProfile): AppRole {
   if (dashboard === "external_worker_profile_layout") return "production";
   if (dashboard === "warehouse_dashboard") return "manager";
   const mapped = mapPersonaRoleToAppRole(roleValue(person));
-  return ["owner", "admin", "manager", "purchase", "production", "inventory", "sales", "viewer"].includes(String(mapped)) ? mapped as AppRole : "viewer";
+  return ["owner", "admin", "manager", "staff", "purchase", "production", "inventory", "sales", "viewer"].includes(String(mapped)) ? mapped as AppRole : "viewer";
 }
 
 export function getFunctionAccessForPerson(person: PersonProfile, access?: EntityAccess | null): FunctionKey[] {

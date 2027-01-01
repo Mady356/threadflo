@@ -77,7 +77,6 @@ export function RetailPurchaseReview({
   receiving,
   setReceiving,
   postNotice,
-  sending,
 }: {
   doc: VoucherDocument;
   errors: string[];
@@ -103,8 +102,6 @@ export function RetailPurchaseReview({
   receiving: boolean;
   setReceiving: (open: boolean) => void;
   onContextChange?: (context: string) => void;
-  /** The last step sends the purchase to be checked instead of saving it. */
-  sending?: boolean;
 }) {
   const submitted = useRef(false);
   const [confirming, setConfirming] = useState(false),
@@ -644,7 +641,7 @@ export function RetailPurchaseReview({
       {receiving ? (
         <ReceivedItems
           doc={doc}
-          label={sending ? (busy ? "Sending…" : "Send to check") : busy ? "Recording…" : "Confirm purchase"}
+          label={busy ? "Recording…" : "Confirm purchase"}
           busy={busy}
           error={confirmError || postNotice}
           tax={gst > 0 ? money(gst) : undefined}

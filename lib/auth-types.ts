@@ -2,6 +2,7 @@ export const APP_ROLES = [
   "owner",
   "admin",
   "manager",
+  "staff",
   "purchase",
   "production",
   "inventory",

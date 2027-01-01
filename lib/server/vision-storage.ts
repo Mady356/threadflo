@@ -17,7 +17,7 @@ export async function visionContext(request: Request) {
   if (error || !user) throw new VisionError("Sign in to store and read documents securely.", 401);
   const db = createSupabaseAdminClient();
   const { data: profile } = await db.from("user_profiles").select("business_id,role").eq("user_id", user.id).single();
-  if (!profile?.business_id || !["owner", "admin", "manager", "purchase", "inventory", "production"].includes(profile.role)) throw new VisionError("You do not have permission to use this workflow.", 403);
+  if (!profile?.business_id || !["owner", "admin", "manager", "staff", "purchase", "inventory", "production"].includes(profile.role)) throw new VisionError("You do not have permission to use this workflow.", 403);
   return { db, businessId: profile.business_id as string, userId: user.id };
 }
 export type VisionContext = Awaited<ReturnType<typeof visionContext>>;

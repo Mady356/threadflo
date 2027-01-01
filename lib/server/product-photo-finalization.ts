@@ -7,7 +7,6 @@ import {
   finishCapture,
 } from "./smart-capture";
 import { passportAccess } from "./shared-passport";
-import { draftPeople } from "./purchase-to-check";
 import type { OperationalActor } from "./operational/authz";
 import {
   registry,
@@ -173,9 +172,7 @@ export async function finalizeProductPhoto(
           .eq("target_id", asset.target_id)
           .eq("line_id", asset.line_id);
     const row = captureCheck(await query.maybeSingle());
-    // The copy this person works on: their own, or one sent to be checked, where either of them may have taken a photo.
-    const [holder] = asset.target_type === "draft" ? await draftPeople(db, actor, asset.target_id) : [];
-    if (row && asset.target_type === "draft" && row.user_id !== actor.userId && !holder)
+    if (row && asset.target_type === "draft" && row.user_id !== actor.userId)
       throw new AuthError("Private draft profile.", 403);
     if (asset.target_type === "draft" && !(asset.target_id===`item:${asset.line_id}`&&UUID.test(asset.line_id)&&asset.source_line_identity?.standaloneItem===true)) {
       const drafts = captureCheck(
@@ -183,7 +180,7 @@ export async function finalizeProductPhoto(
           .from("voucher_drafts")
           .select("document")
           .eq("business_id", actor.businessId)
-          .eq("user_id", holder || actor.userId)
+          .eq("user_id", actor.userId)
           .contains("document", { id: asset.target_id })
           .limit(2),
       );

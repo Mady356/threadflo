@@ -14,7 +14,7 @@ export async function assertCaptureAccess(
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entity))
     throw new AuthError('The saved purchase has no valid branch. Select its branch before retrying; your original remains on this device.', 403);
   if (mode === 'invoice' ? !canAccessFunction(actor.role, 'purchase_entry') :
-    !['owner', 'admin', 'manager', 'purchase', 'inventory', 'production'].includes(actor.role))
+    !['owner', 'admin', 'manager', 'staff', 'purchase', 'inventory', 'production'].includes(actor.role))
     throw new AuthError('Capture not permitted for this role.', 403);
 
   const [branch, grants] = await Promise.all([

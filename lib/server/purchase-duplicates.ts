@@ -1,6 +1,7 @@
 import {createSupabaseAdminClient} from '@/lib/supabase/admin';
 import {assertCaptureAccess} from './capture-access';
 import {AuthError} from './auth';
+import {savedPurchaseFor} from '@/lib/buying-prices';
 import type {OperationalActor} from './operational/authz';
 import type {VoucherDocument} from '@/lib/threadflo/voucher-config';
 
@@ -25,6 +26,6 @@ export async function purchaseDuplicates(actor:OperationalActor, doc:VoucherDocu
     await assertCaptureAccess(db,actor,p.company_entity_id,'invoice');
     const receipt=await db.from('purchase_invoice_receipts').select('document,stage').eq('business_id',actor.businessId).eq('purchase_id',p.id).maybeSingle();
     if(receipt.error)throw new AuthError('Could not load the saved invoice.',503);
-    return {id:p.id,invoice:p.invoice_number,document:receipt.data?.document as VoucherDocument|null,stage:receipt.data?.stage||p.status};
+    return {id:p.id,invoice:p.invoice_number,document:savedPurchaseFor(actor.role,receipt.data?.document as VoucherDocument|null),stage:receipt.data?.stage||p.status};
   }));
 }

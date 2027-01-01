@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { canShare } from "@/lib/share/policy";
+import { seesBuyingPrices } from "@/lib/buying-prices";
 import { PurchaseLinkedShare } from "../retail/PurchaseLinkedShare";
 import { HistoricalPurchaseInvoice } from "./HistoricalPurchaseInvoice";
 import { ActionLink, Button, PeopleIdentity, TaskHeader, money } from "../ui";
@@ -18,7 +19,9 @@ type Original = {
   id: string;
   invoice: string;
   date: string;
-  total: number;
+  total?: number;
+  createdAt?: string;
+  recordedBy?: string | null;
   document: VoucherDocument;
   locations: { id: string; name: string }[];
 };
@@ -156,7 +159,11 @@ export function PurchaseRecordDetails({
   const query = registerQuery ? `?q=${encodeURIComponent(registerQuery)}` : "";
   const recordHref = `/more/purchases/${purchaseId}${query}`;
   const doc = original?.document,
-    totals = doc ? calculate(doc, invoiceInterstate(doc)) : null;
+    totals = doc ? calculate(doc, invoiceInterstate(doc)) : null,
+    // Staff see what came and who saved it. Amounts are for the owner and managers.
+    hidden = !seesBuyingPrices(user?.role),
+    savedAt = original?.createdAt ? new Date(original.createdAt) : null,
+    savedBy = original?.recordedBy ? `Saved by ${original.recordedBy}${savedAt && !Number.isNaN(savedAt.getTime()) ? ` · ${savedAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : ""}` : "";
   return (
     <section
       className="purchase-details-workspace"
@@ -216,6 +223,7 @@ export function PurchaseRecordDetails({
               name={String(doc.h.supplier_name || "Supplier")}
               detail={`${String(doc.h.vchr || original.id)} · ${original.invoice}`}
             />
+            {savedBy ? <div><small>Saved by</small><p>{savedBy.replace("Saved by ", "")}</p></div> : null}
             <div>
               <small>Invoice date & location</small>
               <p>
@@ -246,19 +254,19 @@ export function PurchaseRecordDetails({
                     .map((row) => `${row.size || row.colour} ${row.quantity}`)
                     .join(" + ")}
                   {receiptPartitions(line).length ? " = " : ""}
-                  {line.qty} {line.unit || "pcs"} × {money(Number(line.rate))}
+                  {line.qty} {line.unit || "pcs"}{hidden ? "" : ` × ${money(Number(line.rate))}`}
                 </p>
                 <p>
-                  Supplier article {String(line.supplierCode || "Not recorded")}{" "}
-                  ·{" "}
-                  {money(
+                  Supplier article {String(line.supplierCode || "Not recorded")}
+                  {hidden ? "" : ` · ${money(
                     Number(line.qty) *
                       Number(line.rate) *
                       (1 - Number(line.disc || 0) / 100),
-                  )}
+                  )}`}
                 </p>
               </article>
             ))}
+            {hidden ? <p className="purchase-details-hidden">Amounts and the supplier’s bill are kept for the owner and managers.</p> : <>
             <strong>Invoice totals</strong>
             <div>
               <small>Taxable amount</small>
@@ -274,7 +282,7 @@ export function PurchaseRecordDetails({
             </div>
             <div className="purchase-details-total">
               <small>Invoice total</small>
-              <strong>{money(original.total)}</strong>
+              <strong>{money(Number(original.total))}</strong>
               <small>
                 {doc.lines
                   .map((line) => `${line.qty} ${line.unit || "pcs"}`)
@@ -282,11 +290,12 @@ export function PurchaseRecordDetails({
                 · {original.invoice}
               </small>
             </div>
+            </>}
             <ActionLink variant="navigation" href={`/r/${purchaseId}`}>
               <span>Open purchase record<small>{String(doc.h.vchr || original.invoice)}</small></span>
               <span aria-hidden="true">›</span>
             </ActionLink>
-            {canShare(user?.role ?? null, "purchase", "document") && <Button variant="navigation" onClick={() => setViewInvoice(true)}>View purchase invoice <span aria-hidden="true">›</span></Button>}
+            {!hidden && canShare(user?.role ?? null, "purchase", "document") && <Button variant="navigation" onClick={() => setViewInvoice(true)}>View purchase invoice <span aria-hidden="true">›</span></Button>}
             {events
               .filter((event) =>
                 /return recorded|correction recorded/i.test(event.title),

@@ -7,11 +7,14 @@ import {
 import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { UUID } from "@/lib/server/sales-workspace";
+import { savedPurchaseFor, seesBuyingPrices } from "@/lib/buying-prices";
 import { purchaseReturnReason } from "@/lib/threadflo/purchase-linked-history";
 export async function GET(request: Request) {
   try {
     const actor = await requireOperationalActor();
-    assertOperationRole(actor.role, "purchase_return");
+    assertOperationRole(actor.role, "purchase_inward");
+    // Staff see what came and who saved it. Amounts, returns and corrections are for people who see buying prices.
+    const hidden = !seesBuyingPrices(actor.role);
     const id = new URL(request.url).searchParams.get("purchase") || "";
     if (!UUID.test(id)) throw new AuthError("Choose a purchase.", 400);
     const db = createSupabaseAdminClient(),
@@ -82,9 +85,9 @@ export async function GET(request: Request) {
           date: purchase.data.invoice_date,
           createdAt: purchase.data.created_at,
           recordedBy: recorder.error ? null : recorder.data?.full_name || null,
-          total: Number(purchase.data.total),
+          ...(hidden ? {} : { total: Number(purchase.data.total) }),
           supplierId: purchase.data.supplier_id,
-          document: original.data?.document || null,
+          document: savedPurchaseFor(actor.role, original.data?.document || null),
           locations: locations.data || [],
         },
         events: [
@@ -120,7 +123,7 @@ export async function GET(request: Request) {
             detail: `${row.reference} · ₹${row.amount} · refund not settled by this link`,
             href: row.return_batch_id ? `/purchase/purchase-returns?purchase=${id}&event=${row.return_batch_id}` : row.adjustment_id ? `/purchase/purchase-returns?purchase=${id}&mode=correction&event=${row.adjustment_id}&creditNote=${row.id}` : `/r/${id}?creditNote=${row.id}`,
           })),
-        ].sort((a, b) => a.at.localeCompare(b.at)),
+        ].filter((event) => !hidden || event.kind === "receipt").sort((a, b) => a.at.localeCompare(b.at)),
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );
