@@ -31,3 +31,24 @@
 .tf-heard-row li button { width:100%; min-height:48px; padding:8px 12px; display:flex; flex-direction:column; align-items:flex-start; text-align:left; border:1px solid var(--tf-border,#e5dee7); border-radius:10px; background:var(--tf-card,#fff); color:inherit; font:500 14px/19px var(--tf-font,inherit); }
 .tf-heard-added { margin:0; font:500 13px/19px var(--tf-font,inherit); }
 .tf-heard-search { align-self:flex-start; min-height:36px; padding:0; border:0; background:transparent; color:var(--tf-ink,#1a1a2e); font:500 13px/19px var(--tf-font,inherit); text-decoration:underline; }
+/* The listening strip: the one new thing on a form that can be spoken into. Figma: Proposed page, section V7. */
+.tf-voice-dock { position:fixed; left:0; right:0; bottom:0; z-index:40; max-width:var(--tf-app-width,480px); margin:0 auto; display:flex; flex-direction:column; }
+.tf-voice-strip { min-height:60px; padding:8px 20px; display:flex; align-items:center; gap:12px; background:var(--tf-card,#fff); border-top:1px solid var(--tf-border,#e5dee7); border-bottom:1px solid var(--tf-border,#e5dee7); color:var(--tf-ink,#1a1a2e); font:400 14px/20px var(--tf-font,inherit); }
+.tf-voice-strip-mic { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:var(--tf-primary-soft,#eef0f4); color:var(--tf-ink,#1a1a2e); }
+.tf-voice-strip[data-listening] .tf-voice-strip-mic { background:#202238; color:#fff; }
+.tf-voice-strip-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.tf-voice-strip-text small { font:500 11px/15px var(--tf-font,inherit); color:var(--tf-muted,#787282); }
+.tf-voice-strip-text .tf-voice-strip-problem { color:#8a1f1f; }
+.tf-voice-strip-text p { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tf-voice-strip-text form { display:flex; gap:8px; }
+.tf-voice-strip-text input { flex:1; min-width:0; min-height:32px; border:0; border-bottom:1px solid var(--tf-border,#e5dee7); background:transparent; color:inherit; font:inherit; outline:0; }
+.tf-voice-strip-text form button { min-height:32px; padding:0 12px; border:0; border-radius:8px; background:var(--tf-primary-soft,#eef0f4); color:inherit; font:500 13px/18px var(--tf-font,inherit); }
+/* Room for the strip, exactly where it sits: above the form's own buttons. */
+.tf-app:has(.tf-voice-strip) .tf-primary-action-bar { margin-top:60px; }
+/* Yellow: voice filled this and nobody has looked at it yet. */
+.tf-app [data-voice-heard] { background:#fdf3d0; box-shadow:0 0 0 4px #fdf3d0; border-radius:4px; }
+/* Heard items that wait above the strip until the person taps one and picks the real stock. */
+.tf-voice-waiting { background:var(--tf-surface,#fff); border-top:1px solid var(--tf-border,#e5dee7); display:flex; flex-direction:column; gap:6px; padding:8px 16px; max-height:40vh; overflow-y:auto; }
+.tf-voice-waiting button { width:100%; min-height:52px; padding:8px 12px; display:flex; flex-direction:column; align-items:flex-start; text-align:left; border:1px solid #e6c65a; border-radius:12px; background:#fdf3d0; color:var(--tf-ink,#1a1a2e); font:600 14px/19px var(--tf-font,inherit); }
+.tf-voice-waiting button small { font:400 11px/16px var(--tf-font,inherit); color:var(--tf-muted,#685f6d); }
+.tf-voice-waiting button[data-added] { background:var(--tf-primary-soft,#eef0f4); border-color:var(--tf-border,#e5dee7); }

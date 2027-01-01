@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeIndianInvoicePayload } from "../../lib/invoice-ocr";
-import { canListen, joined, listen, spokenLanguage, takeVoiceHandoff, voiceHandoffKey } from "../../lib/voice/listen";
+import { canListen, joined, listen, spokenLanguage } from "../../lib/voice/listen";
 import { voiceOn } from "../../lib/voice/release";
-import { checked, heardSchema, instructionsFor, purchaseReading, summary, understand, type Heard } from "../../lib/voice/understand";
+import { checked, heardSchema, instructionsFor, summary, understand, type Heard } from "../../lib/voice/understand";
 import { validateSchema } from "../../lib/vision/contracts";
 
 const WORDS = "Sharma Textiles se bees cotton kurta aaye hain saade char sau ke, aur das dupatta";
@@ -50,26 +49,6 @@ test("the model is asked with the words as data, and its answer is checked", asy
   assert.match(instructionsFor("ji", "2027-01-01"), /karigar/); assert.match(instructionsFor("si", "2027-01-01"), /customer/);
 });
 
-test("a spoken purchase reads like a scanned bill to Purchase Entry", () => {
-  const reading = purchaseReading(checked(answer(), WORDS, "2027-01-01"), WORDS, "11111111-1111-4111-8111-111111111111");
-  assert.ok(reading.confidence < 0.85, "everything heard must show as to be checked");
-  const bill = normalizeIndianInvoicePayload(reading as unknown as Record<string, unknown>);
-  assert.equal(bill.supplier_name, "Sharma Textiles");
-  assert.deepEqual(bill.line_items.map((l) => [l.raw_description, l.quantity, l.rate]), [["Cotton kurta", 20, 450], ["Dupatta", 10, null]]);
-  assert.equal(bill.gstin_supplier, null); assert.equal(bill.total ?? null, null);
-});
-
-test("a spoken purchase is handed over once, and only to its own draft", () => {
-  const id = "11111111-1111-4111-8111-111111111111", store = storage();
-  const reading = purchaseReading(checked(answer(), WORDS, "2027-01-01"), WORDS, id);
-  store.setItem(voiceHandoffKey(id), JSON.stringify(reading));
-  assert.equal(takeVoiceHandoff(store, "22222222-2222-4222-8222-222222222222"), null);
-  assert.equal((takeVoiceHandoff(store, id) as { supplier_name: string }).supplier_name, "Sharma Textiles");
-  assert.equal(takeVoiceHandoff(store, id), null);
-  store.setItem(voiceHandoffKey(id), JSON.stringify({ ...reading, document_reference: "voice:other" })); assert.equal(takeVoiceHandoff(store, id), null);
-  store.setItem(voiceHandoffKey(id), "{broken"); assert.equal(takeVoiceHandoff(store, id), null);
-});
-
 test("listening joins settled words, reports problems in plain words, and stops once", () => {
   assert.equal(joined(" bees kurta ", " aaye "), "bees kurta aaye"); assert.equal(canListen({}), false); assert.equal(spokenLanguage(["en-US"]), "hi-IN"); assert.equal(spokenLanguage(["en-IN", "gu-IN"]), "gu-IN"); assert.equal(spokenLanguage([]), "hi-IN");
   let made: any = null; const seen: string[] = [], stops: string[] = [];
@@ -101,4 +80,55 @@ test("a tap adds what was said, one when no count was heard, and never more than
   const rows = heardRows(checked(answer(), WORDS, "2027-01-01").items);
   assert.deepEqual(rows.map((r) => [r.key, r.description, r.quantity]), [["heard-0", "Cotton kurta", 20], ["heard-1", "Dupatta", 10]]);
   assert.equal(quantityFor(rows[0], 50), 20); assert.equal(quantityFor(rows[0], 8), 8); assert.equal(quantityFor({ quantity: null }, 8), 1); assert.equal(quantityFor({ quantity: 3 }, 0), 1);
+});
+
+// Speaking into the open purchase form: typed beats spoken, voice may correct itself, removed rows stay removed.
+import { fillPurchase, fillSummary, markVoiceSeen, voiceHeard, voiceSet } from "../../lib/voice/live-fill";
+import type { VoucherDocument } from "../../lib/threadflo/voucher-config";
+
+const blank = (h: Record<string, string> = {}) => ({ id: "d", form: "pe", h: { date: "2027-01-01", ...h }, lines: [], conf: {}, history: [] }) as unknown as VoucherDocument;
+let made = 0;
+const options = (suppliers: { id: string; name: string }[] = []) => ({ suppliers, line: (item: Heard["items"][number]) => ({ id: `line-${++made}`, pid: "", code: "", name: item.description, qty: item.quantity ?? 0, rate: item.rate ?? 0, unit: item.unit || "pcs", ocrUnresolved: item.quantity === null || item.rate === null || item.unclear }) });
+const said = (change: (heard: Heard) => void = () => undefined) => { const heard = checked(answer(), WORDS, "2027-01-01"); change(heard); return heard; };
+
+test("what is said fills the empty form, shows as heard, and a missing rate is flagged", () => {
+  const doc = blank(), did = fillPurchase(doc, said((h) => { h.reference = "214"; }), options());
+  assert.deepEqual(did, { fields: 2, added: 2, changed: 0, removed: 0 }); assert.equal(fillSummary(did), "2 details filled · 2 items added");
+  assert.deepEqual([doc.h.supplier_name, doc.h.bill_no, doc.h.date, doc.h.purchase_supplier_state], ["Sharma Textiles", "214", "2027-01-01", "new"]);
+  assert.deepEqual(doc.lines.map((l) => [l.name, l.qty, l.rate, Boolean(l.ocrUnresolved)]), [["Cotton kurta", 20, 450, false], ["Dupatta", 10, 0, true]]);
+  assert.equal(voiceHeard(doc, "bill_no"), true); markVoiceSeen(doc, "bill_no"); assert.equal(voiceHeard(doc, "bill_no"), false); assert.equal(voiceHeard(doc, "date"), false);
+});
+
+test("saying the same thing again changes nothing, and a correction changes only what voice wrote", () => {
+  const doc = blank(); fillPurchase(doc, said(), options());
+  assert.deepEqual(fillPurchase(doc, said(), options()), { fields: 0, added: 0, changed: 0, removed: 0 });
+  const did = fillPurchase(doc, said((h) => { h.items[0].quantity = 15; h.items[1].rate = 120; }), options());
+  assert.deepEqual(did, { fields: 0, added: 0, changed: 2, removed: 0 });
+  assert.deepEqual(doc.lines.map((l) => [l.qty, l.rate, Boolean(l.ocrUnresolved)]), [[15, 450, false], [10, 120, false]]); assert.equal(doc.lines.length, 2);
+});
+
+test("typed beats spoken: a field or row changed by hand is left alone", () => {
+  const doc = blank({ bill_no: "TYPED-9" }); fillPurchase(doc, said((h) => { h.reference = "214"; }), options());
+  assert.equal(doc.h.bill_no, "TYPED-9", "a number typed before speaking stays");
+  doc.h.supplier_name = "Sharma Textiles Pvt Ltd"; doc.lines[1].rate = 125;
+  fillPurchase(doc, said((h) => { h.party_name = "Verma Fabrics"; h.items[1].rate = 120; h.items[0].quantity = 15; }), options());
+  assert.equal(doc.h.supplier_name, "Sharma Textiles Pvt Ltd"); assert.equal(doc.lines[1].rate, 125); assert.equal(doc.lines[0].qty, 15, "the untouched row still follows the voice");
+});
+
+test("a supplier chosen from the list is not replaced, and one saved match is offered, not chosen", () => {
+  const chosen = blank({ party: "11111111-1111-4111-8111-111111111111", supplier_name: "Saved Supplier" }); fillPurchase(chosen, said(), options());
+  assert.equal(chosen.h.supplier_name, "Saved Supplier");
+  const doc = blank(); fillPurchase(doc, said(), options([{ id: "s1", name: "Sharma Textiles" }]));
+  assert.deepEqual([doc.h.party || "", doc.h.purchase_supplier_state, doc.h.purchase_supplier_candidate], ["", "uncertain", "s1"]);
+});
+
+test("a row the person removed stays removed, and an item taken back by voice goes away if untouched", () => {
+  const doc = blank(); fillPurchase(doc, said(), options()); doc.lines.splice(1, 1);
+  fillPurchase(doc, said(), options()); assert.deepEqual(doc.lines.map((l) => l.name), ["Cotton kurta"]);
+  const other = blank(); fillPurchase(other, said(), options());
+  const did = fillPurchase(other, said((h) => { h.items.pop(); }), options());
+  assert.equal(did.removed, 1); assert.deepEqual(other.lines.map((l) => l.name), ["Cotton kurta"]); assert.equal(Object.keys(voiceSet(other).lines).length, 1);
+  const kept = blank(); fillPurchase(kept, said(), options()); kept.lines[1].qty = 12;
+  fillPurchase(kept, said((h) => { h.items.pop(); }), options()); assert.equal(kept.lines.length, 2, "a row edited by hand is not taken away");
+  assert.deepEqual(voiceSet({ h: { voice_set: "{broken" } } as never).lines, {});
 });

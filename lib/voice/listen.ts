@@ -48,14 +48,3 @@ export function listen(language: string, on: { words: (settled: string, changing
   try { recogniser.start(); } catch { over = true; on.stop("Listening could not start. Tap the mic to try again, or type below."); }
   return () => { if (over) return; over = true; try { recogniser.stop(); } catch { /* Already stopped. */ } };
 }
-
-/** Where a spoken purchase waits between the speaking screen and the purchase screen. It never leaves this tab of the phone. */
-export const voiceHandoffKey = (draftId: string) => `threadflo:voice:v1:${draftId}`;
-export function takeVoiceHandoff(storage: Pick<Storage, "getItem" | "removeItem">, draftId: string): Record<string, unknown> | null {
-  try {
-    const raw = storage.getItem(voiceHandoffKey(draftId)); if (!raw) return null;
-    storage.removeItem(voiceHandoffKey(draftId));
-    const reading = JSON.parse(raw) as Record<string, unknown>;
-    return reading && reading.voice === true && reading.document_reference === `voice:${draftId}` && Array.isArray(reading.line_items) ? reading : null;
-  } catch { return null; }
-}

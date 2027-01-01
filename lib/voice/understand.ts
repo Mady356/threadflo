@@ -80,17 +80,3 @@ export async function understand(ask: Ask, from: { form: VoiceForm; words: strin
 
 /** What the speaking screen shows before the draft opens: one line a person can read at a glance. */
 export const summary = (heard: Heard) => [heard.party_name, heard.items.length ? `${heard.items.length} ${heard.items.length === 1 ? "item" : "items"}` : "no items heard"].filter(Boolean).join(" · ");
-
-/**
- * A purchase, in the shape the bill reader already gives Purchase Entry (VoucherForm.applyCapturedInvoice). The purchase
- * screen then matches the supplier and the items exactly as it does for a scanned bill, and flags whatever is missing.
- * Confidence is kept below the "sure" mark on purpose: everything heard is shown as to be checked.
- */
-export function purchaseReading(heard: Heard, words: string, id: string) {
-  return {
-    voice: true as const, status: "extracted" as const, document_reference: `voice:${id}`, confidence: 0.6, voice_words: words.slice(0, MAX_WORDS),
-    supplier_name: heard.party_name || "", invoice_number: heard.reference || "", invoice_date: heard.date || "",
-    line_items: heard.items.map((item) => ({ raw_description: item.description, supplier_code: "", quantity: item.quantity, unit: item.unit || "pcs", rate: item.rate, voice_unclear: item.unclear })),
-  };
-}
-export type PurchaseReading = ReturnType<typeof purchaseReading>;

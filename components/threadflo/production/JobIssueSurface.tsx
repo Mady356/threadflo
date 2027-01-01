@@ -11,9 +11,7 @@ import { countText } from "@/lib/production/presentation";
 import type { ProductionOrder } from "@/lib/production/orders";
 import "./production-issue.css";
 import { ProductionSearchScan } from "./ProductionActions";
-import { VoiceEntry } from "../voice/VoiceEntry";
-import { HeardList } from "../voice/HeardList";
-import { heardRows, type HeardRow } from "@/lib/voice/heard-list";
+import { VoiceTray } from "../voice/VoiceTray";
 import { formatAccountingDate } from "@/lib/format";
 import { workerUnavailable } from "@/lib/production/workers";
 import { validProductionPlan } from "@/lib/production/plan-work-state";
@@ -95,8 +93,7 @@ export function JobIssueSurface(props: Props) {
     } | null>(null),
     [editing, setEditing] = useState<Material | null>(null);
   // Voice entry: what was heard, and which stock was tapped for each line (it counts as added once it is on the Job Issue).
-  const [speaking, setSpeaking] = useState(""),
-    [heard, setHeard] = useState<{ party: string | null; rows: HeardRow[] } | null>(null),
+  const [speaking, setSpeaking] = useState(false),
     [tapped, setTapped] = useState<Record<string, { stock: string; name: string }>>({});
   const locations = data.locations.filter(
       (location) => location.company_entity_id === job.entity,
@@ -280,10 +277,8 @@ export function JobIssueSurface(props: Props) {
       <ProductionSearchScan label="Find Production Order" placeholder="Find Production Order"
         onOpen={openOrders} disabled={disabled} scanLabel="Scan Production Order"
         onScan={() => { openOrders(); props.scanOrder(); }}
-        onSpeak={props.voice && !disabled ? () => setSpeaking(crypto.randomUUID()) : undefined} speakLabel="Speak a job issue" />
-      {speaking ? <VoiceEntry form="ji" draftId={speaking} onClose={() => setSpeaking("")}
-        onDraft={draft => { setSpeaking(""); setTapped({}); setHeard({ party: draft.heard.party_name, rows: heardRows(draft.heard.items) }); }} /> : null}
-      {heard ? <HeardList<{ stock: Stock; query: string }> title="What you said" party={heard.party} rows={heard.rows} hidden={Boolean(picker)} addLabel="Choose"
+        onSpeak={props.voice && !disabled ? () => setSpeaking(on => !on) : undefined} speakLabel="Speak a job issue" />
+      {speaking ? <VoiceTray<{ stock: Stock; query: string }> form="ji" label="Speak this job issue" hidden={Boolean(picker) || workerSheet || orderSheet} addLabel="Choose"
         added={Object.fromEntries(Object.entries(tapped).filter(([, value]) => job.inputs.some(input => input.stockId === value.stock)).map(([key, value]) => [key, value.name]))}
         search={async words => {
           if (!job.source) return [];
@@ -305,7 +300,7 @@ export function JobIssueSurface(props: Props) {
           props.setQuery(candidate.value.query); props.setPicker(group.id);
           return "opened";
         }}
-        done={() => setHeard(null)} searchInstead={() => setHeard(null)} /> : null}
+        searchInstead={() => undefined} /> : null}
       {!job.orderGroups?.length && <p className="production-caption">Choose an order, then the material to give.</p>}
       {job.orderGroups?.map(group => {
         const instructions = group.snapshot.items.map(item => item.instructions.text).filter(Boolean);

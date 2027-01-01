@@ -5,7 +5,7 @@ import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { assertOperationRole, requireOperationalActor } from "@/lib/server/operational/authz";
 import { boundedBody, VisionError } from "@/lib/server/vision-storage";
 import { voiceOn } from "@/lib/voice/release";
-import { MAX_WORDS, purchaseReading, summary, understand, VOICE_FORMS, type VoiceForm } from "@/lib/voice/understand";
+import { MAX_WORDS, summary, understand, VOICE_FORMS, type VoiceForm } from "@/lib/voice/understand";
 
 /**
  * Voice entry (docs/voice-entry.md). Takes the words a person spoke and answers with the fields of a draft. It writes
@@ -29,8 +29,7 @@ export async function POST(request: Request) {
     const key = process.env.OPENAI_API_KEY?.trim();
     if (!key) throw new AuthError("Voice entry is not set up yet. Enter this by hand.", 503);
     const heard = await understand(openaiAsk({ key, model: visionModel() }), { form, words, today: todayInIndia() });
-    if (!heard.items.length && !heard.party_name) throw new AuthError("Nothing to record was heard. Say the supplier and the items, or enter it by hand.", 422);
-    return NextResponse.json({ form, heard, summary: summary(heard), reading: form === "pe" ? purchaseReading(heard, words, body.draft) : null }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ form, heard, summary: summary(heard) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof AuthError) return authErrorResponse(e);
     if (e instanceof VisionError) return NextResponse.json({ error: "That was too long. Say it in parts." }, { status: e.status });

@@ -28,6 +28,7 @@ import { ColourFromPhoto } from "./ColourFromPhoto";
 import { OtherColoursFromPhoto, WorkFromPhoto } from "./DetailsFromPhoto";
 import { usePhotoReading } from "./usePhotoReading";
 import { sameWord } from "@/lib/threadflo/photo-details";
+import { markVoiceSeen, voiceHeard } from "@/lib/voice/live-fill";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog),
 );
@@ -106,6 +107,8 @@ export function ManualPurchaseDetails({
               <input
                 aria-label="Invoice number"
                 placeholder="Enter number"
+                data-voice-heard={voiceHeard(doc, "bill_no") || undefined}
+                onFocus={() => { if (voiceHeard(doc, "bill_no")) update((value) => markVoiceSeen(value, "bill_no")); }}
                 value={String(doc.h.bill_no || "")}
                 onChange={(event) =>
                   update((value) => {
@@ -118,6 +121,8 @@ export function ManualPurchaseDetails({
               <input
                 aria-label="Invoice date"
                 type="date"
+                data-voice-heard={voiceHeard(doc, "date") || undefined}
+                onFocus={() => { if (voiceHeard(doc, "date")) update((value) => markVoiceSeen(value, "date")); }}
                 value={String(doc.h.date || "")}
                 onChange={(event) =>
                   update((value) => {
@@ -131,7 +136,8 @@ export function ManualPurchaseDetails({
             label="Supplier"
             value={String(doc.h.supplier_name || "Search or add supplier")}
             aria-label="Choose supplier"
-            onClick={supplier}
+            data-voice-heard={voiceHeard(doc, "supplier_name") || undefined}
+            onClick={() => { if (voiceHeard(doc, "supplier_name")) update((value) => markVoiceSeen(value, "supplier_name")); supplier(); }}
           />
         </section>
 

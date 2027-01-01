@@ -12,9 +12,9 @@ async function setup(page:Page,baseURL:string,voice:Voice){
  await page.addInitScript(words=>{
   localStorage.setItem('satvaseekr-dev-auth-user',JSON.stringify({id:'dev-voice@example.test',email:'voice@example.test',name:'Voice tester',businessId:'dev-business',businessName:'Development Store',role:'owner',source:'development'}));
   localStorage.setItem('threadflo:purchase-source','server');
-  // A recogniser that "hears" the test sentence in two parts, the way a phone does.
-  class Fake{lang='';continuous=false;interimResults=false;onresult:any=null;onerror:any=null;onend:any=null;
-   start(){const [a,b]=[words.slice(0,30),words.slice(30)];setTimeout(()=>this.onresult?.({resultIndex:0,results:[{isFinal:false,0:{transcript:a}}]}),150);setTimeout(()=>this.onresult?.({resultIndex:0,results:[{isFinal:true,0:{transcript:a+b}}]}),400);}
+  // A recogniser the test drives: __say(words) is heard as one settled phrase, added to what was said before.
+  class Fake{lang='';continuous=false;interimResults=false;onresult:any=null;onerror:any=null;onend:any=null;results:any[]=[];
+   start(){(window as any).__say=(words:string)=>{this.results.push({isFinal:true,0:{transcript:words}});this.onresult?.({resultIndex:this.results.length-1,results:this.results});};}
    stop(){this.onend?.();}abort(){this.onend?.();}}
   (window as any).SpeechRecognition=Fake;(window as any).webkitSpeechRecognition=Fake;
  },WORDS);
@@ -36,52 +36,68 @@ async function setup(page:Page,baseURL:string,voice:Voice){
  });
  return sent;
 }
-const heardPurchase:Voice=sent=>({json:{form:'pe',summary:'Sharma Textiles · 2 items',heard:{party_name:'Sharma Textiles',reference:null,date:null,not_understood:null,items:[]},
- reading:{voice:true,status:'extracted',document_reference:`voice:${sent.draft}`,confidence:.6,voice_words:sent.words,supplier_name:'Sharma Textiles',invoice_number:'',invoice_date:'',
-  line_items:[{raw_description:'Cotton kurta',supplier_code:'',quantity:20,unit:'pcs',rate:450,voice_unclear:false},{raw_description:'Dupatta',supplier_code:'',quantity:10,unit:'pcs',rate:null,voice_unclear:false}]}}});
-test('speak a purchase: the mic opens the speaking screen and a draft to check appears',async({page,baseURL})=>{
+const item=(description:string,quantity:number|null,rate:number|null,quote:string)=>({description,quantity,unit:'pcs',rate,quote,unclear:false});
+// The faked model: it "understands" more as more is said, and honours a spoken correction.
+const understood:Voice=sent=>{
+ const words=sent.words.toLowerCase(),items=[] as ReturnType<typeof item>[];
+ if(words.includes('kurta'))items.push(item('Cotton kurta',words.includes('pandrah')?15:20,450,'bees cotton kurta'));
+ if(words.includes('dupatta'))items.push(item('Dupatta',10,null,'das dupatta'));
+ return {json:{form:'pe',summary:'',heard:{party_name:words.includes('sharma')?'Sharma Textiles':null,reference:words.includes('214')?'214':null,date:null,not_understood:null,items}}};
+};
+const say=(page:Page,words:string)=>page.evaluate(words=>(window as any).__say(words),words);
+const draft=(page:Page)=>page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('threadflo:draft:v1:')&&k.includes(':pe:'));return key?JSON.parse(localStorage.getItem(key)!).doc:null;});
+
+test('speak into the purchase form: fields fill after each pause, yellow until looked at, and typed beats spoken',async({page,baseURL})=>{
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- const all=await setup(page,baseURL!,heardPurchase);
+ const all=await setup(page,baseURL!,understood);
  await page.setViewportSize({width:390,height:844});
  await page.goto('/purchase');
- await expect(page.getByRole('button',{name:'Speak a purchase',exact:true})).toBeVisible();
- if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-home.png`,animations:'disabled'});
  await page.getByRole('button',{name:'Speak a purchase',exact:true}).click();
- const screen=page.getByRole('dialog',{name:'Speak a purchase'});
- await expect(screen.getByLabel('What you said')).toHaveValue(WORDS);
- if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-speaking.png`,animations:'disabled'});
- await screen.getByRole('button',{name:'Create draft',exact:true}).click();
- await expect(page).toHaveURL(/\/purchase\/purchase-entry\?source=manual&draft=/,{timeout:60000});
- const sent=all[0];expect(all).toHaveLength(1);expect(sent.form).toBe('pe');expect(sent.words).toBe(WORDS);expect(page.url()).toContain(sent.draft);
- await expect.poll(()=>page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('threadflo:draft:v1:')&&k.includes(':pe:'));const doc=key?JSON.parse(localStorage.getItem(key)!).doc:null;return doc?.lines?.length||0;})).toBe(2);
- const doc=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('threadflo:draft:v1:')&&k.includes(':pe:'))!;return JSON.parse(localStorage.getItem(key)!).doc;});
- expect(doc.h.supplier_name).toBe('Sharma Textiles');expect(doc.h.purchase_voice_entry).toBe(true);expect(doc.h.voice_words).toBe(WORDS);expect(doc.h.purchase_manual_entry).toBe(true);
- expect(doc.lines.map((l:any)=>[l.name,l.qty,l.rate,Boolean(l.ocrUnresolved)])).toEqual([['Cotton kurta',20,450,false],['Dupatta',10,0,true]]);
- expect(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('threadflo:voice:'))),'the hand-off is used once').toBe(false);
- await expect(page.getByText('Sharma Textiles',{exact:true})).toBeVisible();await expect(page.getByText(/· spoken/)).toBeVisible();
- await expect(page.getByText('What you said',{exact:true})).toHaveCount(0);
- if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-draft.png`,animations:'disabled'});
+ await expect(page).toHaveURL(/\/purchase\/purchase-entry\?source=manual&draft=[0-9a-f-]+&voice=1/,{timeout:60000});
+ const strip=page.getByRole('region',{name:'Speak this purchase'});
+ await expect(strip.getByRole('button',{name:'Pause listening'})).toBeVisible();
+ await expect(page.getByRole('textbox',{name:'Invoice number'})).toHaveValue('');
+ if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/live-1-listening.png`,animations:'disabled'});
+ // The same approved form: nothing is renamed or moved.
+ await expect(page.getByRole('button',{name:'Add invoice item'})).toBeVisible();await expect(page.getByRole('button',{name:'Save draft',exact:true})).toBeVisible();
+ await say(page,'Sharma Textiles bill number 214');
+ await expect(page.getByRole('textbox',{name:'Invoice number'})).toHaveValue('214');
+ await expect(page.getByRole('textbox',{name:'Invoice number'})).toHaveAttribute('data-voice-heard','true');
+ await expect(page.getByRole('button',{name:'Choose supplier'})).toContainText('Sharma Textiles');
+ await expect(strip.getByLabel('Last words heard')).toHaveText('Sharma Textiles bill number 214');
+ if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/live-2-supplier.png`,animations:'disabled'});
+ // Looking at a field clears its yellow; typing over it makes it the person's.
+ await page.getByRole('textbox',{name:'Invoice number'}).fill('TYPED-9');
+ await expect(page.getByRole('textbox',{name:'Invoice number'})).not.toHaveAttribute('data-voice-heard','true');
+ await say(page,'bees cotton kurta saade char sau ke aur das dupatta');
+ await expect.poll(async()=>(await draft(page))?.lines?.length||0).toBe(2);
+ await expect(page.getByText('Review purchase',{exact:true})).toBeVisible();
+ await expect(strip).toBeVisible();
+ if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/live-3-items.png`,animations:'disabled'});
+ await say(page,'nahi pandrah kurta');
+ await expect.poll(async()=>(await draft(page))?.lines?.map((l:any)=>[l.name,l.qty,l.rate,Boolean(l.ocrUnresolved)])).toEqual([['Cotton kurta',15,450,false],['Dupatta',10,0,true]]);
+ const doc=await draft(page);
+ expect(doc.h.bill_no,'typed beats spoken').toBe('TYPED-9');expect(doc.h.supplier_name).toBe('Sharma Textiles');expect(doc.h.purchase_voice_entry).toBe(true);expect(doc.h.purchase_manual_entry).toBe(true);
+ expect(all.at(-1)!.words).toBe('Sharma Textiles bill number 214 bees cotton kurta saade char sau ke aur das dupatta nahi pandrah kurta');
+ await strip.getByRole('button',{name:'Pause listening'}).click();await expect(strip.getByRole('button',{name:'Start listening'})).toBeVisible();
  expect(errors).toEqual([]);
 });
-test('search instead puts the words in the search bar and makes no draft',async({page,baseURL})=>{
- const all=await setup(page,baseURL!,()=>({status:500,json:{}}));
- await page.goto('/purchase');
- await page.getByRole('button',{name:'Speak a purchase',exact:true}).click();
- await expect(page.getByLabel('What you said')).toHaveValue(WORDS);
- await page.getByRole('button',{name:'Search instead',exact:true}).click();
- await expect(page.getByRole('dialog',{name:'Speak a purchase'})).toHaveCount(0);
- await expect(page.getByPlaceholder('Search supplier or invoice')).toHaveValue(WORDS);
- expect(all).toHaveLength(0);
-});
-test('a failed draft keeps the words on screen',async({page,baseURL})=>{
+test('a fill that fails says so on the strip and keeps the form as it was',async({page,baseURL})=>{
  await setup(page,baseURL!,()=>({status:503,json:{error:'Voice entry is not set up yet. Enter this by hand.'}}));
  await page.goto('/purchase');
  await page.getByRole('button',{name:'Speak a purchase',exact:true}).click();
- await expect(page.getByLabel('What you said')).toHaveValue(WORDS);
- await page.getByRole('button',{name:'Create draft',exact:true}).click();
- await expect(page.getByRole('alert').filter({hasText:'not set up yet'})).toBeVisible();
- await expect(page.getByLabel('What you said')).toHaveValue(WORDS);
- await expect(page).toHaveURL(/\/purchase$/);
+ const strip=page.getByRole('region',{name:'Speak this purchase'});
+ await expect(strip.getByRole('button',{name:'Pause listening'})).toBeVisible({timeout:60000});
+ await say(page,'Sharma Textiles bill number 214');
+ await expect(strip.getByRole('alert')).toContainText('not set up yet');
+ await expect(page.getByRole('textbox',{name:'Invoice number'})).toHaveValue('');
+});
+test('a purchase opened the usual way has no strip',async({page,baseURL})=>{
+ const all=await setup(page,baseURL!,understood);
+ await page.goto('/purchase');
+ await page.getByRole('button',{name:'New purchase',exact:true}).click();
+ await expect(page).toHaveURL(/purchase-entry/,{timeout:60000});
+ await expect(page.getByRole('region',{name:'Speak this purchase'})).toHaveCount(0);expect(all).toHaveLength(0);
 });
 
 // Sales: speech never adds anything by itself. Each thing heard is shown with matching stock, and a tap adds it.
@@ -127,18 +143,21 @@ test('speak a sale: what was heard is listed with matching stock, and a tap adds
  await page.setViewportSize({width:390,height:844});
  await page.goto('/sales?visit='+visitId);
  await page.getByRole('button',{name:'Speak a sale',exact:true}).click();
- await expect(page.getByLabel('What you said')).toHaveValue('do cotton kurta aur ek silk saree');
- await page.getByRole('button',{name:'Create draft',exact:true}).click();
- const list=page.getByRole('dialog',{name:'What you said'});
- await expect(list.getByRole('button',{name:'Add to bill Fictional cotton kurta',exact:true})).toBeVisible();
- await expect(list.getByRole('region',{name:'Silk saree'}).getByText('No matching stock found.')).toBeVisible();
- expect(searched).toEqual(expect.arrayContaining(['cotton kurta','silk saree','saree']));
+ const strip=page.getByRole('region',{name:'Speak this sale'}),waiting=page.getByLabel('Heard items');
+ await expect(strip.getByRole('button',{name:'Pause listening'})).toBeVisible();
+ // The bill screen stays as it is; what was heard waits as yellow rows above the strip.
+ await expect(waiting.getByRole('button',{name:/Cotton kurta · 2 pcs/})).toBeVisible();await expect(waiting.getByRole('button',{name:/Silk saree · 1 pcs/})).toBeVisible();
  expect(saved?.document?.document?.lines?.length||0,'nothing is added before a tap').toBe(0);
- if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-sales-heard.png`,animations:'disabled'});
+ if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/live-sales-waiting.png`,animations:'disabled'});
+ await waiting.getByRole('button',{name:/Silk saree/}).click();
+ const list=page.getByRole('dialog',{name:'Choose the stock'});
+ await expect(list.getByRole('region',{name:'Silk saree'}).getByText('No matching stock found.')).toBeVisible();
+ await list.getByRole('button',{name:/^Done/}).click();
+ await waiting.getByRole('button',{name:/Cotton kurta/}).click();
  await list.getByRole('button',{name:'Add to bill Fictional cotton kurta',exact:true}).click();
- await expect(list.getByText('Added: Fictional cotton kurta')).toBeVisible();
- await list.getByRole('button',{name:'Done · 1 added',exact:true}).click();
  await expect(list).toHaveCount(0);
+ await expect(waiting.getByText('Added: Fictional cotton kurta')).toBeVisible();
+ expect(searched).toEqual(expect.arrayContaining(['cotton kurta','silk saree','saree']));
  await expect.poll(()=>saved?.document?.document?.lines?.map((l:any)=>[l.pid,Number(l.qty)])).toEqual([[product.id,2]]);
  expect(errors).toEqual([]);
 });
@@ -181,11 +200,12 @@ test('speak a job issue: tapping heard material opens the usual material sheet w
  await orders.getByRole('button',{name:/Cotton kurta.*PRD-101/}).click();
  await orders.getByRole('button',{name:'Add selected orders',exact:true}).click();
  await task.getByRole('button',{name:'Speak a job issue',exact:true}).click();
- await expect(page.getByLabel('What you said')).toHaveValue('Ramesh ko do piece dena hai');
- await page.getByRole('button',{name:'Create draft',exact:true}).click();
- const list=page.getByRole('dialog',{name:'What you said'});
+ const waiting=page.getByLabel('Heard items');
+ await expect(page.getByRole('region',{name:'Speak this job issue'}).getByRole('button',{name:'Pause listening'})).toBeVisible();
+ if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/live-production-waiting.png`,animations:'disabled'});
+ await waiting.getByRole('button',{name:new RegExp(material)}).click();
+ const list=page.getByRole('dialog',{name:'Choose the stock'});
  await expect(list.getByText('Heard for Ramesh.')).toBeVisible();
- if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-production-heard.png`,animations:'disabled'});
  await list.getByRole('button',{name:`Choose ${material}`,exact:true}).first().click();
  const sheet=page.getByRole('dialog',{name:'Add material',exact:true});
  await expect(sheet.getByRole('spinbutton',{name:'Send material quantity',exact:true})).toHaveValue('1');
@@ -193,7 +213,8 @@ test('speak a job issue: tapping heard material opens the usual material sheet w
  if(process.env.VOICE_QA_SCREENSHOTS)await page.screenshot({path:`${process.env.VOICE_QA_SCREENSHOTS}/voice-production-sheet.png`,animations:'disabled'});
  await sheet.getByRole('button',{name:'Add to Job Issue',exact:true}).click();
  await expect(list.getByText(`Added: ${material}`)).toBeVisible();
- await list.getByRole('button',{name:'Done · 1 added',exact:true}).click();
+ await list.getByRole('button',{name:/^Done/}).click();
+ await expect(waiting.getByText(`Added: ${material}`)).toBeVisible();
  await expect(task.getByText(material).first()).toBeVisible();
  expect(writes,'speaking and tapping save nothing by themselves').toEqual([]);
  expect(errors).toEqual([]);
