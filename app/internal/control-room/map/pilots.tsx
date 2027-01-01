@@ -40,7 +40,7 @@ async function send(body: Record<string, unknown>) {
 }
 
 /**
- * Pilots (Figma page 13, frames 125, 126 and 128; docs/architecture/hq-pilots.md). One tile per shop in the pilot: what
+ * Pilots (Figma page 13, frames 125, 126 and 128 to 130; docs/architecture/hq-pilots.md). One tile per shop in the pilot: what
  * works there, what does not, and what people find hard, counted by the merchant app and sent to HQ once an hour. On the
  * right, the same problems counted across shops: what is worth improving. HQ is sent counts and short codes only.
  */

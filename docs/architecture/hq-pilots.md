@@ -1,6 +1,6 @@
 # Pilots in HQ
 
-One page in HQ shows how each shop in the pilot is doing: what works, what does not, what people find hard, and from that what is worth improving. It is at `/internal/control-room/map?area=pilots` (Map → Pilots). Founders only. Asked for by Maadhavan on 1 January 2027; drawn first in Figma (file `ma4D4N0ZqiLaChtxI3g50W`, page 13, frames 125 to 128).
+One page in HQ shows how each shop in the pilot is doing: what works, what does not, what people find hard, and from that what is worth improving. It is at `/internal/control-room/map?area=pilots` (Map → Pilots). Founders only. Asked for by Maadhavan on 1 January 2027; drawn first in Figma (file `ma4D4N0ZqiLaChtxI3g50W`, page 13, frames 125 to 130: 125 the page, 126 one problem open, 127 what the app sends, 128 Shops and link, 129 Add a shop, 130 every other state).
 
 Status: **built and tested with invented shops only.** Nothing here has run against the real merchant database, no key exists, and the timer has never fired. See "Switching it on".
 
@@ -63,7 +63,7 @@ Three hours without counts shows as late. "ID not found" means the app's databas
 
 Each step is a founder's. None has been done.
 
-1. Run `supabase/hq/025_pilots.sql` once in the `threadflo-hq` database. Until then the page says "Pilots is not set up yet" and the app's calls answer 503.
+1. Run `supabase/hq/025_pilots.sql` once in the `threadflo-hq` database. Until then the page says "Not set up yet" and the app's calls answer 503.
 2. Apply `supabase/migrations/20270101200000_pilot_pulse_rows.sql` to the merchant database. It adds one function and no table. Until then the page says the counting function is missing.
 3. Merge. That rebuilds HQ, and the Pilots tab appears.
 4. On the page, make a key. Put it in the merchant app's Vercel settings as `THREADFLO_HQ_PILOT_KEY` (Production). `CRON_SECRET` must be set there too: without it the timer is turned away.

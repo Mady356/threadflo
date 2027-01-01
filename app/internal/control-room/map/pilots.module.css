@@ -1,4 +1,4 @@
-/* HQ Pilots (Figma page 13, frames 125, 126 and 128). Tokens come from the HQ shell, wires and the reading pane from the Map. */
+/* HQ Pilots (Figma page 13, frames 125, 126 and 128 to 130). Tokens come from the HQ shell, wires and the reading pane from the Map. */
 /* The workspace sizes every h2, h3, h4 and colours every link by its tag. Rules for those name the page first, so that they win. */
 .view { container: pilots / inline-size; }
 .plain { flex: 1; display: grid; align-content: start; justify-items: center; padding: 48px 28px; background: var(--hq-canvas); }
