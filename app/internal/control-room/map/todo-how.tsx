@@ -40,6 +40,7 @@ export function HowPanel({ todo, view, send, job }: Props) {
   const close = () => setWriting(false);
   const finish = <button type="button" className={styles.plain} data-end disabled={Boolean(busy)} onClick={() => void send({ action: "todo_edit", id: todo.id, since: todo.updatedAt, fields: { status: "done" } })}>Mark done</button>;
   return <div className={styles.how}>
+    {view.groups && <DoneWhen todo={todo} busy={Boolean(busy)} press={press} />}
     {answered.map(item => <Said key={item.id} todo={item} />)}
     {waits && <p data-quiet>Waiting on {personName(waits.owner)}: {waits.text}</p>}
     {writing ? <StepsEditor steps={steps} busy={Boolean(busy)} cancel={close} save={async list => { if (await press("steps", { steps: list })) close(); }} />
@@ -73,6 +74,19 @@ export function HowPanel({ todo, view, send, job }: Props) {
       {other && !waits && asker(todo) !== other && <button type="button" className={styles.plain} data-accent onClick={() => setStuck(true)}>Ask {personName(other)}</button>}
       <button type="button" className={styles.plain} disabled={Boolean(busy)} onClick={() => void press("ask", { ask: "steps" })}>Use steps instead</button>{finish}</div>}
   </div>;
+}
+
+/** What finished looks like, in a line or two. It is what the steps lead to, whoever writes them. */
+function DoneWhen({ todo, busy, press }: { todo: TodoView; busy: boolean; press: (what: string, more?: Record<string, unknown>) => Promise<boolean> }) {
+  const [writing, setWriting] = useState(false), [text, setText] = useState(todo.how?.doneWhen ?? "");
+  const problem = todoProblem(text), said = todo.how?.doneWhen;
+  if (!writing) return <div className={styles.row}>{said && <p className={styles.doneWhen}><b>Done when</b> {said}</p>}
+    <button type="button" className={styles.plain} data-end={said ? true : undefined} onClick={() => { setText(said ?? ""); setWriting(true); }}>{said ? "Change" : "Say what done looks like"}</button></div>;
+  return <form className={styles.row} onSubmit={async event => { event.preventDefault(); if (problem) return; if (await press("about", { doneWhen: text.trim() || null })) setWriting(false); }}>
+    <input aria-label={"What done looks like for: " + todo.text} placeholder="Done when…" value={text} maxLength={howLimits.doneWhen} autoFocus onChange={event => setText(event.target.value)} aria-invalid={Boolean(problem)} style={{ flex: "1 1 220px", width: "auto" }} />
+    <button type="submit" className={work.btn} data-primary disabled={busy || Boolean(problem)}>Save</button><button type="button" className={styles.plain} onClick={() => setWriting(false)}>Cancel</button>
+    {problem && <p className={styles.problem} role="alert" style={{ flexBasis: "100%" }}>{problem}</p>}
+  </form>;
 }
 
 /** What the other founder answered, on the to-do that waited for it. */

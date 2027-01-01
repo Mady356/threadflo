@@ -100,6 +100,17 @@ Asked for by Maadhavan on 27 December 2026. Figma page 13, frames `123` (243:109
 - **Keep as a decision** saves the question and its answer under Recent decisions, unfiled.
 - Every text passes the same secret screen. A change made on an older copy is refused, except adding files.
 
+### Groups, and what done looks like
+
+Asked for by Maadhavan on 1 January 2027, when one list had 34 open to-dos.
+
+- **Groups.** A to-do can be in one group, such as "Pilot". On a founder's list, what is due stays on top under Today; then each group is a heading with a count that folds its to-dos away, in the order the list has them; then "Not in a group", where a new to-do lands so it is seen. Which groups a founder opened is remembered on that browser. A list with no groups looks as before.
+- **Who sets the group.** A founder, under Edit. An agent, with `group` on `hq_add` and `hq_todo`, reusing one of the groups `hq_today` lists. HQ's AI, when it writes the steps of a typed to-do, may pick one of the groups already in use and never makes a new one.
+- **Done when.** One or two lines on what finished looks like, on top of the opened to-do. A founder writes it there; an agent sends `doneWhen`. Whoever writes the steps is given it.
+- Saving either leaves the to-do's own copy as it was, so nobody is named as having changed it.
+
+Stored in two more columns of `todo_how` (`supabase/hq/025_todo_groups.sql`, run once by a founder). Until then the lists show as before and the action answers `groups_unstored` (503).
+
 Stored in `todo_how` (`supabase/hq/024_todo_steps.sql`, run once by a founder). Until then a to-do is a line and a tick box, and nothing else on Today changes.
 
 ### Recent decisions and Since you were last here
@@ -129,7 +140,7 @@ Map at a glance, Integrations, Founders, the Threadflo goal card, Next up, "Noti
 Founder API (`/api/internal/hq-worker/founder`), founders only, on the hosted HQ only.
 
 - `GET` (without `goal` or `component`) adds `activity`, `todos: { state, people, viewer: { id, label }, today, todos }` and `logistics: { state, today, accounts, settings }`. `today` is the date in India.
-- `POST { action: "todo_add", text, owner, due? }`, `POST { action: "todo_edit", id, since, fields: { text?, owner?, due?, position?, status? } }`, `POST { action: "todo_delete", id, since }`, `POST { action: "todo_work", id, since, do, … }` where `do` is `steps`, `ask`, `tick`, `files`, `answer`, `seen`, `again`, `stuck` or `suggest` (`hq-todo-how.ts`). `since` is the `updatedAt` the page was shown. Refusals: `invalid_command` and `private_text` (400), `unknown_entry` (404), `entry_changed` (409: the other founder changed it first; the page shows their change), `todos_unstored` and `how_unstored` (503).
+- `POST { action: "todo_add", text, owner, due? }`, `POST { action: "todo_edit", id, since, fields: { text?, owner?, due?, position?, status? } }`, `POST { action: "todo_delete", id, since }`, `POST { action: "todo_work", id, since, do, … }` where `do` is `steps`, `ask`, `tick`, `files`, `answer`, `seen`, `again`, `stuck`, `about` (`topic`, `doneWhen`) or `suggest` (`hq-todo-how.ts`). `since` is the `updatedAt` the page was shown. Refusals: `invalid_command` and `private_text` (400), `unknown_entry` (404), `entry_changed` (409: the other founder changed it first; the page shows their change), `todos_unstored` and `how_unstored` (503).
 
 ## Tests
 

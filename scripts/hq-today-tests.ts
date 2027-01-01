@@ -198,7 +198,7 @@ function todo(over: Partial<TodoView>): TodoView {
 }
 
 test("to-do lists: one per founder, the signed-in founder's first, overdue first, done this week folded, and who changed what", () => {
-  const view: TodosView = { state: "ready", people: ["mady", "advik"], viewer: { id: viewer, label: "advik" }, today: "2026-12-21", steps: false, suggests: false, todos: [
+  const view: TodosView = { state: "ready", people: ["mady", "advik"], viewer: { id: viewer, label: "advik" }, today: "2026-12-21", steps: false, suggests: false, groups: false, todos: [
     todo({ text: "Second", position: 2 }), todo({ text: "First", position: 1 }), todo({ text: "Overdue", position: 3, due: "2026-12-17" }),
     todo({ text: "Done this week", status: "done", doneAt: iso(2 * 24 * 60) }), todo({ text: "Done long ago", status: "done", doneAt: iso(9 * 24 * 60) }),
     todo({ owner: "advik", text: "Advik's", due: "2026-12-21" }),

@@ -75,7 +75,7 @@ HQ → Connections → Connected chats → **Revoke**. It works on the next call
 
 | Tool | Does | Changes HQ |
 | --- | --- | --- |
-| `hq_add` | Adds one job draft, decision, question or to-do: `kind`, `text` (one line, 200 characters), optional `details` (640), for jobs an optional `loop` (2 to 5 rounds, 1 to 4 hours, up to three repository tests; only a suggestion that fills in the queue form), `item` (a map item's id), and for to-dos `owner`, `due` and how it gets done: `steps`, or `answer` (`words` or `yes_no`). A to-do needs one of them, unless it ends with a question mark ([hq-today.md](hq-today.md)). `key` is a random id: the same call again saves nothing new. | Adds a draft or a note |
+| `hq_add` | Adds one job draft, decision, question or to-do: `kind`, `text` (one line, 200 characters), optional `details` (640), for jobs an optional `loop` (2 to 5 rounds, 1 to 4 hours, up to three repository tests; only a suggestion that fills in the queue form), `item` (a map item's id), and for to-dos `owner`, `due` and how it gets done: `steps`, or `answer` (`words` or `yes_no`). A to-do needs one of them, unless it ends with a question mark ([hq-today.md](hq-today.md)). A to-do also takes `group` (its heading on the list) and `doneWhen` (what finished looks like). `key` is a random id: the same call again saves nothing new. | Adds a draft or a note |
 | `hq_status` | Jobs that are queued, running, waiting, paused or stalled, in plain words | No |
 | `hq_job` | One job: state, a short plan and result, its pull request if it recorded one | No |
 | `hq_plan` | The whole plan of one job, and the value that approves exactly it | No |
@@ -92,8 +92,8 @@ HQ → Connections → Connected chats → **Revoke**. It works on the next call
 | `hq_sales` | People in the Sales sheet, by words or by one whole address; 20 at a time. Says whether someone has an address or a number, never which | No |
 | `hq_sales_add` | Adds one person: `name`, optional `shop`, `wants`, `closeness` (1 to 5), `nextStep`, `owner`, `email`, `phone`. `key` as for `hq_add` | Adds a line, unless they are already in the sheet |
 | `hq_sales_update` | Changes the fields sent of one person, from the `version` that `hq_sales` showed | Changes one line |
-| `hq_today` | What needs attention, open to-dos, decisions of the last 14 days | No |
-| `hq_todo` | Writes the steps of a to-do already on a list, or makes it a question (`answer`), by the id `hq_today` shows. For one marked `needsSteps`, without being asked; what somebody wrote is only replaced with `replace`. It cannot tick, answer or finish one ([hq-today.md](hq-today.md)) | Writes the steps |
+| `hq_today` | What needs attention, open to-dos with their group, the groups in use, decisions of the last 14 days | No |
+| `hq_todo` | Writes the steps of a to-do already on a list, makes it a question (`answer`), puts it in a `group` or says `doneWhen`, by the id `hq_today` shows. For one marked `needsSteps`, without being asked; what somebody wrote is only replaced with `replace`. It cannot tick, answer or finish one ([hq-today.md](hq-today.md)) | Writes the steps |
 | `hq_find_item` | Finds a map item's id by name | No |
 | `hq_item` | One item: state, approved rating, agents' verdict, what "done" means in its manifesto, its notes | No |
 

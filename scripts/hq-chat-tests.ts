@@ -252,7 +252,7 @@ test("the tools reach a privileged action only through what the server hands a c
   // Everything it takes from the modules that hold founders' actions, by name.
   const from = (file: string) => imported.filter(([, path]) => path === file).map(([name]) => name).filter(Boolean).sort();
   assert.deepEqual(from("./hq-worker"), ["todayActivity", "workerOverview"]);
-  assert.deepEqual(from("./hq-todos"), ["howStored", "insertChatTodo", "openTodos"]);
+  assert.deepEqual(from("./hq-todos"), ["groupsStored", "howStored", "insertChatTodo", "openTodos"]);
   // Writes a to-do's steps or what it asks for. Answering, ticking and finishing one are a founder's in HQ.
   assert.deepEqual(from("./hq-todo-how"), ["describeTodo", "insertHow"]);
   assert.deepEqual(from("./hq-chat-oauth"), ["ChatCaller", "chatRecapsStored"]);

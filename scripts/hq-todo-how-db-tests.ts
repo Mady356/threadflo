@@ -77,6 +77,19 @@ test("steps, answers, files, a yes, a question when stuck, and HQ's suggestions"
 
   assert.deepEqual(await claimSteps(app), [], "the same limit holds for the steps HQ writes by itself");
 
+  // Groups and what done looks like (025): nothing before it is run, then kept beside the to-do without touching the to-do's own copy.
+  const tags = await add("Order tags"); assert.equal((await view()).groups, false); await assert.rejects(work(tags, { do: "about", topic: "Pilot" }), code("groups_unstored"));
+  await sql("025_todo_groups.sql"); await sql("025_todo_groups.sql"); forgetTodosStored(); assert.equal((await view()).groups, true); const stamp = (await get(tags)).updatedAt;
+  await work(tags, { do: "about", topic: " Pilot ", doneWhen: "The tags are at the shop" }); assert.deepEqual([(await get(tags)).how!.topic, (await get(tags)).how!.doneWhen, (await get(tags)).updatedAt === stamp, (await get(tags)).updatedLabel], ["Pilot", "The tags are at the shop", true, null]);
+  await work(tags, { do: "about", topic: null }); assert.deepEqual([(await get(tags)).how!.topic, (await get(tags)).how!.doneWhen], [null, "The tags are at the shop"]);
+  await assert.rejects(work(tags, { do: "about" }), code("invalid_command")); await assert.rejects(work(tags, { do: "about", topic: "x".repeat(41) }), code("invalid_command")); await assert.rejects(work(tags, { do: "about", doneWhen: "the login is Hunter2024!" }), code("private_text"));
+  const asks = await add("Which printer?"); await work(asks, { do: "about", topic: "Pilot" }); assert.equal(await says(asks), "Question", "a question stays a question");
+  // HQ's AI is told what done looks like and may pick one of the founders' groups, never a new one.
+  await admin.query("DELETE FROM threadflo_hq.todo_how WHERE suggested_at IS NOT NULL AND steps='[]'::jsonb"); const heardNow: any[] = [], picks = (group: string) => async (_rules: string, data: unknown) => { heardNow.push(data); return { steps: [{ text: "Ask for a price", place: null, files: null }], group }; };
+  await work(tags, { do: "suggest" }, mady, picks("Pilot")); assert.deepEqual([heardNow[0].doneWhen, heardNow[0].groups, (await get(tags)).how!.topic], ["The tags are at the shop", ["Pilot"], "Pilot"]);
+  const loose = await add("Print labels"); await work(loose, { do: "suggest" }, mady, picks("Made up")); assert.equal((await get(loose)).how!.topic, null);
+  await describeTodo(app, mady, { id: loose, since: (await get(loose)).updatedAt }, { steps: [{ text: "Print them" }], topic: "Pilot", doneWhen: "Labels are on every piece" }, people); assert.deepEqual([(await get(loose)).how!.topic, (await get(loose)).how!.steps[0].text, (await get(loose)).how!.suggested], ["Pilot", "Print them", false]);
+
   // A chat writes steps for one that is already there, and the list a chat reads has them.
   const listed = (await openTodos(app))!.find(todo => todo.id === more)!; await describeTodo(app, mady, { id: more, since: listed.updatedAt }, { ask: "steps", steps: [{ text: "Do it" }] }, people); assert.equal((await openTodos(app))!.find(todo => todo.id === more)!.how!.steps[0].text, "Do it");
 });

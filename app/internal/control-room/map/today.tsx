@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type DragEvent, type ReactNode } from "react";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { manifestoFor } from "@/lib/living-map/manifesto";
@@ -10,7 +10,7 @@ import { attentionItems, recentDecisions, todayParts, type AttentionItem, type T
 import { isChatNote, readNotesView, type NoteView } from "@/lib/living-map/hq-slack-notes-view";
 import { dueChoices, dueText, editedBy, isOverdue, listCount, personName, positionBetween, readTodosView, sourceText, todoChangesSince,
   todoLists, todoProblem, todoSecretMessage, type TodoList, type TodosView, type TodoView } from "@/lib/living-map/hq-todos-view";
-import { howText } from "@/lib/living-map/hq-todo-how-view";
+import { groupTodos, howLimits, howText, topicsOf } from "@/lib/living-map/hq-todo-how-view";
 import { errorText, jobStatus, type WorkerJobView } from "@/lib/living-map/hq-work";
 import { Glyph } from "./journey-icon";
 import type { MapSnapshot } from "./map-model";
@@ -188,7 +188,11 @@ function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send, 
     await send({ action: "todo_edit", id: moving.id, since: moving.updatedAt, fields: { position, ...(moving.owner !== list.owner && { owner: list.owner }) } });
   }
   const [all, setAll] = useState(false);
-  const first = list.open.filter(todo => isToday(todo, view.today)), later = list.open.filter(todo => !isToday(todo, view.today));
+  // Groups fold shut. Which ones this founder opened is remembered on this browser, for this list.
+  const memory = "hq-todo-groups-" + list.owner;
+  const [unfolded, setUnfolded] = useState<string[]>(() => { try { const kept = JSON.parse(window.localStorage.getItem(memory) ?? "[]"); return Array.isArray(kept) ? kept.filter(item => typeof item === "string").slice(0, 40) : []; } catch { return []; } });
+  const fold = (key: string) => setUnfolded(now => { const next = now.includes(key) ? now.filter(item => item !== key) : [...now, key]; try { window.localStorage.setItem(memory, JSON.stringify(next)); } catch { /* not remembered */ } return next; });
+  const { due: first, groups, rest: later, grouped } = groupTodos(list.open, view.today);
   const rows = (todos: TodoView[]) => <ul className={styles.list}>{todos.map(todo => <TodoRow key={todo.id} todo={todo} view={view} jobs={jobs} snapshot={snapshot} since={since} send={send}
     open={open === todo.id} onOpen={view.steps ? () => setOpen(open === todo.id ? null : todo.id) : undefined}
     dragging={drag?.id === todo.id} line={target?.id === todo.id ? (target.after ? "after" : "before") : null}
@@ -204,7 +208,12 @@ function TodoListCard({ list, view, jobs, snapshot, since, drag, setDrag, send, 
     {!list.open.length ? <div className={styles.clear}><strong>All clear for {name}</strong>
       <small>Add one above, type /hq todo in Slack, or ask a connected chat to add it.</small></div> : <>
       {first.length > 0 && <><h3>Today</h3>{rows(first)}</>}
-      {later.length > 0 && <>{first.length > 0 && <h3>Next</h3>}{rows(all || drag ? later : later.slice(0, nextShown))}</>}
+      {groups.map(group => { const shown = unfolded.includes(group.key) || group.todos.some(todo => todo.id === open), id = "today-group-" + list.owner + "-" + group.key.replace(/[^a-z0-9]+/g, "-");
+        return <Fragment key={group.key}>
+          <h3 className={styles.group}><button type="button" aria-expanded={shown} aria-controls={id} onClick={() => fold(group.key)}><Glyph name="chevron-down" /><span>{group.name}</span><small>{group.todos.length}</small></button></h3>
+          {shown && <div id={id}>{rows(group.todos)}</div>}
+        </Fragment>; })}
+      {later.length > 0 && <>{(first.length > 0 || grouped) && <h3>{grouped ? "Not in a group" : "Next"}</h3>}{rows(all || drag ? later : later.slice(0, nextShown))}</>}
       {later.length > nextShown && <button type="button" className={styles.fold} aria-expanded={all} onClick={() => setAll(value => !value)}>
         <Glyph name="chevron-down" />{all ? "Show fewer" : later.length - nextShown + " more"}</button>}
     </>}
@@ -284,6 +293,7 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, open, onOpen, draggi
   const [text, setText] = useState(todo.text);
   const [owner, setOwner] = useState(todo.owner);
   const [due, setDue] = useState(todo.due);
+  const [topic, setTopic] = useState(todo.how?.topic ?? "");
   const done = todo.status === "done";
   const overdue = isOverdue(todo, view.today);
   const edited = editedBy(todo, view.viewer.id, since);
@@ -316,14 +326,22 @@ function TodoRow({ todo, view, jobs, snapshot, since, send, open, onOpen, draggi
       if (text.trim() !== todo.text) fields.text = text;
       if (owner !== todo.owner) fields.owner = owner;
       if (due !== todo.due) fields.due = due;
-      if (!Object.keys(fields).length) return setEditing(false);
-      void change(fields);
+      // The group is kept beside the to-do, so it is saved first and leaves the to-do's own copy as it was.
+      const group = topic.replace(/\s+/g, " ").trim(), moved = view.groups && group !== (todo.how?.topic ?? "");
+      if (!Object.keys(fields).length && !moved) return setEditing(false);
+      void (async () => {
+        if (moved) { setBusy(true); const ok = await send({ action: "todo_work", id: todo.id, since: todo.updatedAt, do: "about", topic: group || null }); setBusy(false); if (!ok) return; }
+        if (Object.keys(fields).length) await change(fields); else setEditing(false);
+      })();
     }}>
       <input aria-label="To-do" value={text} maxLength={200} autoFocus type={problem ? "password" : "text"} onChange={event => setText(event.target.value)} />
       <div>
         <OwnerPicker value={owner} people={view.people} onChange={setOwner} />
         <DuePicker value={due} today={view.today} onChange={setDue} />
-        <button type="button" className={styles.textButton} onClick={() => { setEditing(false); setText(todo.text); setOwner(todo.owner); setDue(todo.due); }}>Cancel</button>
+        {view.groups && <label className={styles.picker} data-kind="group"><Glyph name="layers" />
+          <input aria-label="Group" placeholder="Group" list={"today-groups-" + todo.id} value={topic} maxLength={howLimits.topic} onChange={event => setTopic(event.target.value)} />
+          <datalist id={"today-groups-" + todo.id}>{topicsOf(view.todos).map(name => <option key={name} value={name} />)}</datalist></label>}
+        <button type="button" className={styles.textButton} onClick={() => { setEditing(false); setText(todo.text); setOwner(todo.owner); setDue(todo.due); setTopic(todo.how?.topic ?? ""); }}>Cancel</button>
         <button type="submit" className={work.btn} data-primary disabled={busy || Boolean(problem) || !text.trim()}>Save</button>
       </div>
       {problem && <p className={styles.problem} role="alert">{problem}</p>}

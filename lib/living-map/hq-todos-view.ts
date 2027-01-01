@@ -44,13 +44,15 @@ export type TodosView = {
   steps: boolean;
   /** HQ's AI can suggest steps here. */
   suggests: boolean;
+  /** Migration 025 is applied, so a to-do can be in a group and say what done looks like. */
+  groups: boolean;
 };
 
 export const todoLimit = 200;
 export const todoSecretMessage = "This looks like a password. Put it in the vault and link it here.";
 export class TodoError extends Error {
   constructor(public code: "todos_unstored" | "invalid_command" | "private_text" | "unknown_entry" | "entry_changed"
-    | "how_unstored" | "bad_link" | "suggest_unset" | "suggest_failed" | "suggest_limit") { super(code); }
+    | "how_unstored" | "groups_unstored" | "bad_link" | "suggest_unset" | "suggest_failed" | "suggest_limit") { super(code); }
 }
 
 const label = /^[a-z][a-z0-9_-]{0,29}$/;
@@ -272,5 +274,5 @@ export function readTodosView(value: unknown): TodosView | null {
     typeof todo.updatedAt === "string" && typeof todo.createdAt === "string" && (todo.due === null || isTodoDate(todo.due)) &&
     (todo.permalink === null || (typeof todo.permalink === "string" && todo.permalink.startsWith("https://slack.com/archives/")))) : [];
   return { state: input.state, people, viewer, today: typeof input.today === "string" && isTodoDate(input.today) ? input.today : new Date().toISOString().slice(0, 10), steps: input.steps === true,
-    suggests: input.suggests === true, todos: todos.map(todo => ({ ...todo, how: readHow(todo.how) })) };
+    suggests: input.suggests === true, groups: input.groups === true, todos: todos.map(todo => ({ ...todo, how: readHow(todo.how) })) };
 }

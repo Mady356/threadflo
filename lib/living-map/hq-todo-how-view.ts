@@ -20,8 +20,10 @@ export type TodoHow = {
   answer: string | null; answeredLabel: string | null; answeredAt: string | null; seen: boolean;
   /** The to-do that waits for this answer. */ parent: string | null;
   /** HQ is writing the steps now. */ writing: boolean;
+  /** The heading it is listed under (migration 025). */ topic: string | null;
+  /** What finished looks like, in the founders' words. */ doneWhen: string | null;
 };
-export const howLimits = { steps: 12, text: 200, button: 24, link: 400, answer: 800, files: 100, count: 500, suggestions: 60 } as const;
+export const howLimits = { steps: 12, text: 200, button: 24, link: 400, answer: 800, files: 100, count: 500, suggestions: 60, topic: 40, doneWhen: 300 } as const;
 export class HowError extends Error {
   constructor(public code: "invalid_command" | "private_text" | "bad_link") { super(code); }
 }
@@ -90,6 +92,24 @@ function readWanted(value: unknown): { category: FileCategory; count: number | n
   if (!isFileCategory(category) || (count !== null && (!Number.isInteger(count) || (count as number) < 1 || (count as number) > howLimits.count))) throw new HowError("invalid_command");
   return { category, count: count as number | null };
 }
+/** A group's name, or what done looks like: one plain line, never a secret. Empty or null takes it away. */
+const about = (limit: number) => (value: unknown) => value === null || value === "" ? null : words(value, limit);
+export const readTopic = about(howLimits.topic), readDoneWhen = about(howLimits.doneWhen);
+/** The groups in use, as first written, whatever the capitals. */
+export const topicsOf = (todos: readonly { status: string; how: Pick<TodoHow, "topic"> | null }[]) => {
+  const seen = new Map<string, string>();
+  for (const todo of todos) if (todo.status === "open" && todo.how?.topic && !seen.has(todo.how.topic.toLowerCase())) seen.set(todo.how.topic.toLowerCase(), todo.how.topic);
+  return [...seen.values()];
+};
+/**
+ * One founder's open to-dos as the list shows them: what is due on top, then each group under its heading in the order
+ * the founder's list has them, then the ones in no group. `grouped` is false while nothing on the list is in a group.
+ */
+export function groupTodos<T extends { due: string | null; how: Pick<TodoHow, "topic"> | null }>(open: readonly T[], today: string) {
+  const due = open.filter(todo => todo.due && todo.due <= today), later = open.filter(todo => !due.includes(todo)), groups = new Map<string, { name: string; todos: T[] }>();
+  for (const todo of later) if (todo.how?.topic) { const key = todo.how.topic.toLowerCase(); groups.set(key, { name: groups.get(key)?.name ?? todo.how.topic, todos: [...groups.get(key)?.todos ?? [], todo] }); }
+  return { due, groups: [...groups.entries()].map(([key, group]) => ({ key, ...group })), rest: later.filter(todo => !todo.how?.topic), grouped: open.some(todo => todo.how?.topic) };
+}
 /** An answer: up to 800 characters, line breaks kept, never a secret. */
 export function readAnswer(value: unknown) {
   if (typeof value !== "string") throw new HowError("invalid_command");
@@ -116,7 +136,8 @@ export function readHow(value: unknown): TodoHow | null {
     return [{ id: step.id, text: step.text, link, button: text(step.button), files, stored: Array.isArray(step.stored) ? step.stored.filter(id => typeof id === "string" && uuid.test(id)) : [], done: step.done === true }];
   });
   return { ask: raw.ask as TodoAsk, steps, suggested: raw.suggested === true, answer: text(raw.answer), answeredLabel: text(raw.answeredLabel), answeredAt: text(raw.answeredAt), seen: raw.seen === true,
-    parent: typeof raw.parent === "string" && uuid.test(raw.parent) ? raw.parent : null, writing: raw.writing === true };
+    parent: typeof raw.parent === "string" && uuid.test(raw.parent) ? raw.parent : null, writing: raw.writing === true,
+    topic: text(raw.topic)?.slice(0, howLimits.topic) || null, doneWhen: text(raw.doneWhen)?.slice(0, howLimits.doneWhen) || null };
 }
 
 // ------------------------------------------------------------------ Words

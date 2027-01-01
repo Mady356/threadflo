@@ -34,7 +34,7 @@ export async function todosStored(db: Db) {
   return true;
 }
 /** For tests that drop and re-create the tables. */
-export const forgetTodosStored = () => { stored = false; filled = null; how = false; };
+export const forgetTodosStored = () => { stored = false; filled = null; how = false; groups = false; };
 
 // Migration 024, asked for the same way: until it is applied a to-do is a line and a tick box, as before.
 let how = false;
@@ -42,6 +42,14 @@ let how = false;
 export async function howStored(db: Db) {
   how ||= Boolean((await db.query("SELECT to_regclass('threadflo_hq.todo_how') IS NOT NULL AS found")).rows[0]?.found);
   return how;
+}
+
+// Migration 025, the same way: until it is applied the lists have no groups.
+let groups = false;
+/** Whether a to-do can be in a group and say what done looks like. */
+export async function groupsStored(db: Db) {
+  groups ||= Boolean((await db.query("SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass('threadflo_hq.todo_how') AND attname='topic' AND NOT attisdropped) AS found")).rows[0]?.found);
+  return groups;
 }
 
 const has = async (db: Db, table: string) => Boolean((await db.query("SELECT to_regclass($1) IS NOT NULL AS found", [table])).rows[0]?.found);
@@ -147,12 +155,12 @@ const view = (row: Row): TodoView => ({ id: row.id, owner: row.owner, text: row.
   source: row.source, sourceRef: row.source_ref, permalink: row.permalink, createdBy: row.created_by, createdLabel: row.created_label, createdAt: row.created_at,
   updatedBy: row.updated_by, updatedLabel: row.updated_label, lastChange: row.last_change, updatedAt: row.updated_at, doneAt: row.done_at, how: readHow(row.how) });
 
-const todoSelect = (notes: boolean, steps: boolean) => `SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
+const todoSelect = (notes: boolean, steps: boolean, grouped: boolean) => `SELECT t.id::text AS id, t.owner, t.text, to_char(t.due, 'YYYY-MM-DD') AS due, t.position, t.status, t.source,
     t.source_ref, ${notes ? "n.permalink" : "NULL::text AS permalink"}, t.created_by::text AS created_by, t.created_label, ${stamp("t.created_at")} AS created_at,
     t.updated_by::text AS updated_by, t.updated_label, t.last_change, ${stamp("t.updated_at")} AS updated_at,
     CASE WHEN t.done_at IS NOT NULL THEN ${stamp("t.done_at")} END AS done_at,
     ${steps ? `CASE WHEN h.todo IS NOT NULL THEN jsonb_build_object('ask', h.ask, 'steps', h.steps, 'suggested', h.suggested, 'answer', h.answer, 'answeredLabel', h.answered_label,
-      'answeredAt', ${stamp("h.answered_at")}, 'seen', h.seen_at IS NOT NULL, 'parent', h.parent::text,
+      'answeredAt', ${stamp("h.answered_at")}, 'seen', h.seen_at IS NOT NULL, 'parent', h.parent::text,${grouped ? " 'topic', h.topic, 'doneWhen', h.done_when," : ""}
       'writing', h.ask='steps' AND h.steps='[]'::jsonb AND h.answer IS NULL AND coalesce(h.suggested_at > clock_timestamp() - interval '1 minute', false)) END` : "NULL::jsonb"} AS how
   FROM threadflo_hq.todos t ${steps ? "LEFT JOIN threadflo_hq.todo_how h ON h.todo=t.id" : ""} ${notes ? "LEFT JOIN threadflo_hq.slack_notes n ON t.source='slack' AND n.id::text=t.source_ref" : ""}
   WHERE t.deleted_at IS NULL AND (t.status='open' OR t.done_at > clock_timestamp() - interval '7 days'
@@ -162,7 +170,8 @@ const todoSelect = (notes: boolean, steps: boolean) => `SELECT t.id::text AS id,
 /** The open to-dos only, for a connected chat: a plain read that records nobody and makes nothing. Null before 008. */
 export async function openTodos(db: Db): Promise<TodoView[] | null> {
   if (!(await todosStored(db))) return null;
-  return (await db.query<Row>(todoSelect(false, await howStored(db)))).rows.map(view).filter(todo => todo.status === "open");
+  const steps = await howStored(db);
+  return (await db.query<Row>(todoSelect(false, steps, steps && await groupsStored(db)))).rows.map(view).filter(todo => todo.status === "open");
 }
 
 /**
@@ -171,15 +180,15 @@ export async function openTodos(db: Db): Promise<TodoView[] | null> {
  */
 export async function todosView(db: Pool | null, { people, viewer, today, jobTitle, suggests = false }: { people: string[]; viewer: { id: string; label: string | null };
   today: string; jobTitle: (objective: unknown) => string | null; suggests?: boolean }): Promise<TodosView> {
-  const empty = { people, viewer, today, todos: [], steps: false, suggests: false };
+  const empty = { people, viewer, today, todos: [], steps: false, suggests: false, groups: false };
   if (!db) return { state: "unavailable", ...empty };
   try {
     if (!(await todosStored(db))) return { state: "unstored", ...empty };
     if (viewer.label) await recordFounder(db, viewer.id, viewer.label);
     await syncJobTodos(db, jobTitle);
-    const steps = await howStored(db);
-    const { rows } = await db.query<Row>(todoSelect(await has(db, "threadflo_hq.slack_notes"), steps));
-    return { state: "ready", ...empty, steps, suggests: steps && suggests, todos: rows.map(view) };
+    const steps = await howStored(db), grouped = steps && await groupsStored(db);
+    const { rows } = await db.query<Row>(todoSelect(await has(db, "threadflo_hq.slack_notes"), steps, grouped));
+    return { state: "ready", ...empty, steps, suggests: steps && suggests, groups: grouped, todos: rows.map(view) };
   } catch (error) {
     console.error("[hq-todos] view", (error as { code?: unknown })?.code ?? "unknown");
     return { state: unstored(error) ? "unstored" : "unavailable", ...empty };
@@ -250,4 +259,4 @@ async function missingOrChanged(db: Db, id: string) {
 
 /** HTTP status for a refusal. */
 export const todoStatus = (code: TodoError["code"]) =>
-  ({ invalid_command: 400, private_text: 400, bad_link: 400, unknown_entry: 404, todos_unstored: 503, how_unstored: 503, suggest_unset: 503, suggest_failed: 502, suggest_limit: 429, entry_changed: 409 })[code];
+  ({ invalid_command: 400, private_text: 400, bad_link: 400, unknown_entry: 404, todos_unstored: 503, how_unstored: 503, groups_unstored: 503, suggest_unset: 503, suggest_failed: 502, suggest_limit: 429, entry_changed: 409 })[code];

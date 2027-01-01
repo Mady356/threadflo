@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { readSuggested } from "../lib/living-map/hq-todo-how";
-import { answersFor, asker, askOf, HowError, howText, linkProblem, places, readAnswer, readHow, readSteps, stepLink, type TodoHow, type TodoStep } from "../lib/living-map/hq-todo-how-view";
+import { answersFor, asker, askOf, groupTodos, HowError, howText, linkProblem, places, readAnswer, readDoneWhen, readHow, readSteps, readTopic, stepLink, topicsOf, type TodoHow, type TodoStep } from "../lib/living-map/hq-todo-how-view";
 
-const how = (over: Partial<TodoHow> = {}): TodoHow => ({ ask: "steps", steps: [], suggested: false, answer: null, answeredLabel: null, answeredAt: null, seen: false, parent: null, writing: false, ...over });
+const how = (over: Partial<TodoHow> = {}): TodoHow => ({ ask: "steps", steps: [], suggested: false, answer: null, answeredLabel: null, answeredAt: null, seen: false, parent: null, writing: false, topic: null, doneWhen: null, ...over });
 const todo = (over: Record<string, unknown> = {}) => ({ id: randomUUID(), owner: "mady", text: "Top up OpenAI", status: "open" as "open" | "done", source: "hq", createdLabel: "mady" as string | null, how: null as TodoHow | null, ...over });
 const refused = (code: string) => (error: unknown) => error instanceof HowError && error.code === code;
 
@@ -33,6 +33,14 @@ test("steps: short, bounded, no secrets, no odd links; a step that stays keeps i
   assert.equal(readAnswer(" LH is lehenga\r\nSR is saree "), "LH is lehenga\nSR is saree"); assert.throws(() => readAnswer("  "), refused("invalid_command")); assert.throws(() => readAnswer("x".repeat(801)), refused("invalid_command"));
   // What the page is handed is read again: a bad link loses its button, a bad row is dropped.
   const seen = readHow({ ...how(), steps: [{ ...kept, files: null, link: "javascript:alert(1)" }, { text: 4 }] })!; assert.deepEqual([seen.steps.length, seen.steps[0].link], [1, null]); assert.equal(readHow({ ask: "x" }), null); assert.equal(readHow(null), null);
+});
+test("groups: what is due on top, each group under its heading in the list's order, the rest below", () => {
+  const item = (text: string, topic: string | null, due: string | null = null) => ({ text, due, status: "open", how: topic ? how({ topic }) : null });
+  const open = [item("a", "Pilot"), item("b", null), item("c", "Palki files"), item("d", "pilot"), item("late", "Pilot", "2026-12-25"), item("e", null)], shown = groupTodos(open, "2027-01-01");
+  assert.deepEqual([shown.due.map(todo => todo.text), shown.groups.map(group => [group.name, group.todos.map(todo => todo.text)]), shown.rest.map(todo => todo.text), shown.grouped], [["late"], [["Pilot", ["a", "d"]], ["Palki files", ["c"]]], ["b", "e"], true]);
+  assert.deepEqual([groupTodos([item("x", null)], "2027-01-01").grouped, topicsOf([...open, { ...item("gone", "Old"), status: "done" }])], [false, ["Pilot", "Palki files"]]);
+  assert.deepEqual([readTopic(" Palki   files "), readTopic(""), readTopic(null), readDoneWhen("Advik has seen it run")], ["Palki files", null, null, "Advik has seen it run"]);
+  assert.throws(() => readTopic("x".repeat(41)), refused("invalid_command")); assert.throws(() => readDoneWhen("the password is Hunter2024!"), refused("private_text")); assert.throws(() => readTopic(4), refused("invalid_command"));
 });
 test("HQ's AI can only point at places HQ knows, and never writes an address or a secret", () => {
   const steps = readSuggested({ steps: [{ text: "1. Add credit", place: "openai-billing", files: null }, { text: "Go to https://evil.example", place: null }, { text: "Type the password Hunter2024!", place: null }, { text: "Ask your CA", place: "https://evil.example" }, { text: "Add the bills", place: null, files: { category: "supplier-bills", count: 20 } }, { text: "Odd", files: { category: "made-up", count: 3 } }, 7] });
