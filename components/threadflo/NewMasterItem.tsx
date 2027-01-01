@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ScanLine } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import { useOSAccess } from "@/components/os/useOSAccess";
@@ -15,6 +17,12 @@ import { uploadProductPhoto } from "@/lib/passport/photo-upload";
 import { Button, Screen, money } from "./ui";
 import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 import { useCatalogueContext } from "@/lib/use-catalogue-context";
+import { barcodeItemsOn, type BarcodeAnswer } from "@/lib/item-barcode";
+import { cleanHsn, goodHsn } from "@/lib/tax/item-gst";
+import type { ScanPanel } from "@/components/os/ProductCodeScannerDialog";
+const Scanner = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
+);
 type Request = {
   action: "create";
   entity: string;
@@ -26,6 +34,8 @@ type Request = {
   parent: string | null;
   colour: string;
   size: string;
+  barcode?: string;
+  hsn?: string;
   photoId?: string;
   priceChange?: { amount: number; operationId: string };
 };
@@ -132,7 +142,8 @@ export function NewMasterItem() {
   const s = useOSStore(),
     access = useOSAccess(),
     auth = useAuth(),
-    params = useSearchParams();
+    params = useSearchParams(),
+    router = useRouter();
   const parent = params.get("parent"),
     scope = `threadflo:new-master:v1:${auth.user?.businessId}:${auth.user?.id}:${s.activeEntityId}:${parent || "design"}`;
   const catalogue = useCatalogueContext(parent || "");
@@ -159,6 +170,9 @@ export function NewMasterItem() {
     [error, setError] = useState(""),
     lock = useRef(false),
     photoOperation = useRef(crypto.randomUUID());
+  const [barcode, setBarcode] = useState(""),
+    [hsn, setHsn] = useState(""),
+    [scanning, setScanning] = useState(false);
   useEffect(() => {
     let live = true;
     let retainedPhoto = "";
@@ -170,6 +184,8 @@ export function NewMasterItem() {
     setCode("");
     setColour("");
     setSize("");
+    setBarcode("");
+    setHsn("");
     setCategory("");
     setPrice("");
     setUnit("pcs");
@@ -192,6 +208,8 @@ export function NewMasterItem() {
             : "",
         );
         setSize(saved.request.size || "");
+        setBarcode(saved.request.barcode || "");
+        setHsn(saved.request.hsn || "");
         photoOperation.current = saved.request.operationId;
       }
     } catch {
@@ -310,6 +328,29 @@ export function NewMasterItem() {
     : name.trim();
   const validPrice =
     !price || (/^\d+(?:\.\d{1,2})?$/.test(price) && Number(price) <= 100000000);
+  async function readScan(value: string, signal: AbortSignal): Promise<true | ScanPanel> {
+    const response = await fetch(
+      `/api/item-barcode?${new URLSearchParams({ entity: s.activeEntityId, code: value })}`,
+      { cache: "no-store", signal },
+    );
+    const answer = (await response.json().catch(() => null)) as (BarcodeAnswer & { error?: string }) | null;
+    if (!response.ok || !answer) throw Error(answer?.error || "Could not check the barcode. Try again.");
+    if (signal.aborted) return true;
+    if (answer.kind === "invalid")
+      return { kind: "unknown", title: "Not a product barcode", detail: "Scan the one with 8, 12 or 13 digits printed under it." };
+    if (answer.kind === "exists") {
+      const item = answer.item;
+      return item
+        ? { kind: "ineligible", title: "Already in your items", detail: item.title, actions: [{ label: "Open item", run: async () => {
+            router.push(`/more/products/${item.id}`);
+            return { kind: "opening", title: "Opening item…", detail: item.title };
+          } }] }
+        : { kind: "ineligible", title: "Already in your items", detail: "Another branch has an item with this barcode." };
+    }
+    setBarcode(answer.barcode);
+    return true;
+  }
+  const validHsn = !hsn.trim() || goodHsn(cleanHsn(hsn));
   async function save() {
     if (lock.current) return;
     lock.current = true;
@@ -326,6 +367,8 @@ export function NewMasterItem() {
       category,
       unit,
       parent,
+      ...(barcode ? { barcode } : {}),
+      ...(barcode && hsn.trim() ? { hsn: cleanHsn(hsn) } : {}),
       ...(row ? { photoId: row.id } : {}),
       ...(parent && canPrice && price !== ""
         ? {
@@ -389,6 +432,52 @@ export function NewMasterItem() {
   }
   const locked = busy || Boolean(request),
     permitted = access.functionAccess.includes("item_master_create");
+  const barcodeFields = barcodeItemsOn() ? (
+    <>
+      {barcode ? (
+        <>
+          <div className="wf-master-field wf-barcode">
+            Barcode
+            <span>
+              <b>{barcode}</b>
+              <button type="button" disabled={locked} onClick={() => setScanning(true)}>
+                Scan again
+              </button>
+              <button type="button" disabled={locked} onClick={() => { setBarcode(""); setHsn(""); }}>
+                Remove
+              </button>
+            </span>
+          </div>
+          <label className="wf-master-field">
+            HSN code
+            <input
+              inputMode="numeric"
+              maxLength={12}
+              placeholder="Optional"
+              value={hsn}
+              disabled={locked}
+              aria-invalid={!validHsn}
+              onChange={(e) => setHsn(e.target.value)}
+            />
+          </label>
+          {!validHsn ? <p role="alert">An HSN code has 4, 6 or 8 digits.</p> : null}
+        </>
+      ) : (
+        <Button className="wf-barcode-scan" disabled={locked} onClick={() => setScanning(true)}>
+          <ScanLine size={18} aria-hidden /> Scan the barcode on it
+        </Button>
+      )}
+      {scanning ? (
+        <Scanner
+          open
+          title="Scan product barcode"
+          manualPlaceholder="Scan the barcode printed on the product or its tag."
+          onClose={() => setScanning(false)}
+          onScanValue={readScan}
+        />
+      ) : null}
+    </>
+  ) : null;
   return (
     <div
       className="wf-new-master"
@@ -431,6 +520,7 @@ export function NewMasterItem() {
                 busy ||
                 photoBusy ||
                 !unit.trim() ||
+                !validHsn ||
                 (!request &&
                   (parent
                     ? !parentItem ||
@@ -535,6 +625,7 @@ export function NewMasterItem() {
           </>
         ) : (
           <>
+            {barcodeFields}
             {parent ? (
               <>
                 {catalogue.error ? (

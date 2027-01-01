@@ -21,7 +21,7 @@ export type GstCalls = {
 };
 const number = (n: number) => n.toLocaleString("en-IN"), items = (n: number) => `${number(n)} ${n === 1 ? "item" : "items"}`, rupees = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const FROM = { list: ", from your own list", shop: ", as on the rest of the design", bill: ", from suppliers' bills", "": "" } as const;
+const FROM = { list: ", as on your items", shop: ", as on the rest of the design", bill: ", from suppliers' bills", "": "" } as const;
 const keyOf = (g: GstGroup): GstKey => ({ category: g.category, codes: g.codes, from: g.from, confirmed: Boolean(g.confirmed), rule: g.confirmed?.rule ?? null, rate: g.confirmed?.rate == null ? null : String(g.confirmed.rate) });
 const idOf = (g: GstGroup) => [g.confirmed ? "confirmed" : "waiting", g.category.toLowerCase(), g.hsn, g.confirmed?.rule ?? "", g.confirmed?.rate ?? ""].join("|");
 const rateWords = (hsn: string, rate: number | undefined, date: string) => { const rule = pieceRule(hsn, date); return rule ? `${rule.low}%, or ${rule.high}% above ${rupees(rule.limit)}` : rate == null ? "" : `${rate}%`; };

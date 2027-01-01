@@ -1,6 +1,8 @@
 import { decodeCursor, encodeCursor } from "@/lib/server/keyset-cursor";
 import { AuthError } from "./auth";
 import { canAccessFunction } from "@/lib/function-access";
+import { barcodeItemsOn, productBarcode } from "@/lib/item-barcode";
+import { goodHsn } from "@/lib/tax/item-gst";
 import type { OperationalActor } from "./operational/authz";
 import { passportDatabase, passportLocalDB } from "./passport-database";
 import { passportAccess } from "./shared-passport";
@@ -100,6 +102,8 @@ async function rpc(name: string, args: Record<string, unknown>) {
       );
     if (message.includes("catalogue_variant_in_use"))
       throw new AuthError("This design already has a variant with that colour and size.", 409);
+    if (message.includes("catalogue_barcode_in_use"))
+      throw new AuthError("Another item already has this barcode.", 409);
     if (message.includes("catalogue_code_in_use"))
       throw new AuthError(
         "That business code or retained alias is already used. Choose a different code.",
@@ -299,6 +303,18 @@ function validPrice(value: unknown) {
     value <= 100000000 && Math.round(value * 100) / 100 === value;
 }
 
+/** The barcode already on the product and its HSN code. Empty ones are left out. */
+export function barcodeRequest(body: Record<string, unknown>, on = barcodeItemsOn()): { barcode?: string; hsn?: string } {
+  const barcode = body.barcode || "", hsn = body.hsn || "";
+  if (!barcode && !hsn) return {};
+  if (!on) throw new AuthError("Adding items by barcode is not turned on.", 400);
+  if (typeof barcode !== "string" || (barcode && productBarcode(barcode) !== barcode))
+    throw new AuthError("Scan the product barcode again.", 400);
+  if (typeof hsn !== "string" || (hsn && !goodHsn(hsn)))
+    throw new AuthError("An HSN code has 4, 6 or 8 digits.", 400);
+  return { ...(barcode ? { barcode } : {}), ...(hsn ? { hsn } : {}) };
+}
+
 export async function catalogueCommand(
   actor: OperationalActor,
   body: Record<string, unknown>,
@@ -332,6 +348,7 @@ export async function catalogueCommand(
       )
     )
       throw new AuthError("Enter a name, category and stock unit.", 400);
+    const scanned = barcodeRequest(body);
     if (body.parent) {
       const parent = await passportAccess(actor, String(body.parent));
       if (parent.product.current_entity_id !== entity)
@@ -346,6 +363,8 @@ export async function catalogueCommand(
       code: String(body.code || "").trim(),
       colour: String(body.colour || "").trim(),
       size: String(body.size || "").trim(),
+      // Left out when empty, so a retry of an older request still matches.
+      ...scanned,
     };
   } else if (body.action === "edit_design" || body.action === "edit_variant") {
     const access = await passportAccess(actor, String(body.product || ""));
