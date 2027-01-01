@@ -5,7 +5,8 @@
 import type { AgentContext } from "./module";
 import { orderRefs, type OrderKey } from "./parcels";
 
-export type GatewayKind = "payment" | "refund" | "dispute";
+/** A settlement is one amount sent to the bank. Its kind needs 20270101140000_gateway_reading. */
+export type GatewayKind = "payment" | "refund" | "dispute" | "settlement";
 export type GatewayLine = {
   line_ref: string; kind: GatewayKind; payment_ref: string | null; order_ref: string | null; amount: number; fee: number | null; tax: number | null; method: string | null; state: string;
   happened_at: string; settlement_ref: string | null; settled_at: string | null; bank_reference: string | null; answer_by: string | null; reason: string | null; observed_at: string;
@@ -14,8 +15,8 @@ export type GatewayLine = {
 export type GatewayNews = { ref: string; kind: GatewayKind; paymentRef?: string; orderRef?: string; amount: number; fee?: number; tax?: number; method?: string; state: string; happenedAt: string;
   settlementRef?: string; settledAt?: string; bankReference?: string; answerBy?: string; reason?: string };
 
-const COLUMNS = "line_ref,kind,payment_ref,order_ref,amount,fee,tax,method,state,happened_at,settlement_ref,settled_at,bank_reference,answer_by,reason,observed_at";
-const line = (row: Record<string, unknown>): GatewayLine => ({ ...(row as GatewayLine), amount: Number(row.amount), fee: row.fee === null || row.fee === undefined ? null : Number(row.fee), tax: row.tax === null || row.tax === undefined ? null : Number(row.tax) });
+export const COLUMNS = "line_ref,kind,payment_ref,order_ref,amount,fee,tax,method,state,happened_at,settlement_ref,settled_at,bank_reference,answer_by,reason,observed_at";
+export const line = (row: Record<string, unknown>): GatewayLine => ({ ...(row as GatewayLine), amount: Number(row.amount), fee: row.fee === null || row.fee === undefined ? null : Number(row.fee), tax: row.tax === null || row.tax === undefined ? null : Number(row.tax) });
 export class GatewayUnavailable extends Error { constructor() { super("Payments could not be read."); } }
 
 /** The gateway's lines for these online orders, by the order's own number. */
