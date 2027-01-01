@@ -42,6 +42,8 @@ const PICKS_PAGE = /^\/p\/[a-hjkmnp-z2-9]{12}$/, PICKS_PHOTO = /^\/p\/[a-hjkmnp-
 const SHOP_CHAT_ROUTES = ["/api/shop-chat", "/api/shop-chat/profile", "/api/shop-ask"];
 // Parcel news that Shiprocket sends by itself (docs/agents/connection-agents-shiprocket-reading.md).
 const PARCEL_NEWS = /^\/api\/parcel-news\/[0-9a-f-]{36}$/;
+// Threadflo's card on Shopify's product page (docs/agents/connection-agents-ads-and-card.md). The route checks Shopify's signed token itself.
+const SHOPIFY_CARD = "/api/shopify-card";
 // A cloud session answers HQ about its one job, with that job's own key in the body (docs/architecture/hq-cloud.md). POST only.
 const HQ_CLOUD_ROUTE = "/api/internal/hq-cloud/report";
 
@@ -199,6 +201,7 @@ async function handleRequest(request: NextRequest) {
   if (pathname === "/api/online-agent/daily") return NextResponse.next();
   // The couriers' timer is the same. Shiprocket's parcel news carries its own token, and the address a long id: the route checks both.
   if (pathname === "/api/integrations/couriers/timer" || (request.method === "POST" && PARCEL_NEWS.test(pathname))) return NextResponse.next();
+  if (pathname === SHOPIFY_CARD && ["POST", "OPTIONS"].includes(request.method)) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   // This loopback-only route authenticates connector credentials in its handler.
   if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&

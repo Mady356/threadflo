@@ -61,8 +61,8 @@ export const AGENTS: AgentInfo[] = [
     "From Shopify: how many photos each matched product has, whether it has a description, and which choices are sold out.", "It does not edit the listing."),
   agent(8, "return-reasons", "Why pieces come back", ["shopify"], ["item_returns"], ["Too small · said online", "Navy / M · orders #1012 and #1020", "2 pcs"], "Item details, under Returns",
     "From Shopify: the reason chosen for each returned item. The customer’s own note is not kept.", "It does not accept, refuse or refund a return.", { mainView: "list" }),
-  agent(9, "inside-shopify", "Inside Shopify", ["shopify"], [], ["In the shop", "3 pcs · 2 with a karigar, due Thursday", ""], "Shopify’s own product page. A trial",
-    "Pieces in the shop and with a karigar, for the product open in Shopify.", "It changes nothing in Shopify and shows no customer."),
+  agent(9, "inside-shopify", "Inside Shopify", ["shopify"], [], ["In the shop", "3 pcs · 2 with a karigar, due Thursday", ""], "Shopify’s own product page. This is a trial, and it shows nothing until Threadflo’s card is added in Shopify",
+    "Pieces in the shop and with a karigar, for the product open in Shopify. Anyone who can open products in your Shopify can see them.", "It changes nothing in Shopify and shows no customer, order or price."),
   agent(10, "failed-deliveries", "Failed deliveries", ["shiprocket", "delhivery"], ["online_orders", "online_order"], ["#1038", "Customer not available · 2nd try", "Answer"], "Online orders, under Sent",
     "From the courier: each parcel’s status, the courier’s reason and the number of tries. No name, phone number or address is kept.", "It does not answer the courier or message the customer."),
   agent(11, "parcels-not-moving", "Parcels not moving", ["shiprocket", "delhivery"], ["online_orders", "online_order"], ["#1035", "No news since 26 Dec · 5 days", "₹749"], "Online orders, under Sent",
@@ -106,7 +106,7 @@ export const AGENTS: AgentInfo[] = [
   agent(26, "sending-costs", "Sending costs", ["shiprocket"], [], ["Freight", "86 parcels", "₹6,020"], "Its own page, from Shiprocket",
     "From Shiprocket: what each parcel cost. From Razorpay, if it is connected: payment fees.", "It shows costs. It never shows profit.", { mainView: "month" , ownerOnly: true }),
   agent(27, "adverts-sold-out", "Adverts for sold-out pieces", ["meta_ads"], ["item"], ["Advert running", "₹640 spent yesterday · XL is sold out", ""], "Item details",
-    "From Meta: what each advert spent, and the product it points to.", "It does not pause, edit or create an advert."),
+    "From Meta: what each advert spent, and the product it points to.", "It does not pause, edit or create an advert.", { mainView: "list", ownerOnly: true }),
 ];
 
 const byKey = new Map(AGENTS.map(item => [item.key, item]));

@@ -77,7 +77,7 @@ test("the questions asked today are today's, to the letter, and each new one onl
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   // Of the queries as they were on main at 80846972. A change to one of them is a change for every shop, not only for these agents.
   assert.deepEqual([ORDERS_QUERY, VARIANTS_QUERY, STILL_THERE_QUERY].map(hash), ["6a6489f9522cc03fa5bd1ddcadf495e0d70218ff499c119c564c5a88f3219d38", "89d771964da78c0c0b6e59f613b0431af5e6d0efc59380d47a10ce59e57b52e5", "414504560c733e9080aebbb9f4613dae49057191594845f3f93b34a4b94f2251"]);
-  const all = [extras.TRACKING_QUERY, extras.CUSTOM_QUERY, extras.RETURNED_QUERY, extras.RETURNS_QUERY, extras.SOLD_OUT_QUERY, extras.LISTINGS_QUERY];
+  const all = [extras.TRACKING_QUERY, extras.CUSTOM_QUERY, extras.RETURNED_QUERY, extras.RETURNS_QUERY, extras.SOLD_OUT_QUERY, extras.LISTINGS_QUERY, extras.PAGES_QUERY];
   assert.deepEqual(Object.keys(extras).filter(key => key.endsWith("_QUERY")).length, all.length, "every query is looked at here");
   for (const query of all) {
     assert.match(query, /^query \w+\(/);

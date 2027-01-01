@@ -195,6 +195,19 @@ export async function selectAdAccount(businessId: string, adAccountId: string) {
   if (error) throw new MetaAdsError("Could not save the ad account", "storage_error", 500);
 }
 
+/**
+ * Questions about the chosen ad account's adverts, for adverts.ts. GET only, two lists only, and the token stays in this file.
+ * Null: Meta is not set up here, no account is chosen, or the sign-in is over.
+ */
+export async function advertReader(businessId: string, http: Fetch = fetch) {
+  const c = metaConfig();
+  if (!c.configured || !c.key) return null;
+  const row = await loadRow(businessId);
+  if (!row?.ad_account_id || (row.token_expires_at && Date.parse(row.token_expires_at) <= Date.now())) return null;
+  const token = decryptSecret(row.token_ciphertext, c.key), account = row.ad_account_id;
+  return { account, currency: row.currency, get: <T>(edge: "ads" | "insights", params: Record<string, string>) => graph<T>(`${account}/${edge}`, token, c.appSecret, { params }, http) };
+}
+
 /** Revokes Threadflo's grant at Meta (best effort) and deletes the stored token either way. */
 export async function disconnect(businessId: string) {
   const c = metaConfig();

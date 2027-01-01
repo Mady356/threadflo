@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { ProviderError } from "../providers/store";
 import { label } from "../../provider-normalizers/variant-mapping";
 import type { HeldOrder } from "../../threadflo/order-check";
-import { orderExtras, readListings, type Extra } from "./commerce-extras";
+import { orderExtras, readListings, readProductPages, type Extra } from "./commerce-extras";
 import type { ObservationInput } from "./variant-review";
 
 export const shopifyCommerceEnabled = () => process.env.THREADFLO_SHOPIFY_COMMERCE === "1";
@@ -173,3 +173,5 @@ export async function readCatalogue(query: Query, rpc: Rpc, at: { businessId: st
 
 /** What each listing has, for the listing check. Asked for only while that is on. False: time ran out, and what was known stays. */
 export const readListingFacts = (query: Query, rpc: Rpc, at: { businessId: string; account: string; deadline: number; now?: number }) => readListings(query, rpc, at, eachPage);
+/** Where each product's page is, for adverts. Asked for only while that is on. */
+export const readPages = (query: Query, rpc: Rpc, at: { businessId: string; account: string; deadline: number; now?: number }) => readProductPages(query, rpc, at, eachPage);

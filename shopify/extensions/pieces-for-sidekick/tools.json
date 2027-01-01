@@ -1,0 +1,18 @@
+[
+  {
+    "$schema": "https://extensions.shopifycdn.com/shopifycloud/schemas/v1/tool.json",
+    "name": "products_with_karigar",
+    "description": "Lists the products that have pieces with a karigar (artisan) now: how many pieces, when they are due, and how many are free in the shop. Takes no input.",
+    "inputSchema": { "type": "object", "properties": {} }
+  },
+  {
+    "$schema": "https://extensions.shopifycdn.com/shopifycloud/schemas/v1/tool.json",
+    "name": "pieces_of_product",
+    "description": "For one product: how many pieces are free in the shop, how many are with a karigar (artisan), and when those are due.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "product_id": { "type": "string", "description": "Shopify's id for the product, such as gid://shopify/Product/123" } },
+      "required": ["product_id"]
+    }
+  }
+]

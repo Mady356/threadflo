@@ -30,7 +30,7 @@ const { seal } = await import("../lib/integrations/providers/store");
 const { AGENTS } = await import("../lib/connection-agents/registry");
 const { readersOf } = await import("../lib/connection-agents/released-on");
 const { namedBusinesses } = await import("../lib/connection-agents/release");
-const { readAllDue, BEGIN_MS, STOP_MS } = await import("../lib/server/connection-agents/readers/timer");
+const { readAllDue, advertsHour, BEGIN_MS, STOP_MS } = await import("../lib/server/connection-agents/readers/timer");
 const { readDelhiveryParcels, readDelhiveryDue } = await import("../lib/server/connection-agents/readers/delhivery");
 const { readRazorpayPayments, readRazorpayDue } = await import("../lib/server/connection-agents/readers/razorpay");
 const { shiprocketAgentOn } = await import("../lib/server/connection-agents/readers/shiprocket");
@@ -126,7 +126,7 @@ test("the timer: blank asks nothing, and each reader goes only where something t
   for (const off of ["", "  ", "everyone", "*", ":cash-owed"]) { start(["follow-parcels"], undefined, {}, off); const said = await route(); assert.deepEqual([said.status, await said.json(), fake.calls.length, asked.length], [200, {}, 0, 0], `"${off}"`); }
   assert.deepEqual(namedBusinesses(`${business}:cash-owed, ${otherBusiness},${business},x`), [business, otherBusiness]);
   // Released, and nothing switched on: no provider is asked.
-  start([]); assert.deepEqual(await (await route()).json(), Object.fromEntries(["shiprocket", "delhivery", "razorpay", "zoho_books"].map(one => [one, { read: 0, failed: 0, left: 0 }]))); assert.equal(asked.length, 0);
+  start([]); assert.deepEqual(await (await route()).json(), Object.fromEntries(["shiprocket", "delhivery", "razorpay", "zoho_books", "meta_ads"].map(one => [one, { read: 0, failed: 0, left: 0 }]))); assert.equal(asked.length, 0);
   // Released for one connection's agents only: the other three are not even looked up.
   start(["follow-parcels"], undefined, {}, `${business}:follow-parcels`); answer = () => ({ ShipmentData: [] });
   await readAllDue(); assert.ok(fake.calls.every(call => !/provider=eq\.(shiprocket|razorpay)/.test(call.path) && !/begin_books/.test(call.path)));
@@ -146,6 +146,11 @@ test("the timer: just read, refused, and out of time", async () => {
   // Half way, the time of a run is up: what was read is kept, and the date of the last whole reading stays.
   start(["check-payment"]); answer = () => ({ items: [] });
   assert.deepEqual(await readRazorpayPayments(business, { now: NOW, until: Date.now() }), { ran: true, complete: false, calls: 0, stored: 0 }); assert.equal(gateway().last_read_at, ago(1));
+});
+
+test("the timer asks Meta only between 6 and 7 in the morning, India time", () => {
+  // 00:38 and 01:08 UTC are the two turns at 6:08 and 6:38 in India. The turns before and after are not.
+  assert.deepEqual(["2027-01-05T00:08:00Z", "2027-01-05T00:38:00Z", "2027-01-05T01:08:00Z", "2027-01-05T01:38:00Z", "2027-01-05T12:38:00Z"].map(at => advertsHour(new Date(at))), [false, true, true, false, false]);
 });
 
 test("the timer: a provider that hangs or breaks holds up no other, and the answer comes within the time a call may take", async () => {

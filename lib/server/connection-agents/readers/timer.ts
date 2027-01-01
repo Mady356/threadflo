@@ -7,14 +7,21 @@
 import { namedBusinesses } from "@/lib/connection-agents/release";
 import { readBooksDue } from "../books-reader";
 import { readDelhiveryDue } from "./delhivery";
+import { readAdvertsDue } from "./meta-adverts";
 import { readRazorpayDue } from "./razorpay";
 import { readDue } from "./shiprocket";
-import type { Turns } from "./turns";
+import { noTurns, type Turns } from "./turns";
 
 /** The route may take five minutes. */
 export const BEGIN_MS = 180_000, STOP_MS = 280_000;
 type Reader = (until: number) => Promise<Turns>;
-const READERS: Record<string, Reader> = { shiprocket: until => readDue(until), delhivery: until => readDelhiveryDue(until), razorpay: until => readRazorpayDue(until), zoho_books: until => readBooksDue(until) };
+/**
+ * Meta is asked only in the morning: what an advert spent yesterday does not change after that. Both turns between 6 and 7,
+ * India time, so that one missed turn does not cost the day. A second read of the same morning replaces the first.
+ */
+export const advertsHour = (now: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(now) === "06";
+const READERS: Record<string, Reader> = { shiprocket: until => readDue(until), delhivery: until => readDelhiveryDue(until), razorpay: until => readRazorpayDue(until), zoho_books: until => readBooksDue(until),
+  meta_ads: until => advertsHour(new Date()) ? readAdvertsDue(until) : Promise.resolve(noTurns()) };
 
 /** For each reader its turns, or "stopped" when it ran out of time, or "failed" when it could not even begin. */
 export async function readAllDue({ readers = READERS, begin = BEGIN_MS, stop = STOP_MS }: { readers?: Record<string, Reader>; begin?: number; stop?: number } = {}): Promise<Record<string, Turns | "stopped" | "failed">> {

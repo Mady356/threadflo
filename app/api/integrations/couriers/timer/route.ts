@@ -4,7 +4,7 @@ import { fromTimer } from "@/lib/server/timer";
 
 /**
  * Vercel calls this every half hour on the live app (vercel.json, "crons"). It reads Shiprocket, Delhivery, Razorpay and Zoho Books
- * for the shops that switched on something that needs them. Reading only. While THREADFLO_CONNECTION_AGENTS is blank it asks the
+ * for the shops that switched on something that needs them, and Meta ads in the morning. Reading only. While THREADFLO_CONNECTION_AGENTS is blank it asks the
  * database nothing. The address says "couriers" because they were first; it is the only one the sign-in check lets through.
  */
 export const dynamic = "force-dynamic";

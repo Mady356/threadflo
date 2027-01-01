@@ -3,7 +3,7 @@
  * The only write call is DELETE api_permissions/current, which removes Threadflo's own access on disconnect.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { readCatalogue, readListingFacts, readOrders, shopifyCommerceEnabled, type OrdersLeft, type Rpc } from "../shopify/commerce-read";
+import { readCatalogue, readListingFacts, readOrders, readPages, shopifyCommerceEnabled, type OrdersLeft, type Rpc } from "../shopify/commerce-read";
 import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, quietRows, saveRow, seal, storageReady, type Row } from "./store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { wantedFromShopify } from "@/lib/server/connection-agents/shopify-wanted";
@@ -173,7 +173,8 @@ type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** Wher
   /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean;
   /** When products and stock were last asked for, whether or not they all came. */ catalogueAskedAt?: string;
   /** What was read beside the orders for the agents that are on, as "custom+tracking", and whether the last try for returns failed. */ also?: string; returnsFailed?: boolean;
-  /** The same for what each listing has. */ listingsAskedAt?: string; listingsFailed?: boolean };
+  /** The same for what each listing has. */ listingsAskedAt?: string; listingsFailed?: boolean;
+  /** And for where each product's page is. */ pagesAskedAt?: string; pagesFailed?: boolean };
 const READ_BUDGET_MS = 200_000, LISTINGS_NEED_MS = 30_000;
 /**
  * Orders come by what changed, so an order read before an agent was switched on would never bring what that agent needs. The first
@@ -243,6 +244,12 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
         const now = Date.now(), time = now < started + READ_BUDGET_MS - LISTINGS_NEED_MS;
         const came = time && await readListingFacts(query, save, { ...at, deadline: started + READ_BUDGET_MS }).catch(failed);
         summary = { ...summary, listingsAskedAt: time ? new Date(now).toISOString() : undefined, listingsFailed: time && !came ? true : undefined };
+      }
+      if (!want.pages) { if (previous.pagesAskedAt) summary = { ...summary, pagesAskedAt: undefined, pagesFailed: undefined }; }
+      else if (all || !previous.pagesAskedAt) {
+        const now = Date.now(), time = now < started + READ_BUDGET_MS - LISTINGS_NEED_MS;
+        const came = time && await readPages(query, save, { ...at, deadline: started + READ_BUDGET_MS }).catch(failed);
+        summary = { ...summary, pagesAskedAt: time ? new Date(now).toISOString() : undefined, pagesFailed: time && !came ? true : undefined };
       }
     }
     await patch({ account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summary, last_error: problem });

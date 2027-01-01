@@ -14,7 +14,7 @@ An agent says something only when all three hold:
 2. **The connection is there.** Each agent lists its home connections in `lib/connection-agents/registry.ts`.
 3. **The owner's switch.** An owner or admin opens the connection, then "What Threadflo tells you", then the agent, then "Turn it on". Stored in `connection_agent_switches`.
 
-While nothing is released for a business, its screens ask the server nothing new and the server asks the database nothing new. Ten agents are about the shop's money (`ownerOnly`): for anyone but an owner or admin they do not exist.
+While nothing is released for a business, its screens ask the server nothing new and the server asks the database nothing new. Eleven agents are about the shop's money (`ownerOnly`): for anyone but an owner or admin they do not exist.
 
 ## How it is put together
 
@@ -64,8 +64,9 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 | `scripts/connection-agents-delhivery-tests.mts` | agents 17 and 18, and the Delhivery reader |
 | `scripts/connection-agents-razorpay-tests.mts` | agents 19 to 22, and the Razorpay reader |
 | `scripts/connection-agents-zoho-tests.mts` | agents 23 to 25, and the Zoho Books reader |
+| `scripts/connection-agents-ads-and-card-tests.mts` | agents 27 and 9: Meta is only read, what counts as sold out, and who may ask for the card inside Shopify |
 | `scripts/connection-agents-all-tests.mts` | all parts at once: the one timer, which agent starts which reader, tax inside the fee, an online order's bill, the real Delhivery reader with 10 to 12, and agent 1 with all seven that feed it |
-| `scripts/connection-agents-{shiprocket-reading,shopify-orders,shopify-listings,delhivery,razorpay,zoho}-db-tests.mts` | each later migration, on a real Postgres with every migration applied |
+| `scripts/connection-agents-{shiprocket-reading,shopify-orders,shopify-listings,delhivery,razorpay,zoho,ads-and-card}-db-tests.mts` | each later migration, on a real Postgres with every migration applied |
 | `scripts/connection-agents-all-db-tests.mts` | the seven migrations in their order, and what is left of each connection when it is ended |
 | `scripts/connection-agents-shopify-orders-browser-tests.cjs`, `scripts/shiprocket-flow-browser-tests.cjs` | Record sale, and the Shiprocket screens, in a browser |
 | `scripts/connection-agents/fake-db.mts` | a made-up database for agent tests; any other address fails the test, so no test can call a provider |
@@ -99,11 +100,12 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 | 23 | Invoices that disagree | `invoices-disagree` | Built: [Zoho Books](connection-agents-zoho.md) |
 | 24 | Unexplained bank lines | `bank-lines` | Built: [Zoho Books](connection-agents-zoho.md) |
 | 25 | Supplier bills that differ | `supplier-bills` | Built: [Zoho Books](connection-agents-zoho.md) |
-| 9, 27 | Inside Shopify, Adverts for sold-out pieces | `inside-shopify`, `adverts-sold-out` | Not built in this branch: each says nothing |
+| 27 | Adverts for sold-out pieces | `adverts-sold-out` | Built: [adverts and the card](connection-agents-ads-and-card.md) |
+| 9 | Inside Shopify | `inside-shopify` | A trial. The address the card asks is built and tested. The card itself and the files for Sidekick are only written, never built or run: [adverts and the card](connection-agents-ads-and-card.md) |
 
 ## Reading the connections
 
-One timer, `/api/integrations/couriers/timer`, runs the four readers side by side, at 8 and 38 minutes past each hour. A slow one holds up only itself. None begins another shop after 3 minutes, and nothing is waited for after 4 minutes 40 seconds of the 5 a call may take. What was not reached goes on next time. While the setting is blank it asks the database nothing.
+One timer, `/api/integrations/couriers/timer`, runs the five readers side by side, at 8 and 38 minutes past each hour. A slow one holds up only itself. None begins another shop after 3 minutes, and nothing is waited for after 4 minutes 40 seconds of the 5 a call may take. What was not reached goes on next time. While the setting is blank it asks the database nothing.
 
 | Reader | Runs while one of these is on | Also read when | Limits in one run |
 |---|---|---|---|
@@ -111,6 +113,7 @@ One timer, `/api/integrations/couriers/timer`, runs the four readers side by sid
 | [Delhivery](connection-agents-delhivery.md) | 10 to 12, 17, 18 | "Read again now", connecting | 10 calls, 45 seconds |
 | [Razorpay](connection-agents-razorpay.md) | 19 to 22, 24, 26 | "Read again now" | 60 calls, 60 seconds |
 | [Zoho Books](connection-agents-zoho.md) | 23 to 25 | "Test connection" | 20 calls, 25 seconds; 200 calls a day. The timer leaves 3 hours between two readings |
+| [Meta ads](connection-agents-ads-and-card.md) | 27 | Opening the Meta ads screen | 15 calls. The timer asks only between 6 and 7 in the morning, India time, because yesterday's spend does not change after that |
 
 The first three wait 20 minutes after the last read or try. An agent must also have its own connection: 24 starts the Razorpay reader only while Zoho Books is connected. 1 starts none, because its page promises that it reads nothing new. The list is `readersOf` in `lib/connection-agents/released-on.ts`. Shopify has its own timer, as before.
 
@@ -120,7 +123,7 @@ Both courier readers let the days in 11 and 13 be counted past each parcel's own
 
 ## Changes outside the agents' own files
 
-- **`middleware.ts`**: two addresses pass without a sign-in, `/api/integrations/couriers/timer` (the route checks `CRON_SECRET`; it runs all four readers) and a POST to `/api/parcel-news/<id>` (the route checks the id and its token).
+- **`middleware.ts`**: three addresses pass without a sign-in: `/api/integrations/couriers/timer` (the route checks `CRON_SECRET`; it runs all five readers), a POST to `/api/parcel-news/<id>` (the route checks the id and its token), and `/api/shopify-card` (the route checks the token Shopify signs for the card, and answers only while 9 is on).
 - **`vercel.json`**: the readers' timer, at 8 and 38 minutes past each hour. While the setting is blank it asks the database nothing.
 - **Selling**: a trigger on `sales_visits` ties a confirmed sale to its online order, only while agent 3 is on and only for a draft opened from Record sale. The Sell screen and its server route are unchanged.
 - **The Shiprocket screen**: a tick box, "Keep Threadflo signed in" (unticked), and "Parcel news from Shiprocket". Both only once something is released.
@@ -128,13 +131,15 @@ Both courier readers let the days in 11 and 13 be counted past each parcel's own
 - **The Delhivery screen**: "Read again now" and connecting also read the parcels, and disconnecting removes them. A page to type or scan a waybill, `/sales/orders/online/waybill`.
 - **The Razorpay screen**: "Read again now" also reads payments, disconnecting removes them, and a page reads again and goes back. Every question to Razorpay, signing in included, now gives up after 20 seconds.
 - **Zoho Books**: "Test connection" also reads, after its own answer is settled. The client takes a limit on tries; its write lock is unchanged.
+- **Meta ads**: opening the Meta ads screen also reads the running adverts, after the screen is answered, while 27 is on. Two reads, nothing else.
+- **`shopify/extensions/`**: two new folders, `pieces-card` and `pieces-for-sidekick`. Their settings files end in `.off` so that publishing the online agent does not publish them. Neither was ever built or run.
 - **`quietRows` in `lib/integrations/providers/store.ts`** can look at named businesses only.
 - **Shared with the online order screens**: `lib/server/online-orders.ts`, `lib/server/shopify-stock.ts` and `components/threadflo/Shell.tsx`, without a change to what they show.
 
 ## To switch one on for a shop (not done anywhere)
 
 1. Merge, with a founder's yes.
-2. Apply these seven in this order, with a founder's yes. Each is additive, and its first lines say how to undo it. The code expects all seven.
+2. Apply these eight in this order, with a founder's yes. Each is additive, and its first lines say how to undo it. The code expects all eight.
    1. `20270101090000_connection_agents`: the switches, parcels, weight differences, payments.
    2. `20270101100000_courier_reading`: the wallet, whose turn it is to be asked about, the address for parcel news.
    3. `20270101110000_online_order_sales`: which sale was recorded for which online order.
@@ -142,6 +147,7 @@ Both courier readers let the days in 11 and 13 be counted past each parcel's own
    5. `20270101130000_delhivery_reading`: writes `record_courier_parcels` again, so a parcel's first news is taken however old it is. Everything else in that function is the base's.
    6. `20270101140000_gateway_reading`: an amount sent to the bank can be kept.
    7. `20270101150000_books_reading`: what Zoho Books said, in the accounting store that is already there.
+   8. `20270101160000_adverts`: running adverts and what each spent, each product's address on the shop's website, and when Shopify last asked for the card.
 3. Check that `CRON_SECRET` is set, set `THREADFLO_CONNECTION_AGENTS` for that business, and release the merchant app, with a founder's yes.
 4. The owner turns each one on under its connection.
 
@@ -149,10 +155,11 @@ Both courier readers let the days in 11 and 13 be counted past each parcel's own
 
 | Connection | What goes | What stays |
 |---|---|---|
-| Shopify | Orders and their tracking, stock, customers' words for custom orders, listings, reasons for returns | The product list, a person's matches, and which sale was recorded for which order |
+| Shopify | Orders and their tracking, stock, customers' words for custom orders, listings, reasons for returns, each product's address on the website, when Shopify last asked for the card | The product list, a person's matches, and which sale was recorded for which order |
 | Shiprocket | Parcels, weight differences, the wallet, the address for parcel news, the kept password | Nothing |
 | Delhivery | Parcels, with the payouts from files | Nothing |
 | Razorpay | Payments, refunds, questioned payments, amounts sent to the bank | Nothing |
+| Meta ads | Adverts and what each spent | Nothing |
 | Zoho Books | The sign-in | What was read: invoices, bills and bank lines, without names. The three agents say nothing while it is not connected. A founder decides whether it should go |
 
 The owner's switches stay, so connecting again brings the same agents back on.
