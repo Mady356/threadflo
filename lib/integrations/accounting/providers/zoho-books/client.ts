@@ -36,9 +36,14 @@ function jitter(base: number) {
  */
 export class ZohoBooksClient {
   private onLog?: (entry: ZohoClientLog) => void;
+  private send?: typeof fetch;
+  private maxAttempts: number;
 
-  constructor(options?: { onLog?: (entry: ZohoClientLog) => void }) {
+  /** `attempts`: 1 for a caller that counts its own calls. `fetch`: a made-up Zoho, in tests. */
+  constructor(options?: { onLog?: (entry: ZohoClientLog) => void; fetch?: typeof fetch; attempts?: number }) {
     this.onLog = options?.onLog;
+    this.send = options?.fetch;
+    this.maxAttempts = options?.attempts ?? 4;
   }
 
   async request<T = unknown>(options: ZohoRequestOptions): Promise<T> {
@@ -58,13 +63,13 @@ export class ZohoBooksClient {
     }
 
     let attempt = 0;
-    const maxAttempts = 4;
+    const maxAttempts = this.maxAttempts;
     while (true) {
       attempt += 1;
       const started = Date.now();
       let response: Response;
       try {
-        response = await fetch(url.toString(), {
+        response = await (this.send ?? fetch)(url.toString(), {
           method,
           headers: {
             Authorization: `Zoho-oauthtoken ${options.accessToken}`,
