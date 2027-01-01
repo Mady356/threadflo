@@ -81,3 +81,18 @@ test("only the timer that knows the secret is answered", async () => {
   assert.equal(await call("Bearer a-long-secret"), 200); down = true; assert.equal(await call("Bearer a-long-secret"), 503); down = false;
   const { crons } = JSON.parse((await import("node:fs")).readFileSync(new URL("../vercel.json", import.meta.url), "utf8")); assert.ok(crons.some((c: { path: string }) => c.path === "/api/integrations/shopify/timer"));
 });
+
+test("the sign-in check lets Vercel's timer reach the route, and nothing beside it", async (t) => {
+  const real = globalThis.fetch, env = { ...process.env }; t.after(() => { globalThis.fetch = real; process.env = env; });
+  // As on the live app: the sign-in check is real and nobody is signed in. Vercel's timer has no session, only the secret.
+  Object.assign(process.env, { NODE_ENV: "production", NEXT_PUBLIC_SUPABASE_URL: "https://abcdefghij0123456789.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_x", SATVASEEKR_APP_ENV: "development", CRON_SECRET: "a-long-secret" });
+  globalThis.fetch = (async () => new Response("{}", { status: 401 })) as typeof fetch;
+  const { NextRequest } = await import("next/server"), { middleware } = await import("../middleware"), timer = "/api/integrations/shopify/timer";
+  const ask = (path: string, method = "GET", authorization?: string) => new NextRequest(`https://app.threadflo.in${path}`, { method, headers: { host: "app.threadflo.in", ...(authorization && { authorization }) } });
+  const gate = async (path: string, method = "GET") => { const said = await middleware(ask(path, method)); return said.headers.get("x-middleware-next") === "1" ? "through" : said.status; };
+  assert.equal(await gate(timer), "through", "without this the timer is turned away before its own route runs, and no shop is ever read");
+  for (const [path, method] of [[timer, "POST"], [timer, "DELETE"], [timer + "/", "GET"], [timer + "/x", "GET"], [timer + "s", "GET"], ["/api/integrations/shopify", "GET"], ["/api/integrations/shopify/read", "GET"], ["/api/integrations/connections", "GET"]] as const)
+    assert.equal(await gate(path, method), 401, `${method} ${path}`);
+  // Getting past the sign-in check opens nothing: the route still turns away whoever does not know the secret.
+  for (const guess of [undefined, "Bearer a-long-secreT", "a-long-secret"]) assert.equal((await GET(ask(timer, "GET", guess))).status, 401);
+});

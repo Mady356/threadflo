@@ -193,6 +193,8 @@ async function handleRequest(request: NextRequest) {
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if ((GOOGLE_SHOP_FILE.test(pathname) || GOOGLE_SHOP_PHOTO.test(pathname)) && ["GET", "HEAD"].includes(request.method)) return NextResponse.next();
   if (SHOP_CHAT_ROUTES.includes(pathname)) return NextResponse.next();
+  // Vercel's timer also calls the Shopify reading, every 15 minutes, and it has no session. That route checks the timer's secret itself.
+  if (pathname === "/api/integrations/shopify/timer" && request.method === "GET") return NextResponse.next();
   // The daily clean-up is called by Vercel's timer. The route checks the secret itself.
   if (pathname === "/api/online-agent/daily") return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
