@@ -1,10 +1,12 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import { lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
+import { itemsLabel, lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
+import { useAgentLines } from "@/lib/connection-agents/use-lines";
+import { AgentLines } from "../agents/AgentLines";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { useShopifyRead } from "../connections/useShopifyRead";
 import { ActionLink, Alert, Button, DirectoryRecord, TaskHeader } from "../ui";
@@ -82,6 +84,9 @@ export function OnlineOrders() {
   const updateButton = shop?.canUpdate && shop.signedOut ? <ActionLink variant="primary" className="online-orders-update" href="/more/integrations/shopify">Sign in to Shopify again</ActionLink> : shop?.canUpdate && (notice || shop.state === "never") ? <Button className="online-orders-update" loading={updating} onClick={() => void update()}>{updating ? "Updating… this can take a few minutes" : shop.failed ? "Try again" : "Update now"}</Button> : null;
   // Until the other tab's answer is here, its list is not shown under this one's name.
   const orders = shown === view ? page?.orders ?? [] : [], total = page?.total ?? 0, heading = view === "to_send" ? `${total} to send` : `${total} sent or cancelled`;
+  // What the switched-on agents add here. Asked only while the list is showing and nobody is searching; nothing while none is on.
+  const agentLines = useAgentLines("online_orders", { view, orders: orders.map(order => order.id).join(",") }, Boolean(ready && shown === view && !query));
+  const flags = new Map(agentLines.flatMap(line => line.kind === "flag" ? [[line.order, line.text] as const] : []));
   return <section className="so-screen final-sales-orders sales-v2 online-orders" data-figma-node={notice ? "3074:1456" : "3074:1214"}>
     <TaskHeader title="Online orders" back="/sales/orders" context={shop?.updatedAt ? `Shopify · ${notice ? "from" : "updated"} ${updatedTime(shop.updatedAt, now)}` : "Shopify"} />
     <div className="so-body so-worklist">
@@ -95,10 +100,15 @@ export function OnlineOrders() {
           <Link href={list} replace aria-current={view === "to_send" ? "page" : undefined}>To send</Link>
           <Link href={list + "?view=done"} replace aria-current={view === "done" ? "page" : undefined}>Sent</Link>
         </nav>
+        <AgentLines lines={agentLines} look="sales" only={["notice"]} />
         <div className="tf-approved-context-search"><ApprovedIcon name="search" /><input aria-label="Search online orders" placeholder="Search order number or item" maxLength={100} value={query} onChange={event => setQuery(event.target.value)} /><button type="button" aria-label="Scan an item" onClick={() => setScan(true)}><ApprovedIcon name="scan" /></button></div>
+        <AgentLines lines={agentLines} look="sales" only={["row"]} />
+        {agentLines.map((line, index) => line.kind === "group" && line.view === view && line.rows.length ? <Fragment key={line.agent + index}><h2>{line.heading}</h2>
+          {line.rows.map((row, at) => row.href ? <DirectoryRecord key={row.title + at} name={row.title} detail={row.detail} value={row.value} href={row.href} />
+            : <div key={row.title + at} className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{row.title}</strong><small>{row.detail}</small></span>{row.value ? <span className="tf-directory-value">{row.value}</span> : null}</div>)}</Fragment> : null)}
         {ready && shown === view ? <h2 aria-live="polite">{heading}</h2> : null}
         {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : null}
-        {orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
+        {orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={flags.has(order.id) ? `${flags.get(order.id)} · ${itemsLabel(order)}` : rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
         {loading ? <p role="status">Loading online orders…</p> : ready && !error && !orders.length ? <p className="sales-v2-orders-empty">{query ? `No matching orders ${view === "to_send" ? "to send. Try Sent." : "here. Try To send."}` : view === "to_send" ? "Nothing to send." : "No sent orders in the last 60 days."}</p> : null}
         {page && shown === view && page.next !== null ? <Button disabled={loading} onClick={() => void loadMore()}>Load more orders</Button> : null}
       </> : null}
@@ -107,8 +117,9 @@ export function OnlineOrders() {
   </section>;
 }
 
-function Line({ line, currency, shop }: { line: OnlineLine; currency: string; shop: OnlineShop }) {
-  const match = line.matchable && shop.canMatch, detail = match ? lineDetail(line).replace("Not matched", "Match to an item") : lineDetail(line), value = orderMoney(line.total, currency);
+/** `note`: what a switched-on agent knows of this item, said in place of the stock words after the number of pieces. */
+function Line({ line, currency, shop, note }: { line: OnlineLine; currency: string; shop: OnlineShop; note?: string }) {
+  const match = line.matchable && shop.canMatch, usual = match ? lineDetail(line).replace("Not matched", "Match to an item") : lineDetail(line), detail = note ? `${usual.split(" · ")[0]} · ${note}` : usual, value = orderMoney(line.total, currency);
   if (line.item || match) return <DirectoryRecord name={line.name} detail={detail} value={value} href={line.item ? `/more/products/${line.item}` : "/more/integrations/shopify-variants"} />;
   return <div className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{line.name}</strong><small>{detail}</small></span><span className="tf-directory-value">{value}</span></div>;
 }
@@ -124,6 +135,9 @@ export function OnlineOrderDetails() {
     return () => controller.abort();
   }, [entity, id, attempt]);
   const order = detail?.order;
+  // What the switched-on agents add to this order. Nothing is asked while none is on.
+  const agentLines = useAgentLines("online_order", { id }, Boolean(order));
+  const notes = new Map(agentLines.flatMap(line => line.kind === "line_note" ? [[line.line, line.text] as const] : [])), action = agentLines.find(line => line.kind === "action");
   return <section className="so-screen sales-v2 online-orders online-order" data-figma-node="3074:1339">
     <TaskHeader title={order ? "Order " + order.name : "Online order"} back={list} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
     <div className="so-body">
@@ -131,9 +145,11 @@ export function OnlineOrderDetails() {
         <p className="online-order-status" data-status={order.waits || order.tooOld ? "waits" : order.status}>{statusLine(order)}</p>
         {order.tooOld ? <p className="online-orders-note">Shopify shares an order for 60 days. This one is older, so open it there to see whether it was sent.</p> : null}
         {order.status === "removed" ? <p className="online-orders-note">This order was deleted in Shopify. It is shown as it was last read.</p> : null}
+        <AgentLines lines={agentLines} look="sales" only={["notice"]} />
         <h2>Items</h2>
-        {order.lines.map(line => <Line key={line.id} line={line} currency={order.currency} shop={detail.shop} />)}
+        {order.lines.map(line => <Line key={line.id} line={line} currency={order.currency} shop={detail.shop} note={notes.get(line.id)} />)}
         {order.moreLines ? <p className="online-orders-note">This order has more items than Threadflo reads. Open it in Shopify before you send it.</p> : !order.lines.length ? <p className="online-orders-note">No items are left on this order.</p> : null}
+        <AgentLines lines={agentLines} look="sales" only={["values", "row"]} />
         <h2>Payment</h2>
         <dl className="online-order-payment">
           <div><dt>Order total</dt><dd>{orderMoney(order.total, order.currency)}</dd></div>
@@ -143,7 +159,8 @@ export function OnlineOrderDetails() {
       </>}
     </div>
     <footer className="online-order-footer">
-      {detail ? <a className="tf-button tf-primary" href={detail.shopifyUrl} target="_blank" rel="noreferrer">Open in Shopify</a> : null}
+      {action && action.kind === "action" ? action.external ? <a className="tf-button tf-primary" href={action.href} target="_blank" rel="noreferrer">{action.label}</a> : <ActionLink variant="primary" href={action.href}>{action.label}</ActionLink> : null}
+      {detail ? <a className={action ? "tf-button" : "tf-button tf-primary"} href={detail.shopifyUrl} target="_blank" rel="noreferrer">Open in Shopify</a> : null}
       <Button onClick={() => router.push(list)}>Done</Button>
     </footer>
   </section>;

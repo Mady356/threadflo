@@ -21,6 +21,7 @@ import {
 } from "@/lib/threadflo/sales-invoice-display";
 import { Button, money } from "../ui";
 import { PaymentReminder } from "../checks/PaymentReminder";
+import { InvoiceLines } from "../agents/slots";
 import { groupCartLines } from "@/lib/threadflo/sales-cart";
 import {
   correctionSettlementText,
@@ -406,7 +407,7 @@ export function IssuedInvoiceRecord({
           </div>
         </div>
       ) : null}
-      {accountView ? <PaymentReminder record={record} /> : null}
+      {accountView ? <InvoiceLines entity={String(record.document.document.h.company_entity_id || "")} invoice={record.id}><PaymentReminder record={record} /></InvoiceLines> : null}
       <div className="sales-v2-service-record-items">
         <h3>{accountView ? "Invoice items" : "Items"}</h3>
         {accountView && actionContext === "correction" ? (
@@ -675,7 +676,7 @@ export function IssuedInvoiceRecord({
             <span>Outstanding</span>
             <strong>{money(due)}</strong>
           </div>
-          <PaymentReminder record={record} />
+          <InvoiceLines entity={String(record.document.document.h.company_entity_id || "")} invoice={record.id}><PaymentReminder record={record} /></InvoiceLines>
           {replacementExchange ? (
             <ExchangeRecordHistory key={record.id} record={record} />
           ) : (

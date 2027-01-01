@@ -6,6 +6,7 @@ import type { ShopifyNext } from "@/lib/threadflo/stock-differences";
 import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, Value, day } from "./parts";
+import { TellsRow } from "../agents/slots";
 
 type LastRead = { ordersReadAt?: string | null; ordersComplete?: boolean; catalogueComplete?: boolean };
 type Connection = { accountId: string; accountName: string | null; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null; needsSignIn?: boolean; scopes?: string[]; lastRead?: LastRead | null };
@@ -149,6 +150,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
         {commerce ? <NavRow title="Check a day’s orders" href="/more/integrations/shopify/check" /> : null}
         {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
+      <TellsRow connection={provider} heading={!(provider === "shopify" && (commerce || variantReview || onlineAgent))} />
       <Heading>Manage</Heading>
       {connection.needsSignIn ? null : <Button loading={Boolean(busy.read)} disabled={busy.disconnect} onClick={() => void read()}>{busy.read && commerce ? "Reading… this can take a few minutes" : unread ? "Read now" : "Read again now"}</Button>}
       <Button variant="danger" onClick={() => setConfirm(true)}>Disconnect</Button>

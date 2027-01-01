@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, RecordRow, Value, when } from "./parts";
+import { TellsRow } from "../agents/slots";
 
 type Status = {
   configured: boolean;
@@ -171,6 +172,7 @@ export function ZohoConnection() {
     <Value label="Posting to Zoho" value={status.writesLocked ? "Locked" : posting} />
     <Heading>Next</Heading>
     <NavRow title={posting === "On" ? "Posting settings" : "Set up posting"} status={setup} href={SETUP} />
+    <TellsRow connection="zoho_books" />
     <Heading>Manage</Heading>
     <Button loading={busy} onClick={() => void test()}>Test connection</Button>
     <Button variant="danger" onClick={() => setConfirm(true)}>Disconnect</Button>

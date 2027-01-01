@@ -10,6 +10,7 @@ import { salesActor } from "@/lib/server/sales-workspace";
 import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { productionActor, productionLocalDB, productionRows } from "@/lib/server/production-workspace";
 import { workspaceFlags } from "@/lib/intelligence/ask-switch";
+import { agentsForBootstrap } from "@/lib/server/connection-agents/state";
 
 async function handleGET(request: Request) {
   try {
@@ -78,6 +79,8 @@ async function handleGET(request: Request) {
       if (!defaults.error) entities = entities.map(entity => ({ ...entity, default_godown_id: (defaults.data || []).find(row => row.id === entity.id && locations.some(location => location.id === row.default_godown_id && location.company_entity_id === entity.id))?.default_godown_id || null }));
     }
     const checksOn = releasedBranches(entities.map((entity) => entity.id));
+    // Null while THREADFLO_CONNECTION_AGENTS names nobody: then nothing is asked of the database here.
+    const agents = !productionLocal ? await agentsForBootstrap(actor) : null;
     const whatsapp = !productionLocal && !salesLocal && whatsappOn(actor.businessId) ? await (await import("@/lib/whatsapp/server")).partsFor(actor.businessId) : null;
     return NextResponse.json({
       user: { id: actor.userId, role: actor.role },
@@ -88,6 +91,7 @@ async function handleGET(request: Request) {
       // Server-side switches the browser needs to know about. See lib/intelligence/ask-switch.ts.
       flags: workspaceFlags(),
       ...(checksOn.length ? { checksOn } : {}),
+      ...(agents ? { agents } : {}),
       ...(whatsapp ? { whatsapp } : {}),
       ...(picksOn(actor.businessId) ? { picks: true } : {}),
       ...(!productionLocal && !salesLocal && agentOn(actor.businessId) && ["owner", "admin"].includes(actor.role) ? { askedOnline: true } : {}),

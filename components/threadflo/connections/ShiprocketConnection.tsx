@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, RecordRow, Value, day, when } from "./parts";
+import { TellsRow } from "../agents/slots";
 
 type Connection = {
   accountId: string; accountName: string | null; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null;
@@ -130,6 +131,7 @@ export function ShiprocketConnection() {
       <Value label="Latest status" value={connection.lastRead?.latestStatus || (total === 0 ? "No shipments yet" : "Not given")} />
       <Value label="Sign in again by" value={day(connection.signInBy)} />
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
+      <TellsRow connection="shiprocket" heading />
       <Heading>Manage</Heading>
       <Button loading={busy} onClick={() => void read()}>Read again now</Button>
       {disconnect}

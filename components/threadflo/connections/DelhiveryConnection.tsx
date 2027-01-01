@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { MoreSurface } from "../MoreSurface";
 import { ActionLink, Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, RecordRow, Value, day, when } from "./parts";
+import { TellsRow } from "../agents/slots";
 
 type Connection = {
   accountId: string; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null; needsToken: boolean;
@@ -109,6 +110,7 @@ export function DelhiveryConnection() {
       <Value label="Waybill checked" value={connection.lastRead?.waybill || "None"} />
       <Value label="Shipment status" value={connection.lastRead?.shipmentStatus || "Not given"} />
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
+      <TellsRow connection="delhivery" heading />
       <Heading>Manage</Heading>
       <Button loading={busy} onClick={() => void read()}>Read again now</Button>
       {disconnect}

@@ -26,6 +26,7 @@ import { groupCartLines } from "@/lib/threadflo/sales-cart";
 import { Button, RecordIdentity, TaskHeader, money } from "../ui";
 import { FullScreenTask } from "../FullScreenTask";
 import { PaymentReminder } from "../checks/PaymentReminder";
+import { InvoiceLines } from "../agents/slots";
 
 export function InvoiceRegisterRecord({
   record,
@@ -436,7 +437,7 @@ export function InvoiceRegisterRecord({
       {Number(record.adjusted) > 0 &&
         valueRow("Adjusted", Number(record.adjusted))}
       {valueRow("Outstanding", balance)}
-      <PaymentReminder record={record} />
+      <InvoiceLines entity={String(record.document.document.h.company_entity_id || "")} invoice={record.id}><PaymentReminder record={record} /></InvoiceLines>
       <h2>Items</h2>
       {items}
       {Number(h.discount_ch) > 0 &&

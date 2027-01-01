@@ -19,6 +19,7 @@ import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles
 import { captureJSON } from "@/lib/smart-capture/client";
 import { Screen, SearchInput, Empty, Button, Alert, ActionLink, DirectoryRecord } from "./ui";
 import { ShareCatalogue } from "./checks/ShareCatalogue";
+import { SlotLines } from "./agents/slots";
 import { gstSetupOn } from "@/lib/tax/item-gst-switch";
 import type { CatalogueDirectory } from "@/lib/item-master-contract";
 import vocabulary from "@/lib/smart-capture/contracts/clothing-vocabulary.v1.json";
@@ -217,6 +218,7 @@ export function ItemCatalog() {
             ))}
           </div>
         ) : null}
+        {minimal && !q ? <SlotLines slot="items" look="sales" params={{ entity: s.activeEntityId }} /> : null}
         {minimal && !q && canShareWholesalePrice(s.activeUser.role as never) ? (
           <ShareCatalogue key={s.activeEntityId} entity={s.activeEntityId} />
         ) : null}
