@@ -3,14 +3,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createClient } from "@supabase/supabase-js";
-import { choices, closeness, colourOf, groupAsks, likelyColour, likeness, matches, narrowed, nearColours, NO_WISH, PHOTO_MOST, placeWords, priceSteps, ranked, readFrom, requestText, sameDesign, summary, swatchOf, wishFrom, wishWords, type Piece, type Wish } from "../../lib/photo-search/model";
+import { choices, closeness, colourOf, groupAsks, likelyColour, likeness, matches, narrowed, NO_WISH, PHOTO_MOST, placeWords, priceSteps, ranked, readFrom, requestText, sameDesign, shown, summary, swatchOf, wishFrom, wishWords, type Piece, type Wish } from "../../lib/photo-search/model";
 import { photoSearchNamed, photoSearchOn, photoSearchReader } from "../../lib/photo-search/release";
 import type { OperationalActor } from "../../lib/server/operational/authz";
 import { fingerprinter, NotAPhoto, photoForPrint, printsOf, SAMPLE, unit, vectorText, type Fingerprinter } from "../../lib/server/photo-fingerprint";
 import { askedLately, checkPiece, findFromPhoto, likePiece, preparePhotos, saidAsk } from "../../lib/server/photo-search";
 import { serve, type Stand } from "../picks/rest";
 import { report, score } from "./alike";
-import { DESIGN, HELPER, KURTA, LEHENGA, OWNER, SELLER } from "../picks/shop";
+import { BARE, DESIGN, HELPER, KURTA, LEHENGA, MUSTARD, OWNER, RED as RED_DUPATTA, SELLER } from "../picks/shop";
 import { base64, BLUE, BUTTI_RED, CHECK_PINK, ELSEWHERE, FLOOR, GREEN, GROUP, id, IVORY, LEHERIYA, LEHERIYA_BLUE, LEHERIYA_GREEN, LEHERIYA_RED, MAIN, NOT_OURS, ONE_IVORY, ONE_PHOTO, ONE_PINK, OTHER, photoShop, picture, RED, SECOND, SHOP, SOLD_OUT, STORE } from "./shop";
 
 const actor = (userId: string, role: OperationalActor["role"], business = SHOP, group = GROUP): OperationalActor => ({ userId, businessId: business, businessGroupId: group, role, isDemo: false });
@@ -92,7 +92,20 @@ test("what she asks for next is answered from what the shop has", () => {
   const silk = { ...wish, fabric: ["Silk"] }, withSilk = choices(pieces, silk); assert.deepEqual(withSilk.colours.map((x) => [x.value, x.count]), [["red", 1]]); assert.deepEqual(withSilk.fabrics.map((f) => f.count), [3, 1]); assert.equal(summary(withSilk, silk, 5), "1 of 5 fit · ₹3,900");
   assert.deepEqual(ranked(pieces, { ...NO_WISH, max: 4200 }).map((p) => p.id), ["r", "x", "g"], "a piece with no price is not under any price"); assert.deepEqual(ranked(pieces, { ...NO_WISH, here: true }).map((p) => p.id), ["r", "x", "b", "k"]);
   assert.deepEqual(ranked(pieces, { ...NO_WISH, work: ["print"] }).map((p) => p.id), ["b"]);
-  const pink = { ...NO_WISH, colour: ["pink"] }; assert.equal(summary(choices(pieces, pink), pink, 5), "None of the 5 closest fit");
+  // Nothing in her colour: the screen says so and still shows the closest, by design, whatever their colour.
+  const pink = { ...NO_WISH, colour: ["pink"] }; assert.equal(summary(choices(pieces, pink), pink, 5), "None fit all of that. Showing the closest."); assert.deepEqual([shown(pieces, pink).fits, shown(pieces, pink).pieces.map((p) => p.id)], [0, ["r", "g", "b", "k", "x"]]);
+  // A green kurta set that is here: nothing has it all, so the pieces with the most of it are shown. Here that is the one kurta set.
+  const much = { ...NO_WISH, kind: "Kurta sets", colour: ["green"], here: true }; assert.deepEqual([shown(pieces, much).fits, shown(pieces, much).pieces.map((p) => p.id)], [0, ["k"]]);
+  // A pink saree up to 4,000: the one saree under the price, not the dearer ones and not the kurta set.
+  assert.deepEqual(shown(pieces, { ...NO_WISH, kind: "Sarees", colour: ["pink"], max: 4000 }).pieces.map((p) => p.id), ["x"]);
+  // The kind counts for more than all the rest together: a green kurta set up to 5,000 that is here gets the kurta set, though each saree has more of the rest.
+  assert.deepEqual(shown(pieces, { ...NO_WISH, kind: "Kurta sets", colour: ["green"], max: 5000, here: true }).pieces.map((p) => p.id), ["k"]);
+  // Being here counts least: in green and only here, the green one in another place comes before the ones here in other colours.
+  assert.deepEqual(shown(pieces, { ...NO_WISH, colour: ["green"], here: true }).pieces.map((p) => [p.id, p.here]), [["g", 0]]);
+  // When every piece has as much of it as every other, all are shown, closest design first.
+  assert.deepEqual(shown(pieces, { ...NO_WISH, colour: ["pink"], fabric: ["Linen"] }).pieces.map((p) => p.id), ["r", "g", "b", "k", "x"]);
+  assert.deepEqual([shown(pieces, { ...NO_WISH, colour: ["green"] }).fits, shown(pieces, { ...NO_WISH, colour: ["green"] }).pieces.map((p) => p.id)], [1, ["g"]], "when something fits, only what fits");
+  assert.deepEqual(shown(pieces, NO_WISH).pieces.map((p) => p.id), ranked(pieces, NO_WISH).map((p) => p.id)); assert.deepEqual(shown([], pink), { pieces: [], fits: 0 });
   const green = { ...NO_WISH, colour: ["green"] }; assert.equal(summary(choices(pieces, green), green, 5), "1 of 5 fit · ₹4,200 · All in another place");
   assert.equal(matches(pieces[4], { ...NO_WISH, kind: "Sarees" }), false); assert.deepEqual(sameDesign(pieces, pieces[0]).map((p) => p.id), ["g", "b"]);
   assert.deepEqual([pieces[0], pieces[1], piece({ here: 0, elsewhere: 0 })].map(placeWords), ["1 here", "In another place", "None left"]);
@@ -113,7 +126,7 @@ test("a model is measured by whether it finds the other colours of a design", as
   assert.deepEqual(score([]), { photos: 0, asked: 0, colour: { top1: 0, top5: 0, top10: 0 }, grey: { top1: 0, top5: 0, top10: 0 } });
 });
 
-test("price limits and near colours are offered from what is there", () => {
+test("price limits are offered from what is there, and the colour of her photo is only guessed when the closest agree", () => {
   const priced = [900, 1800, 2400, 2600, 4200, 4600, 9500, 12500].map((price, i) => piece({ id: `p${i}`, price, colour: i < 3 ? "Teal" : i < 5 ? "Navy" : i === 5 ? "Black" : "Maroon" }));
   assert.deepEqual(priceSteps(priced, NO_WISH), [{ value: 2500, count: 3 }, { value: 5000, count: 6 }, { value: 10000, count: 7 }]);
   // Her budget from the visit is offered too, and the limit in use stays on offer.
@@ -122,10 +135,6 @@ test("price limits and near colours are offered from what is there", () => {
   assert.deepEqual(priceSteps([piece({ price: 1000 }), piece({ id: "b", price: 1000 })], NO_WISH), []); assert.deepEqual(priceSteps([piece({ price: null })], NO_WISH), []); assert.deepEqual(priceSteps([], NO_WISH, 5000), [{ value: 5000, count: 0 }]);
   // Counted among the pieces her other wishes leave.
   assert.deepEqual(priceSteps(priced, { ...NO_WISH, colour: ["teal"] }), [{ value: 1000, count: 1 }, { value: 2000, count: 2 }]);
-  // "Not in green, but we have it in teal": nearest on the colour line first, and never a black for a green.
-  const green = { ...NO_WISH, colour: ["green"] }; assert.deepEqual(nearColours(priced, green).map((c) => [c.label, c.count]), [["Teal", 3], ["Navy", 2]]);
-  assert.deepEqual(nearColours(priced, { ...NO_WISH, colour: ["grey"] }).map((c) => c.label), ["Black"]); assert.deepEqual(nearColours(priced, { ...NO_WISH, colour: ["white"] }), []);
-  assert.deepEqual(nearColours(priced, NO_WISH), []); assert.deepEqual(nearColours(priced, { ...NO_WISH, colour: "any" }), []); assert.deepEqual(nearColours(priced, { ...NO_WISH, colour: ["green"], max: 1000 }).map((c) => c.label), ["Teal"]);
   // The colour most of the closest share: three of the five closest, by the shop's own records, or no guess at all.
   const near = (colour: string, n: number, i: number) => piece({ id: `n${i}`, colour, near: n });
   assert.equal(likelyColour([near("Red", 0.9, 1), near("Tomato red", 0.8, 2), near("Rani", 0.85, 3), near("Cherry red", 0.7, 4), near("Green", 0.6, 5), near("Green", 0.1, 6), near("Green", 0.1, 7)]), "red");
@@ -253,15 +262,27 @@ test("a search that cannot be made says why, and keeps nothing", async () => {
 
 test("more like a piece the shop has: its own other colours first, then the closest", async () => {
   const { db, sql } = await ready(), like = await likePiece(seller, branch, { location: FLOOR, product: LEHERIYA_RED }, db, SAMPLE);
-  assert.equal(like.source?.id, LEHERIYA_RED); assert.deepEqual(new Set(like.pieces.slice(0, 2).map((p) => p.id)), new Set([LEHERIYA_GREEN, LEHERIYA_BLUE])); assert.ok(!like.pieces.some((p) => p.id === LEHERIYA_RED));
+  assert.equal(like.source?.id, LEHERIYA_RED); assert.equal(like.design, LEHERIYA); assert.deepEqual(new Set(like.pieces.slice(0, 2).map((p) => p.id)), new Set([LEHERIYA_GREEN, LEHERIYA_BLUE])); assert.ok(!like.pieces.some((p) => p.id === LEHERIYA_RED));
   assert.equal(like.pieces[2].id, BUTTI_RED, "after its own colours, the piece that looks most like it"); assert.equal(Number((await sql("select count(*) n from photo_asks"))[0].n), 0, "looking at the shop's own stock is not a customer asking");
   // A colour whose photo is not ready is still its design's colour.
   await sql("delete from photo_fingerprints where product_id=$1", [LEHERIYA_GREEN]); const again = await likePiece(seller, branch, { location: FLOOR, product: LEHERIYA_BLUE }, db, SAMPLE), green = again.pieces.find((p) => p.id === LEHERIYA_GREEN)!;
   assert.deepEqual([again.pieces.slice(0, 2).map((p) => p.id).sort(), green.near, green.shape, Boolean(green.photo)], [[LEHERIYA_RED, LEHERIYA_GREEN].sort(), null, null, true]);
-  // From a piece with no fingerprint at all, its design's colours are all there is.
-  const bare = await likePiece(seller, branch, { location: FLOOR, product: ONE_PINK }, db, SAMPLE); assert.deepEqual([bare.source?.id, bare.pieces.map((p) => p.id)], [ONE_PINK, [ONE_IVORY]]);
+  // A colour with no photo of its own is looked for by its design's photo: its other colour first, then what looks closest.
+  const shared = await likePiece(seller, branch, { location: FLOOR, product: ONE_PINK }, db, SAMPLE); assert.deepEqual([shared.source?.id, shared.design, shared.pieces[0].id, Boolean(shared.source?.photo), shared.pieces[1].id], [ONE_PINK, ONE_PHOTO, ONE_IVORY, true, CHECK_PINK], "the other checks come next");
+  // A colour with no photo, of a design with none: another colour's photo stands for the design's look, with its colour left out.
+  const lent = await likePiece(seller, branch, { location: FLOOR, product: RED_DUPATTA }, db, SAMPLE); assert.deepEqual([lent.source?.id, lent.design, lent.pieces[0].id], [RED_DUPATTA, DESIGN, MUSTARD]); assert.ok(lent.pieces.length > 1 && lent.pieces.every((p) => p.near === null && (p.id === MUSTARD || p.shape !== null)), "closest by design only");
+  // From an item with no photo anywhere in its design, there is nothing to compare.
+  const bare = await likePiece(seller, branch, { location: FLOOR, product: BARE }, db, SAMPLE); assert.deepEqual([bare.source?.id, bare.pieces], [BARE, []]);
+  // From the design itself, which is sold as its colours: no piece of its own, its colours first, then what looks closest to its photo.
+  const whole = await likePiece(seller, branch, { location: FLOOR, product: LEHERIYA }, db, SAMPLE); assert.deepEqual([whole.source, whole.design, whole.pieces.slice(0, 3).map((p) => p.id).sort()], [null, LEHERIYA, [LEHERIYA_RED, LEHERIYA_GREEN, LEHERIYA_BLUE].sort()]); assert.ok(whole.pieces.length > 3 && whole.pieces.every((p) => p.near === null), "and after them what looks closest, by design only");
+  const once = await likePiece(seller, branch, { location: FLOOR, product: ONE_PHOTO }, db, SAMPLE); assert.deepEqual([once.source, once.design, once.pieces.slice(0, 2).map((p) => p.id).sort()], [null, ONE_PHOTO, [ONE_IVORY, ONE_PINK].sort()]); assert.ok(once.pieces.length > 2, "the design's own photo finds the rest");
+  // The picture at the top is the one the others were compared with: its own, its design's, or one colour's. None when there is none.
+  const pictured = (found: { photo: string | null }) => found.photo?.split("/")[3] ?? null;
+  assert.deepEqual([like, shared, lent, bare, whole, once].map(pictured), [LEHERIYA_RED, ONE_PHOTO, MUSTARD, null, LEHERIYA_RED, ONE_PHOTO]); assert.match(String(whole.photo), /^\/api\/products\/[0-9a-f-]{36}\/passport\/photo\/[0-9a-f-]{36}\?profile=[0-9a-f-]{36}&view=thumbnail$/);
   for (const product of [NOT_OURS, ELSEWHERE, id(77777), "", "x"]) await refuses(likePiece(seller, branch, { location: FLOOR, product }, db, SAMPLE), 404, /not here any more/);
   await refuses(likePiece(seller, branch, { location: id(14), product: LEHERIYA_RED }, db, SAMPLE), 400, /where you are selling from/); await refuses(likePiece(seller, branch, { location: FLOOR, product: LEHERIYA_RED }, db, null), 404, /not available/);
+  // A fingerprint left behind in another branch does not stand for the design: the next colour's does, and the rest is still found.
+  await sql("update photo_fingerprints set entity_id=$1 where product_id=$2", [SECOND, LEHERIYA_RED]); const moved = await likePiece(seller, branch, { location: FLOOR, product: LEHERIYA }, db, SAMPLE); assert.deepEqual([pictured(moved), moved.pieces.length > 3], [LEHERIYA_BLUE, true]);
 });
 
 test("how it went is said by the person who searched, and the app's own guess is kept apart", async () => {

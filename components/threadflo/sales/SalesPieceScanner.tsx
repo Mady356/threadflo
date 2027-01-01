@@ -31,6 +31,8 @@ type Props = {
     colour: string,
     signal: AbortSignal,
   ) => Promise<void>;
+  /** Find from a photo, for a business that has it: takes the picture the camera shows, or null when it shows none. */
+  photo?: (picture: string | null) => void;
 };
 const denied = (record: ScanRecord, reason: string): ScanPanel => ({
   kind: "ineligible",
@@ -341,6 +343,7 @@ export function SalesPieceScanner(props: Props) {
         })),
       }}
       context={"Current sale · " + countText}
+      photo={props.photo ? { label: "Find from a photo", take: props.photo } : undefined}
     />
   );
 }

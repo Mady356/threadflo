@@ -3,7 +3,7 @@ import { retailVisitEvent, setReaction } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { useCallback, useState, useMemo, type ReactNode } from "react";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
-import { Camera, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
@@ -26,7 +26,6 @@ export function SalesCatalogue({
   hearts,
   customerControl,
   scan,
-  photo,
 }: {
   catalogue: ReturnType<typeof useSalesCatalogue>;
   ready: boolean;
@@ -42,8 +41,6 @@ export function SalesCatalogue({
   hearts?: boolean;
   customerControl?: ReactNode;
   scan: () => void;
-  /** Opens Find from a photo. Given only when this business has it. */
-  photo?: () => void;
 }) {
   const [panel, setPanel] = useState<"filter" | "sort" | null>(null),
     workspace = useSalesWorkspace();
@@ -102,11 +99,6 @@ export function SalesCatalogue({
         <button aria-label="Scan sales item" onClick={scan}>
           <ApprovedIcon name="scan" />
         </button>
-        {photo ? (
-          <button type="button" aria-label="Find from a photo" onClick={photo}>
-            <Camera size={20} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        ) : null}
       </div>
       {catalogue.items.length || catalogue.loading ? <div className="final-catalogue-tools">
         {filterCount ? (

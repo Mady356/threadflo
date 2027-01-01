@@ -72,9 +72,26 @@ export function closeness(p: Piece, w: Wish): number {
  * same piece comes first, then the same design in another colour, then other designs. The 7 to 3 split is a first guess too.
  */
 export const likeness = (p: Pick<Piece, "near" | "shape">) => 0.7 * (p.shape ?? p.near ?? 0) + 0.3 * (p.near ?? p.shape ?? 0);
+const order = (w: Wish) => (a: Piece, b: Piece) => closeness(b, w) - closeness(a, w) || Number(b.here > 0) - Number(a.here > 0) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
 /** The pieces that fit, closest first. Between two as close as each other, the one that is here comes first. */
-export const ranked = (pieces: Piece[], w: Wish) =>
-  pieces.filter((p) => matches(p, w)).sort((a, b) => closeness(b, w) - closeness(a, w) || Number(b.here > 0) - Number(a.here > 0) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+export const ranked = (pieces: Piece[], w: Wish) => pieces.filter((p) => matches(p, w)).sort(order(w));
+/**
+ * How much of what she asked for a piece has. The kind counts for more than everything else together: someone who wants a
+ * lehenga is not helped by a saree in the right colour. Being here counts least, since a piece in another place can be
+ * fetched. The weights are a first guess and have not been measured.
+ */
+const met = (p: Piece, w: Wish) =>
+  16 * Number(Boolean(w.kind) && same(p.kind, w.kind)) + 2 * Number(w.max !== null && p.price !== null && p.price <= w.max) + 2 * Number(Array.isArray(w.colour) && w.colour.includes(colourOf(p.colour)))
+  + 2 * Number(w.fabric.some((f) => same(f, p.fabric))) + 2 * Number(w.work.some((k) => p.work.some((own) => same(own, k)))) + Number(w.here && p.here > 0);
+/**
+ * What the screen shows. When pieces fit all she asked, those. When none does, the screen is not left empty: it shows the
+ * pieces that have the most of what she asked, closest first, and `fits` is 0 so the screen can say that none fits it all.
+ */
+export function shown(pieces: Piece[], w: Wish): { pieces: Piece[]; fits: number } {
+  const fit = ranked(pieces, w); if (fit.length || !pieces.length) return { pieces: fit, fits: fit.length };
+  const most = Math.max(...pieces.map((p) => met(p, w)));
+  return { pieces: pieces.filter((p) => met(p, w) === most).sort(order(w)), fits: 0 };
+}
 
 export type Choice = { value: string; label: string; count: number };
 /** What the shop has for each thing she could ask for next, so staff can answer "do you have it in green?" before she finishes asking. */
@@ -105,7 +122,7 @@ export function choices(pieces: Piece[], w: Wish): Choices {
 export function summary(c: Choices, w: Wish, of: number): string {
   if (!of) return "Nothing to show";
   if (!narrowed(w)) return `${plural(of, "piece")}, closest first`;
-  if (!c.total) return `None of the ${of.toLocaleString("en-IN")} closest fit`;
+  if (!c.total) return "None fit all of that. Showing the closest.";
   const price = c.low === null ? "" : c.low === c.high ? rupees(c.low) : `${rupees(c.low)} to ${rupees(c.high!)}`;
   const place = c.elsewhere ? (c.here ? `${c.here} here, ${c.elsewhere} in another place` : "All in another place") : "";
   return [`${c.total.toLocaleString("en-IN")} of ${of.toLocaleString("en-IN")} fit`, price, place].filter(Boolean).join(" · ");
@@ -122,17 +139,6 @@ export function priceSteps(pieces: Piece[], w: Wish, budget: number | null = nul
   if (budget !== null && Number.isFinite(budget) && budget > 0 && budget < 1e8) steps.add(Math.round(budget));
   if (w.max !== null) steps.add(w.max);
   return [...steps].sort((a, b) => a - b).map((value) => ({ value, count: under(value) }));
-}
-// Whites and creams, the colours proper, and the darks and metals. "Not in green, but we have black" helps nobody.
-const BANDS = [["white", "ivory", "beige", "gold_tone"], ["mustard", "yellow", "peach", "orange", "copper_tone", "brown", "maroon", "red", "pink", "lavender", "purple", "navy", "blue", "teal", "green"], ["black", "grey", "silver_tone"]];
-/**
- * When the shop has nothing in the colour she named: the colours it does have that sit close to it on the colour line, so
- * staff can say "not in green, but we have it in teal". Nearest first.
- */
-export function nearColours(pieces: Piece[], w: Wish, most = 3): Choice[] {
-  if (!Array.isArray(w.colour) || !w.colour.length) return [];
-  const wanted = w.colour, far = (value: string) => Math.min(...wanted.flatMap((own) => { const band = BANDS.find((b) => b.includes(own)); return band?.includes(value) ? [Math.abs(band.indexOf(own) - band.indexOf(value))] : []; }), Infinity);
-  return choices(pieces, w).colours.filter((c) => !wanted.includes(c.value) && far(c.value) <= 3).sort((a, b) => far(a.value) - far(b.value) || b.count - a.count || a.label.localeCompare(b.label)).slice(0, most);
 }
 /**
  * The colour most of the closest pieces share, when three of the five closest agree. It comes from the shop's own records of
@@ -189,7 +195,12 @@ export type Have = Piece & { /** The day it came into the records. */ since: str
 export type Checked = { have: Have[]; days: number; costs: boolean; ready: number };
 /** What a search answers. `ask` is the record of this ask, to say later how it went. */
 export type Found = { ask: string | null; pieces: Piece[]; read: Read | null; /** Photos of the branch that are ready to be searched. */ ready: number };
-export type Liked = { source: Piece | null; pieces: Piece[]; ready: number };
+/**
+ * Pieces like one of the shop's own. `design` is that item's design, whose colours come first. `source` is null when the
+ * item itself cannot be sold, such as a design that is sold as its colours. `photo` is the picture the others were compared
+ * with: the item's own, or its design's, or one of its colours' when neither has one.
+ */
+export type Liked = { source: Piece | null; design: string; photo: string | null; pieces: Piece[]; ready: number };
 export type Prepared = { ready: number; made: number; /** Where to go on from, or null when every item has been looked at. */ next: number | null; looked: number };
 export type PhotoSearchChange =
   | { do: "find"; location: string; photo: string }

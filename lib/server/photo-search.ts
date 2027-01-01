@@ -25,6 +25,8 @@ const uuid = (value: unknown) => (typeof value === "string" && UUID.test(value) 
 const branchOf = (actor: OperationalActor, branch: Shop): Branch => ({ ...branch, group: actor.businessGroupId, business: actor.businessId });
 const products = (db: DB, b: Branch) => db.from("products").select(PRODUCT).eq("business_group_id", b.group).eq("current_entity_id", b.id).neq("status", "archived");
 const off = () => new AuthError("This is not available yet.", 404);
+/** Our own signed-in address for an item's photo, small. */
+const photoAddress = (product: string, asset: string, profile: string) => `/api/products/${product}/passport/photo/${asset}?profile=${profile}&view=thumbnail`;
 const wrote = ({ error }: { error: unknown }) => { if (error) throw new AuthError("That did not save. Try again.", 503); };
 async function inParts(ids: string[], size: number, get: (part: string[]) => Promise<Row[]>): Promise<Row[]> {
   const parts = Array.from({ length: Math.ceil(ids.length / size) }, (_, i) => ids.slice(i * size, (i + 1) * size)), out: Row[] = [];
@@ -78,7 +80,7 @@ async function piecesOf(db: DB, b: Branch, location: string | null, scored: Scor
     const from = byId.has(t.id) ? t.id : t.design, score = byId.get(from); if (!score || t.pieces <= 0) return [];
     const here = near ? Math.min(near.get(t.id) ?? 0, t.pieces) : t.pieces, details = (row.get(t.id)?.metadata?.purchase_attributes ?? row.get(t.design)?.metadata?.purchase_attributes) as { work?: unknown } | undefined;
     return [{ id: t.id, design: t.design, name: t.title || "Item", kind: t.category, colour: t.colour, fabric: t.fabric, work: listed(details?.work).slice(0, 6), price: t.price, here, elsewhere: t.pieces - here,
-      photo: score.asset && score.profile ? `/api/products/${from}/passport/photo/${score.asset}?profile=${score.profile}&view=thumbnail` : null, near: score.near, shape: score.shape }];
+      photo: score.asset && score.profile ? photoAddress(from, score.asset, score.profile) : null, near: score.near, shape: score.shape }];
   });
 }
 const closest = (pieces: Piece[], most: number) => [...pieces].sort((a, b) => Math.max(b.near ?? 0, b.shape ?? 0) - Math.max(a.near ?? 0, a.shape ?? 0) || a.id.localeCompare(b.id)).slice(0, most);
@@ -107,12 +109,26 @@ export async function likePiece(actor: OperationalActor, branch: Shop, input: { 
   const b = branchOf(actor, branch), location = await placeOf(db, b, input.location), product = uuid(input.product);
   const [self] = product ? await read(products(db, b).eq("id", product).limit(1)) : []; if (!self) throw new AuthError("This item is not here any more.", 404);
   const design = (self.parent_product_id as string | null) ?? product, family = await read(products(db, b).or(`id.eq.${design},parent_product_id.eq.${design}`).limit(200));
-  const scored = (await rpc<Scored[] | null>(db, "photo_search_like", { p_entity: b.id, p_model: maker.model, p_product: product, p_most: NEAR })) ?? [], known = new Set(scored.map((s) => s.product));
-  // A colour of the same design belongs here whether or not its own photo is ready.
-  const rest = family.map((p) => p.id as string).filter((id) => !known.has(id)), photos = rest.length ? await photosOf(db, b, rest, 1) : new Map<string, Photo | string>();
+  // A colour with no photo of its own is looked for by its design's photo, which is the photo the shop shows for it.
+  const alike = (id: string) => rpc<Scored[] | null>(db, "photo_search_like", { p_entity: b.id, p_model: maker.model, p_product: id, p_most: NEAR });
+  let basis = product, scored = await alike(product);
+  if (!scored && design !== product) { basis = design; scored = await alike(design); }
+  if (!scored) {
+    // Neither it nor its design has a photo that is ready, as with a design sold only as its colours. One colour's photo
+    // then stands for the look of the design, and that colour's own colour is left out of the comparison.
+    const others = family.map((p) => p.id as string).filter((id) => id !== product && id !== design);
+    const [one] = others.length ? await read(db.from("photo_fingerprints").select("product_id").eq("entity_id", b.id).eq("model", maker.model).eq("kind", "grey").in("product_id", others).order("product_id").limit(1)) : [];
+    if (one) basis = one.product_id as string;
+    scored = one ? ((await alike(basis)) ?? []).map((found) => ({ ...found, near: null })) : [];
+  }
+  const compared = scored.find((s) => s.product === basis), photo = compared?.asset && compared.profile ? photoAddress(basis, compared.asset, compared.profile) : null;
+  const known = new Set(scored.map((s) => s.product));
+  // A colour of the same design belongs here whether or not its own photo is ready. Where the design's photo was found,
+  // its colours already stand behind it.
+  const rest = known.has(design) ? [] : family.map((p) => p.id as string).filter((id) => !known.has(id)), photos = rest.length ? await photosOf(db, b, rest, 1) : new Map<string, Photo | string>();
   for (const id of rest) { const photo = photos.get(id); scored.push({ product: id, asset: photo && typeof photo !== "string" ? photo.asset : null, profile: photo && typeof photo !== "string" ? photo.profile : null, near: null, shape: null }); }
   const pieces = await piecesOf(db, b, location, scored), others = pieces.filter((p) => p.id !== product);
-  return { source: pieces.find((p) => p.id === product) ?? null, pieces: [...others.filter((p) => p.design === design), ...closest(others.filter((p) => p.design !== design), MOST)], ready: await readyCount(db, b, maker) };
+  return { source: pieces.find((p) => p.id === product) ?? null, design, photo, pieces: [...others.filter((p) => p.design === design), ...closest(others.filter((p) => p.design !== design), MOST)], ready: await readyCount(db, b, maker) };
 }
 
 /** How it went, said by the person who searched: what she wanted, and whether anything fitted. */

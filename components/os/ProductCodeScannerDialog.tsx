@@ -66,6 +66,11 @@ type Props = {
   };
   keepScanning?: boolean;
   reviewOnly?: boolean;
+  /**
+   * One more thing this camera can do, such as finding pieces from a photo. `take` gets the picture the camera shows at
+   * that moment, or null when the camera is not running.
+   */
+  photo?: { label: string; take: (picture: string | null) => void };
   renderPresentation?: (controls: {
     cameraArea: ReactNode;
     cameraIdle: boolean;
@@ -136,6 +141,7 @@ function ScannerSession({
   renderPresentation,
   title,
   manualPlaceholder,
+  photo,
 }: Props) {
   const router = useRouter(),
     bootstrap = useWorkspaceBootstrap(),
@@ -696,6 +702,23 @@ function ScannerSession({
                   </Button>
                 )}
               </section>
+            )}
+            {photo && !panel && !pending && (
+              <Button
+                className="label-photo"
+                onClick={() => {
+                  // The picture on the camera now, as a JPEG. Nothing is sent from here.
+                  const video = camera.video.current, canvas = document.createElement("canvas");
+                  if (!video || paused || state !== "active" || !video.videoWidth) return photo.take(null);
+                  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                  const draw = canvas.getContext("2d");
+                  if (!draw) return photo.take(null);
+                  draw.drawImage(video, 0, 0);
+                  photo.take(canvas.toDataURL("image/jpeg", 0.9));
+                }}
+              >
+                {photo.label}
+              </Button>
             )}
             {(!panel || pending) && (
               <div className="label-last" role="status">

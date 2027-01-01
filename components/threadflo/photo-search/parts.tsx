@@ -87,10 +87,13 @@ function Crop({ src, box, change, image }: { src: string; box: Box; change: (box
   </div></div>;
 }
 
-/** Take or choose a photo, then keep only the part with the garment in it. The photo stays on the phone until the button is pressed. */
-export function PhotoPick({ lead, action, busy, onPhoto }: { lead: string; action: string; busy: boolean; onPhoto: (photo: string) => void }) {
-  const [source, setSource] = useState<string | null>(null), [box, setBox] = useState<Box>(START_BOX), [problem, setProblem] = useState(""), image = useRef<HTMLImageElement>(null), camera = useRef<HTMLInputElement>(null), files = useRef<HTMLInputElement>(null);
-  useEffect(() => () => { if (source) URL.revokeObjectURL(source); }, [source]);
+/**
+ * Take or choose a photo, then keep only the part with the garment in it. The photo stays on the phone until the button is
+ * pressed. `start` is a picture already taken, such as the one the scanner's camera showed.
+ */
+export function PhotoPick({ lead, action, busy, start = null, onPhoto }: { lead: string; action: string; busy: boolean; start?: string | null; onPhoto: (photo: string) => void }) {
+  const [source, setSource] = useState<string | null>(start), [box, setBox] = useState<Box>(START_BOX), [problem, setProblem] = useState(""), image = useRef<HTMLImageElement>(null), camera = useRef<HTMLInputElement>(null), files = useRef<HTMLInputElement>(null);
+  useEffect(() => () => { if (source?.startsWith("blob:")) URL.revokeObjectURL(source); }, [source]);
   const chosen = (file?: File) => {
     if (!file) return; setProblem("");
     const url = URL.createObjectURL(file), probe = new Image();
