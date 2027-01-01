@@ -95,7 +95,7 @@ To switch it off, clear `THREADFLO_SHOPIFY_COMMERCE` and release. The screens go
 - One read stops after about 200 seconds. Orders carry on from there next time. Products start again, so a shop with more than about 20,000 items never finishes, and the screens say to tell us.
 - The matching screen loads every item at once. With 5,200 items that is about 3 MB and opens in under two seconds here. Try it before promising it to a shop with more than about 7,000.
 - An order's first 20 items are read. A longer one is marked "more items in Shopify".
-- What a customer asks for on a made-to-order item, such as a name to print or a picture, is not read. Staff open the order in Shopify.
+- What a customer asks for on a made-to-order item, such as a name to print or a picture, is not read. Staff open the order in Shopify. A proposed addition, off for everyone, reads the words (not pictures) for orders still to send: [connection-agents-shopify-listings.md](../agents/connection-agents-shopify-listings.md).
 - Stock is Shopify's total for the shop, not split by location.
 - An order more than 60 days old that was never sent still lowers Shopify's count, so its item can show as "fewer online".
 - A product that is on sale only in another Shopify channel, such as the shop's own till, is compared like the rest.
