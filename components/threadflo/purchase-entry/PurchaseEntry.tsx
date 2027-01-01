@@ -19,6 +19,7 @@ import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { canShareAny } from "@/lib/share/policy";
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
 import { mayCheckPurchases } from '@/lib/threadflo/purchase-to-check';
+import { VOICE_NEEDS_CHECK, voiceNeedsCheck } from '@/lib/voice/purchase-rule';
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
 import {InvoiceSource} from './InvoiceSource';
@@ -350,6 +351,8 @@ export function PurchaseEntry(p: Props) {
       "Finish uploading the saved invoice before posting. You can save this draft and leave.",
     );
   const sending = retailFlow && !posted && Boolean(p.onSend) && !mayCheckPurchases(auth.user?.role);
+  // Voice entry: staff can still send a spoken purchase to be checked; they cannot receive it without the bill photo.
+  if (!posted && !sending && voiceNeedsCheck(doc, auth.user?.role)) errors.push(VOICE_NEEDS_CHECK);
   if (!posted && !sending && !mayCheckPurchases(auth.user?.role))
     errors.push(
       "An owner or manager must post this purchase. Save the draft for review.",

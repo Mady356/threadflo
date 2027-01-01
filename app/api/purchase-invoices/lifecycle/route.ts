@@ -9,6 +9,7 @@ import { invoiceInterstate, validatePurchaseAction } from '@/lib/threadflo/purch
 import { deriveAccountingSnapshot } from '@/lib/server/operational/accounting-source';
 import { AccountingService } from '@/lib/integrations/accounting';
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
+import { VOICE_NEEDS_CHECK, voiceNeedsCheck } from '@/lib/voice/purchase-rule';
 import {assertReceiptAccess,purchaseDraftAccess} from '@/lib/server/purchase-record-access';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
@@ -42,6 +43,9 @@ async function handlePOST(request:Request){
       doc.h.capture_pages=receipt.document.h.capture_pages;
       doc.h.invoice_ingestion=receipt.document.h.invoice_ingestion;
     }
+    // Voice entry: once a purchase is recorded as spoken it stays spoken, and without a bill photo only an owner or manager may receive it.
+    if(receipt?.document.h.purchase_voice_entry===true)doc.h.purchase_voice_entry=true;
+    if(voiceNeedsCheck(doc,actor.role))throw new AuthError(VOICE_NEEDS_CHECK,403,'voice_needs_check');
     await assertDurableInvoiceSource(actor,{draftId:id,ingestionId:doc.h.invoice_ingestion?String(doc.h.invoice_ingestion):undefined},receipt);
     const totals=calculate(doc,invoiceInterstate(doc));
     const {data,error}=await db.rpc('transition_purchase_invoice',{
