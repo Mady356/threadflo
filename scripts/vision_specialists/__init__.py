@@ -1,0 +1,10 @@
+"""Offline specialist-vision experiment. It does not promote models or write product records."""
+
+EXPERIMENT_VERSION = "specialist-experiment-v1"
+GENERATOR_VERSION = "specialist-fixture-v1"
+FEATURE_RECIPE = "render-statistic-v1"
+DINO_FEATURE_RECIPE = "dinov2-vits14-region-mean-v1"
+DINO_VERSION = "threadflo.dinov2-vits14-384@1.0.0"
+COLOUR_MEASUREMENT_VERSION = "mask-lab-v1"
+COLOUR_NAME_VERSION = "photo-name-v1"
+PATTERN_HEAD_VERSION = "multilabel-linear-v1"

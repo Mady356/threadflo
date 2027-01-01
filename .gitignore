@@ -64,6 +64,8 @@ bridge-agent/src-tauri/gen/
 /models
 /datasets
 /benchmarks
+/data/vision-public/
+/data/vision-specialists/
 /.vision-tests-*/
 
 # Isolated local redesign preview
