@@ -1,5 +1,5 @@
 /**
- * The seven database updates of the connection agents together, in their order, on a throwaway Postgres with every migration
+ * The eight database updates of the connection agents together, in their order, on a throwaway Postgres with every migration
  * applied: the one function two of them write, and what is left of each connection when it is ended. Made-up records only.
  *
  *   PATH=/usr/lib/postgresql/16/bin:$PATH node --import tsx scripts/connection-agents-all-db-tests.mts
@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "./security-pg17-harness";
 
-const SEVEN = ["20270101090000_connection_agents.sql", "20270101100000_courier_reading.sql", "20270101110000_online_order_sales.sql", "20270101120000_shopify_more_reading.sql", "20270101130000_delhivery_reading.sql", "20270101140000_gateway_reading.sql", "20270101150000_books_reading.sql"];
+const OURS = ["20270101090000_connection_agents.sql", "20270101100000_courier_reading.sql", "20270101110000_online_order_sales.sql", "20270101120000_shopify_more_reading.sql", "20270101130000_delhivery_reading.sql", "20270101140000_gateway_reading.sql", "20270101150000_books_reading.sql", "20270101160000_adverts.sql"];
 const cluster = await startCluster("threadflo_connection_agents_all");
 if (typeof cluster === "string") { console.log("SKIP " + cluster); process.exit(2); }
 const db = cluster.client, A = "00000000-0000-4000-8000-000000000001", C = "00000000-0000-4000-8000-000000000050", shop = "example-caps.myshopify.com", at = "2026-12-31T06:00:00Z";
@@ -22,8 +22,8 @@ const check = async (name: string, run: () => Promise<void>) => { await run(); p
 try {
   await db.query(PLATFORM);
   const files = await migrationFiles(true), ours = files.filter(file => file.name.startsWith("20270101"));
-  await check("the seven go on in their order, after everything else, each once", async () => {
-    assert.deepEqual(ours.map(file => file.name), SEVEN); assert.deepEqual(files.slice(-7), ours);
+  await check("the eight go on in their order, after everything else, each once", async () => {
+    assert.deepEqual(ours.map(file => file.name), OURS); assert.deepEqual(files.slice(-OURS.length), ours);
     for (const file of files) await db.query(await migrationText(file));
   });
   await q("insert into businesses(id,name) values ($1,'Synthetic caps')", [A]);
@@ -31,7 +31,7 @@ try {
 
   await check("record_courier_parcels is written by the base and by Delhivery only, and holds what both couriers need", async () => {
     const writers: string[] = []; for (const file of files) if (/create (or replace )?function public\.record_courier_parcels/i.test(await migrationText(file))) writers.push(file.name);
-    assert.deepEqual(writers, [SEVEN[0], SEVEN[4]]);
+    assert.deepEqual(writers, [OURS[0], OURS[4]]);
     // Shiprocket: a push, then a list read later that knows less. The newest word wins, and nothing known is lost.
     await record("shiprocket", "2026-12-30T06:00:00Z", "push", { orderRef: "#1042", state: "failed", stateWords: "UNDELIVERED", stateAt: "2026-12-30T05:00:00Z", failureReason: "Customer not available", tries: 2, lastScanAt: "2026-12-30T05:00:00Z", freight: 62, payoutState: "paid", payoutReference: "SRPAY1" });
     await record("shiprocket", at, "read", { state: "moving", stateAt: "2026-12-29T05:00:00Z", tries: 1, lastScanAt: "2026-12-29T05:00:00Z", payoutState: "due" });

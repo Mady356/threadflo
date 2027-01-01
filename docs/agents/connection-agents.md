@@ -67,7 +67,7 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 | `scripts/connection-agents-ads-and-card-tests.mts` | agents 27 and 9: Meta is only read, what counts as sold out, and who may ask for the card inside Shopify |
 | `scripts/connection-agents-all-tests.mts` | all parts at once: the one timer, which agent starts which reader, tax inside the fee, an online order's bill, the real Delhivery reader with 10 to 12, and agent 1 with all seven that feed it |
 | `scripts/connection-agents-{shiprocket-reading,shopify-orders,shopify-listings,delhivery,razorpay,zoho,ads-and-card}-db-tests.mts` | each later migration, on a real Postgres with every migration applied |
-| `scripts/connection-agents-all-db-tests.mts` | the seven migrations in their order, and what is left of each connection when it is ended |
+| `scripts/connection-agents-all-db-tests.mts` | the eight migrations in their order, and what is left of each connection when it is ended |
 | `scripts/connection-agents-shopify-orders-browser-tests.cjs`, `scripts/shiprocket-flow-browser-tests.cjs` | Record sale, and the Shiprocket screens, in a browser |
 | `scripts/connection-agents/fake-db.mts` | a made-up database for agent tests; any other address fails the test, so no test can call a provider |
 
