@@ -20,7 +20,7 @@ export function costs(parcels: Parcel[], fees: { fees: number; payments: number;
   const freight = add(out, one => one.freight), cash = parcels.filter(one => (one.cash_fee ?? 0) > 0), cashFees = add(cash, one => one.cash_fee), ways = add(back, one => one.freight) + add(back, one => one.return_freight);
   const noFreight = out.filter(one => one.freight === null).length, notBothWays = back.filter(one => one.freight === null || one.return_freight === null).length;
   const rows: Row[] = [];
-  if (out.length) rows.push({ title: "Freight", value: money(freight), detail: count(out.length, "parcel") + (noFreight ? ` · cost not given for ${noFreight}` : "") });
+  if (out.length) rows.push({ title: "Freight", value: noFreight < out.length ? money(freight) : "Not given", detail: count(out.length, "parcel") + (noFreight && noFreight < out.length ? ` · cost not given for ${noFreight}` : "") });
   if (cash.length) rows.push({ title: "Cash-on-delivery fees", value: money(cashFees), detail: count(cash.length, "parcel") });
   if (back.length) rows.push({ title: "Parcels that came back", value: money(ways), detail: `${count(back.length, "parcel")}, both ways` + (notBothWays ? ` · cost not given in full for ${notBothWays}` : "") });
   if (fees) rows.push({ title: "Payment fees", value: money(fees.fees), detail: `Razorpay, with GST · ${count(fees.payments, "payment")}` + (fees.unknown ? ` · fee not given for ${fees.unknown}` : "") });

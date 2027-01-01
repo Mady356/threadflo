@@ -29,7 +29,8 @@ const moving: Partial<Record<Parcel["state"], string>> = { booked: "Waiting to b
 /** The lines of "Where it is" that a parcel can speak for. Every date is the courier's word. */
 export function parcelSteps(parcel: Parcel, owed: number, now: Date): [string, string][] {
   const steps: [string, string][] = [], sent = parcel.picked_up_at ?? parcel.booked_at;
-  if (sent) steps.push(["Sent", `${shortDay(sent, now)} · ${carrier(parcel)}`]);
+  // A parcel that is only booked has not left the shop.
+  if (sent) steps.push([parcel.state === "booked" ? "Booked" : "Sent", `${shortDay(sent, now)} · ${carrier(parcel)}`]);
   if (parcel.state === "delivered") steps.push(["Delivered", parcel.delivered_at ? shortDay(parcel.delivered_at, now) : "Says the courier"]);
   else if (parcel.state === "failed") steps.push(["Delivery", ["Could not be delivered", parcel.failure_reason].filter(Boolean).join(" · ")]);
   else if (parcel.state === "returning") steps.push(["Coming back", parcel.return_started_at ? `Since ${shortDay(parcel.return_started_at, now)}` : "On its way back"]);

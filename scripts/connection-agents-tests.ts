@@ -88,6 +88,6 @@ test("where an order is, in the courier's own terms and no more", () => {
   assert.deepEqual(parcelSteps(parcel({ state: "failed", failure_reason: "Customer not available", delivered_at: null }), 1498, now).at(-1), ["Delivery", "Could not be delivered · Customer not available"]);
   assert.deepEqual(parcelSteps(parcel({ state: "returned", returned_at: "2026-12-28T05:00:00Z", delivered_at: null }), 1498, now).at(-1), ["Came back", "28 Dec 2026, says the courier"]);
   assert.deepEqual(parcelSteps(parcel({ state: "lost", delivered_at: null }), 1498, now).at(-1), ["Parcel", "Marked lost by the courier"]);
-  assert.deepEqual(parcelSteps(parcel({ state: "booked", picked_up_at: null, delivered_at: null, courier: null }), 1498, now), [["Sent", "19 Dec 2026 · Shiprocket"], ["Now", "Waiting to be picked up"]]);
+  assert.deepEqual(parcelSteps(parcel({ state: "booked", picked_up_at: null, delivered_at: null, courier: null }), 1498, now), [["Booked", "19 Dec 2026 · Shiprocket"], ["Now", "Waiting to be picked up"]], "booked is not sent");
   assert.deepEqual(parcelSteps(parcel({ state: "unknown", booked_at: null, picked_up_at: null, delivered_at: null }), 1498, now), [], "nothing known, nothing said");
 });

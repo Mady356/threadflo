@@ -137,7 +137,9 @@ export function OnlineOrderDetails() {
   const order = detail?.order;
   // What the switched-on agents add to this order. Nothing is asked while none is on.
   const agentLines = useAgentLines("online_order", { id }, Boolean(order));
-  const notes = new Map(agentLines.flatMap(line => line.kind === "line_note" ? [[line.line, line.text] as const] : [])), action = agentLines.find(line => line.kind === "action");
+  const notes = new Map(agentLines.flatMap(line => line.kind === "line_note" ? [[line.line, line.text] as const] : []));
+  // Each agent has its own: one can ask for the sale while another says the parcel needs an answer. The first stands out.
+  const actions = agentLines.flatMap(line => line.kind === "action" ? [line] : []);
   return <section className="so-screen sales-v2 online-orders online-order" data-figma-node="3074:1339">
     <TaskHeader title={order ? "Order " + order.name : "Online order"} back={list} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
     <div className="so-body">
@@ -159,8 +161,9 @@ export function OnlineOrderDetails() {
       </>}
     </div>
     <footer className="online-order-footer">
-      {action && action.kind === "action" ? action.external ? <a className="tf-button tf-primary" href={action.href} target="_blank" rel="noreferrer">{action.label}</a> : <ActionLink variant="primary" href={action.href}>{action.label}</ActionLink> : null}
-      {detail ? <a className={action ? "tf-button" : "tf-button tf-primary"} href={detail.shopifyUrl} target="_blank" rel="noreferrer">Open in Shopify</a> : null}
+      {actions.map((action, index) => action.external ? <a key={action.agent + action.label} className={index ? "tf-button" : "tf-button tf-primary"} href={action.href} target="_blank" rel="noreferrer">{action.label}</a>
+        : <ActionLink key={action.agent + action.label} variant={index ? "secondary" : "primary"} href={action.href}>{action.label}</ActionLink>)}
+      {detail ? <a className={actions.length ? "tf-button" : "tf-button tf-primary"} href={detail.shopifyUrl} target="_blank" rel="noreferrer">Open in Shopify</a> : null}
       <Button onClick={() => router.push(list)}>Done</Button>
     </footer>
   </section>;

@@ -39,7 +39,7 @@ export const agent: AgentModule = {
       if (!order || !isSent(order)) return [];
       const sale = (await salesOf(ctx, [order.external_order_id])).get(order.external_order_id);
       if (sale) return [{ kind: "row", title: "Sale recorded", detail: shortDay(sale.at, ctx.now), href: `/sales?visit=${sale.visit}` }];
-      return [{ kind: "notice", title: "No sale recorded", text: `${sentWords(order, ctx.now)}. Until staff record the sale from here, Threadflo does not know it was sold. If it was already recorded in Sell, do not record it again.` },
+      return [{ kind: "notice", title: "No sale recorded", text: `${sentWords(order, ctx.now).replace(" · ", ", ")}. Until staff record the sale from here, Threadflo does not know it was sold. If it was already recorded in Sell, do not record it again.` },
         { kind: "action", label: "Record the sale", href: recordHref(id) }];
     },
   },

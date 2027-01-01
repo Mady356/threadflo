@@ -257,6 +257,9 @@ test("26 · sending costs: a month in India, each rupee once, and never called a
   start({ courier_parcels: [p("delivered"), p("delivered", { freight: null }), p("returned")], gateway_lines });
   const part = (await view("sending-costs", "month", { month: "2026-12" }))!.sections[0];
   assert.deepEqual([part.heading, part.rows!.map(row => row.detail)], ["₹140 known so far", ["2 parcels · cost not given for 1", "1 parcel, both ways · cost not given in full for 1"]], "no average from part of the costs");
+  start({ courier_parcels: [p("moving", { freight: null })] });
+  assert.deepEqual((await view("sending-costs", "month", { month: "2026-12" }))!.sections[0].rows, [{ title: "Freight", value: "Not given", detail: "1 parcel" }], "a cost nobody gave is not ₹0");
+  start({ courier_parcels: [p("delivered")], gateway_lines });
   fake.broken.add("gateway_lines");
   assert.match((await view("sending-costs", "month", { month: "2026-12" }, {}, all))!.bottom!, /could not be read, so they are not in this sum/);
 });

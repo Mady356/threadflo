@@ -71,7 +71,7 @@ export function OnlineOrderSale() {
         {sale.unmatched.length || order.moreLines ? <Alert title={sale.items.length ? "Some items are not in this sale" : "Nothing to put in the sale yet"}>
           <p>{[sale.unmatched.length ? `${sale.unmatched.map(item => item.name).join(", ")}: not matched to an item.` : "", order.moreLines ? "The order has more items than Threadflo reads." : "", sale.items.length ? "Add what is missing on the next screen." : sale.canMatch ? "Match them first, under Shopify." : "An owner or admin can match them, under Shopify."].filter(Boolean).join(" ")}</p></Alert> : null}
         <h2>Items</h2>
-        {sale.items.map(item => <Item key={item.id} name={item.name} detail={itemWords(item)} value={price(item.total)} />)}
+        {sale.items.map(item => <Item key={item.id} name={item.name} detail={sale.recorded ? count(item.quantity, "pc", "pcs") : itemWords(item)} value={price(item.total)} />)}
         {sale.unmatched.map(item => <Item key={item.id} name={item.name} detail={`${count(item.quantity, "pc", "pcs")} · not in this sale`} value={price(item.total)} />)}
         <h2>Payment</h2>
         <dl className="online-order-payment">
@@ -79,8 +79,8 @@ export function OnlineOrderSale() {
           {Math.abs(order.total - total) >= 0.01 ? <div><dt>Order total in Shopify</dt><dd>{price(order.total)}</dd></div> : null}
           <div><dt>Shopify says</dt><dd>{order.payment}</dd></div>
         </dl>
-        {order.currency !== "INR" ? <p className="online-orders-note">This order is not in rupees. The sale opens at your own prices.</p> : null}
-        <p className="online-orders-note">The customer’s name stays in Shopify. On the next screen you choose the exact piece, say where it was delivered (for GST) and how it was paid, then record the sale. That takes {count(pieces, "piece")} out of Threadflo’s stock. Nothing changes in Shopify.</p>
+        {order.currency !== "INR" && !sale.recorded ? <p className="online-orders-note">This order is not in rupees. The sale opens at your own prices.</p> : null}
+        {sale.recorded ? null : <p className="online-orders-note">The customer’s name stays in Shopify. On the next screen you choose the exact piece, say where it was delivered (for GST) and how it was paid, then record the sale. That takes {count(pieces, "piece")} out of Threadflo’s stock. Nothing changes in Shopify.</p>}
       </>}
     </div>
     <footer className="online-order-footer">
