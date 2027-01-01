@@ -37,7 +37,7 @@ const order = (n: number, over: object = {}) => ({ business_id: business, provid
   financial_status: "PENDING", fulfilment_status: "UNFULFILLED", currency: "INR", total: "1498.00", outstanding: "1498.00", payment_methods: ["Cash on Delivery (COD)"], lines: [line()], lines_complete: true, ...over });
 
 /** Every table the eight may read. `connected` says which accounts there are. */
-function start(tables: Record<string, any[]> = {}) { fake.reset({ channel_orders: [], courier_parcels: [], courier_weight_differences: [], courier_wallets: [], gateway_lines: [], ...tables }); }
+function start(tables: Record<string, any[]> = {}) { fake.reset({ channel_orders: [], courier_parcels: [], courier_weight_differences: [], courier_wallets: [], gateway_lines: [], provider_connections: [], online_order_sales: [], sales_visit_lines: [], ...tables }); }
 const ACCOUNTS: [string, string][] = [["shopify", shop], ["shiprocket", "sr-1"], ["delhivery", "dl-1"]];
 const context = (key: string, settings = {}, connected = ACCOUNTS): Ctx => ({ actor: actor(), db: salesDatabase(), entity, entities: [entity], now, settings: settingsOf(agentInfo(key)!, settings), connected: new Map(connected) as any, on: new Set([key]), needs: async () => [] });
 const ask = (key: string, slot: "online_orders" | "online_order", params: Record<string, string>, settings = {}, connected = ACCOUNTS) => MODULES[key].lines![slot]!(context(key, settings, connected), new URLSearchParams(params)) as Promise<any[]>;
@@ -84,14 +84,14 @@ test("11 · parcels not moving: each number of days, to the day, and only as far
   assert.equal(say("booked", {}), null, "no booking date, nothing said");
   for (const state of ["picked_up", "moving", "out_for_delivery"]) {
     assert.equal(say(state, { last_scan_at: ago(2), state_at: ago(9) }), null, state);
-    assert.equal(say(state, { last_scan_at: ago(3), state_at: ago(9) }), "No scan since 12 Jan · 3 days", state);
+    assert.equal(say(state, { last_scan_at: ago(3), state_at: ago(9) }), "No news since 12 Jan · 3 days", state);
   }
-  assert.equal(say("moving", { last_scan_at: ago(5), picked_up_at: ago(1) }), null, "being picked up is a scan");
+  assert.equal(say("moving", { last_scan_at: ago(5), picked_up_at: ago(1) }), null, "being picked up is news");
   assert.equal(say("moving", { last_scan_at: null, state_at: ago(4) }), "No news since 11 Jan · 4 days");
   assert.equal(say("moving", { last_scan_at: null, state_at: null }), null);
   assert.equal(say("moving", { last_scan_at: ago(-1) }), null, "a date still to come");
   assert.equal(say("moving", { last_scan_at: ago(6), observed_at: ago(5) }), null, "nobody asked the courier since, so it is not called stuck");
-  assert.equal(say("moving", { last_scan_at: ago(6), observed_at: ago(1) }), "No scan since 9 Jan · 5 days");
+  assert.equal(say("moving", { last_scan_at: ago(6), observed_at: ago(1) }), "No news since 9 Jan · 5 days");
   assert.equal(say("moving", { last_scan_at: ago(50), observed_at: ago(31) }), null);
   assert.equal(say("lost", { state_at: ago(4) }), "Marked lost by the courier");
   assert.equal(say("damaged", { state_at: ago(30) }), "Marked damaged by the courier");
@@ -100,11 +100,11 @@ test("11 · parcels not moving: each number of days, to the day, and only as far
 });
 test("11 · parcels not moving: on the list, the order, and for what needs you", async () => {
   start({ channel_orders: [order(1035, { total: "749.00" }), order(1034), order(1030)], courier_parcels: [parcel("#1030", "lost", { state_at: ago(3) }), parcel("#1034", "booked", { booked_at: ago(2) }), parcel("1035", "moving", { ...delhivery, last_scan_at: ago(5) }), parcel("#1", "moving", { last_scan_at: ago(1) })] });
-  assert.deepEqual(await sent("parcels-not-moving"), [{ kind: "group", view: "done", heading: "3 not moving", rows: [{ title: "#1035", detail: "No scan since 10 Jan · 5 days", value: "₹749", href: href(1035) },
+  assert.deepEqual(await sent("parcels-not-moving"), [{ kind: "group", view: "done", heading: "3 not moving", rows: [{ title: "#1035", detail: "No news since 10 Jan · 5 days", value: "₹749", href: href(1035) },
     { title: "#1034", detail: "Not picked up · 2 days", value: "₹1,498", href: href(1034) }, { title: "#1030", detail: "Marked lost by the courier", value: "₹1,498", href: href(1030) }] }]);
   assert.deepEqual((await sent("parcels-not-moving", { pickupDays: 3, scanDays: 6 }))[0].heading, "1 not moving", "the shop's own numbers");
-  assert.deepEqual((await onOrder("parcels-not-moving", 1035))[0].values, [["Not moving", "No scan since 10 Jan · 5 days"]]);
-  assert.deepEqual((await needs("parcels-not-moving")).map(one => [one.title, one.text, one.what[1], one.rank]), [["#1035", "No scan since 10 Jan", "parcels not moving", 11], ["#1034", "Not picked up", "parcels not moving", 11], ["#1030", "Marked lost by the courier", "parcels not moving", 11]]);
+  assert.deepEqual((await onOrder("parcels-not-moving", 1035))[0].values, [["Not moving", "No news since 10 Jan · 5 days"]]);
+  assert.deepEqual((await needs("parcels-not-moving")).map(one => [one.title, one.text, one.what[1], one.rank]), [["#1035", "No news since 10 Jan", "parcels not moving", 11], ["#1034", "Not picked up", "parcels not moving", 11], ["#1030", "Marked lost by the courier", "parcels not moving", 11]]);
   assert.equal(await MODULES["parcels-not-moving"].count!(context("parcels-not-moving")), "3");
 });
 
@@ -123,6 +123,38 @@ test("12 · came back: the courier's day, never that nobody checked it in, and o
   assert.deepEqual(found.map(one => [one.title, one.text, one.rank]), [["#1031", "Came back 13 Jan, says the courier", 12], ["#6", "Came back, says the courier", 12], ["#1028", "Came back 1 Jan, says the courier", 12]]);
   assert.deepEqual(found[0].what, ["parcel that came back", "parcels that came back"]);
   assert.doesNotMatch(JSON.stringify([lines, detail, found]), /not checked in|not yet/i);
+});
+
+test("12 · came back: where the sale was recorded from the order, what was taken back is known", async () => {
+  const sale = (n: number, over: object = {}) => ({ business_id: business, provider: "shopify", provider_account_id: shop, external_order_id: "gid://shopify/Order/555000" + n, visit_id: "visit-" + n, recorded_at: ago(6), ...over });
+  const sold = (n: number, quantity: number, returned: number) => ({ id: "line-" + ++serial, visit_id: "visit-" + n, quantity: quantity.toFixed(3), returned: returned.toFixed(3) });
+  const tables = () => ({ channel_orders: [1001, 1002, 1003, 1004, 1005].map(n => order(n)), courier_parcels: [1001, 1002, 1003, 1004, 1005].map(n => parcel("#" + n, "returned", { returned_at: ago(n - 1000) })),
+    online_order_sales: [sale(1001), sale(1002), sale(1003), sale(1005, { provider_account_id: "another.myshopify.com" })], sales_visit_lines: [sold(1001, 1, 1), sold(1001, 2, 2), sold(1002, 1, 0), sold(1002, 1, 0), sold(1003, 1, 1), sold(1003, 1, 0), sold(1005, 1, 1)] });
+  start(tables());
+  const [group] = await sent("came-back");
+  assert.deepEqual([group.heading, group.rows.map((row: any) => [row.title, row.detail.split("says the courier")[1]])], ["4 came back", [["#1002", " · not checked in"], ["#1003", ""], ["#1004", ""], ["#1005", ""]]], "gone once every piece was taken back; a part, no sale or another shop's sale says nothing");
+  assert.equal(await MODULES["came-back"].count!(context("came-back")), "4");
+  assert.deepEqual((await needs("came-back")).map(one => one.title), ["#1002", "#1003", "#1004", "#1005"]);
+  assert.deepEqual(await onOrder("came-back", 1001), []);
+  assert.deepEqual((await onOrder("came-back", 1002))[0].values, [["Reached you", "13 Jan, says the courier"], ["Checked in", "Not yet"]]);
+  assert.deepEqual((await onOrder("came-back", 1003))[0].values, [["Reached you", "12 Jan, says the courier"]]);
+  for (const table of ["online_order_sales", "sales_visit_lines"]) { start(tables()); fake.broken.add(table); const [all] = await sent("came-back"); assert.equal(all.heading, "5 came back", table); assert.doesNotMatch(JSON.stringify(all), /not checked in/, table); }
+});
+
+test("11 and 13 · a parcel nobody saved again is counted up to the courier's last whole read, and no further", async () => {
+  const read = (over: object = {}) => ({ business_id: business, provider: "shiprocket", last_read_at: ago(0, 1), last_read_summary: { parcels: { upTo: ago(0, 1) } }, ...over });
+  const parcels = () => [parcel("#1", "moving", { last_scan_at: ago(6), observed_at: ago(6) }), delivered("#2", 12, { observed_at: ago(11) })];
+  const say = async (connections: object[]) => { start({ courier_parcels: parcels(), provider_connections: connections }); return [(await sent("parcels-not-moving"))[0]?.rows[0].detail ?? null, (await needs("cash-owed"))[0]?.text ?? null]; };
+  const both = ["No news since 9 Jan · 6 days", "Cash not paid out · 12 days"], neither = [null, null];
+  assert.deepEqual(await say([read()]), both);
+  assert.deepEqual(await say([read({ last_read_at: ago(-5), last_read_summary: { parcels: { upTo: ago(-5) } } })]), both, "never beyond now");
+  assert.deepEqual(await say([read({ last_read_at: ago(4), last_read_summary: { parcels: { upTo: ago(4) } } })]), neither, "signed out four days ago: not late yet, as far as anyone asked");
+  for (const [why, one] of [["signed in again and read nothing yet", read({ last_read_summary: { shipments: 3 } })], ["never read", read({ last_read_at: null, last_read_summary: null })], ["Delhivery's read says nothing of Shiprocket", read({ provider: "delhivery" })], ["another business", read({ business_id: otherBusiness })]] as [string, object][]) assert.deepEqual(await say([one]), neither, why);
+  start({ courier_parcels: parcels() }); fake.broken.add("provider_connections");
+  assert.deepEqual(await sent("parcels-not-moving"), [], "not being able to look hides a line and adds none");
+  start({ channel_orders: [order(1)], courier_parcels: parcels(), provider_connections: [read()] });
+  assert.deepEqual((await onOrder("parcels-not-moving", 1))[0].values, [["Not moving", both[0]]]);
+  assert.equal((await view("cash-owed", "list"))!.context, "Shiprocket · updated 10:30 am");
 });
 
 const delivered = (n: string, days: number, over: object = {}) => parcel(n, "delivered", { delivered_at: ago(days), payout_state: "due", ...over });

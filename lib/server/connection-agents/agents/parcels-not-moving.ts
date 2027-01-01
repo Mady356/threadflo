@@ -1,16 +1,17 @@
 /**
- * 11 · Parcels not moving. Booked and never picked up, on the way with no scan for days, or marked lost or damaged.
+ * 11 · Parcels not moving. Booked and never picked up, on the way with no news for days, or marked lost or damaged.
+ * "News", not "scan": without the courier's own push the newest date known may not be a scan.
  * Days are counted to when the courier was last asked: a parcel Threadflo has not asked about is not called stuck.
  */
 import { count, shortDay } from "@/lib/connection-agents/lines";
-import { allParcels, daysAgo, daysKnown, NEWS_DAYS, orderOf, orderValue, ordersFor, parcelNeed, parcelsOnOrder, parcelTitle, stillNews } from "../courier-lines";
+import { allParcels, daysAgo, daysKnown, NEWS_DAYS, orderOf, orderValue, ordersFor, parcelNeed, parcelsOnOrder, parcelTitle, stillNews, withLastRead, type Known } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
-import { orderHref, type Parcel } from "../parcels";
+import { orderHref } from "../parcels";
 
 const WHAT: [string, string] = ["parcel not moving", "parcels not moving"];
 /** `group`: the order the drawing lists them in. `text` is the row; `short` leaves out the days. */
 export type Stuck = { group: 0 | 1 | 2; days: number; text: string; short: string };
-export function stuck(one: Parcel, settings: Record<string, number>, now: Date): Stuck | null {
+export function stuck(one: Known, settings: Record<string, number>, now: Date): Stuck | null {
   if (one.state === "lost" || one.state === "damaged") {
     const days = daysAgo(one.state_at ?? one.observed_at, now), text = `Marked ${one.state} by the courier`;
     return days <= NEWS_DAYS ? { group: 2, days, text, short: text } : null;
@@ -21,15 +22,15 @@ export function stuck(one: Parcel, settings: Record<string, number>, now: Date):
     return one.booked_at && days >= settings.pickupDays ? { group: 1, days, text: `Not picked up · ${count(days, "day")}`, short: "Not picked up" } : null;
   }
   if (!["picked_up", "moving", "out_for_delivery"].includes(one.state)) return null;
-  // Being picked up is a scan. Without either, the last change of state is the last that was heard, and is not called a scan.
-  const scans = [one.last_scan_at, one.picked_up_at].filter((at): at is string => Boolean(at)).sort((a, b) => Date.parse(b) - Date.parse(a)), last = scans[0] ?? one.state_at;
+  // Being picked up is news too. Without either, the last change of state is the last that was heard.
+  const heard = [one.last_scan_at, one.picked_up_at].filter((at): at is string => Boolean(at)).sort((a, b) => Date.parse(b) - Date.parse(a)), last = heard[0] ?? one.state_at;
   if (!last) return null;
-  const days = daysKnown(last, one, now), short = `No ${scans.length ? "scan" : "news"} since ${shortDay(last, now)}`;
+  const days = daysKnown(last, one, now), short = `No news since ${shortDay(last, now)}`;
   return days >= settings.scanDays ? { group: 0, days, text: `${short} · ${count(days, "day")}`, short } : null;
 }
 
 async function found(ctx: AgentContext) {
-  const parcels = (await allParcels(ctx, { states: ["booked", "picked_up", "moving", "out_for_delivery", "lost", "damaged"] })).flatMap(one => {
+  const parcels = (await withLastRead(ctx, await allParcels(ctx, { states: ["booked", "picked_up", "moving", "out_for_delivery", "lost", "damaged"] }))).flatMap(one => {
     const why = stuck(one, ctx.settings, ctx.now);
     return why ? [{ one, why }] : [];
   }).sort((a, b) => a.why.group - b.why.group || b.why.days - a.why.days);
@@ -50,7 +51,7 @@ export const agent: AgentModule = {
         rows: all.map(({ one, why, order }) => ({ title: parcelTitle(one, order), detail: why.text, value: orderValue(order), href: order ? orderHref(order.id) : undefined })) }] : [];
     },
     async online_order(ctx, params) {
-      const why = (await parcelsOnOrder(ctx, params))?.parcels.map(one => stuck(one, ctx.settings, ctx.now)).find(Boolean);
+      const why = (await withLastRead(ctx, (await parcelsOnOrder(ctx, params))?.parcels ?? [])).map(one => stuck(one, ctx.settings, ctx.now)).find(Boolean);
       return why ? [{ kind: "values", heading: "Parcel", values: [["Not moving", why.text]], note: "From the courier’s own tracking. Threadflo does not contact the courier." }] : [];
     },
   },

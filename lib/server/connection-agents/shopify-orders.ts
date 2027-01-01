@@ -42,10 +42,10 @@ export async function sentOrders(ctx: AgentContext): Promise<HeldOnline[]> {
 
 /** All of it was sent. `sentOrders` also holds orders sent in part, whose sale is recorded when the rest has gone. */
 export const isSent = (order: HeldOnline) => order.fulfilment_status === "FULFILLED" && !order.cancelled_at && !order.is_test && order.lines.some(line => line.quantity > 0);
-/** When it was sent, by the newest tracking number Shopify holds. Null when Shopify gave none: the day is then not known. */
+/** When it was sent: the first of its tracking numbers Shopify holds. Null when Shopify gave none: the day is then not known. */
 export function sentAt(order: HeldOnline): string | null {
   const times = (order.tracking ?? []).map(one => one?.at ?? "").filter(at => !Number.isNaN(Date.parse(at))).sort((a, b) => Date.parse(a) - Date.parse(b));
-  return times.at(-1) ?? null;
+  return times[0] ?? null;
 }
 /** Pieces of a line that have left. */
 export const sentPieces = (line: StoredLine) => Math.max(line.quantity - Math.max(line.toSend, 0), 0);

@@ -3,19 +3,19 @@
  * It never marks an order paid. An empty payout state means Shiprocket has not said, which is not the same as unpaid.
  */
 import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
-import { allParcels, daysKnown, orderOf, ordersFor, panel, parcelNeed, parcelTitle, readContext, SENT } from "../courier-lines";
+import { allParcels, daysKnown, orderOf, ordersFor, panel, parcelNeed, parcelTitle, readContext, SENT, withLastRead, type Known } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref, type Parcel } from "../parcels";
 
 const WHAT: [string, string] = ["late cash payout", "late cash payouts"], PAYOUTS = 10;
-type Cash = { paid: Parcel[]; due: Parcel[]; late: Parcel[]; unsaid: Parcel[]; all: Parcel[] };
+type Cash = { paid: Known[]; due: Known[]; late: Known[]; unsaid: Known[]; all: Known[] };
 /** Late is more than `lateDays` after delivery, when Shiprocket was last asked. Without a delivery date nobody can say. */
-export function cash(parcels: Parcel[], lateDays: number, now: Date): Cash {
+export function cash(parcels: Known[], lateDays: number, now: Date): Cash {
   const all = parcels.filter(one => one.state === "delivered" && one.cash_on_delivery === true).sort((a, b) => (Date.parse(b.delivered_at ?? "") || 0) - (Date.parse(a.delivered_at ?? "") || 0));
-  const late = (one: Parcel) => Boolean(one.delivered_at) && daysKnown(one.delivered_at!, one, now) > lateDays, due = all.filter(one => one.payout_state === "due");
+  const late = (one: Known) => Boolean(one.delivered_at) && daysKnown(one.delivered_at!, one, now) > lateDays, due = all.filter(one => one.payout_state === "due");
   return { all, paid: all.filter(one => one.payout_state === "paid"), due: due.filter(one => !late(one)), late: due.filter(late), unsaid: all.filter(one => one.payout_state === null || one.payout_state === undefined) };
 }
-const read = async (ctx: AgentContext) => cash(await allParcels(ctx, { couriers: ["shiprocket"], states: ["delivered"], equals: { cash_on_delivery: "true" } }), ctx.settings.lateDays, ctx.now);
+const read = async (ctx: AgentContext) => cash(await withLastRead(ctx, await allParcels(ctx, { couriers: ["shiprocket"], states: ["delivered"], equals: { cash_on_delivery: "true" } })), ctx.settings.lateDays, ctx.now);
 
 /** What is known of a sum, and how many parcels came without an amount. */
 const sum = (parcels: Parcel[], of: (one: Parcel) => number | null) => parcels.reduce((all, one) => { const value = of(one); return value === null ? { ...all, without: all.without + 1 } : { ...all, value: all.value + value }; }, { value: 0, without: 0 });
@@ -38,7 +38,7 @@ export function payouts(paid: Parcel[], now: Date): Row[] {
 
 async function list(ctx: AgentContext): Promise<View> {
   const found = await read(ctx), orders = await ordersFor(ctx, [...found.late, ...found.due, ...found.unsaid]), told = found.paid.length + found.due.length + found.late.length > 0;
-  const row = (one: Parcel): Row => {
+  const row = (one: Known): Row => {
     const order = orderOf(orders, one), days = one.delivered_at ? Math.max(daysKnown(one.delivered_at, one, ctx.now), 0) : null;
     return { title: parcelTitle(one, order), detail: one.delivered_at ? `Delivered ${shortDay(one.delivered_at, ctx.now)}${days ? ` · ${count(days, "day")}` : ""}` : "Delivery date not given", value: one.collect === null ? undefined : money(one.collect), href: order ? orderHref(order.id) : undefined };
   };

@@ -51,8 +51,8 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
   const rows = database.tables[table]; assert.ok(rows, "unexpected table " + table);
   const filters = [...url.searchParams].filter(([key]) => !["select", "order", "limit", "offset", "on_conflict", "columns"].includes(key));
   const found = rows.filter(row => filters.every(([key, want]) => {
-    const [, op, value] = /^(eq|in|lt)\.(.*)$/s.exec(want) ?? assert.fail(`unexpected filter ${key}=${want}`);
-    return op === "eq" ? String(row[key]) === value : op === "lt" ? String(row[key]) < value : value.slice(1, -1).split(",").map((one: string) => one.replace(/^"|"$/g, "")).includes(String(row[key]));
+    const [, op, value] = /^(eq|in|lt|gte)\.(.*)$/s.exec(want) ?? assert.fail(`unexpected filter ${key}=${want}`);
+    return op === "eq" ? String(row[key]) === value : op === "lt" ? String(row[key]) < value : op === "gte" ? String(row[key]) >= value : value.slice(1, -1).split(",").map((one: string) => one.replace(/^"|"$/g, "")).includes(String(row[key]));
   }));
   if (method === "PATCH") { for (const row of found) Object.assign(row, body); return new Response(null, { status: 204 }); }
   if (method === "DELETE") { database.tables[table] = rows.filter(row => !found.includes(row)); return new Response(null, { status: 204 }); }

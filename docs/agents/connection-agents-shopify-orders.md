@@ -38,7 +38,8 @@ Record sale shows the items, which of them cannot go in because they are not mat
 **How the order is remembered.** The draft carries the order's number. When staff confirm the sale, the database ties the two in the same step (`online_order_sales`). One order has one sale: a second is refused whole, with no sale, stock or money recorded. A cart from which all the order's items were removed is not tied. The tie outlives disconnecting Shopify, so connecting again does not ask twice.
 
 - **It never** records the sale, changes stock, marks anything paid, guesses that another sale was for the order, or asks for the customer.
-- **Starting number:** orders sent in the last **30 days** (1 to 60). Where Shopify holds no tracking number the day it was sent is not known, and the day it was ordered counts. An older order still has the button on its own page.
+- **Starting number:** orders sent in the last **30 days** (1 to 60). The day it was sent is the first of the order's tracking entries. Where there is none that day is not known, and the day it was ordered counts. An older order still has the button on its own page.
+- **Tracking entries are not read for agent 3 alone.** They are read while 4, 6, 7, 8 or an agent of Delhivery is on. With only 3 on, rows say "Sent · ordered 27 Dec". Reading them for 3 as well would cost one more question to Shopify for each ten changed orders that hold a sent one, and one reading of the last 60 days when it is switched on. That is for the founder to decide (`OURS` in `shopify-wanted.ts`).
 - An order sent in part is not listed until the rest has gone.
 - If the owner switches this off while such a draft is open, confirming it is an ordinary sale and is not tied. Switched on again, the order is listed.
 
@@ -64,11 +65,11 @@ PATH=/usr/lib/postgresql/16/bin:$PATH node --import tsx scripts/connection-agent
 FINAL_TEST_BASE=http://localhost:3198 node --import tsx scripts/connection-agents-shopify-orders-browser-tests.cjs   # beside `npx next dev -p 3198`
 ```
 
-The database test runs every migration and confirms sales through the app's own function, with the agent off and on. The browser test opens the draft in the real Sell screen with made-up answers from the server. The Sell screen and its server route were not changed, and `test:sales:v2` passes.
+The database test runs every migration and confirms sales through the app's own function, with the agent off and on. It also takes a piece of a recorded sale back, which is how agent 12 knows a parcel was checked in. The browser test opens the draft in the real Sell screen with made-up answers from the server. The Sell screen and its server route were not changed, and `test:sales:v2` passes.
 
 **Not checked:** a draft taken from Record sale through checkout to a confirmed sale in one run (the draft and the confirming were tested apart); two people confirming the same order at the same moment; a shop with thousands of orders.
 
-**Only a real shop can say:** whether Shopify gives a tracking number and time for its orders (another branch reads them; until then rows say "Sent · ordered 27 Dec"); whether line totals include GST, which the sale assumes; how often pieces lack a size.
+**Only a real shop can say:** whether Shopify gives a tracking number and time for its orders; whether line totals include GST, which the sale assumes; how often pieces lack a size.
 
 ## Different from the drawing
 

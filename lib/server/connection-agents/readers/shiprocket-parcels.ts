@@ -93,10 +93,12 @@ const tries = (value: unknown) => { const n = code(value); return n > 0 && n <= 
 const cash = (row: Obj): boolean | undefined => { const method = text(row.payment_method).toLowerCase(); return method === "cod" || code(row.cod) === 1 ? true : method === "prepaid" || (code(row.cod) === 0 && method) ? false : undefined; };
 const list = (value: unknown): Obj[] => (Array.isArray(value) ? value : [value]).map(obj).filter((one): one is Obj => one !== null);
 
+/** Words that say the money has not gone out. "Not applicable", "unknown" or "processed" say no such thing, so they are not known. */
+const NOT_PAID = /\bnot (?:yet |been )*(?:paid|remitted|settled|received|transferred|completed?|processed)\b|\bun(?:paid|remitted|settled)\b|\b(?:under|in) process\b|\b(?:pending|due|processing|initiated|upcoming|hold|failed)\b/;
 /** Only what Shiprocket states. remittance_status is free text whose values its pages do not give; anything unfamiliar stays not known. */
 function payout(row: Obj, now: Date): Pick<ParcelNews, "payoutState" | "payoutAt" | "payoutReference"> {
   const says = text(row.remittance_status).toLowerCase(), reference = text(row.remittance_utr), received = /received\b.*?\bon (.+)$/i.exec(text(row.cod_recieved_hover_text));
-  if (/\b(not|un\w+|pending|due|process\w*|initiated|upcoming|hold|failed)\b/.test(says)) return { payoutState: "due" };
+  if (NOT_PAID.test(says)) return { payoutState: "due" };
   if (!received && !/[A-Za-z0-9]{6,}/.test(reference) && !/^(remitted|paid|success\w*|completed?|settled|received)$/.test(says)) return {};
   return { payoutState: "paid", payoutAt: past(row.remittance_date, now) ?? past(received?.[1].replace(/[\s.]+$/, ""), now), payoutReference: /^[A-Za-z0-9/_-]{6,80}$/.test(reference) ? reference : undefined };
 }

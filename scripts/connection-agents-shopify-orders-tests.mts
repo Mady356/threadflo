@@ -127,6 +127,13 @@ test("3 · on the order: the button, or the sale it has", async () => {
   assert.deepEqual(await ask("online_order", { id: "1036" }), [], "when the sales cannot be looked up, it does not say there is none");
 });
 
+test("3 · the day it was sent is the first of its tracking entries", async () => {
+  const of = async (tracking: object[]) => { start({ on: threeOn, orders: [sent(1036, [line("a", "v-olive")], { tracking })] }); const [group] = await ask("online_orders", { view: "done", orders: "" }); return group?.kind === "group" ? group.rows[0].detail : null; };
+  assert.equal(await of([{ number: "2", company: "Example Express", at: ago(1) }, { number: "1", company: null, at: ago(4) }, { number: "3", company: null, at: "not a time" }]), `Sent ${shortAgo(4)} · no sale recorded`);
+  for (const none of [[], [{ number: "1", company: null, at: null }], [{ number: "1" }]]) assert.equal(await of(none), `Sent · ordered ${shortAgo(3)} · no sale recorded`);
+  assert.equal(await of([{ number: "1", at: ago(31) }, { number: "2", at: ago(1) }]), null, "the 30 days go by the same day");
+});
+
 test("3 · a long first list is cut short with the rest one tap away, and feeds Orders that need you", async () => {
   start({ on: [...threeOn, "orders-need-you"], orders: Array.from({ length: 14 }, (_, n) => sent(2000 + n, [line("a", "v-olive")])) });
   const [found] = await ask("online_orders", { view: "done", orders: "" });

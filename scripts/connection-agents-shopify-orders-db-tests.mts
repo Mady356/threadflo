@@ -107,6 +107,17 @@ try {
     assert.equal((await links()).length, 1, "with no shop connected nothing new is tied");
   });
 
+  await check("a piece of that sale taken back on the returns screen is known from the order, which is how a parcel that came back counts as checked in", async () => {
+    const taken = () => q("select l.id, l.quantity::float8 quantity, l.returned::float8 returned from online_order_sales o join sales_visit_lines l on l.visit_id = o.visit_id where o.external_order_id = $1", [gid(1036)]);
+    const [line] = await taken(), before = await stock();
+    assert.deepEqual([line.quantity, line.returned], [1, 0]);
+    const { revision } = await one("select revision from sales_visits where id=$1", [first.id]);
+    await one("select sales_visit_command($1,$2,$3,$4,$5,$6,'return',$7,$8,'{}',false) r", [A, group, user, first.id, revision, randomUUID(), first,
+      { requestHash: hashPayload({ id: first.id, action: "return" }), outcome: "Refund", refundMethod: "UPI", reason: "Came back", lines: [{ id: line.id, quantity: 1, condition: "Unworn, tags on", disposition: "Back to sale", checked: true }] }]);
+    assert.deepEqual((await taken()).map(one => [one.quantity, one.returned]), [[1, 1]]);
+    assert.equal(await stock(), before + 1);
+  });
+
   await check("pieces with a karigar: by whom and when due, and an order typed by hand is counted as not known", async () => {
     const job = (n: number, workspace: object) => q("insert into production_jobs(id,business_group_id,company_entity_id,status,stage,workspace) values ($1,$2,$3,'pending','karigar',$4)", [uuid(n), group, entity, workspace]);
     const out = (over: object) => ({ entity, worker: karigar, due: "2026-12-31", status: "active", inputs: [], outputs: [], ...over });

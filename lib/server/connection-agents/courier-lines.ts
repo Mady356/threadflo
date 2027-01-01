@@ -6,7 +6,8 @@ import { shortDay } from "@/lib/connection-agents/lines";
 import { dayTime, orderGid, orderMoney, updatedTime, type StoredOrder } from "@/lib/threadflo/online-orders";
 import { gatewayLines, GatewayUnavailable } from "./gateway";
 import type { AgentContext, Need } from "./module";
-import { orderHref, ordersOfParcels, parcelsOfOrders, ParcelsUnavailable, type Courier, type Parcel, type ParcelOrder, type ParcelState } from "./parcels";
+import { salesOf } from "./shopify-orders";
+import { orderHref, ordersOfParcels, parcelsOfOrders, ParcelsUnavailable, readTo, type Courier, type Parcel, type ParcelOrder, type ParcelState } from "./parcels";
 
 const DAY = 86_400_000, PAGE = 1000, PAGES = 10;
 /** A reading reaches back about 30 days, so a parcel nobody has asked about for longer may be anywhere by now. */
@@ -55,6 +56,19 @@ export async function allParcels(ctx: AgentContext, wish: ParcelWish): Promise<P
   return parts.flat().map(parcel);
 }
 
+/** A parcel, and up to when its courier's whole list of changes was last gone through (readTo). */
+export type Known = Parcel & { known_to?: string | null };
+/**
+ * The reader saves only orders that changed, so a parcel that stopped moving keeps an old observed_at. Its days are counted up to
+ * the courier's last whole read instead. When that cannot be looked up they are counted to observed_at: it can hide a line, never add one.
+ */
+export async function withLastRead(ctx: AgentContext, parcels: Parcel[]): Promise<Known[]> {
+  if (!parcels.length) return parcels;
+  const { data, error } = await ctx.db.from("provider_connections").select("provider,last_read_at,last_read_summary").eq("business_id", ctx.actor.businessId).in("provider", [...new Set(parcels.map(one => one.provider))]);
+  const to = new Map((error ? [] : (data ?? []) as { provider: string; last_read_at: string | null; last_read_summary: unknown }[]).map(row => [row.provider, readTo(row)]));
+  return parcels.map(one => ({ ...one, known_to: to.get(one.provider) ?? null }));
+}
+
 /** The online order of each parcel, asked for a few at a time so that no address grows too long. */
 export async function ordersFor(ctx: AgentContext, parcels: Pick<Parcel, "order_ref">[]): Promise<Map<string, ParcelOrder>> {
   const refs = [...new Set(parcels.map(one => one.order_ref?.trim()).filter((ref): ref is string => Boolean(ref)))], parts: Promise<Map<string, ParcelOrder>>[] = [];
@@ -62,6 +76,24 @@ export async function ordersFor(ctx: AgentContext, parcels: Pick<Parcel, "order_
   return new Map((await Promise.all(parts)).flatMap(found => [...found]));
 }
 export const orderOf = (orders: Map<string, ParcelOrder>, one: Pick<Parcel, "order_ref">) => orders.get(one.order_ref?.trim() ?? "") ?? null;
+
+/**
+ * For each of these online orders (by the number in a Threadflo address) whose sale staff recorded from the order: "yes" when every
+ * piece of that sale was taken back on Threadflo's returns screen, "no" when none was, "part" in between. An order with no entry
+ * has no sale tied to it, so nothing can be said.
+ */
+export async function checkedIn(ctx: AgentContext, numbers: string[]): Promise<Map<string, "yes" | "no" | "part">> {
+  const found = new Map<string, "yes" | "no" | "part">(), gids = new Map(numbers.flatMap(id => { const gid = orderGid(id); return gid ? [[gid, id] as const] : []; }));
+  const sales = [...(await salesOf(ctx, [...gids.keys()])).values()];
+  for (let at = 0; at < sales.length; at += 100) {
+    const part = sales.slice(at, at + 100), lines = await whole((from, to) => ctx.db.from("sales_visit_lines").select("id,visit_id,quantity,returned").in("visit_id", part.map(sale => sale.visit)).order("id").range(from, to));
+    for (const sale of part) {
+      const own = lines.filter(line => line.visit_id === sale.visit);
+      if (own.length) found.set(gids.get(sale.order)!, own.every(line => Number(line.returned) >= Number(line.quantity)) ? "yes" : own.some(line => Number(line.returned) > 0) ? "part" : "no");
+    }
+  }
+  return found;
+}
 
 /** "#1042", or as the courier wrote it when Threadflo has not read that order, or the end of the waybill number. */
 export const parcelTitle = (one: Pick<Parcel, "order_ref" | "waybill">, order: { name: string } | null) =>
@@ -71,9 +103,11 @@ export const parcelNeed = (one: Parcel, order: ParcelOrder | null, text: string,
   ({ order: order?.id ?? null, title: parcelTitle(one, order), text, value, href: order ? orderHref(order.id) : undefined, what, rank });
 
 const india = (date: Date) => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(date));
-/** Whole India days from a moment to when the courier was last asked. What has happened since is not known, so it is not counted. */
-export const daysKnown = (from: string, one: Pick<Parcel, "observed_at">, now: Date) => Math.round((india(new Date(Math.min(Date.parse(one.observed_at), now.getTime()))) - india(new Date(from))) / DAY);
+const lastKnown = (one: { observed_at: string; known_to?: string | null }) => Math.max(Date.parse(one.observed_at), Date.parse(one.known_to ?? "") || 0);
+/** Whole India days from a moment to when the courier was last asked, never beyond now. What has happened since is not known, so it is not counted. */
+export const daysKnown = (from: string, one: Pick<Known, "observed_at" | "known_to">, now: Date) => Math.round((india(new Date(Math.min(lastKnown(one), now.getTime()))) - india(new Date(from))) / DAY);
 export const daysAgo = (from: string, now: Date) => Math.round((india(now) - india(new Date(from))) / DAY);
+/** By the parcel's own reading: after a gap longer than a reading reaches back, what happened to it in between was never told. */
 export const stillNews = (one: Pick<Parcel, "observed_at">, now: Date) => daysAgo(one.observed_at, now) <= NEWS_DAYS;
 /** "today at 11:05 am", "yesterday at 4:10 pm", "on 24 Dec at 4:10 pm". */
 export const when = (iso: string, now: Date) => {
@@ -81,9 +115,9 @@ export const when = (iso: string, now: Date) => {
   return `${/^(Today|Yesterday)$/.test(day) ? day.toLowerCase() : "on " + shortDay(iso, now)}${time ? " at " + time : ""}`;
 };
 /** "Shiprocket · updated 4:10 pm", from the newest thing read. */
-export const readContext = (rows: { observed_at: string }[], now: Date) => {
-  const newest = rows.reduce((last, row) => Math.max(last, Date.parse(row.observed_at)), 0);
-  return newest ? `Shiprocket · updated ${updatedTime(new Date(newest).toISOString(), now)}` : "Shiprocket";
+export const readContext = (rows: { observed_at: string; known_to?: string | null }[], now: Date) => {
+  const newest = rows.reduce((last, row) => Math.max(last, lastKnown(row)), 0);
+  return newest ? `Shiprocket · updated ${updatedTime(new Date(Math.min(newest, now.getTime())).toISOString(), now)}` : "Shiprocket";
 };
 /**
  * The courier's reason, as it gave it. The reader has already taken out anything a customer could be known by; a run of

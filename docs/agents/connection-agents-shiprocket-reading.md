@@ -31,7 +31,7 @@ Only for a business named in `THREADFLO_CONNECTION_AGENTS`, signed in to Shiproc
 - **Every half hour**, on a timer (`/api/integrations/couriers/timer`, in `vercel.json`). It needs `CRON_SECRET`. While the setting is blank it answers at once and asks the database nothing.
 - **When Shiprocket sends news by itself**, if the shop set that up (below).
 
-A read can stop half way. What was read is stored, and the next one goes on from there. The time of the last read moves only when the orders were read.
+A read can stop half way. What was read is stored, and the next one goes on from there. The time of the last read moves only when every changed order was gone through, and then to when that was begun. A read that stopped half way or was refused leaves it alone, because agents 11 and 13 count days up to it.
 
 ## Parcel news from Shiprocket
 
@@ -71,10 +71,10 @@ A made-up Shiprocket was used for all of it. **Nothing was read from a real acco
 ## What only a real account can confirm
 
 - How the shop's order number is written. It is kept unchanged.
-- Whether the payout fields are ever filled in, and with which words. Only plain ones are understood ("Remitted", "Paid", "Pending" and the like). Anything else stays not known. Shiprocket gives no payout amount, so none is stored.
+- Whether the payout fields are ever filled in, and with which words. Only plain ones are understood ("Remitted", "Paid", "Pending", "Not remitted" and the like). "Processed", "Unknown" and "Not applicable" are not taken to mean the money is owed. Anything else stays not known. Shiprocket gives no payout amount, so none is stored.
 - Whether the risk band is filled in without its paid score.
 - Whether "changed since" also brings orders made more than 30 days ago.
-- Whether an order's "last changed" time moves with every change of status, and how that time is written.
+- Whether an order's "last changed" time moves with every change of status, and how that time is written. **Check this before agent 11 is switched on without the push:** if it does not move, a parcel on its way would be called "not moving".
 - Whether freight already includes the cash-on-delivery charge.
 - Whether weight differences can be read 30 days at a time.
 - Whether a customer's own returns are in the order list. If they are, they count as coming back once collected.
@@ -83,7 +83,7 @@ A made-up Shiprocket was used for all of it. **Nothing was read from a real acco
 ## Things to know
 
 - **The API user needs Orders as well as Shipments.** Shiprocket lets nobody list orders without it. The form step says so once something is released. A shop that connected earlier must add Orders in Shiprocket; until then the page says so, and failed deliveries, weights and the wallet are still read. The Orders module could also create and cancel orders; Threadflo's code cannot.
-- **Last scan.** Shiprocket's order list has no scans. Without the push, "last scan" is the newest date known, or when Shiprocket last changed the order. With the push it is the real scan.
+- **Last scan.** Shiprocket's order list has no scans. Without the push, "last scan" is the newest date known, or when Shiprocket last changed the order. With the push it is the real scan. So the screens say "No news since", not "No scan since".
 - **Lost, damaged and failed are wide.** "Untraceable" is stored as lost, "Destroyed" and "Disposed off" as damaged, "Issue related to the recipient" as failed. Shiprocket's own words are kept beside each.
 
 ## Where it differs from the drawing

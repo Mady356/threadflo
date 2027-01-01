@@ -54,6 +54,13 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 | `scripts/connection-agents-tests.ts` | the list, Threadflo's own switch, the words for an order |
 | `scripts/connection-agents-server-tests.mts` | who is asked what; nothing asked while off; owner-only; joins by order number; agent 1 |
 | `scripts/connection-agents-db-tests.mts` | the tables and functions on a real Postgres with every migration (needs `initdb` on the PATH and a user that is not root) |
+| `scripts/connection-agents-couriers-tests.mts` | agents 10 to 16 and 26, on made-up parcels |
+| `scripts/connection-agents-shiprocket-reading-tests.mts` | the Shiprocket reader, its timer, the push, "keep Threadflo signed in" |
+| `scripts/connection-agents-shopify-orders-tests.mts` | agents 2, 3 and 5 |
+| `scripts/connection-agents-shopify-listings-tests.mts` | agents 4, 6, 7 and 8, and what is asked of Shopify for them |
+| `scripts/connection-agents-together-tests.mts` | the real Shiprocket reader and the agents that read its store, in one run |
+| `scripts/connection-agents-{shiprocket-reading,shopify-orders,shopify-listings}-db-tests.mts` | each later migration, on a real Postgres with every migration applied |
+| `scripts/connection-agents-shopify-orders-browser-tests.cjs`, `scripts/shiprocket-flow-browser-tests.cjs` | Record sale, and the Shiprocket screens, in a browser |
 | `scripts/connection-agents/fake-db.mts` | a made-up database for agent tests; any other address fails the test, so no test can call a provider |
 
 ## What is built
@@ -61,13 +68,45 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 | # | Agent | Key | State |
 |---|---|---|---|
 | 1 | Orders that need you | `orders-need-you` | Built: the row on Sales, its list, and "Where it is" on an order |
-| 2 to 27 | The rest | see the registry | Not built in this branch: each says nothing |
+| 2 | Orders that can go today | `can-go-today` | Built: [Shopify orders](connection-agents-shopify-orders.md) |
+| 3 | Sent, sale not recorded | `sale-not-recorded` | Built: [Shopify orders](connection-agents-shopify-orders.md) |
+| 4 | Custom orders to make | `custom-orders` | Built: [Shopify listings](connection-agents-shopify-listings.md). Keeps customer-typed words while an order is unsent: a founder decides |
+| 5 | Why stock differs | `stock-reasons` | Built: [Shopify orders](connection-agents-shopify-orders.md) |
+| 6 | Not on your website | `not-on-website` | Built: [Shopify listings](connection-agents-shopify-listings.md) |
+| 7 | Listing check | `listing-check` | Built: [Shopify listings](connection-agents-shopify-listings.md) |
+| 8 | Why pieces come back | `return-reasons` | Built, and silent until Threadflo asks Shopify for `read_returns`: [Shopify listings](connection-agents-shopify-listings.md) |
+| 10 | Failed deliveries | `failed-deliveries` | Built: [couriers](connection-agents-couriers.md) |
+| 11 | Parcels not moving | `parcels-not-moving` | Built: [couriers](connection-agents-couriers.md) |
+| 12 | Parcels that came back | `came-back` | Built: [couriers](connection-agents-couriers.md) |
+| 13 | Cash on delivery owed | `cash-owed` | Built: [couriers](connection-agents-couriers.md) |
+| 14 | Weight charges | `weight-charges` | Built: [couriers](connection-agents-couriers.md) |
+| 15 | Risky orders | `risky-orders` | Built: [couriers](connection-agents-couriers.md) |
+| 16 | Wallet running low | `wallet-low` | Built: [couriers](connection-agents-couriers.md) |
+| 26 | Sending costs | `sending-costs` | Built: [couriers](connection-agents-couriers.md) |
+| 9, 17 to 25, 27 | The rest | see the registry | Not built in this branch: each says nothing |
+
+10 to 16 and 26 read what the [Shiprocket reader](connection-agents-shiprocket-reading.md) stores. Nothing reads Delhivery in this branch, so 10 to 12 have only Shiprocket's parcels.
+
+A courier's reader that wants the days in 11 and 13 counted past each parcel's own reading must set both `last_read_at` and `last_read_summary.parcels.upTo`, and only after its whole list (`readTo` in `parcels.ts`).
+
+## Changes outside the agents' own files
+
+- **`middleware.ts`**: two addresses pass without a sign-in, `/api/integrations/couriers/timer` (the route checks `CRON_SECRET`) and a POST to `/api/parcel-news/<id>` (the route checks the id and its token).
+- **`vercel.json`**: the couriers' timer, at 8 and 38 minutes past each hour. While the setting is blank it asks the database nothing.
+- **Selling**: a trigger on `sales_visits` ties a confirmed sale to its online order, only while agent 3 is on and only for a draft opened from Record sale. The Sell screen and its server route are unchanged.
+- **The Shiprocket screen**: a tick box, "Keep Threadflo signed in" (unticked), and "Parcel news from Shiprocket". Both only once something is released.
+- **The Shopify reader** (`lib/integrations/providers/shopify.ts`, `lib/integrations/shopify/`): more questions, asked only while an agent that needs them is on.
+- **Shared with the online order screens**: `lib/server/online-orders.ts`, `lib/server/shopify-stock.ts` and `components/threadflo/Shell.tsx`, without a change to what they show.
 
 ## To switch one on for a shop (not done anywhere)
 
 1. Merge, with a founder's yes.
-2. Apply `20270101090000_connection_agents` and any later migration an agent names, with a founder's yes. Each is additive.
-3. Set `THREADFLO_CONNECTION_AGENTS` for that business and release the merchant app, with a founder's yes.
+2. Apply these four in this order, with a founder's yes. Each is additive, and its first lines say how to undo it. The code expects all four.
+   1. `20270101090000_connection_agents`: the switches, parcels, weight differences, payments.
+   2. `20270101100000_courier_reading`: the wallet, whose turn it is to be asked about, the address for parcel news.
+   3. `20270101110000_online_order_sales`: which sale was recorded for which online order.
+   4. `20270101120000_shopify_more_reading`: custom lines, listing facts, reasons for returns.
+3. Check that `CRON_SECRET` is set, set `THREADFLO_CONNECTION_AGENTS` for that business, and release the merchant app, with a founder's yes.
 4. The owner turns each one on under its connection.
 
 ## Not known until a real account is connected

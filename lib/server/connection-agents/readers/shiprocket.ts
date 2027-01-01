@@ -61,7 +61,9 @@ export async function readForAgents(businessId: string, { http = fetch, now = ()
   const time = () => Date.now() < until;
   const progress: Progress = { ...((row.last_read_summary as { parcels?: Progress } | null)?.parcels ?? {}) }, summary: Record<string, unknown> = { ...(row.last_read_summary ?? {}) };
   const trouble: { first?: ProviderError } = {};
-  let parcels = 0, asked = 0, ordersRead = false, finished = true;
+  /** When the list of changed orders was begun, once all of it was gone through. Only that moves last_read_at: the agents count days up to it. */
+  let whole: string | undefined;
+  let parcels = 0, asked = 0, finished = true;
   /** One part that fails leaves the others to go on, unless Shiprocket refused the sign-in, asked for a pause, or nothing can be saved. */
   const part = async (run: () => Promise<void>) => {
     try { await run(); }
@@ -107,7 +109,7 @@ export async function readForAgents(businessId: string, { http = fetch, now = ()
       }
       finished = !more || left.page > LAST_PAGE;
       if (finished) { progress.upTo = left.began; delete progress.left; }
-      ordersRead = true;
+      if (!more) whole = left.began;
     });
     await part(async () => {
       // Failed deliveries the order list did not bring: it was not finished, or this API user may not see orders.
@@ -137,11 +139,11 @@ export async function readForAgents(businessId: string, { http = fetch, now = ()
       }
     });
     if (trouble.first) throw trouble.first;
-    await patchRow(businessId, "shiprocket", { last_read_at: now().toISOString(), last_read_summary: { ...summary, parcels: progress }, last_error: null }, same);
+    await patchRow(businessId, "shiprocket", { ...(whole ? { last_read_at: whole } : {}), last_read_summary: { ...summary, parcels: progress }, last_error: null }, same);
     return { ok: true, parcels, asked, finished };
   } catch (error) {
-    // "Updated 4:10 pm" is about parcels: it moves only when the orders were read.
-    await patchRow(businessId, "shiprocket", { ...readFailed(error), last_read_summary: { ...summary, parcels: progress }, ...(ordersRead ? { last_read_at: now().toISOString() } : {}) }, same);
+    // "Updated 4:10 pm" is about parcels: it moves only when every changed order was read.
+    await patchRow(businessId, "shiprocket", { ...readFailed(error), last_read_summary: { ...summary, parcels: progress }, ...(whole ? { last_read_at: whole } : {}) }, same);
     throw error;
   }
 }

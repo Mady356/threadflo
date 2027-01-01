@@ -77,7 +77,8 @@ test("a whole read: every field the agents need, and nothing a buyer could be kn
 test("empty means not known: never not paid, never free", () => {
   const paidOut = (over: Row) => { const [one] = pick.orderMoney(order(10029, { status_code: 7, ...over }), now); return [one.payoutState, one.payoutAt, one.payoutReference]; };
   assert.deepEqual(paidOut({ remittance_date: "", remittance_status: "", remittance_utr: "" }), [undefined, undefined, undefined]); assert.deepEqual(paidOut({ remittance_status: "Something new", remittance_date: "2026-12-28" }), [undefined, undefined, undefined], "a word nobody has seen is not guessed");
-  for (const word of ["Pending", "Under process", "Not remitted", "unpaid"]) assert.deepEqual(paidOut({ remittance_status: word, remittance_date: "2027-01-05" }), ["due", undefined, undefined], word);
+  for (const word of ["Unknown", "Not applicable", "Not available", "Processed", "No dues"]) assert.deepEqual(paidOut({ remittance_status: word, remittance_date: "" }), [undefined, undefined, undefined], word + " does not say the money is owed");
+  for (const word of ["Pending", "Under process", "Processing", "Not remitted", "Not yet paid", "Payment due", "On hold", "unpaid"]) assert.deepEqual(paidOut({ remittance_status: word, remittance_date: "2027-01-05" }), ["due", undefined, undefined], word);
   assert.deepEqual(paidOut({ remittance_status: "Remitted", remittance_date: "28 Dec 2026" }), ["paid", "2026-12-27T18:30:00.000Z", undefined]); assert.deepEqual(paidOut({ cod_recieved_hover_text: "Payment received successfully on 28 Dec 2026" }), ["paid", "2026-12-27T18:30:00.000Z", undefined]);
   assert.deepEqual(paidOut({ payment_method: "prepaid", cod: 0, remittance_utr: "UTRMADEUP1" }), [undefined, undefined, undefined], "a prepaid parcel has no payout");
   const [one] = pick.orderMoney(order(10029, { awb_data: { charged_weight: "", charges: { freight_charges: "0.00", cod_charges: "", charged_weight_amount: "" } } }), now); assert.deepEqual([one.freight, one.cashFee, one.returnFreight, one.chargedGrams, "state" in one, "failureReason" in one], [undefined, undefined, undefined, undefined, false, false]);
@@ -105,7 +106,21 @@ test("a read stopped half way goes on where it stopped", async () => {
   assert.equal((await fails(() => readForAgents(business, { http: stopping, now: () => now }))).code, "rate_limited"); assert.equal(database.tables.courier_parcels.length, 2); assert.deepEqual(row().last_read_summary.parcels, { left: { began: now.toISOString(), from: "2026-12-03", page: 2 } }); assert.equal(row().last_read_at, null);
   shiprocket.asked = []; assert.equal((await read())!.finished, true); assert.equal(database.tables.courier_parcels.length, 5); assert.ok(!shiprocket.asked.some(one => one.startsWith("/orders?") && one.includes("page=1&"))); assert.deepEqual(row().last_read_summary.parcels, { upTo: now.toISOString() });
   // No time left at all: nothing is claimed.
-  start(); shiprocket.orders = [order(10042)]; assert.deepEqual(await read(0), { ok: true, parcels: 0, asked: 0, finished: false }); assert.equal(row().last_read_summary.parcels.upTo, undefined); assert.equal(database.weights[0].p_complete, false, "half a list removes nothing");
+  start(); shiprocket.orders = [order(10042)]; assert.deepEqual(await read(0), { ok: true, parcels: 0, asked: 0, finished: false }); assert.equal(row().last_read_summary.parcels.upTo, undefined); assert.equal(row().last_read_at, null, "nor does the time of the last read move"); assert.equal(database.weights[0].p_complete, false, "half a list removes nothing");
+});
+
+test("the time of the last read moves only when every changed order was read, and to when that was begun", async () => {
+  const earlier = "2026-12-30T05:00:00Z", later = new Date(now.getTime() + 2 * hour), many = () => { start({ last_read_at: earlier, last_read_summary: { parcels: { upTo: earlier } } }); shiprocket.pageSize = 2; shiprocket.orders = [1, 2, 3, 4, 5].map(n => order(10000 + n)); };
+  // Time runs out after the first page: no error, and no claim.
+  many(); const real = Date.now; let pages = 0; const slow = (async (url: any, init: any) => { if (String(url).includes("/orders?")) pages += 1; return http(url, init); }) as typeof fetch;
+  Date.now = () => pages ? real() + hour : real();
+  try { assert.equal((await readForAgents(business, { http: slow, now: () => now, until: real() + 60_000 }))!.finished, false); } finally { Date.now = real; }
+  assert.deepEqual([row().last_read_at, row().last_read_summary.parcels.upTo, row().last_error], [earlier, earlier, null]);
+  // The rest two hours later: what the first page said is as old as when it was asked.
+  assert.equal((await readForAgents(business, { http, now: () => later }))!.finished, true); assert.equal(row().last_read_at, now.toISOString());
+  for (const refusal of [401, 403, 429, 500]) { many(); shiprocket.status = { "/orders": refusal }; await fails(read); assert.equal(row().last_read_at, earlier, "refused with " + refusal); }
+  // More pages than Shiprocket gives: the next read starts from here, but not every change was seen.
+  many(); shiprocket.pageSize = 1; shiprocket.orders = Array.from({ length: provider.LAST_PAGE + 1 }, (_, n) => order(40000 + n)); assert.equal((await read())!.finished, true); assert.deepEqual([row().last_read_at, row().last_read_summary.parcels.upTo], [earlier, now.toISOString()]);
 });
 
 test("only so many orders are asked about one by one", async () => {

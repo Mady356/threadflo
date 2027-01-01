@@ -80,6 +80,16 @@ export async function ordersOfParcels(ctx: AgentContext, parcels: Pick<Parcel, "
   return found;
 }
 
+/**
+ * Up to when a courier's whole list of changed orders was gone through, from its connection's row. A parcel that list did not
+ * bring had not changed by then. Null: no reader has gone through one. Signing in and the plain "Read again now" also move
+ * last_read_at, without asking about parcels, so a reader says so itself: last_read_summary.parcels.upTo. The earlier of the two counts.
+ */
+export function readTo(row: { last_read_at: string | null; last_read_summary: unknown }): string | null {
+  const upTo = (row.last_read_summary as { parcels?: { upTo?: unknown } } | null)?.parcels?.upTo, both = [upTo, row.last_read_at].map(at => typeof at === "string" ? Date.parse(at) : NaN);
+  return both.some(Number.isNaN) ? null : new Date(Math.min(...both)).toISOString();
+}
+
 /** Hands parcels to the store. `account` must be the connection the news came from; a save after a disconnect is refused. */
 export async function recordParcels(db: AgentContext["db"], input: { business: string; provider: Courier; account: string; source: "read" | "push" | "scan" | "file"; parcels: ParcelNews[]; at?: Date }) {
   if (!input.parcels.length) return 0;
