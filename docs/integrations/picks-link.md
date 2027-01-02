@@ -9,7 +9,7 @@ A customer likes four pieces and leaves to ask her mother. The shop sends her on
 1. **Taps the heart** on the pieces she likes in Sell. With nothing in the sale, the foot of the screen says "4 liked · Send picks".
 2. **Chooses the customer** if none is chosen, checks the pieces, and decides whether to show prices and a video call. A piece with no photo is left out and says so. A page holds 12.
 3. **Presses Open WhatsApp.** WhatsApp opens on the shop's own phone with the message written. A person presses send. Threadflo sends nothing by itself.
-4. **Reads the answers** in Draft Sales under Picks sent: hearts on each piece, the day she chose, how many times the page was opened. **Start her sale** opens Sell with her name on it. The pieces are not added by themselves.
+4. **Reads the answers** in Draft Sales under Picks sent: hearts on each piece, the day she chose, how many times the page was opened and the day it was last opened. **Start her sale** opens Sell with her name on it. The pieces are not added by themselves.
 
 The first time, an owner or admin fills in the shop's name, its WhatsApp number and its address. A salesperson sees the picks they sent. A manager, admin or owner sees the whole branch's.
 
@@ -27,7 +27,7 @@ Photos are turned upright and made smaller, and the place and time a phone write
 ## Rules that are easy to break
 
 - **Whoever has the link can open the page.** The code is 12 letters and numbers nobody can guess, search engines are told to keep away, and the page closes after 30 days or when someone presses Stop it now. Photos can stay in a cache for up to an hour after that.
-- **Only totals are kept.** No visitor id, no address of the phone, no cookie. A phone remembers its own hearts by itself. So one person with two phones is two hearts, and the numbers are a hint, not a count of people.
+- **Only totals are kept, and when the page was last opened.** No visitor id, no address of the phone, no cookie. The privacy page lists everything kept, and a test fails if the tables start keeping more. A phone remembers its own hearts by itself. So one person with two phones is two hearts, and the numbers are a hint, not a count of people.
 - **Opens are counted by the page, not by the request.** WhatsApp fetches the link to draw its preview, and that is not a visit.
 - **Nothing is kept aside.** The page says so. Stock and prices are read each time it opens, so a piece that sells says Gone.
 - **With no business named, the public address never asks the database.** The code can go live before its tables do.
@@ -50,7 +50,7 @@ Photos are turned upright and made smaller, and the place and time a phone write
 
 1. Both founders agree to counting opens and hearts, and have read what the privacy page will say. That part shows by itself once a business is named.
 2. Apply the database change.
-3. Put the business id in `THREADFLO_PICKS` and release.
+3. Put the business id in `THREADFLO_PICKS`, set `effectiveDate` in `app/legal/legal.tsx` to the day of the release, and release.
 4. The owner opens Send picks once and fills in the shop's details.
 
 To turn it off, take the business out of `THREADFLO_PICKS` and release. Its open pages then say they have closed.

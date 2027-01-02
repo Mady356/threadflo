@@ -35,8 +35,9 @@ export default function Page() {
         <h2>Pages a shop sends you</h2>
         <p>A shop that uses Threadflo can send you a private link to pieces you liked. You do not sign in to open it. Threadflo:</p>
         <ul>
-          <li>counts how many times the page is opened and how many hearts each piece gets, and keeps the day you choose to come;</li>
-          <li>shows the shop these totals, and never who opened the page or who tapped;</li>
+          <li>counts how many times the page is opened and how many hearts each piece gets, and keeps when it was last opened;</li>
+          <li>keeps the day you choose to come, and when you chose it;</li>
+          <li>shows this to the shop, and never who opened the page or who tapped;</li>
           <li>puts no cookies on your phone. Your phone itself remembers which hearts are yours.</li>
         </ul>
         <p>Anyone who has the link can open it. It closes after 30 days, or sooner if the shop stops it.</p>
