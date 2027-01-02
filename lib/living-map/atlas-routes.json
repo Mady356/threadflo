@@ -212,6 +212,7 @@
   "app/api/invoices/confirm/route.ts",
   "app/api/invoices/drafts/route.ts",
   "app/api/invoices/read/route.ts",
+  "app/api/item-barcode/route.ts",
   "app/api/item-code-lookup/route.ts",
   "app/api/item-gst/route.ts",
   "app/api/item-master/route.ts",
