@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { above, below, bestProof, detailOf, grow, isGuess, limits, paidKinds, paidLabel, problemsMessages, proofIcon, proofKinds, proofLabel, tally, type Branch, type Detail, type Paid, type Problem, type ProblemsView, type Proof } from "@/lib/hq-problems/view";
+import { above, below, detailOf, grow, howKnown, knownIcon, knownKinds, knownLabel, limits, paidKinds, paidLabel, problemsMessages, proofKinds, tally, type Branch, type Detail, type Paid, type Problem, type ProblemsView, type Proof } from "@/lib/hq-problems/view";
 import { atlas } from "@/lib/living-map/atlas";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import { personName } from "@/lib/living-map/hq-todos-view";
@@ -51,11 +51,14 @@ const plural = (count: number, one: string, many = one + "s") => count + " " + (
 
 // The first three levels have a name. Deeper ones only carry on from the third.
 const captions = ["What owners worry about", "What is behind it", "What actually goes wrong"];
+/** How much of the width each level takes: the third holds the most problems, so its words get the most room. */
+const shares = [1, 1.15, 1.6], share = (level: number) => shares[level - 1] ?? 1.3;
+const sharesOf = (levels: number) => Array.from({ length: levels }, (_, index) => share(index + 1)).reduce((sum, value) => sum + value, 0);
 
 /**
- * Problems (Figma page 13, frames 131 to 133; docs/architecture/hq-problems.md). The problem statement on the left, and what
- * it breaks into, level by level: most important first, numbered 1, 1.1, 1.1.1. Each smallest problem says how we know it is
- * real. Both founders can change all of it.
+ * Problems (Figma page 13, frames 131 to 133; docs/architecture/hq-problems.md). The problem statement across the top, and
+ * under it what it breaks into, one column for each level: most important first, numbered 1, 1.1, 1.1.1. Each smallest
+ * problem says how we know it is real. Both founders can change all of it.
  */
 export function Problems({ snapshot }: { snapshot: MapSnapshot }) {
   const founder = Boolean(snapshot.notesAllowed && snapshot.author);
@@ -128,15 +131,16 @@ export function Problems({ snapshot }: { snapshot: MapSnapshot }) {
 
   return <>{bar}<section className={`${map.view} ${styles.view}`} aria-label="Problems">
     {gone && <Gone gone={gone} close={() => setGone(null)} restored={reload} />}
-    <div className={styles.land} style={{ "--levels": levels } as CSSProperties}>
+    <div className={styles.land} style={{ "--levels": levels, "--shares": sharesOf(levels) } as CSSProperties}>
       <Wires lit={lit} watch={JSON.stringify([view.problems.map(problem => [problem.id, problem.parent, problem.position, problem.name, problem.happens]), [...folded], chosenId, Boolean(open)])} />
-      <div className={styles.captions} aria-hidden="true">{captions.slice(0, levels).map(text => <span key={text}>{text}</span>)}</div>
-      <Link className={styles.statement} href={openHref(statement.id)} prefetch={false} data-node={statement.id} aria-current={chosen === statement ? "true" : undefined}>
+      <Link className={styles.statement} href={openHref(statement.id)} prefetch={false} data-node={statement.id} data-lit={lit.has(statement.id) || undefined} aria-current={chosen === statement ? "true" : undefined}>
         <small>Problem statement</small><strong>{statement.name}</strong></Link>
-      {statement.under.length ? <Level branches={statement.under} chosen={chosenId} lit={lit} folded={folded} toggle={toggle} />
+      {statement.under.length ? <>
+        <div className={styles.captions} aria-hidden="true">{captions.slice(0, levels).map((text, index) => <span key={text} style={{ "--share": share(index + 1) } as CSSProperties}>{text}</span>)}</div>
+        <Level branches={statement.under} chosen={chosenId} lit={lit} folded={folded} toggle={toggle} /></>
         : <Link className={styles.first} href={href({ add: statement.id })} prefetch={false}><Glyph name="plus" />Add the first big problem</Link>}
-      <Key count={count} />
     </div>
+    <Key count={count} />
   </section>{side}</>;
 }
 
@@ -146,15 +150,15 @@ const shownLevels = (branch: Branch, folded: ReadonlySet<string>): number => !br
 
 type TreeProps = { chosen: string | null; lit: ReadonlySet<string>; folded: ReadonlySet<string>; toggle: (id: string) => void };
 function Level({ branches, ...tree }: TreeProps & { branches: Branch[] }) {
-  return <ol className={styles.level} data-level={branches[0].level}>{branches.map(branch => {
-    const end = !branch.under.length, shut = tree.folded.has(branch.id), proof = bestProof(branch) ?? "guess", under = end ? 0 : below(branch).length;
+  return <ol className={styles.level} data-level={branches[0].level} style={{ "--share": share(branches[0].level) } as CSSProperties}>{branches.map(branch => {
+    const end = !branch.under.length, shut = tree.folded.has(branch.id), known = howKnown(branch), under = end ? 0 : below(branch).length;
     return <li key={branch.id} className={styles.branch}>
       <div className={styles.spot}>
         <Link className={styles.node} href={openHref(branch.id)} prefetch={false} data-node={branch.id} data-under={branch.parent} data-level={Math.min(branch.level, 3)}
-          data-guess={(end && isGuess(branch)) || undefined} data-lit={tree.lit.has(branch.id) || undefined} aria-current={branch.id === tree.chosen ? "true" : undefined}>
+          data-guess={(end && known === "guess") || undefined} data-lit={tree.lit.has(branch.id) || undefined} aria-current={branch.id === tree.chosen ? "true" : undefined}>
           <span className={styles.number} data-agreed={!branch.suggested || undefined}>{branch.number}</span>
-          <span className={styles.words}><strong>{branch.name}</strong>{branch.level < 3 && !end && branch.happens && <small>{branch.happens}</small>}</span>
-          {end && <span className={styles.sign} data-proof={proof} title={proofLabel[proof]}><Glyph name={proofIcon[proof]} /><i>{proofLabel[proof]}</i></span>}
+          <span className={styles.words}><strong>{branch.name}</strong>{branch.happens && <small>{branch.happens}</small>}</span>
+          {end && <span className={styles.sign} data-known={known} title={knownLabel[known]}><Glyph name={knownIcon[known]} /><i>{knownLabel[known]}</i></span>}
         </Link>
         {!end && <button type="button" className={styles.fold} aria-expanded={!shut} data-shut={shut || undefined} onClick={() => tree.toggle(branch.id)}
           aria-label={(shut ? "Show " : "Hide ") + plural(under, "problem") + " under " + branch.name}>{shut ? "+" + under : "−"}</button>}
@@ -168,14 +172,14 @@ function Level({ branches, ...tree }: TreeProps & { branches: Branch[] }) {
 function Key({ count }: { count: ReturnType<typeof tally> }) {
   if (!count.problems) return null;
   return <ul className={styles.key} aria-label="What the signs mean">
-    {proofKinds.map(kind => count[kind] > 0 || kind === "told" ? <li key={kind}>{kind === "guess" ? <i aria-hidden="true" /> : <span className={styles.sign} data-proof={kind}><Glyph name={proofIcon[kind]} /></span>}{proofLabel[kind]}<b>{count[kind]}</b></li> : null)}
+    {knownKinds.map(kind => count[kind] > 0 || kind === "told" ? <li key={kind}>{kind === "guess" ? <i aria-hidden="true" /> : <span className={styles.sign} data-known={kind}><Glyph name={knownIcon[kind]} /></span>}{knownLabel[kind]}<b>{count[kind]}</b></li> : null)}
     {count.suggested > 0 && count.suggested < count.problems && <li><span className={styles.number} data-agreed>1.1</span>Agreed<b>{count.problems - count.suggested}</b></li>}
   </ul>;
 }
 
 type Point = { x: number; y: number };
-type Wire = { start: Point; end: Point; active: boolean };
-/** From each problem to the ones under it. Drawn the way the Map draws its own. */
+type Wire = { start: Point; end: Point; active: boolean; trunk: boolean };
+/** From each problem to the ones under it, the way the Map draws its own. From the statement, one line runs down the side to the big problems. */
 function Wires({ lit, watch }: { lit: ReadonlySet<string>; watch: string }) {
   const canvas = useRef<SVGSVGElement>(null);
   const [lines, setLines] = useState<Wire[]>([]);
@@ -195,10 +199,9 @@ function Wires({ lit, watch }: { lit: ReadonlySet<string>; watch: string }) {
       for (const [id, node] of nodes) {
         const over = node.dataset.under ? nodes.get(node.dataset.under) : undefined;
         if (!over) continue;
-        const from = over.getBoundingClientRect(), to = node.getBoundingClientRect();
-        // The statement sits above the tree when there is no room beside it.
-        if (from.right > to.left) continue;
-        wires.push({ start: { x: from.right + x, y: from.top + from.height / 2 + y }, end: { x: to.left + x, y: to.top + to.height / 2 + y }, active: on.has(id) && on.has(node.dataset.under!) });
+        const from = over.getBoundingClientRect(), to = node.getBoundingClientRect(), trunk = !over.dataset.under;
+        wires.push({ trunk, start: trunk ? { x: from.left + (to.left - from.left) / 2 + x, y: from.bottom + y } : { x: from.right + x, y: from.top + from.height / 2 + y },
+          end: { x: to.left + x, y: to.top + to.height / 2 + y }, active: on.has(id) && on.has(node.dataset.under!) });
       }
       setSize({ width: land.scrollWidth, height: land.scrollHeight });
       setLines(wires.sort((a, b) => Number(a.active) - Number(b.active)));
@@ -209,9 +212,10 @@ function Wires({ lit, watch }: { lit: ReadonlySet<string>; watch: string }) {
     return () => observer.disconnect();
   }, [marked, watch]);
   return <svg ref={canvas} data-wires aria-hidden="true" className={`${map.wires} ${styles.wires}`} style={size ? { width: size.width, height: size.height } : undefined}>
-    {lines.map(({ start, end, active }, index) => {
-      const bend = (end.x - start.x) * .54;
-      return <g key={index} data-active={active}><path d={`M ${start.x} ${start.y} C ${start.x + bend} ${start.y} ${end.x - bend} ${end.y} ${end.x} ${end.y}`} />
+    {lines.map(({ start, end, active, trunk }, index) => {
+      const bend = (end.x - start.x) * .54, turn = 10;
+      return <g key={index} data-active={active}><path d={trunk ? `M ${start.x} ${start.y} V ${end.y - turn} Q ${start.x} ${end.y} ${start.x + turn} ${end.y} H ${end.x}`
+        : `M ${start.x} ${start.y} C ${start.x + bend} ${start.y} ${end.x - bend} ${end.y} ${end.x} ${end.y}`} />
         {active && <circle cx={start.x} cy={start.y} r={3} />}</g>;
     })}
   </svg>;
@@ -251,8 +255,9 @@ function OnePane({ branch, statement, snapshot, reload }: { branch: Branch; stat
   const top = !branch.over, under = below(branch), waiting = [branch, ...under].filter(item => item.suggested);
   const all = [statement, ...below(statement)], at = all.indexOf(branch), before = all[at - 1], next = all[at + 1];
   const name = (item: Branch) => item.over ? item.number + " " + item.name : "the problem statement", paid = branch.paid ? paidLabel[branch.paid.kind] : "What a shop pays for today";
-  return <Pane label="One problem" badge={top ? <Glyph name="flag" /> : branch.number} title={branch.name}
-    small={top ? "Problem statement" : branch.over!.over ? <Link href={openHref(branch.over!.id)} prefetch={false}>{branch.over!.number} {branch.over!.name}</Link> : "A big problem"}>
+  return <Pane label="One problem" badge={top ? <Glyph name="flag" /> : branch.number} title={top ? "Problem statement" : branch.name}
+    small={top ? "Everything sits under it" : branch.over!.over ? <Link href={openHref(branch.over!.id)} prefetch={false}>{branch.over!.number} {branch.over!.name}</Link> : "A big problem"}>
+    {top && <p className={styles.said}>{branch.name}</p>}
     {branch.suggested && <div className={styles.suggested}>
       <p><strong>Suggested by Claude.</strong> No founder has agreed to it yet.</p>
       <div className={form.actions}>
@@ -266,6 +271,9 @@ function OnePane({ branch, statement, snapshot, reload }: { branch: Branch; stat
     {!top && (branch.costs || !under.length) && <section className={pane.section} aria-label="What it costs a shop">
       <div className={pane.heading}><h2>What it costs a shop</h2></div>
       {branch.costs ? <div className={styles.line}><Words>{branch.costs.text}</Words><Out to={branch.costs.link} label="Where this figure comes from" /></div> : <p className={pane.muted}>No figure found yet.</p>}
+    </section>}
+    {branch.measure && <section className={pane.section} aria-label="How to measure it">
+      <div className={pane.heading}><h2>How to measure it</h2></div><Words>{branch.measure}</Words>
     </section>}
     {!top && (branch.paid || !under.length) && <section className={pane.section} aria-label={paid}>
       <div className={pane.heading}><h2>{paid}</h2></div>
@@ -296,7 +304,7 @@ function OnePane({ branch, statement, snapshot, reload }: { branch: Branch; stat
     <div className={pane.bottom}>
       <span className={styles.steps}>
         {before ? <Link className={pane.text} href={openHref(before.id)} prefetch={false} aria-label={"Back to " + name(before)}><Glyph name="arrow-left" />Back</Link> : null}
-        {next ? <Link className={pane.text} href={openHref(next.id)} prefetch={false} aria-label={"Next: " + name(next)}>{next.number} Next<Glyph name="arrow-right" /></Link> : null}
+        {next ? <Link className={pane.text} href={openHref(next.id)} prefetch={false} aria-label={"Next: " + name(next)}>Next<Glyph name="arrow-right" /></Link> : null}
       </span>
       <Link className={pane.primary} href={href({ problem: branch.id, edit: "1" })} prefetch={false}><Glyph name="pencil" />{top ? "Change the words" : "Change"}</Link>
     </div>
@@ -322,13 +330,13 @@ function Proofs({ branch, reload }: { branch: Branch; reload: () => void }) {
   const [asking, setAsking] = useState<string | null>(null);
   const { busy, problem, run } = useSave(() => { setAdding(false); setAsking(null); reload(); });
   const ends = below(branch).filter(item => !item.under.length);
-  const carried = proofKinds.map(kind => [kind, ends.filter(item => (bestProof(item) ?? "guess") === kind).length] as const).filter(([, count]) => count);
+  const carried = knownKinds.map(kind => [kind, ends.filter(item => howKnown(item) === kind).length] as const).filter(([, count]) => count);
   return <section className={pane.section} aria-label="How we know">
     <div className={pane.heading}><h2>How we know</h2>{!adding && <button type="button" className={pane.text} onClick={() => setAdding(true)}><Glyph name="plus" />Add what a shop said</button>}</div>
     {adding && <ProofForm busy={busy} problem={problem} close={() => setAdding(false)} save={proof => run(change(branch, { proof: [proof, ...branch.proof] }))} />}
-    {branch.proof.map(item => <figure key={item.id} className={styles.proof} data-proof={item.kind}>
+    {branch.proof.map(item => <figure key={item.id} className={styles.proof} data-known={item.kind}>
       {item.words && <blockquote>{item.words}</blockquote>}
-      <figcaption><Glyph name={proofIcon[item.kind]} /><span><b>{proofLabel[item.kind]}</b>{item.who !== proofLabel[item.kind] && <> · {item.who}</>}</span><Out to={item.link} label="Open where this comes from" />
+      <figcaption><Glyph name={knownIcon[item.kind]} /><span><b>{knownLabel[item.kind]}</b> · {item.who}</span><Out to={item.link} label="Open where this comes from" />
         {asking !== item.id && <button type="button" className={styles.small} onClick={() => setAsking(item.id)} aria-label="Take this out"><Glyph name="trash-2" /></button>}</figcaption>
       {asking === item.id && <div className={form.actions}>
         <button type="button" className={work.btn} data-danger disabled={busy} onClick={() => run(change(branch, { proof: branch.proof.filter(other => other.id !== item.id) }))}>{busy ? "Taking it out…" : "Yes, take it out"}</button>
@@ -351,7 +359,7 @@ function ProofForm({ busy, problem, close, save }: { busy: boolean; problem: str
     <label>Who, and when<input name="who" required maxLength={limits.who} placeholder="Owner of a saree shop in Indore, 3 January" />
       <small>No phone number. The kind of shop, the town and the day are enough.</small></label>
     <fieldset><legend>How we know</legend>
-      <div className={form.levels}>{proofKinds.filter(kind => kind !== "guess").map(kind => <label key={kind}><input type="radio" name="kind" value={kind} defaultChecked={kind === "told"} /><span>{proofLabel[kind]}</span></label>)}</div></fieldset>
+      <div className={form.levels}>{proofKinds.map(kind => <label key={kind}><input type="radio" name="kind" value={kind} defaultChecked={kind === "told"} /><span>{knownLabel[kind]}</span></label>)}</div></fieldset>
     <label>Link (optional)<input name="link" type="url" maxLength={limits.link} placeholder="https://" /></label>
     {problem && <p role="alert" className={form.problem}>{problem}</p>}
     <div className={form.actions}>
@@ -423,11 +431,12 @@ function EditForm({ branch: latest, statement, snapshot, saved, removed }: { bra
     run(top ? change(branch, { name: text("name"), happens: text("happens"), note: text("note") }) : change(branch, {
       name: text("name"), parent: text("parent"), happens: text("happens"), why: text("why").split("\n"), parts, note: text("note"),
       costs: text("costs") || text("costsLink") ? { text: text("costs"), link: text("costsLink") } : null,
+      measure: text("measure"),
       paid: paid ? { kind: paid, what: text("paidWhat"), price: text("paidPrice"), link: text("paidLink") } : null,
     }));
   };
   const under = below(latest).length;
-  return <Pane label="Change a problem" badge={top ? <Glyph name="flag" /> : branch.number} small={top ? "Problem statement" : "Change this problem"} title={branch.name}>
+  return <Pane label="Change a problem" badge={top ? <Glyph name="flag" /> : branch.number} small={top ? "Problems" : "Change this problem"} title={top ? "Change the statement" : branch.name}>
     <form className={`${form.form} ${styles.form}`} onSubmit={submit} aria-label={"Change " + branch.name}>
       {top ? <label>The problem statement<textarea name="name" required rows={4} maxLength={limits.statement} defaultValue={branch.name} autoFocus /></label>
         : <label>The problem<input name="name" required maxLength={limits.name} defaultValue={branch.name} autoFocus /></label>}
@@ -437,6 +446,7 @@ function EditForm({ branch: latest, statement, snapshot, saved, removed }: { bra
         <label>Why it happens<textarea name="why" rows={Math.max(3, branch.why.length + 1)} defaultValue={branch.why.join("\n")} /><small>One reason on each line.</small></label>
         <label>What it costs a shop<textarea name="costs" rows={2} maxLength={limits.costs} defaultValue={branch.costs?.text ?? ""} placeholder="Only a figure somebody can stand behind" /></label>
         <label>Where the figure comes from<input name="costsLink" type="url" maxLength={limits.link} defaultValue={branch.costs?.link ?? ""} placeholder="https://" /></label>
+        <label>How to measure it<textarea name="measure" rows={2} maxLength={limits.measure} defaultValue={branch.measure ?? ""} placeholder="A number that gets better when this is solved" /></label>
         <fieldset><legend>What does a shop pay for today?</legend>
           <div className={form.levels}>{(["", ...paidKinds] as const).map(kind => <label key={kind}><input type="radio" name="paid" value={kind} checked={paid === kind} onChange={() => setPaid(kind)} /><span>{kind ? paidChoice[kind] : "Nobody has looked yet"}</span></label>)}</div></fieldset>
         {paid && <div className={styles.more}>

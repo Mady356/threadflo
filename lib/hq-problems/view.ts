@@ -8,11 +8,14 @@ import { looksSecret } from "@/lib/living-map/hq-logistics-view";
 
 export class ProblemsError extends Error { constructor(readonly code: string, readonly status = 400) { super(code); } }
 
-/** told: a shop or a trader said it to us. notes: our own notes on a shop. read: published by someone else. guess: nobody said it. */
-export const proofKinds = ["told", "notes", "read", "guess"] as const;
+/** told: a shop or a trader said it to us. notes: our own notes on a shop. read: somebody else published it. */
+export const proofKinds = ["told", "notes", "read"] as const;
 export type ProofKind = (typeof proofKinds)[number];
-export const proofLabel: Record<ProofKind, string> = { told: "A shop told us", notes: "From our notes on a shop", read: "We read it", guess: "Our own guess" };
-export const proofIcon: Record<ProofKind, string> = { told: "message-circle", notes: "notebook-tabs", read: "book-open", guess: "circle-help" };
+/** How a problem is known: by its best proof, or as a guess when nobody has said it. */
+export const knownKinds = [...proofKinds, "guess"] as const;
+export type Known = (typeof knownKinds)[number];
+export const knownLabel: Record<Known, string> = { told: "A shop told us", notes: "From our notes on a shop", read: "We read it", guess: "Our own guess" };
+export const knownIcon: Record<Known, string> = { told: "message-circle", notes: "notebook-tabs", read: "book-open", guess: "circle-help" };
 
 /** One reason to believe a problem is real: who said it, in their words, and where to find it. */
 export type Proof = { id: string; kind: ProofKind; who: string; words: string | null; link: string | null };
@@ -25,6 +28,8 @@ export type Detail = {
   why: string[];
   proof: Proof[];
   costs: { text: string; link: string | null } | null;
+  /** The number a shop could watch to see whether it gets better. */
+  measure: string | null;
   paid: Paid | null;
   /** Living Map items that already help, by id. */
   parts: string[];
@@ -88,28 +93,26 @@ export const above = (branch: Branch): Branch[] => branch.over ? [branch.over, .
 /** How many levels of problems are under it. */
 export const depth = (branch: Branch): number => branch.under.length ? 1 + Math.max(...branch.under.map(depth)) : 0;
 
-/** The best reason to believe it: what a shop said beats our notes, and both beat what we read. Null when there is none. */
-export const bestProof = (problem: Pick<Detail, "proof">): ProofKind | null => proofKinds.find(kind => problem.proof.some(item => item.kind === kind)) ?? null;
-/** Nobody has said it: there is no proof, or only our own guess. */
-export const isGuess = (problem: Pick<Detail, "proof">) => (bestProof(problem) ?? "guess") === "guess";
+/** What a shop said beats our notes, and both beat what we read. With none of them it is our own guess. */
+export const howKnown = (problem: Pick<Detail, "proof">): Known => proofKinds.find(kind => problem.proof.some(item => item.kind === kind)) ?? "guess";
 
 /** How the smallest problems are known, for the page's own summary: a problem with others under it is carried by those. */
 export function tally(statement: Branch) {
   const all = below(statement), ends = all.filter(branch => !branch.under.length);
   const count = { told: 0, notes: 0, read: 0, guess: 0 };
-  for (const branch of ends) count[bestProof(branch) ?? "guess"]++;
+  for (const branch of ends) count[howKnown(branch)]++;
   return { problems: all.length, smallest: ends.length, suggested: all.filter(branch => branch.suggested).length, ...count };
 }
 
 // ------------------------------------------------------------------ What a founder types
 
-export const limits = { statement: 300, name: 120, happens: 600, why: 200, whys: 8, who: 160, words: 800, proof: 20, costs: 400, what: 200, price: 120, note: 3000, parts: 12, link: 500 } as const;
+export const limits = { statement: 300, name: 120, happens: 600, why: 200, whys: 8, who: 160, words: 800, proof: 20, costs: 400, measure: 300, what: 200, price: 120, note: 3000, parts: 12, link: 500 } as const;
 
 const empty = (value: unknown) => value === null || value === undefined || value === "";
 function text(value: unknown, most: number, code: string, lines = false): string | null {
   if (empty(value)) return null;
   if (typeof value !== "string") throw new ProblemsError(code);
-  const clean = lines ? value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ ]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim()
+  const clean = lines ? value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim()
     : value.replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim();
   if (!clean) return null;
   if (clean.length > most) throw new ProblemsError(code);
@@ -174,15 +177,15 @@ export function readProblem(input: Record<string, unknown>, statement: boolean, 
   return { name, detail: {
     happens: text(input.happens, limits.happens, "invalid_happens", true),
     why: list(input.why, limits.whys, "too_many_whys").map(line => text(line, limits.why, "invalid_why")).filter((line): line is string => line !== null),
-    proof: readProof(input.proof), costs: readCosts(input.costs), paid: readPaid(input.paid),
+    proof: readProof(input.proof), costs: readCosts(input.costs), measure: text(input.measure, limits.measure, "invalid_measure", true), paid: readPaid(input.paid),
     parts: [...new Set(parts)], note: text(input.note, limits.note, "invalid_note", true),
   } };
 }
 
 /** The detail out of a stored row or a problem, with what an older row did not have yet left empty. */
 export function detailOf(value: unknown): Detail {
-  const { happens = null, why = [], proof = [], costs = null, paid = null, parts = [], note = null } = (value && typeof value === "object" ? value : {}) as Partial<Detail>;
-  return { happens, why, proof, costs, paid, parts, note };
+  const { happens = null, why = [], proof = [], costs = null, measure = null, paid = null, parts = [], note = null } = (value && typeof value === "object" ? value : {}) as Partial<Detail>;
+  return { happens, why, proof, costs, measure, paid, parts, note };
 }
 
 /** What the page says when HQ refuses something. */
@@ -197,6 +200,7 @@ export const problemsMessages: Record<string, string> = {
   invalid_words: `Keep their words to ${limits.words} letters.`,
   too_much_proof: `One problem holds up to ${limits.proof} of these. Remove one first.`,
   invalid_costs: `Say what it costs a shop, in up to ${limits.costs} letters.`,
+  invalid_measure: `Keep how to measure it to ${limits.measure} letters.`,
   invalid_what: `Say who a shop hires or what it can buy, in up to ${limits.what} letters.`,
   invalid_price: `Keep the pay or the price to ${limits.price} letters.`,
   invalid_note: `Keep the notes to ${limits.note} letters.`,
