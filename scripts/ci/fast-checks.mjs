@@ -46,6 +46,7 @@ export const SUITES = [
   { name: 'provider-connections', area: 'read-only guards for Shopify and Razorpay sign-in', cmd: tsx('scripts/provider-connection-tests.ts'), requires: ['scripts/provider-connection-tests.ts'] },
   { name: 'google-shop', area: 'the shop on Google: only chosen items, no counts, costs or codes, and never half a file', cmd: npm('test:google-shop'), script: 'test:google-shop' },
   { name: 'picks', area: 'the picks link: off by default, nothing private on the public page, totals only, stopped links stay stopped', cmd: npm('test:picks'), script: 'test:picks' },
+  { name: 'sell-header', area: 'Sell, who the sale is for at the top right: off by default, walk-in needs no choosing, and what its list holds', cmd: npm('test:sell-header'), script: 'test:sell-header' },
   { name: 'delhivery-connection', area: 'one tracking read, token storage rules', cmd: tsx('scripts/delhivery-connection-tests.ts'), requires: ['scripts/delhivery-connection-tests.ts'] },
   { name: 'shiprocket-connection', area: 'password never stored, three requests only', cmd: tsx('scripts/shiprocket-connection-tests.ts'), requires: ['scripts/shiprocket-connection-tests.ts'] },
   { name: 'zoho-write-lock', area: 'Zoho Books stays read-only until unlocked', cmd: tsx('scripts/zoho-write-lock-tests.ts'), requires: ['scripts/zoho-write-lock-tests.ts'] },
