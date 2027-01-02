@@ -104,3 +104,8 @@ test("the three pages with a new name", () => {
   assert.deepEqual(titles("cash-owed"), ["Cash on delivery owed"]); assert.deepEqual(titles("bank-lines"), ["Unexplained bank lines", "Unexplained bank lines", "Bank line"]);
   assert.equal(agentInfo("cash-owed")!.name, "Cash on delivery owed"); assert.equal(agentInfo("bank-lines")!.name, "Unexplained bank lines");
 });
+
+test("a long value keeps its label on one line and stays at the right, and a note stands clear of the status line", () => {
+  const css = readFileSync("components/threadflo/sales/online-orders.css", "utf8");
+  assert.match(css, /\.online-order-payment dt \{ flex: none;/); assert.match(css, /\.online-order-payment dd \{ margin: 0; text-align: right;/); assert.match(css, /\.online-order-status \+ \.tf-alert \{ margin-top: 8px; \}/);
+});

@@ -44,7 +44,7 @@ An agent's file exports `agent: AgentModule` with any of: `count` (the words bes
 **One parcel, one block.** On an order, a block of values about its parcel is marked `parcel`, and `linesFor` makes one block of all of them (`oneParcel` in `once.ts`):
 
 - With "Where it is" (1) there, the rows of 10, 11, 12 and 17 go inside it, after "Sent". A block that gives the state of the same parcel (`of`) takes the place of 1's own one-line row about it. The money rows and "In the books" follow.
-- Inside it a row has lost its own heading, so 10 and 12 say what the heading said (`inside`): "Courier says · Could not be delivered · Customer not available", "Came back · Reached you 28 Dec, says the courier".
+- Inside it a row has lost its own heading, so 10 and 12 say what the heading said (`inside`): "Delivery · Could not be delivered" above "Courier says · Customer not available", and "Came back · Reached you 28 Dec, says the courier".
 - With 1 off, blocks under the same heading are one.
 - One grey note: that of the most urgent agent in the block, else 1's.
 - "Refund" (22) is about money, and keeps its own block.

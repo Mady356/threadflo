@@ -355,7 +355,7 @@ test("with everything on, an order says each thing once, whichever courier and s
     assert.equal(new Set(days).size, days.length, `${name}: no day is given twice: ${all}`);
   }
   const plain = (name: string) => seen[name].filter(([label]) => label !== "notice");
-  assert.deepEqual(plain("delhivery failed 3"), [["Sent", "26 Dec 2026 · Delhivery"], ["Courier says", "Could not be delivered · Premises closed"], ["Tries", "1, the last yesterday at 11:30 am"], ["Waybill", "5910 0000 0010 37"]]);
+  assert.deepEqual(plain("delhivery failed 3"), [["Sent", "26 Dec 2026 · Delhivery"], ["Delivery", "Could not be delivered"], ["Courier says", "Premises closed"], ["Tries", "1, the last yesterday at 11:30 am"], ["Waybill", "5910 0000 0010 37"]]);
   assert.deepEqual(plain("delhivery moving 1"), [["Sent", "26 Dec 2026 · Delhivery"], ["Not moving", "No news since 27 Dec 2026 · 5 days"], ["Waybill", "5910 0000 0010 37"], ["Last at", "Pune hub"]]);
   assert.deepEqual(plain("delhivery booked 0"), [["Booked", "25 Dec 2026 · Delhivery"], ["Not moving", "Not picked up · 7 days"], ["Waybill", "5910 0000 0010 37"]]);
   assert.deepEqual(plain("delhivery moving 2"), [["Sent", "26 Dec 2026 · Delhivery"], ["Now", "On the way"], ["Waybill", "5910 0000 0010 37"], ["Last at", "Pune hub"], ["Last scan", "Today, 6:42 am"]], "a waybill is not where it is, so that row stays");
@@ -378,7 +378,9 @@ test("one block about the parcel: with money after it, one note, and every row s
   assert.deepEqual((await at(["failed-deliveries", "follow-parcels"], "failed", { failure_reason: "Premises closed" })).map(one => [one.heading, one.values[0]]), [["Delivery", ["Courier says", "Premises closed"]], ["Parcel", ["Waybill", "5910 0000 0010 37"]]]);
   // Two parcels, and only the older one failed: where the newest is stays said.
   const two = await at(["orders-need-you", "failed-deliveries"], "delivered", { delivered_at: ago(1) }, { courier_parcels: [parcel("shiprocket", "2", "delivered", { order_ref: "#1037", picked_up_at: ago(4), delivered_at: ago(1) }), parcel("shiprocket", "1", "failed", { order_ref: "#1037", failure_reason: "Premises closed", observed_at: ago(3) })] });
-  assert.deepEqual(two[0].values.slice(0, 3), [["Sent", "28 Dec 2026 · Shiprocket"], ["Delivered", "31 Dec 2026"], ["Courier says", "Could not be delivered · Premises closed"]]);
+  assert.deepEqual(two[0].values.slice(0, 4), [["Sent", "28 Dec 2026 · Shiprocket"], ["Delivered", "31 Dec 2026"], ["Delivery", "Could not be delivered"], ["Courier says", "Premises closed"]]);
+  // A courier that gives no reason is not made to say one.
+  const silentCourier = (await at(["orders-need-you", "failed-deliveries"], "failed"))[0].values.map(([label]: string[]) => label); assert.equal(silentCourier[1], "Delivery"); assert.ok(!silentCourier.includes("Courier says"));
   // No waybill yet: the row to add it stands right under the block, before what other agents add. A refund is money, and keeps its own block.
   start(ALL(), undefined, { inventory_locations: [], company_entities: [], channel_orders: [order(1037, { financial_status: "REFUNDED" })], online_order_sales: [tie(1037, uuid(700))], gateway_lines: [...gateway_lines, paid("rfnd_1", { kind: "refund", payment_ref: "pay_1", state: "failed", happened_at: ago(3) })] }); silent();
   assert.deepEqual((await page(1037)).filter(one => one.kind !== "action").map(one => one.heading ?? one.title), ["Where it is", "Waybill", "Sale recorded", "Refund"]);

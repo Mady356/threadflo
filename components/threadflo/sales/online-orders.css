@@ -8,6 +8,7 @@
 .tf-app .online-orders .tf-alert { margin: 0 0 8px; border: 0; background: var(--tf-primary-soft); }
 .tf-app .online-orders .tf-alert strong { font: 500 14px/21px var(--tf-font); }
 .tf-app .online-orders .tf-alert p { margin: 2px 0 0; }
+.tf-app .online-orders .online-order-status + .tf-alert { margin-top: 8px; }
 /* A warning: amber, as Notice and the import task draw one. Only its title takes the strong colour. */
 .tf-app .online-orders .tf-alert.tf-watch { background: var(--tf-warning-soft); color: var(--tf-ink); }
 .tf-app .online-orders .tf-alert.tf-watch strong { color: var(--tf-warning); }
@@ -23,6 +24,7 @@
 .tf-app .online-order-status:not([data-status="to_send"])::before { background: var(--tf-border); }
 .tf-app .online-order-payment { margin: 0; }
 .tf-app .online-order-payment > div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font); }
-.tf-app .online-order-payment dd { margin: 0; }
+.tf-app .online-order-payment dt { flex: none; max-width: 50%; }
+.tf-app .online-order-payment dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .tf-app .online-order-footer { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--tf-card); }
 .tf-app .online-order-footer .tf-button { width: 100%; min-height: 48px; }

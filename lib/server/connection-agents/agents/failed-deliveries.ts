@@ -27,7 +27,7 @@ function onOrder(one: Parcel, now: Date): Line[] {
   // Shiprocket's own guide gives 24 to 48 hours to answer (apidocs.shiprocket.in/guides/ndr-workflow). Delhivery's time is not known, so it is not said.
   if (one.provider === "shiprocket") values.push(["Comes back", one.state_at && daysAgo(one.state_at, now) > 2 ? "Unless answered, soon" : "Unless answered, in a day or two"]);
   const name = providerName(one.provider);
-  return [{ kind: "values", heading: "Delivery", values, parcel: { of: parcelKey(one), inside: [["Courier says", ["Could not be delivered", reason(one)].filter(Boolean).join(" · ")], ...values.slice(1)] }, note: `Ring the customer from ${name}. Threadflo keeps no phone number.` }, { kind: "action", label: `Answer in ${name}`, href: panel(one.provider), external: true }];
+  return [{ kind: "values", heading: "Delivery", values, parcel: { of: parcelKey(one), inside: [["Delivery", "Could not be delivered"], ...(reason(one) ? [["Courier says", reason(one)!] as [string, string]] : []), ...values.slice(1)] }, note: `Ring the customer from ${name}. Threadflo keeps no phone number.` }, { kind: "action", label: `Answer in ${name}`, href: panel(one.provider), external: true }];
 }
 
 export const agent: AgentModule = {
