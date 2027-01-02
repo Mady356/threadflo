@@ -15,6 +15,7 @@ require.extensions[".css"] = () => {};
 Object.assign(globalThis, { React });
 const { AgentLines } = require("../components/threadflo/agents/AgentLines") as typeof import("../components/threadflo/agents/AgentLines");
 const { MainButton, MoreRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
+const { RecordRow } = require("../components/threadflo/connections/parts") as typeof import("../components/threadflo/connections/parts");
 const { ViewFoot, ViewMore, ViewStatus } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
 
 test("a warning is drawn as one on Sales screens, and a plain note stays as it was", () => {
@@ -69,4 +70,11 @@ test("the status line on an agent's own page is the one an online order has: a d
   assert.equal(drawn({ status: "Closed, says Razorpay" }), '<p class="online-order-status">Closed, says Razorpay</p>'); assert.equal(drawn({}), "");
   assert.match(readFileSync("components/threadflo/sales/OnlineOrders.tsx", "utf8"), /<p className="online-order-status" data-status=/, "the same element as the order's own");
   assert.match(readFileSync("components/threadflo/sales/online-orders.css", "utf8"), /^\.tf-app \.online-order-status \{/m, "and the rule is not kept to that screen");
+});
+
+test("the likely reason for a stock difference is a further small line inside its row", () => {
+  const drawn = (more?: string) => renderToStaticMarkup(<RecordRow title="Trail Cap · Rust" detail="Threadflo 8 · Shopify 10" more={more} value="2 fewer" href="/more/products/1" />);
+  assert.match(drawn("Likely: 1 sent on order #1036."), /^<a [^>]*class="tf-directory-row"[^>]*><span class="tf-directory-identity"><strong>Trail Cap · Rust<\/strong><small>Threadflo 8 · Shopify 10<\/small><small>Likely: 1 sent on order #1036\.<\/small><\/span>/);
+  assert.equal((drawn().match(/<small>/g) ?? []).length, 1, "without a reason the row is as it was");
+  assert.doesNotMatch(readFileSync("components/threadflo/connections/StockDifferences.tsx", "utf8"), /<p[^>]*>\{why/, "nothing of it under the row's line");
 });

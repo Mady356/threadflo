@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAgentLines } from "@/lib/connection-agents/use-lines";
 import { updatedTime, type OnlineShop } from "@/lib/threadflo/online-orders";
 import { countsLine, differenceLabel, restLine, stockIntro, stockNotice, type StockPage } from "@/lib/threadflo/stock-differences";
@@ -38,7 +38,7 @@ export function StockDifferences() {
   }, [offset, attempt]);
 
   const shop = page?.shop, ready = shop?.state === "ready", notice = shop ? stockNotice(shop, now) : null, blank = shop && shop.state !== "ready" ? empty[shop.state] : null;
-  // The likely reason under a difference, when the owner switched that on. Nothing is asked while it is off.
+  // The likely reason, as a further line in the row, when the owner switched that on. Nothing is asked while it is off.
   const reasons = useAgentLines("stock_differences", { items: (page?.differences ?? []).map(row => row.item).join(",") }, Boolean(ready && page?.differences.length));
   const reasonOf = (item: string) => reasons.find(line => line.kind === "reason" && line.item === item);
   const compared = page ? page.total + page.agree : 0, rest = page && ready ? restLine(page) : "";
@@ -62,7 +62,7 @@ export function StockDifferences() {
       {page && ready ? <>
         {page.total ? <p className="cx-support">{stockIntro(page)}</p> : null}
         <Heading>{page.total ? `${page.total} to check` : compared ? "Nothing to check" : "Nothing to compare yet"}</Heading>
-        {page.differences.map(row => { const why = reasonOf(row.item); return <Fragment key={row.item}><RecordRow title={row.name} detail={countsLine(row)} value={differenceLabel(row)} href={itemHref(row.item)} />{why && why.kind === "reason" ? <p className="cx-support">{why.text}</p> : null}</Fragment>; })}
+        {page.differences.map(row => { const why = reasonOf(row.item); return <RecordRow key={row.item} title={row.name} detail={countsLine(row)} more={why?.kind === "reason" ? why.text : undefined} value={differenceLabel(row)} href={itemHref(row.item)} />; })}
         {page.next !== null ? <Button disabled={loading} onClick={() => setOffset(page.next!)}>Show more items</Button> : null}
         {rest ? <p className="cx-support">{rest}</p> : null}
       </> : null}
