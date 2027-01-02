@@ -8,9 +8,10 @@ await ctx.addCookies([{name:'satvaseekr_dev_auth',value:'1',url:base}]);
 await ctx.addInitScript(()=>{
  localStorage.setItem('satvaseekr-dev-auth-user',JSON.stringify({id:'40000000-0000-4000-8000-000000000001',businessId:'40000000-0000-4000-8000-000000000002',name:'Local QA',email:'qa@example.invalid',role:'owner',source:'development'}));
  window.__stops=0;window.__fake=false;
- navigator.mediaDevices.getUserMedia=async()=>{
+ navigator.mediaDevices.getUserMedia=async ask=>{
   if(!window.__fake)throw new DOMException('Denied','NotAllowedError');
-  const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');x.fillStyle='#887766';x.fillRect(0,0,1600,1200);const s=c.captureStream(3);
+  // A 1600 x 1200 camera. Like a browser, it gives 640 x 480 when it is asked for no size.
+  const [w,h]=ask.video.width?[1600,1200]:[640,480],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#887766';x.fillRect(0,0,w,h);const s=c.captureStream(3);
   s.getTracks().forEach(t=>{const stop=t.stop.bind(t);t.stop=()=>{window.__stops++;stop();};});return s;
  };
 });
@@ -99,7 +100,17 @@ if(await manualInvoice.count()){
  await expect(page.getByLabel('Invoice document file')).toHaveAttribute('accept',/pdf/);
 }
 if(await page.locator('.gpc').count())throw Error('Invoice routed through product camera');
+// Purchase's own camera keeps the camera's whole picture, not a 640 x 480 one, for the item and for its close-up.
+await page.goto(base+'/more/smart-capture-test?purchase=1');await page.evaluate(()=>window.__fake=true);
+const before=(await inspect()).map(row=>row.id);
+await page.getByRole('button',{name:'View photo for QA textile one',exact:true}).click();await page.getByRole('button',{name:'Retake',exact:true}).click();
+await page.getByRole('button',{name:'Take photo',exact:true}).click();await page.getByRole('button',{name:'Add detail / another angle',exact:true}).click();
+await page.getByRole('button',{name:'Take photo',exact:true}).click();await expect(page.getByRole('img',{name:'Item photo to check',exact:true})).toBeVisible();
+if(await page.getByText('For fine motifs, move closer',{exact:false}).count())throw Error('The close-up is too small for its own check');
+await page.getByRole('button',{name:'Use photo',exact:true}).click();await expect(page.getByRole('button',{name:'View photo for QA textile one',exact:true})).toBeVisible();
+const taken=(await inspect()).filter(row=>!before.includes(row.id)),sizes=await page.evaluate(rows=>Promise.all(rows.map(async row=>{const image=await createImageBitmap(new Blob([new Uint8Array(row.bytes)]));return `${row.purpose} ${image.width}x${image.height}`;})),taken);
+if(sizes.sort().join()!=='design_detail 1600x1200,overview 1600x1200')throw Error('Purchase camera kept '+sizes);
 if(errors.length)throw Error(errors.join('\n'));
-console.log(JSON.stringify({permissionFallback:true,decodeFailure:true,retake:true,storageRetry:true,originalHashes:true,detailSeparation:true,offlineRecovery:true,streamCleanup:true,purchaseRealComponent:true,purchaseLineRecovery:true,invoiceCaptureUnaffected:true,viewports:[320,390,768,1440],localBootstrapRefusals:localBootstrapRefusals.length,errors}));
+console.log(JSON.stringify({permissionFallback:true,decodeFailure:true,retake:true,storageRetry:true,originalHashes:true,detailSeparation:true,offlineRecovery:true,streamCleanup:true,purchaseRealComponent:true,purchaseLineRecovery:true,invoiceCaptureUnaffected:true,purchaseCameraSize:sizes,viewports:[320,390,768,1440],localBootstrapRefusals:localBootstrapRefusals.length,errors}));
 await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

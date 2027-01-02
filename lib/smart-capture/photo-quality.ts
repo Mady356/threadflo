@@ -13,6 +13,14 @@ export type PhotoQuality = {
   textureAssessable: boolean;
 };
 export const PRODUCT_PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
+/**
+ * What Purchase asks the phone's camera for, the same as the invoice scanner. Asked for no size, browsers give 640 x 480,
+ * too small for zari or fine embroidery. 4:3 keeps the whole picture on the screen, and staff keep exactly what they see.
+ */
+export const ITEM_CAMERA_SIZE = {
+  width: { ideal: 2560 },
+  height: { ideal: 1920 },
+};
 export function validatePhoto(file: File) {
   if (
     !PRODUCT_PHOTO_ACCEPT.split(",").includes(file.type) ||
