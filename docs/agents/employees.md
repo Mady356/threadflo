@@ -52,6 +52,8 @@ their role and branch allow.
 - Opening photos and voice notes from chats. Bills forwarded to Threadflo's own number are separate: `docs/communications/forward-bills.md`.
 - A place of its own for a forwarded bill. Its draft is checked on the Purchase entry screen, reached from the link in the
   reply. A shop that keeps Purchase off still gets that link, but has no tab listing its drafts.
+- Giving out a job, or making a normal sale, in a shop that has recorded no stock. Both need stock in Threadflo first, and today that
+  comes from a supplier's bill, a finished job or a return. An approved chat record still stands by itself without it.
 - The hiring page, and the note on a record saying which employee did what.
 - It has not been tried with a real number, a real phone or a real AI call.
 
