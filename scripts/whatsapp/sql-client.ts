@@ -23,6 +23,6 @@ export function client(pg: PGlite, log: string[], removed: string[]): any {
       const rows = JSON.parse(JSON.stringify(r.data)).map((x: any) => (name in x ? x[name] : x));
       return { data: about.many ? rows : rows[0] ?? null, error: null };
     },
-    storage: { from: () => ({ remove: async (f: string[]) => { removed.push(...f); return { error: null }; }, createSignedUrl: async (f: string) => ({ data: { signedUrl: `https://files.test/${f}` }, error: null }) }) },
+    storage: { from: () => ({ upload: async (f: string) => { log.push(`upload ${f}`); return { error: null }; }, remove: async (f: string[]) => { removed.push(...f); return { error: null }; }, createSignedUrl: async (f: string) => ({ data: { signedUrl: `https://files.test/${f}` }, error: null }) }) },
   };
 }

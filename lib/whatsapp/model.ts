@@ -29,7 +29,10 @@ export type DesignRow = { id: string; name: string; photo: string | null; posted
 export type ChatRow = { id: string; name: string; people: number | null; role: Role | null; phone: string | null; chosen: boolean };
 export type Parts = { purchase: boolean; production: boolean; sales: boolean };
 /** `items` and `chats` are this person's only. `asks` from others carry no person, phone or words. */
-export type Rows = { linked: boolean; people: number; items: ItemRow[]; asks: AskRow[]; designs: DesignRow[]; chats: ChatRow[]; topics: { topic: string; decision: "stock" | "no" }[]; parts: Parts;
+/** A person's own number, on its way to being linked or cut off again. The code is what they type on their phone. */
+export type LinkRow = { status: "off" | "linking" | "linked" | "dropped"; phone: string | null; code: string | null; trouble: string | null; asked_at: string | null };
+export type Link = { step: "start" | "waiting" | "code" | "linked"; phone: string | null; code: string | null; trouble: string | null };
+export type Rows = { linked: boolean; link?: LinkRow | null; people: number; items: ItemRow[]; asks: AskRow[]; designs: DesignRow[]; chats: ChatRow[]; topics: { topic: string; decision: "stock" | "no" }[]; parts: Parts;
   /** The parts this person's role lets them make records in, and which of their records already became an order. */ can: Parts; made: string[] };
 export type Me = { id: string; admin: boolean };
 
@@ -39,7 +42,7 @@ export type Design = { id: string; name: string; photo: string | null; asked: nu
 export type Topic = { name: string; buyers: number; latest: string; mine: Buyer[]; staff: number; planned: boolean };
 export type Person = { key: string; name: string; role: Role; phone: string | null; line: string; open: Item[]; promised: Item[]; before: Item[] };
 export type State = {
-  linked: boolean; reading: number; inShop: number; admin: boolean; today: string; parts: Parts; chats: ChatRow[];
+  linked: boolean; link: Link; reading: number; inShop: number; admin: boolean; today: string; parts: Parts; chats: ChatRow[];
   approve: Item[]; answer: Item[]; promised: Item[]; /** Approved, and still to be finished as a purchase, order or job in a part the shop uses. */ finish: Item[]; people: Person[]; more: Design[]; topics: Topic[]; quiet: Design[];
   /** Every design still shown, so a page stays open after its last buyer is told. */
   designs: Design[]; sees: { orders: number; promises: number; designs: number };
@@ -47,11 +50,11 @@ export type State = {
 export type Action =
   | { do: "approve"; id: string; fields?: Field[] } | { do: "wrong" | "dismiss" | "done" | "later"; id: string }
   | { do: "make" | "back" | "keep" | "repost" | "hide"; design: string } | { do: "told"; ask: string }
-  | { do: "topic"; topic: string; decision: "stock" | "no" } | { do: "chats"; ids: string[] } | { do: "part"; part: keyof Parts; on: boolean } | { do: "stop" };
+  | { do: "topic"; topic: string; decision: "stock" | "no" } | { do: "chats"; ids: string[] } | { do: "part"; part: keyof Parts; on: boolean } | { do: "stop" } | { do: "link"; phone: string };
 export type Change =
   | { to: "items"; id: string; set: Partial<ItemRow> } | { to: "items"; add: ItemRow } | { to: "asks"; ids: string[]; set: Partial<AskRow> }
   | { to: "designs"; id: string; set: Partial<DesignRow> } | { to: "topics"; topic: string; decision: "stock" | "no" }
-  | { to: "chats"; ids: string[] } | { to: "parts"; set: Parts } | { to: "staff"; design: string; since: string } | { to: "stop" };
+  | { to: "chats"; ids: string[] } | { to: "parts"; set: Parts } | { to: "staff"; design: string; since: string } | { to: "stop" } | { to: "link"; phone: string };
 export class NotPossible extends Error {}
 
 const DAY = 86_400_000, ZONE = "Asia/Kolkata";
@@ -85,6 +88,26 @@ function latest(asks: AskRow[]) { const by = new Map<string, AskRow>(); for (con
 const buyer = (a: AskRow, now: number): Buyer => ({ id: a.id, name: a.person || "A buyer", phone: a.phone ?? null, words: a.words ?? null, wants: a.wants ?? null, asked: agoText(a.asked_at, now) });
 /** Buyers only a worker talks to: counted, never named. */
 const throughStaff = (asks: AskRow[], me: string) => { const mine = new Set(asks.filter((a) => a.user_id === me).map((a) => a.person_key)); return buyers(asks.filter((a) => !mine.has(a.person_key))); };
+
+const TROUBLE: Record<string, string> = {
+  logged_out: "Your WhatsApp was disconnected from Threadflo. Link it again to carry on.",
+  restricted: "WhatsApp refused to connect this number. Look for a warning in WhatsApp on your phone, and talk to Threadflo before you try again.",
+  wrong_number: "A different phone was linked, so it was removed and nothing was kept. Use the phone with the number you typed.",
+  code_refused: "WhatsApp would not give a code. Wait an hour before you try again.",
+  code_expired: "That code ran out. Ask for a new one.",
+  outdated: "Threadflo needs an update before it can link to WhatsApp. We are on it.",
+};
+function linkOf({ linked, link }: Rows): Link {
+  const step = linked || link?.status === "linked" ? "linked" : link?.status === "linking" ? (link.code ? "code" : "waiting") : "start";
+  return { step, phone: link?.phone ?? null, code: step === "code" ? link!.code : null, trouble: step === "start" && link?.trouble ? TROUBLE[link.trouble] ?? "The link to WhatsApp stopped. Try linking again." : null };
+}
+/** After a refusal, trying again straight away makes things worse for the number. */
+const WAIT: Record<string, number> = { restricted: 7 * DAY, code_refused: DAY / 24 };
+/** "98000 00001" and "+91 98000 00001" are the same Indian number. Null when it is not a full number. */
+export function fullPhone(typed: unknown): string | null {
+  const raw = typeof typed === "string" ? typed.trim() : "", d = raw.replace(/\D/g, "").replace(/^0+/, "");
+  const full = !raw.startsWith("+") && d.length === 10 ? `91${d}` : d; return /^[1-9]\d{9,14}$/.test(full) ? full : null;
+}
 
 export function look(rows: Rows, me: Me, now: number): State {
   const today = dayOf(now), since = new Date(now - WEEK).toISOString();
@@ -120,7 +143,7 @@ export function look(rows: Rows, me: Me, now: number): State {
   // A week on Home is enough: after that it was finished somewhere else, or was not needed.
   const finish = items.filter((i) => i.status === "approved" && isRecord(i.kind) && rows.parts[PART_OF[i.kind]] && rows.can[PART_OF[i.kind]] && !i.placed && !made.has(i.id) && (i.decided_at ?? "") >= since).sort((a, b) => a.decided_at!.localeCompare(b.decided_at!));
   return {
-    linked: rows.linked, reading: rows.chats.filter((c) => c.chosen).length, inShop: rows.people, admin: me.admin, today, parts: rows.parts, chats: rows.chats, designs,
+    linked: rows.linked, link: linkOf(rows), reading: rows.chats.filter((c) => c.chosen).length, inShop: rows.people, admin: me.admin, today, parts: rows.parts, chats: rows.chats, designs,
     approve: open.filter((i) => isRecord(i.kind)), answer: open.filter((i) => i.kind === "answer"),
     // A promise stays out of sight until its day.
     promised: promises.filter((i) => !i.due_on || i.due_on <= today), finish,
@@ -184,6 +207,12 @@ export function plan(rows: Rows, me: Me, act: Action, now: number, id: () => str
   if (act.do === "chats") { const known = new Set(rows.chats.map((c) => c.id)); if (!Array.isArray(act.ids) || act.ids.some((c) => !known.has(c))) throw new NotPossible("Your chats changed. Open this page again."); return [{ to: "chats", ids: act.ids }]; }
   if (act.do === "part") { if (!me.admin) throw new NotPossible("Only the owner or an admin can change parts."); if (!(act.part in rows.parts) || typeof act.on !== "boolean") throw new NotPossible("That part is not known."); return [{ to: "parts", set: { ...rows.parts, [act.part]: act.on } }]; }
   if (act.do === "stop") return [{ to: "stop" }];
+  if (act.do === "link") {
+    const phone = fullPhone(act.phone), { link } = rows; if (!phone) throw new NotPossible("That is not a full phone number.");
+    if (state.link.step === "linked") throw new NotPossible("Your number is already linked.");
+    if (link?.trouble && link.asked_at && now - Date.parse(link.asked_at) < (WAIT[link.trouble] ?? 0)) throw new NotPossible(state.link.trouble ?? "Wait before you try again.");
+    return [{ to: "link", phone }];
+  }
   throw new NotPossible("That is not possible here.");
 }
 export const backText = (design: string) => `The ${design.toLowerCase()} is back. Shall I keep one for you?`;
@@ -201,7 +230,8 @@ export function apply(rows: Rows, me: Me, changes: Change[]): Rows {
     else if (c.to === "chats") next.chats = next.chats.map((x) => ({ ...x, chosen: c.ids.includes(x.id) }));
     else if (c.to === "parts") next.parts = c.set;
     else if (c.to === "staff") next.asks = next.asks.map((a) => (a.design_id === c.design && a.user_id !== me.id && !a.booked ? { ...a, told_at: a.told_at ?? new Date().toISOString() } : a));
-    else next = { ...next, linked: false, chats: [], items: next.items.filter((i) => i.status === "approved").map(({ data: { lines: _l, photo: _p, voice: _v, heard: _h, reply: _r, ...data }, ...i }) => ({ ...i, data })) };
+    else if (c.to === "link") next = { ...next, link: { status: "linking", phone: c.phone, code: "ABCD2345", trouble: null, asked_at: null } };
+    else next = { ...next, linked: false, link: null, chats: [], items: next.items.filter((i) => i.status === "approved").map(({ data: { lines: _l, photo: _p, voice: _v, heard: _h, reply: _r, ...data }, ...i }) => ({ ...i, data })) };
   }
   return next;
 }

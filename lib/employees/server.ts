@@ -5,27 +5,24 @@ import { billInboxOn } from "@/lib/communications/bill-inbox";
 import { dayOf } from "@/lib/whatsapp/model";
 import { readerKey } from "@/lib/whatsapp/read";
 import { loadRows, partsFor } from "@/lib/whatsapp/server";
+import { hired } from "./hired";
 import { employee, releasedTo, type EmployeeKey, type Together } from "./registry";
 import { whatsappWork, type Work } from "./work";
 
 type Actor = Pick<OperationalActor, "businessId" | "userId" | "role" | "businessGroupId">;
 /** `at_work` or `stopped`: hired now, or once. `can_hire`: never hired. */
 export type EmployeeState = "at_work" | "stopped" | "can_hire";
-export type EmployeeView = { key: EmployeeKey; name: string; does: string; never: string[]; home: string; state: EmployeeState; since: string | null;
+export type EmployeeView = { key: EmployeeKey; name: string; does: string; never: string[]; risk: string | null; home: string; state: EmployeeState; since: string | null;
   /** `needs` says what is missing, in words for the owner. Null when it is ready. */
   jobs: { key: string; name: string; does: string; ready: boolean; needs: string | null }[]; together: (Together & { on: boolean })[]; work: Work | null };
 export type Team = { manage: boolean; employees: EmployeeView[] };
 const DB = () => createSupabaseAdminClient() as any, manages = (a: Actor) => a.role === "owner" || a.role === "admin";
 const got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error) throw new AuthError("Your employees could not be opened. Try again.", 503); return r.data as T; };
 
-/** Hired now. Not knowing counts as no: an employee never works on a guess. */
-export async function hired(business: string, key: EmployeeKey, db = DB()): Promise<boolean> {
-  const r = await db.from("business_employees").select("let_go_at").eq("business_id", business).eq("employee", key).maybeSingle(); return !r.error && Boolean(r.data) && !r.data.let_go_at;
-}
 /** What is missing before each job can start. Never another employee, and never another area of the app. */
 async function whatsappNeeds(actor: Actor, db: any): Promise<Record<string, string | null>> {
-  const link = got<{ status: string; sender_id: string | null } | null>(await db.from("whatsapp_links").select("status,sender_id").eq("business_id", actor.businessId).eq("user_id", actor.userId).maybeSingle());
-  const chats = link?.status !== "linked" || !link.sender_id ? "Your number is not connected yet." : readerKey() ? null : "Threadflo has not switched the reader on yet.";
+  const link = got<{ status: string } | null>(await db.from("whatsapp_links").select("status").eq("business_id", actor.businessId).eq("user_id", actor.userId).maybeSingle());
+  const chats = link?.status !== "linked" ? "Your number is not linked yet." : readerKey() ? null : "Threadflo has not switched the reader on yet.";
   return { chats, karigars: chats, bills: billInboxOn() ? null : "Threadflo has not switched this on yet." };
 }
 export async function readTeam(actor: Actor, now = Date.now(), db = DB()): Promise<Team> {

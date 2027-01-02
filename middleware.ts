@@ -191,6 +191,8 @@ async function handleRequest(request: NextRequest) {
   if (pathname === "/api/bridge/cloud/worker" || pathname === "/api/bridge/research/tally") return NextResponse.next();
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
+  // The program that holds the WhatsApp links signs in with its own secret, checked in the route.
+  if (pathname === "/api/whatsapp/link") return NextResponse.next();
   if ((GOOGLE_SHOP_FILE.test(pathname) || GOOGLE_SHOP_PHOTO.test(pathname)) && ["GET", "HEAD"].includes(request.method)) return NextResponse.next();
   if (SHOP_CHAT_ROUTES.includes(pathname)) return NextResponse.next();
   // The daily clean-up is called by Vercel's timer. The route checks the secret itself.

@@ -47,3 +47,5 @@
 .wa .wa-chats button{display:flex;align-items:center;gap:14px;width:100%;min-height:62px}.wa-tick{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--tf-muted);display:grid;place-items:center;color:#fff}[aria-checked=true]>.wa-tick{background:var(--tf-ink);border-color:var(--tf-ink)}
 @media(prefers-reduced-motion:reduce){.wa-switch::after{transition:none}}
 .wa-knows{margin-top:14px;padding:2px 14px;border-radius:14px;background:var(--tf-primary-soft)}.wa-knows .wa-facts{margin-top:0!important}.wa-knows .wa-facts>*{min-height:40px;padding:10px 0}
+.wa .wa-code{margin:18px 0 22px;font:600 34px/44px var(--tf-font);letter-spacing:.08em;font-variant-numeric:tabular-nums}.wa-steps{display:grid;gap:10px;padding-left:20px;list-style:decimal;font:400 16px/24px var(--tf-font)}
+.wa-phone{display:block;margin-top:16px}.wa-phone span{display:block;margin-bottom:6px;font:500 13px/18px var(--tf-font);color:var(--tf-muted)}.wa-phone input{display:block;width:100%;height:48px;border:0;border-bottom:1px solid var(--tf-border);background:none;color:inherit;font:400 20px/28px var(--tf-font)}

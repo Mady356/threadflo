@@ -4,7 +4,7 @@ What Threadflo makes from the WhatsApp chats a person chooses: records to approv
 and what was asked for. Built 25 December 2026 from Figma page "90 · Proposed", sections A1 to D1, on Maadhavan's go-ahead.
 
 **Off for everyone.** This is now the screen of the first AI employee, the WhatsApp Assistant: who has hired it, how chats
-are read and what is kept are in `docs/agents/employees.md`. No number can be connected from the app yet. `npm run whatsapp:sample -- out.html` makes one page with every screen on
+are read and what is kept are in `docs/agents/employees.md`. A person links their own number, and groups can be chosen too (Maadhavan, 2 January 2027). `npm run whatsapp:sample -- out.html` makes one page with every screen on
 made-up data.
 
 ## Decided by Maadhavan
@@ -35,11 +35,10 @@ turned into a number; it stays in the note in the words that were approved. No c
 ## To switch it on for one business
 1. Apply the migration.
 2. Set `THREADFLO_WHATSAPP_PART` to that business's id. Several ids are separated by commas. There is no "all" on purpose: each
-   merchant has to agree first that the chosen chats are read by an outside AI.
+   merchant has to be told that WhatsApp may ban a linked number, and that an outside AI reads the chosen chats.
 3. The owner hires the WhatsApp Assistant. The rest is in `docs/agents/employees.md`.
 
 ## Not built
-- Connecting a number, "your link has dropped" and "nothing read yet".
 - "Home, with the workshop" and "Open the job" (section A2), which match a message to a job number.
 
 Tests: `npm run test:whatsapp-part`.

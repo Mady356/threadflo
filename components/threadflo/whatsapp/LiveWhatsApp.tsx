@@ -19,6 +19,9 @@ export function LiveWhatsApp() {
   const [state, setState] = useState<State | null>(null), [error, setError] = useState(""), turn = useRef(0);
   const load = useCallback(() => { const mine = ++turn.current; setError(""); void ask().then((s) => { if (mine === turn.current) setState(s); }, (e: Error) => { if (mine === turn.current) setError(e.message); }); }, []);
   useEffect(() => { if (!on) return; load(); const again = () => { if (document.visibilityState === "visible") load(); }; document.addEventListener("visibilitychange", again); return () => document.removeEventListener("visibilitychange", again); }, [on, load]);
+  // While a number is being linked, or its chats are arriving, the page keeps up by itself.
+  const coming = state !== null && (state.link.step === "waiting" || state.link.step === "code" || (state.linked && !state.chats.length));
+  useEffect(() => { if (!coming) return; const t = setInterval(() => { if (document.visibilityState === "visible") load(); }, 4000); return () => clearInterval(t); }, [coming, load]);
   // A tap answers with the new state. Any read that started before it is dropped.
   const act = async (action: Action) => { const mine = ++turn.current, next = await ask(action); if (mine === turn.current) setState(next); if (action.do === "part") refresh(); return next; };
   const go = (path: string, replace?: boolean) => { moved.current = true; const href = path ? `/whatsapp/${path}` : "/whatsapp"; if (replace) router.replace(href); else router.push(href); };

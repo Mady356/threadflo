@@ -78,7 +78,7 @@ async function handleGET(request: Request) {
       if (!defaults.error) entities = entities.map(entity => ({ ...entity, default_godown_id: (defaults.data || []).find(row => row.id === entity.id && locations.some(location => location.id === row.default_godown_id && location.company_entity_id === entity.id))?.default_godown_id || null }));
     }
     const checksOn = releasedBranches(entities.map((entity) => entity.id));
-    const whatsapp = !productionLocal && !salesLocal && whatsappOn(actor.businessId) && await (await import("@/lib/employees/server")).hired(actor.businessId, "whatsapp") ? await (await import("@/lib/whatsapp/server")).partsFor(actor.businessId) : null;
+    const whatsapp = !productionLocal && !salesLocal && whatsappOn(actor.businessId) && await (await import("@/lib/employees/hired")).hired(actor.businessId, "whatsapp") ? await (await import("@/lib/whatsapp/server")).partsFor(actor.businessId) : null;
     return NextResponse.json({
       user: { id: actor.userId, role: actor.role },
       business: group || { id: actor.businessGroupId, name: "Business", is_demo: actor.isDemo },

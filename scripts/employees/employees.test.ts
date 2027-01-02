@@ -1,24 +1,26 @@
 // The AI employees: hiring, and the first one, WhatsApp. The real SQL runs in an in-process Postgres behind the real server
-// code, from Meta's signed webhook to what the person sees. The AI's answers are written here; no provider is called.
+// code, from a linked number to what the person sees. WhatsApp itself is made up here. The AI's answers are written here; no provider is called.
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { EMPLOYEES } from "../../lib/employees/registry";
-import { hired, readTeam, setHired } from "../../lib/employees/server";
-import { handleCloudWebhookPost } from "../../lib/communications/webhook";
-import { parseCloudWebhook } from "../../lib/communications/providers/cloud";
+import { hired } from "../../lib/employees/hired";
+import { readTeam, setHired } from "../../lib/employees/server";
 import type { Model } from "../../lib/online-agent/talk";
-import { takeMessages } from "../../lib/whatsapp/intake";
+import { fromLinker, linker } from "../../lib/whatsapp/intake";
 import { knownFor, wordsOf } from "../../lib/whatsapp/known";
-import { look, type Parts } from "../../lib/whatsapp/model";
+import { fullPhone, look, type Parts } from "../../lib/whatsapp/model";
 import { accept, dayFrom, prompt, readChats, type Chat, type Message } from "../../lib/whatsapp/read";
 import { whatsappShops } from "../../lib/whatsapp/release";
 import { act, loadRows, readState } from "../../lib/whatsapp/server";
 import { client } from "../whatsapp/sql-client";
+// @ts-ignore -- a plain script
+import { service } from "../../whatsapp-link/service.mjs";
 
-const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, SHOP = id(1), OTHER = id(2), OWNER = id(3), WORKER = id(4), GROUP = id(5), ENTITY = id(6), SENDER = "100000000000001";
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`, SHOP = id(1), OTHER = id(2), OWNER = id(3), WORKER = id(4), GROUP = id(5), ENTITY = id(6), LINK = id(7);
 const owner = { businessId: SHOP, businessGroupId: GROUP, userId: OWNER, role: "owner" as const }, staff = { ...owner, userId: WORKER, role: "sales" as const };
 const MEERA = "919800000001", RAMESH = "919800000002", FRIEND = "919800000003", NONE: Parts = { purchase: false, production: false, sales: false };
 
@@ -30,14 +32,13 @@ async function shop() {
     create table external_parties(id uuid, business_group_id uuid, name text, phone text, party_type text); create table customers(id uuid, business_group_id uuid, name text, phone text); create table sales_orders(id uuid, business_id uuid); create table production_orders(id uuid, business_id uuid);
     insert into external_parties values('${id(10)}','${GROUP}','Ramesh Karigar','098000 00002','karigar'); insert into customers values('${id(11)}','${GROUP}','Meera Textiles','+91 98000 00001');`);
   for (const f of ["20261225200000_whatsapp_part", "20270102090000_employees"]) await pg.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
-  await pg.exec(`insert into whatsapp_links(business_id,user_id,status,sender_id) values('${SHOP}','${OWNER}','linked','${SENDER}'); insert into business_parts values('${SHOP}',false,false,false); set role service_role`);
+  await pg.exec(`insert into whatsapp_links(business_id,user_id,status,id,phone) values('${SHOP}','${OWNER}','linked','${LINK}','919000000000'); insert into business_parts values('${SHOP}',false,false,false); set role service_role`);
   return { pg, db, log };
 }
 let n = 0; const AT = Math.floor(Date.parse("2027-01-02T05:00:00Z") / 1000);
-const text = (from: string, body: string, name = "Someone") => ({ field: "messages", value: { metadata: { phone_number_id: SENDER }, contacts: [{ wa_id: from, profile: { name } }], messages: [{ id: `wamid.${++n}`, from, timestamp: String(AT + n), type: "text", text: { body } }] } });
-const voice = (from: string) => ({ field: "messages", value: { metadata: { phone_number_id: SENDER }, contacts: [{ wa_id: from }], messages: [{ id: `wamid.${++n}`, from, timestamp: String(AT + n), type: "audio", audio: { id: "1" } }] } });
-const echo = (to: string, body: string) => ({ field: "smb_message_echoes", value: { metadata: { phone_number_id: SENDER }, message_echoes: [{ id: `wamid.${++n}`, from: "919000000000", to, timestamp: String(AT + n), type: "text", text: { body } }] } });
-const events = (...changes: object[]) => parseCloudWebhook({ object: "whatsapp_business_account", entry: [{ changes }] });
+type Sent = Record<string, unknown>; const GROUP_CHAT = "120363000000000001@g.us", GROUP_2 = "120363000000000002@g.us";
+const sent = (chat: string, body: string | null, more: Sent = {}): Sent => ({ chat, id: `m${++n}`, me: false, kind: "text", body, at: new Date((AT + n) * 1000).toISOString(), ...more });
+const list = (...of: [string, string | null, number?][]) => of.map(([key, name, people]) => ({ key, name, people: people ?? null }));
 const says = (...items: object[]): Model => async () => ({ calls: [{ id: "1", name: "record", args: { items } }], words: "", raw: [], cost: 1 });
 const made = (kind: string, from: string[], more = {}) => ({ kind, from, what: "", product: null, lines: [], rate: null, total: null, due: null, work: null, reply: null, ...more });
 const quiet = (pg: PGlite) => pg.exec("update whatsapp_messages set kept_at = now() - interval '1 minute'; update whatsapp_chats set reading_until = null");
@@ -58,27 +59,73 @@ test("hiring: off until released, the owner decides, and nothing it made is lost
   for (const role of ["anon", "authenticated"]) for (const table of ["business_employees", "whatsapp_messages"]) { await pg.exec(`reset role; set role ${role}`); await assert.rejects(pg.query(`select * from ${table}`), /permission denied/); } await pg.close();
 });
 
-test("only chosen chats are ever written down, and only a karigar's messages go on to the job messages", async () => {
-  const { pg, db } = await shop(), all = events(text(MEERA, "SECRET one"), text(FRIEND, "SECRET two", "Papa"), echo(FRIEND, "SECRET three"));
-  assert.equal(await takeMessages(all, { rpc() { throw Error("asked"); } }, []), all, "with nobody named, the database is not asked and nothing changes");
-  // Released, and not hired: nothing is kept, not even a name.
-  assert.deepEqual(await takeMessages(all, db, [SHOP]), []); assert.equal((await pg.query("select 1 from whatsapp_chats")).rows.length, 0);
-  process.env.THREADFLO_WHATSAPP_PART = SHOP; await setHired(owner, "whatsapp", true, Date.now(), db);
-  assert.deepEqual(await takeMessages(all, db, [SHOP]), []); assert.deepEqual((await pg.query("select name, role, chosen from whatsapp_chats order by name")).rows, [{ name: "Meera Textiles", role: "buyer", chosen: false }, { name: "Papa", role: null, chosen: false }]);
-  const everywhere = async () => JSON.stringify((await Promise.all(["whatsapp_chats", "whatsapp_messages", "whatsapp_items", "whatsapp_asks"].map((t) => pg.query(`select * from ${t}`)))).map((r) => r.rows)); assert.doesNotMatch(await everywhere(), /SECRET/);
-  await takeMessages(events(text(RAMESH, "hello")), db, [SHOP]); const chats = (await loadRows(owner, Date.now(), db)).chats; await act(owner, { do: "chats", ids: chats.filter((c) => c.name !== "Papa").map((c) => c.id) }, Date.now(), db);
-  const next = events(text(MEERA, "Is it there?"), text(RAMESH, "10 pieces ready"), text(FRIEND, "SECRET"), echo(RAMESH, "ok")), pass = await takeMessages(next, db, [SHOP]);
-  assert.equal(pass.length, 1); assert.equal(pass[0].kind === "message" && pass[0].from.phone, RAMESH); await takeMessages(next, db, [SHOP]); assert.deepEqual((await pg.query("select me, body from whatsapp_messages order by said_at")).rows, [{ me: false, body: "Is it there?" }, { me: false, body: "10 pieces ready" }, { me: true, body: "ok" }], "a repeat is kept once");
-  // Somebody else's number is left exactly as it was.
-  const foreign = events({ ...text(MEERA, "x"), value: { ...text(MEERA, "x").value, metadata: { phone_number_id: "999999999" } } }); assert.deepEqual(await takeMessages(foreign, db, [SHOP]), foreign);
-  await assert.rejects(takeMessages(next, { rpc: async () => ({ data: null, error: {} }) }, [SHOP]), /unavailable/, "not stored means Meta sends it again");
-  await act(owner, { do: "stop" }, Date.now(), db); assert.equal((await pg.query("select 1 from whatsapp_messages")).rows.length, 0); assert.deepEqual(await takeMessages(next, db, [SHOP]), []); assert.equal((await pg.query("select 1 from whatsapp_chats")).rows.length, 0); await pg.close();
+test("only chosen chats are ever written down, and a stopped link keeps nothing", async () => {
+  const { pg, db } = await shop(), rows = async (q: string) => (await pg.query<any>(q)).rows, take = (chats: object[], messages: Sent[], shops = [SHOP], link = LINK) => linker({ do: "take", link, chats, messages }, { db, shops }) as Promise<{ working: boolean; kept: number }>;
+  const all = list([MEERA, null], [FRIEND, "Papa"], [RAMESH, "Ramesh bhai"], [GROUP_CHAT, "Resellers", 86]), secret = [sent(MEERA, "SECRET one"), sent(FRIEND, "SECRET two"), sent(GROUP_CHAT, "SECRET three")];
+  delete process.env.THREADFLO_WHATSAPP_PART; assert.deepEqual(await linker({ do: "poll", held: [LINK] }, { db, shops: [] }), { run: [], gone: [] }, "off: nothing runs, and a link is not cut either");
+  assert.equal((await take(all, secret, [])).working, false); assert.equal((await take(all, secret)).working, false, "released, and not hired"); assert.equal((await rows("select 1 from whatsapp_chats")).length, 0);
+  process.env.THREADFLO_WHATSAPP_PART = SHOP; await setHired(owner, "whatsapp", true, Date.now(), db); assert.equal((await take(all, secret, [SHOP], id(77))).working, false, "a link nobody has");
+  assert.deepEqual(await take(all, secret), { working: true, kept: 0 }); assert.deepEqual(await rows("select name, role, people, phone from whatsapp_chats order by name"), [{ name: "Meera Textiles", role: "buyer", people: null, phone: MEERA }, { name: "Papa", role: null, people: null, phone: FRIEND }, { name: "Ramesh bhai", role: "karigar", people: null, phone: RAMESH }, { name: "Resellers", role: null, people: 86, phone: null }]);
+  const everywhere = JSON.stringify(await Promise.all(["whatsapp_chats", "whatsapp_messages", "whatsapp_items", "whatsapp_asks", "whatsapp_designs"].map((t) => rows(`select * from ${t}`)))); assert.doesNotMatch(everywhere, /SECRET/);
+  const chats = (await loadRows(owner, Date.now(), db)).chats; await act(owner, { do: "chats", ids: chats.filter((c) => c.name !== "Papa").map((c) => c.id) }, Date.now(), db);
+  assert.deepEqual((await linker({ do: "poll", held: [] }, { db, shops: [SHOP] }) as any).run.map((r: any) => [r.id, r.attempt, r.first, r.chosen.sort()]), [[LINK, 0, false, [GROUP_CHAT, MEERA, RAMESH].sort()]]);
+  const a = sent(MEERA, "Is it there?"), next = [a, sent(FRIEND, "SECRET"), sent(RAMESH, "ok", { me: true })]; assert.equal((await take([], next)).kept, 2); assert.equal((await take([], next)).kept, 0, "a repeat is kept once");
+  await take([], [{ chat: MEERA, id: a.id, edit: true, body: "Is the red one there?" }, { chat: RAMESH, id: next[2].id, gone: true }]); assert.deepEqual(await rows("select body from whatsapp_messages"), [{ body: "Is the red one there?" }], "a correction is followed, and a deleted message goes");
+  // A paused employee keeps the link. Only its owner ends it.
+  await setHired(owner, "whatsapp", false, Date.now(), db); assert.deepEqual(await linker({ do: "poll", held: [LINK] }, { db, shops: [SHOP] }), { run: [], gone: [] }); assert.equal((await take([], [sent(MEERA, "x")])).working, false); await setHired(owner, "whatsapp", true, Date.now(), db);
+  await act(owner, { do: "stop" }, Date.now(), db); assert.deepEqual(await linker({ do: "poll", held: [LINK, id(99)] }, { db, shops: [SHOP] }), { run: [], gone: [LINK] }); for (const t of ["whatsapp_messages", "whatsapp_chats"]) assert.equal((await rows(`select 1 from ${t}`)).length, 0); assert.equal((await rows("select phone from whatsapp_links"))[0].phone, null); assert.equal((await take(all, [])).working, false); await pg.close();
 });
 
-test("the webhook still refuses an unsigned message, and leaves other numbers alone while this is off", async () => {
-  process.env.WHATSAPP_APP_SECRET = "fixture"; delete process.env.THREADFLO_WHATSAPP_PART; const raw = Buffer.from(JSON.stringify({ object: "whatsapp_business_account", entry: [] }));
-  assert.equal((await handleCloudWebhookPost(raw, "sha256=00")).status, 401); assert.equal(whatsappShops("all, x").length, 0);
-  assert.equal((await handleCloudWebhookPost(raw, `sha256=${createHmac("sha256", "fixture").update(raw).digest("hex")}`)).status, 200);
+test("a photo posted in two groups is one design, and its replies are counted once for each buyer", async () => {
+  process.env.THREADFLO_WHATSAPP_PART = SHOP; const { pg, db, log } = await shop(), now = (AT + 3600) * 1000, take = (...messages: Sent[]) => linker({ do: "take", link: LINK, chats: list([GROUP_CHAT, "Resellers", 86], [GROUP_2, "Buyers", 20], [MEERA, "Meera"]), messages }, { db, shops: [SHOP] });
+  await setHired(owner, "whatsapp", true, now, db); await take(); await act(owner, { do: "chats", ids: (await loadRows(owner, now, db)).chats.map((c) => c.id) }, now, db);
+  const file = "ab".repeat(32), one = sent(GROUP_CHAT, "Maroon lehenga\n₹2,400", { me: true, kind: "photo", file }), two = sent(GROUP_2, "Maroon lehenga", { me: true, kind: "photo", file }), by = (who: string, who_phone: string, reply_to: unknown, chat = GROUP_CHAT) => sent(chat, "available?", { who, who_phone, reply_to });
+  await take(one, two, sent(MEERA, "for you", { me: true, kind: "photo", file }), by("Meera", MEERA, one.id), by("Meera", MEERA, two.id, GROUP_2), by("Anita", FRIEND, two.id, GROUP_2), by("Nobody", RAMESH, "unknown"));
+  const s = await readState(owner, now, db); assert.deepEqual(s.designs.map((d) => [d.name, d.groups, d.asked, d.mine.map((b) => b.name).sort()]), [["Maroon lehenga", 2, 2, ["Anita", "Meera"]]]);
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(20)]).toString("base64"), photo = (data: string, f = file) => linker({ do: "photo", link: LINK, file: f, data }, { db, shops: [SHOP] }); assert.deepEqual(await photo(jpeg), { ok: true }); assert.deepEqual(await photo(jpeg), { ok: false }, "once"); assert.deepEqual(await photo(jpeg, "cd".repeat(32)), { ok: false }); await assert.rejects(photo("aGVsbG8="), /Not understood/); assert.equal(log.filter((l) => l.startsWith("upload")).length, 1); await pg.close();
+});
+
+test("the program that holds the links needs its secret, and a wrong word changes nothing", async () => {
+  const secret = "s".repeat(32); assert.ok(fromLinker(`Bearer ${secret}`, secret)); for (const [h, s] of [[null, secret], ["Bearer x", secret], ["Bearer ", ""], ["Bearer short", "short"]] as const) assert.equal(fromLinker(h, s), false);
+  for (const body of [null, {}, { do: "sql" }, { do: "report", link: "1", attempt: 0, state: "linked" }, { do: "report", link: LINK, attempt: 0, state: "code", code: "<b>" }]) await assert.rejects(linker(body, { db: {}, shops: [] }), /Not understood/);
+  assert.equal(whatsappShops("all, x").length, 0); for (const [typed, full] of [["98000 00001", "919800000001"], ["+91 98000-00001", "919800000001"], ["09800000001", "919800000001"], ["+1 909 555 0100", "19095550100"], ["12345", null], [null, null]] as const) assert.equal(fullPhone(typed), full);
+});
+
+/** WhatsApp, made up: one socket for each connection, driven by the test. */
+function phone() {
+  const sockets: any[] = [], w = { self: "919000000000", unlinked: 0, asked: [] as string[], closed: 0 };
+  const whatsapp = { authParts: { initAuthCreds: () => ({ registered: false }), BufferJSON: { replacer: undefined, reviver: undefined }, proto: {} }, normalize: (m: any) => m, download: async () => Buffer.from([0xff, 0xd8, 1]),
+    connect: ({ on, auth }: any) => { const s = { on, auth, self: () => w.self, selfLid: () => null, lookup: async () => null, code: async (p: string) => { w.asked.push(p); return "ABCD2345"; }, close: () => { w.closed++; }, unlink: async () => { w.unlinked++; } }; sockets.push(s); return s; } };
+  return { w, whatsapp, sockets, emit: async (name: string, value: object) => { sockets.at(-1).on(name, value); await new Promise((r) => setTimeout(r, 60)); } };
+}
+const wa = (chat: string, body: string, more: any = {}) => ({ key: { remoteJid: chat.includes("@") ? chat : `${chat}@s.whatsapp.net`, id: `w${++n}`, fromMe: false, ...more.key }, messageTimestamp: Math.floor(Date.now() / 1000) - 60, pushName: more.name ?? "Someone", message: more.message ?? { conversation: body } });
+
+test("linking end to end: number, code, chats, groups, then stopping takes it off the phone", async (t) => {
+  process.env.THREADFLO_WHATSAPP_PART = SHOP; const { pg, db } = await shop(), p = phone(), home = mkdtempSync(join(tmpdir(), "link-")), lines: string[] = []; t.after(() => rmSync(home, { recursive: true, force: true })); await pg.exec("update whatsapp_links set status = 'off', phone = null");
+  const ask = (body: object) => linker(body, { db, shops: [SHOP], read: async () => 0 }), run = () => service({ home, key: Buffer.alloc(32, 7), ask, whatsapp: p.whatsapp, log: ((l: string) => { lines.push(l); }) as any }), state = () => readState(owner, Date.now(), db); let s = run();
+  await assert.rejects(act(owner, { do: "link", phone: "90000 00000" }, Date.now(), db), /does not work here yet/); await setHired(owner, "whatsapp", true, Date.now(), db); await assert.rejects(act(owner, { do: "link", phone: "123" }, Date.now(), db), /not a full phone number/);
+  assert.equal((await act(owner, { do: "link", phone: "90000 00000" }, Date.now(), db)).link.step, "waiting"); assert.equal(await s.round(), 3000); await p.emit("connection", { qr: "1" }); await p.emit("connection", { qr: "2" }); assert.deepEqual(p.w.asked, ["919000000000"]); assert.deepEqual([(await state()).link.step, (await state()).link.code], ["code", "ABCD2345"]);
+  p.sockets.at(-1).auth.creds.registered = true; await p.emit("connection", { connection: "close", lastDisconnect: { error: { output: { statusCode: 515 } } } }); await p.emit("connection", { connection: "open" }); assert.equal((await state()).linked, true); assert.equal((await state()).link.code, null);
+  await p.emit("history", { contacts: [{ id: `${MEERA}@s.whatsapp.net`, name: "Meera" }, { id: `${FRIEND}@s.whatsapp.net`, name: "Papa" }], chats: [{ id: GROUP_CHAT, name: "Resellers", participant: Array(86).fill({}), conversationTimestamp: 1 }], messages: [wa(MEERA, "4 lehenga book karo"), wa(FRIEND, "SECRET dinner")] });
+  await s.round(); assert.deepEqual((await state()).chats.map((c) => [c.name, c.people]), [["Meera", null], ["Papa", null], ["Resellers", 86]]); assert.equal((await pg.query("select 1 from whatsapp_messages")).rows.length, 0);
+  await act(owner, { do: "chats", ids: (await state()).chats.filter((c) => c.name !== "Papa").map((c) => c.id) }, Date.now(), db); await s.round(); await s.round(); assert.deepEqual((await pg.query("select body from whatsapp_messages")).rows, [{ body: "4 lehenga book karo" }], "what waited is kept for chosen chats only");
+  const sum = Buffer.alloc(32, 5), post = wa(GROUP_CHAT, "", { key: { fromMe: true }, message: { imageMessage: { caption: "Blue saree", fileSha256: sum } } });
+  await p.emit("messages", { messages: [post, wa(GROUP_CHAT, "", { key: { participant: `${MEERA}@s.whatsapp.net` }, name: "Meera", message: { extendedTextMessage: { text: "price?", contextInfo: { stanzaId: post.key.id, participant: "919000000000@s.whatsapp.net" } } } }), wa(FRIEND, "SECRET lunch")] }); await s.round();
+  const d = (await state()).designs[0]; assert.deepEqual([d.name, d.asked, d.mine[0].phone, Boolean(d.photo)], ["Blue saree", 1, MEERA, true]); assert.doesNotMatch(JSON.stringify(await Promise.all(["whatsapp_chats", "whatsapp_messages", "whatsapp_asks"].map(async (x) => (await pg.query(`select * from ${x}`)).rows))), /SECRET/);
+  // Nothing readable is left on that computer, and nothing private is logged.
+  const disk = (readdirSync(home, { recursive: true, withFileTypes: true }) as any[]).filter((f) => f.isFile()).map((f) => readFileSync(join(f.parentPath, f.name)).toString("latin1")).join(""); assert.ok(disk.length); assert.doesNotMatch(disk, /SECRET|Meera|9198000|saree/); assert.doesNotMatch(lines.join(), /SECRET|Meera|9198000|9190000/);
+  // The program restarts: nobody types a code again. Then the phone removes it.
+  s.stop(); s = run(); const count = p.sockets.length; await s.round(); assert.equal(p.sockets.length, count + 1); await p.emit("connection", { connection: "open" }); assert.equal(p.w.asked.length, 1);
+  await p.emit("connection", { connection: "close", lastDisconnect: { error: { output: { statusCode: 401 } } } }); let now = await state(); assert.equal(now.linked, false); assert.match(now.link.trouble!, /was disconnected/); assert.equal(now.chats.filter((c) => c.chosen).length, 2, "the chosen chats are remembered for the next time");
+  // Linked again, then a refusal by WhatsApp is never retried, and the person has to wait.
+  await s.round(); await act(owner, { do: "link", phone: "90000 00000" }, Date.now(), db); await s.round(); await p.emit("connection", { qr: "1" }); await p.emit("connection", { connection: "open" }); await p.emit("connection", { connection: "close", lastDisconnect: { error: { output: { statusCode: 403 } } } }); const tries = p.sockets.length; await s.round(); await s.round(); assert.equal(p.sockets.length, tries); await assert.rejects(act(owner, { do: "link", phone: "90000 00000" }, Date.now(), db), /refused to connect/);
+  await act(owner, { do: "link", phone: "90000 00000" }, Date.now() + 8 * 86_400_000, db); await s.round(); await p.emit("connection", { qr: "1" }); await p.emit("connection", { connection: "open" }); await act(owner, { do: "stop" }, Date.now(), db); await s.round(); assert.equal(p.w.unlinked, 1); assert.equal(existsSync(join(home, "links", LINK)), false); await pg.close();
+});
+
+test("another phone than the one typed is unlinked, and nothing of it is kept", async (t) => {
+  process.env.THREADFLO_WHATSAPP_PART = SHOP; const { pg, db } = await shop(), p = phone(), home = mkdtempSync(join(tmpdir(), "link-")); t.after(() => rmSync(home, { recursive: true, force: true })); await pg.exec("update whatsapp_links set status = 'off'"); await setHired(owner, "whatsapp", true, Date.now(), db); await act(owner, { do: "link", phone: "90000 00000" }, Date.now(), db);
+  const s = service({ home, key: Buffer.alloc(32, 7), ask: (b: object) => linker(b, { db, shops: [SHOP] }), whatsapp: p.whatsapp }); await s.round(); await p.emit("connection", { qr: "1" }); p.w.self = "919111111111"; await p.emit("history", { contacts: [], chats: [], messages: [wa(MEERA, "x")] }); await p.emit("connection", { connection: "open" });
+  assert.equal(p.w.unlinked, 1); const now = await readState(owner, Date.now(), db); assert.match(now.link.trouble!, /different phone/); assert.equal(now.chats.length, 0); s.stop(); await pg.close();
 });
 
 const chat: Chat = { id: id(20), business_id: SHOP, user_id: OWNER, name: "Meera Textiles", role: null, phone: MEERA, failed: 0 };
@@ -100,13 +147,20 @@ test("the AI's answer is checked against the chat: nothing that was not said get
   const private_ = prompt([msg(1, false, "my number 98765 43210, mail a@b.com")], []); assert.doesNotMatch(private_, /43210|a@b/);
   assert.deepEqual(accept("nonsense", chat, fresh, []).items, []); const ask = accept({ items: [made("asked_for", ["m1", "m2"], { what: "x", product: "lehenga in green" })] }, chat, [msg(1, false, "green lehenga?"), msg(2, true, "nahi hai")], []).asks[0]; assert.equal(ask.topic, "Lehenga in green"); assert.doesNotMatch(ask.person_key, /98000/);
 });
+test("in a group, a record is about one person, and the group's own chatter stays quiet", () => {
+  const room: Chat = { ...chat, name: "Resellers", phone: null }, by = (k: number, who: string, who_phone: string | null, body: string | null, kind: Message["kind"] = "text"): Message => ({ ...msg(k, false, body, kind), who, who_phone });
+  const fresh = [by(1, "Meera Shah", MEERA, "4 maroon book karo"), by(2, "Anita", FRIEND, "green hai?"), msg(3, true, "green nahi hai"), by(4, "Anita", FRIEND, null, "photo")];
+  const r = accept({ items: [made("order", ["m1"], { what: "4 maroon" }), made("order", ["m1", "m2"]), made("asked_for", ["m2", "m3"], { product: "green lehenga" }), made("answer", ["m1"], { what: "if 4 are kept" }), made("job", ["m3"])] }, room, fresh, []);
+  assert.deepEqual(r.items.map((i) => [i.kind, i.person, i.phone, i.role ?? null]), [["order", "Meera Shah", MEERA, "buyer"], ["answer", "Meera Shah", MEERA, null], ["job", "Resellers", null, "karigar"]]); assert.match(r.items[0].data.title, /^Order for Meera: 4 maroon$/);
+  assert.deepEqual([r.asks[0].person, r.asks[0].phone, r.role, r.answered], ["Anita", FRIEND, null, null]); assert.match(prompt(fresh, []), /THEM1: 4 maroon[\s\S]*THEM2: green hai[\s\S]*ME: green nahi/); assert.doesNotMatch(prompt(fresh, []), /Meera|Anita|98000/);
+});
 test("a promised day is only read when it is plain", () => {
   const at = "2027-01-02T20:00:00Z"; // already 3 January, a Sunday, in the shop
   for (const [w, d] of [["kal", "2027-01-04"], ["parso", "2027-01-05"], ["day after tomorrow", "2027-01-05"], ["aaj", "2027-01-03"], ["Friday", "2027-01-08"], ["Sunday", "2027-01-10"], ["in 3 days", "2027-01-06"], ["4-5 din", null], ["soon", null], [null, null]] as const) assert.equal(dayFrom(w, at), d, String(w));
 });
 
 test("WhatsApp alone, with every other area off: from a message to an approved record", async () => {
-  process.env.THREADFLO_WHATSAPP_PART = SHOP; const { pg, db, log } = await shop(), now = (AT + 3600) * 1000, take = (...c: object[]) => takeMessages(events(...c), db, [SHOP]);
+  process.env.THREADFLO_WHATSAPP_PART = SHOP; const { pg, db, log } = await shop(), now = (AT + 3600) * 1000, take = (...messages: Sent[]) => linker({ do: "take", link: LINK, chats: list([MEERA, null], [RAMESH, null]), messages }, { db, shops: [SHOP] }), text = (chat: string, body: string) => sent(chat, body), voice = (chat: string) => sent(chat, null, { kind: "voice" }), echo = (chat: string, body: string) => sent(chat, body, { me: true });
   await setHired(owner, "whatsapp", true, now, db); await take(text(MEERA, "hi"), text(RAMESH, "hi")); await act(owner, { do: "chats", ids: (await loadRows(owner, now, db)).chats.map((c) => c.id) }, now, db);
   await take(text(MEERA, "4 maroon lehenga book karo")); const read = (ask: Model) => readChats({ db, ask, shops: [SHOP] });
   assert.equal(await read(says()), 0, "a chat still being written in is left to finish"); await quiet(pg);

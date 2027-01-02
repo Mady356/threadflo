@@ -1,12 +1,5 @@
 import type { Connection, OutboundSpec } from "../types";
 
-export type Said =
-  | { type: "text"; text: string }
-  | { type: "interactive"; replyId: string; title: string }
-  | { type: "button"; payload: string; text: string }
-  | { type: "media"; mediaType: string; caption: string | null; mediaId?: string | null; fileName?: string | null }
-  | { type: "unsupported"; providerType: string };
-
 /** One normalised event from a provider webhook. */
 export type InboundEvent =
   | {
@@ -15,7 +8,12 @@ export type InboundEvent =
       providerMessageId: string;
       from: { phone: string | null; userId: string | null; profileName: string | null };
       timestamp: string;
-      message: Said;
+      message:
+        | { type: "text"; text: string }
+        | { type: "interactive"; replyId: string; title: string }
+        | { type: "button"; payload: string; text: string }
+        | { type: "media"; mediaType: string; caption: string | null; mediaId?: string | null; fileName?: string | null }
+        | { type: "unsupported"; providerType: string };
       contextMessageId: string | null;
     }
   | {
@@ -28,15 +26,6 @@ export type InboundEvent =
       callbackData: string | null;
       pricingCategory: string | null;
       errors: { code: string; title: string }[];
-    }
-  | {
-      /** What the shop itself wrote, in the WhatsApp Business app on its phone. Only a number used in both places sends these. */
-      kind: "echo";
-      senderId: string;
-      providerMessageId: string;
-      to: string;
-      timestamp: string;
-      message: Said;
     }
   | { kind: "unknown"; senderId: string | null; reason: string };
 
