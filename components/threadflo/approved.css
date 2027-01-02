@@ -56,6 +56,9 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .tf-task-identity { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .tf-app .tf-search-scan { width:44px; height:44px; min-width:44px; padding:0; display:grid; place-items:center; border:0; border-radius:9px; background:var(--tf-primary-soft); position:relative; }
 .tf-search-scan::before { content:''; position:absolute; left:-10px; height:26px; width:1px; background:var(--tf-border); }
+/* Voice entry: the mic beside scan (docs/voice-entry.md). Figma: Proposed page, sections V3 and V4. */
+.tf-app .tf-search-speak { width:44px; height:44px; min-width:44px; padding:0; display:grid; place-items:center; border:0; border-radius:9px; background:var(--tf-primary-soft); color:var(--tf-ink); margin-left:6px; }
+.tf-app .tf-approved-context-search .tf-search-speak { background:transparent; margin-left:0; }
 /* Integration: Purchase (#21) and Sales/Production (#29) both defined TertiaryAction.
    One component (1764:209) remains; Purchase keeps its approved left-aligned layout here. */
 .tf-app.tf-prototype-purchase .tf-tertiary-action { display:inline-flex; justify-content:flex-start; padding:4px 0; text-align:left; }

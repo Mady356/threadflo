@@ -1,21 +1,12 @@
-"use client";
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { purchaseDraftId } from "@/lib/threadflo/purchase-drafts";
-import { VoucherForm } from "@/components/threadflo/VoucherForm";
-function Entry() {
-  const query = useSearchParams();
-  return (
-    <VoucherForm
-      key={purchaseDraftId(query.get("draft")) || "legacy"}
-      formKey="pe"
-    />
-  );
-}
+import { voiceOn } from "@/lib/voice/release";
+import { Entry } from "./Entry";
+// Read on each request, so the listening strip follows THREADFLO_VOICE without a new build.
+export const dynamic = "force-dynamic";
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <Entry />
+      <Entry voice={voiceOn()} />
     </Suspense>
   );
 }

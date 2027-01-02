@@ -23,13 +23,13 @@ const ReferenceScanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog)
 );
 type Stage='draft'|'received'|'posted';
-export function PurchaseHome({recordsOnly=false}:{recordsOnly?:boolean}){
+export function PurchaseHome({recordsOnly=false,voice=false}:{recordsOnly?:boolean;voice?:boolean}){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap();
  if(bootstrap.error)return <p role="alert">{bootstrap.error}<button onClick={bootstrap.retry}>Retry</button></p>;
  if(auth.status!=='authenticated'||!bootstrap.data?.activeEntityId)return <section className="tf-nav-pending" role="status"><h1>Purchase</h1><p>Opening purchases…</p><div/><div/><div/></section>;
- return <PurchaseHomeContent recordsOnly={recordsOnly} key={`${bootstrap.data.business.id}:${bootstrap.data.user.id}:${bootstrap.data.activeEntityId}:${recordsOnly}`}/>;
+ return <PurchaseHomeContent recordsOnly={recordsOnly} voice={voice} key={`${bootstrap.data.business.id}:${bootstrap.data.user.id}:${bootstrap.data.activeEntityId}:${recordsOnly}`}/>;
 }
-function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
+function PurchaseHomeContent({recordsOnly,voice}:{recordsOnly:boolean;voice:boolean}){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap(),router=useRouter(),workspace=bootstrap.data!;
  const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:purchase-home:${scope}${recordsOnly?':records':''}`;
  const [offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[records,setRecords]=useState<PurchaseRecord[]>([]);
@@ -98,7 +98,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  return <section ref={container} className={`purchase-workspace${recordsOnly?' purchase-records-workspace':''}`} data-figma-node={recordsOnly ? "2965:33476" : !returnPicker && !query ? "2931:22227" : undefined}>
   {recordsOnly?<TaskHeader title="Purchase records" back="/more"/>:<HomeHeader title="Purchase"/>}
   <div className="purchase-home-content">
-  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly||returnPicker?"Search supplier, invoice or item code":"Search supplier or invoice"} onScan={recordsOnly?undefined:()=>setScanning(true)} scanLabel={returnPicker?"Scan item or invoice":"Scan purchase reference"}/>
+  <SearchInput value={search} onChange={value=>{setSearch(value);if(recordsOnly){const url=new URL(window.location.href);if(value)url.searchParams.set("q",value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}} placeholder={recordsOnly||returnPicker?"Search supplier, invoice or item code":"Search supplier or invoice"} onScan={recordsOnly?undefined:()=>setScanning(true)} scanLabel={returnPicker?"Scan item or invoice":"Scan purchase reference"} onSpeak={voice&&!recordsOnly&&!returnPicker&&canWrite?()=>navigate(`${newPurchaseHref('manual')}&voice=1`):undefined} speakLabel="Speak a purchase"/>
   {scanning?<ReferenceScanner open title={returnPicker?"Scan item or invoice":"Scan purchase reference"} manualPlaceholder={returnPicker?"Item code or invoice":"Supplier or invoice reference"} onClose={()=>setScanning(false)} onScanValue={async value=>{setSearch(value);setScanning(false);return true;}}/>:null}
   {!recordsOnly&&canWrite?<div className="purchase-return-mode" data-selecting={returnPicker}>{returnPicker?<><span>Purchase return</span><IconButton icon="return-close" label="Exit purchase return" onClick={()=>returnMode(false)}/></>:<Button variant="secondary" onClick={()=>returnMode(true)}>Purchase return</Button>}</div>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}

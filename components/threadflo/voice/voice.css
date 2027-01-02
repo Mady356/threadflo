@@ -1,0 +1,54 @@
+/* Voice entry: the speaking screen. Figma: Proposed page, sections V3 and V4 (not approved yet). */
+.tf-voice { position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; background:var(--tf-card,#fff); color:var(--tf-ink,#1a1a2e); font:400 14px/1.5 var(--tf-font,inherit); padding:max(12px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px)); }
+.tf-voice-head { display:flex; align-items:center; gap:8px; min-height:48px; }
+.tf-voice-head h2 { flex:1; margin:0; font:600 17px/24px var(--tf-font,inherit); }
+.tf-voice-close { width:44px; height:44px; margin-left:-10px; display:grid; place-items:center; border:0; background:transparent; color:inherit; border-radius:10px; }
+.tf-voice-body { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px; padding-top:12px; }
+.tf-voice-words { flex:1; min-height:120px; width:100%; resize:none; border:0; outline:0; padding:0; background:transparent; color:inherit; font:500 22px/32px var(--tf-font,inherit); }
+.tf-voice-words::placeholder { color:var(--tf-muted,#787282); font-weight:400; }
+.tf-voice-hint { margin:0; color:var(--tf-muted,#685f6d); font-size:13px; line-height:19px; }
+.tf-voice-problem { margin:0; padding:10px 12px; border-radius:10px; background:#fbeeee; color:#8a1f1f; font-size:13px; line-height:19px; }
+.tf-voice-mic { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 0 16px; }
+.tf-voice-mic p { margin:0; min-height:19px; color:var(--tf-muted,#685f6d); font-size:13px; }
+.tf-voice-mic-button { width:72px; height:72px; display:grid; place-items:center; border:0; border-radius:50%; background:var(--tf-primary-soft,#eef0f4); color:var(--tf-ink,#1a1a2e); }
+.tf-voice-mic-button[data-listening] { background:var(--tf-primary,#202238); color:#fff; animation:tf-voice-pulse 1.6s ease-out infinite; }
+@keyframes tf-voice-pulse { 0% { box-shadow:0 0 0 0 rgb(32 34 56 / .35); } 100% { box-shadow:0 0 0 18px rgb(32 34 56 / 0); } }
+@media (prefers-reduced-motion: reduce) { .tf-voice-mic-button[data-listening] { animation:none; } }
+.tf-voice-actions { display:flex; flex-direction:column; gap:8px; }
+.tf-voice-actions .tf-button { width:100%; min-height:48px; border-radius:12px; border:0; font:600 15px/20px var(--tf-font,inherit); }
+.tf-voice-actions .tf-voice-create { background:var(--tf-primary,#202238); color:#fff; }
+.tf-voice-actions .tf-voice-search { background:var(--tf-primary-soft,#eef0f4); color:var(--tf-ink,#1a1a2e); }
+.tf-voice-actions .tf-button:disabled { opacity:.45; }
+.tf-voice-actions small { text-align:center; color:var(--tf-muted,#787282); font-size:12px; }
+/* The heard list: what was said, with matching stock to tap. */
+.tf-voice[hidden] { display:none; }
+.tf-heard-rows { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:12px 0; }
+.tf-heard-row { border:1px solid var(--tf-border,#e5dee7); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.tf-heard-row[data-added] { background:var(--tf-primary-soft,#eef0f4); }
+.tf-heard-row h3 { margin:0; display:flex; flex-direction:column; font:600 15px/21px var(--tf-font,inherit); }
+.tf-heard-row h3 small, .tf-heard-row li small { font:400 12px/17px var(--tf-font,inherit); color:var(--tf-muted,#685f6d); }
+.tf-heard-row ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.tf-heard-row li button { width:100%; min-height:48px; padding:8px 12px; display:flex; flex-direction:column; align-items:flex-start; text-align:left; border:1px solid var(--tf-border,#e5dee7); border-radius:10px; background:var(--tf-card,#fff); color:inherit; font:500 14px/19px var(--tf-font,inherit); }
+.tf-heard-added { margin:0; font:500 13px/19px var(--tf-font,inherit); }
+.tf-heard-search { align-self:flex-start; min-height:36px; padding:0; border:0; background:transparent; color:var(--tf-ink,#1a1a2e); font:500 13px/19px var(--tf-font,inherit); text-decoration:underline; }
+/* The listening strip: the one new thing on a form that can be spoken into. Figma: Proposed page, section V7. */
+.tf-voice-dock { position:fixed; left:0; right:0; bottom:0; z-index:40; max-width:var(--tf-app-width,480px); margin:0 auto; display:flex; flex-direction:column; }
+.tf-voice-strip { min-height:60px; padding:8px 20px; display:flex; align-items:center; gap:12px; background:var(--tf-card,#fff); border-top:1px solid var(--tf-border,#e5dee7); border-bottom:1px solid var(--tf-border,#e5dee7); color:var(--tf-ink,#1a1a2e); font:400 14px/20px var(--tf-font,inherit); }
+.tf-voice-strip-mic { flex:none; width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:50%; background:var(--tf-primary-soft,#eef0f4); color:var(--tf-ink,#1a1a2e); }
+.tf-voice-strip[data-listening] .tf-voice-strip-mic { background:#202238; color:#fff; }
+.tf-voice-strip-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.tf-voice-strip-text small { font:500 11px/15px var(--tf-font,inherit); color:var(--tf-muted,#787282); }
+.tf-voice-strip-text .tf-voice-strip-problem { color:#8a1f1f; }
+.tf-voice-strip-text p { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tf-voice-strip-text form { display:flex; gap:8px; }
+.tf-voice-strip-text input { flex:1; min-width:0; min-height:32px; border:0; border-bottom:1px solid var(--tf-border,#e5dee7); background:transparent; color:inherit; font:inherit; outline:0; }
+.tf-voice-strip-text form button { min-height:32px; padding:0 12px; border:0; border-radius:8px; background:var(--tf-primary-soft,#eef0f4); color:inherit; font:500 13px/18px var(--tf-font,inherit); }
+/* Room for the strip, exactly where it sits: above the form's own buttons. */
+.tf-app:has(.tf-voice-strip) .tf-primary-action-bar { margin-top:60px; }
+/* Yellow: voice filled this and nobody has looked at it yet. */
+.tf-app [data-voice-heard] { background:#fdf3d0; box-shadow:0 0 0 4px #fdf3d0; border-radius:4px; }
+/* Heard items that wait above the strip until the person taps one and picks the real stock. */
+.tf-voice-waiting { background:var(--tf-surface,#fff); border-top:1px solid var(--tf-border,#e5dee7); display:flex; flex-direction:column; gap:6px; padding:8px 16px; max-height:40vh; overflow-y:auto; }
+.tf-voice-waiting button { width:100%; min-height:52px; padding:8px 12px; display:flex; flex-direction:column; align-items:flex-start; text-align:left; border:1px solid #e6c65a; border-radius:12px; background:#fdf3d0; color:var(--tf-ink,#1a1a2e); font:600 14px/19px var(--tf-font,inherit); }
+.tf-voice-waiting button small { font:400 11px/16px var(--tf-font,inherit); color:var(--tf-muted,#685f6d); }
+.tf-voice-waiting button[data-added] { background:var(--tf-primary-soft,#eef0f4); border-color:var(--tf-border,#e5dee7); }

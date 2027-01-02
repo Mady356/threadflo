@@ -12,7 +12,7 @@ import {
   type ButtonHTMLAttributes,
   type ComponentProps,
 } from "react";
-import { ImageIcon, Search } from "lucide-react";
+import { ImageIcon, Mic, Search } from "lucide-react";
 import { PrimaryActionBar } from "./foundation";
 
 /** Canonical controls: Figma Action V2 1736:234; see design-system/component-map.ts. */
@@ -314,6 +314,8 @@ export function SearchInput({
   iconSrc,
   onScan,
   scanLabel = "Scan invoice item",
+  onSpeak,
+  speakLabel = "Speak to record",
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -326,6 +328,9 @@ export function SearchInput({
   iconSrc?: string;
   onScan?: () => void;
   scanLabel?: string;
+  /** Voice entry (docs/voice-entry.md). Shown only where the screen passes it, which it does only when voice is switched on. */
+  onSpeak?: () => void;
+  speakLabel?: string;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
@@ -346,6 +351,11 @@ export function SearchInput({
           onClick={onScan}
         >
           <img src="/approved/icons/scan.svg" width="22" height="22" alt="" />
+        </button>
+      ) : null}
+      {onSpeak ? (
+        <button type="button" className="tf-search-speak" aria-label={speakLabel} onClick={(event) => { event.preventDefault(); onSpeak(); }}>
+          <Mic size={21} strokeWidth={1.7} aria-hidden="true" />
         </button>
       ) : null}
     </label>

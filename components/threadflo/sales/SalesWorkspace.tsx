@@ -56,6 +56,8 @@ import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
+import { VoiceTray } from "../voice/VoiceTray";
+import { quantityFor } from "@/lib/voice/heard-list";
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { LinkedSalesInvoiceDocument } from "./LinkedSalesInvoiceDocument";
 import { useStoreCreditSource } from "./StoreCreditSource";
@@ -103,7 +105,7 @@ const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
 );
 
-export function SalesWorkspace({ ewayBill = false }: { ewayBill?: boolean } = {}) {
+export function SalesWorkspace({ ewayBill = false, voice = false }: { ewayBill?: boolean; voice?: boolean } = {}) {
   const workspace = useSalesWorkspace(),
     auth = useAuth(),
     query = useSearchParams(),
@@ -179,12 +181,12 @@ export function SalesWorkspace({ ewayBill = false }: { ewayBill?: boolean } = {}
   return (
     <Workspace
       key={`${auth.user.businessId}:${auth.user.id}:${initial.document.h.company_entity_id}:${initial.id}`}
-      initial={initial} ewayBill={ewayBill}
+      initial={initial} ewayBill={ewayBill} voice={voice}
       scope={`${auth.user.businessId}:${auth.user.id}:${initial.document.h.company_entity_id}`}
     />
   );
 }
-function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: string; ewayBill: boolean }) {
+function Workspace({ initial, scope, ewayBill, voice }: { initial: SalesVisit; scope: string; ewayBill: boolean; voice: boolean }) {
   const params = useSearchParams(),
     openedAction = useRef(false),
     handoverSent = useRef(false),
@@ -256,6 +258,8 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
   const [customerProfile,setCustomerProfile]=useState(false);
   // Picks (docs/integrations/picks-link.md): what she liked, sent as a page. A walk-in needs a name first.
   const wantPicks=useRef(false),[picksOpen,setPicksOpen]=useState(false),picksOn=workspace.data?.picks===true,liked=picksOn?Object.keys(visit.reactions).filter(id=>visit.reactions[id]==='like'):[];
+  // Voice entry (docs/voice-entry.md): the speaking screen, then the list of what was heard with matching stock to tap.
+  const [speaking, setSpeaking] = useState(false);
   const [sheet, setSheet] = useState<string | null>(null),
     [scan, setScan] = useState(false),
     [product, setProduct] = useState<CatalogueItem | null>(null),
@@ -916,6 +920,7 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
               customerControl={<>{customerControl}{!issued&&state.ready&&visit.document.h.party?<CustomerAccountPeek key={`${scope}:${visit.document.h.party}`} entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} disabled={state.busy||state.uncertain||guardBusy} onOpen={()=>void (async()=>{if(await state.resumeLater())router.push(`/more/customers/${visit.document.h.party}/account?${new URLSearchParams({entity:String(visit.document.h.company_entity_id),sale:visit.id,entry:visit.document.lines.length?'sale':'empty-sale'})}`);})()}/>:null}</>}
               filters={() => setSheet("filters")}
               scan={()=>{pieceScanIntent.current=null;setScan(true);}}
+              speak={voice&&!readOnly&&state.ready?()=>setSpeaking(on=>!on):undefined}
               request={() => {
                 setRequest(
                   [
@@ -1948,6 +1953,21 @@ function Workspace({ initial, scope, ewayBill }: { initial: SalesVisit; scope: s
       )}
       {sheet==='product'&&product?<SalesProductDetails key={product.product.id} item={product} variants={variantItems} location={loc} locationName={workspace.data?.locations.find(l=>l.id===loc)?.name||''} visit={visit} busy={state.busy} canReviewPrice={canOverride} loading={variantLoading} error={variantError} retry={()=>setVariantAttempt(n=>n+1)} photo={productProfiles[0]?.photoUrl} close={close} use={candidate=>{const choice=catalogueLine(candidate),selected=visit.document.lines.some(l=>!l.service&&!l.reference&&sameSaleVariant(l,choice));return selected||Boolean(add(candidate));}}/>:null}
       {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{pieceScanIntent.current=pieceLineId;setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
+      {speaking ? <VoiceTray<CatalogueItem> form="si" label="Speak this sale" hidden={sheet==='product'||scan} addLabel="Add to bill"
+        search={async words=>{
+          const params=new URLSearchParams({entity:String(visit.document.h.company_entity_id),location:loc,q:words,facets:'0'});
+          const response=await fetch(`/api/sales/catalogue?${params}`,{cache:'no-store'});if(!response.ok)throw Error('Catalogue unavailable');
+          const body=await response.json() as {items?:CatalogueItem[]};
+          return (body.items||[]).map(raw=>{const item=channelItem(raw,visit.document.h.sale_type);return {id:String(item.product.id),name:item.line.name,detail:[item.line.code,item.stock.here>0?`${item.stock.here} here`:'none here',item.line.priceKnown===false?'':money(number(item.line.rate))].filter(Boolean).join(' · '),value:item};});
+        }}
+        pick={(row,candidate)=>{
+          const item=candidate.value;
+          if(new Set((item.variants||[]).map(v=>JSON.stringify([v.colour,v.size]))).size>1){add(item);return 'opened';}
+          if(item.stock.here<=0)return 'None of this is at this location.';
+          const unique=Boolean(item.product.piece_serial||item.product.metadata?.piece_serial);
+          return add(item,unique?1:quantityFor(row,item.stock.here))?'added':'Could not add this. Check its stock and price, or search for it.';
+        }}
+        searchInstead={words=>{update(v=>{v.filters.query=words;});}}/> : null}
       {scan ? <SalesPieceScanner key={visit.id+":"+loc} entity={String(visit.document.h.company_entity_id)} location={loc}
         lines={visit.document.lines} target={visit.document.lines.find(l=>l.id===pieceScanIntent.current)}
         savedLines={state.record?.document.document.lines || []} checkSaved={state.checkScannerSave} add={addScannedStock} close={()=>{const target=pieceScanIntent.current;pieceScanIntent.current=null;setScan(false);if(target)setPieceLineId(target);}}/> : null}
