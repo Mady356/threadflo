@@ -1,4 +1,4 @@
--- Apply only to the dedicated HQ project, after 024_todo_steps.sql.
+-- Apply only to the dedicated HQ project, after 024_todo_steps.sql. 025 is Pilots and 026 is Problems: none of the three needs another.
 -- Groups on the to-do lists, and what done looks like (docs/architecture/hq-today.md, "Groups"). Asked for by Maadhavan,
 -- 1 January 2027. Two more things kept for a to-do, beside its steps: the group it is listed under, and one or two lines
 -- on what finished means.

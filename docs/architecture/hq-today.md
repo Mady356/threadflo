@@ -109,7 +109,7 @@ Asked for by Maadhavan on 1 January 2027, when one list had 34 open to-dos.
 - **Done when.** One or two lines on what finished looks like, on top of the opened to-do. A founder writes it there; an agent sends `doneWhen`. Whoever writes the steps is given it.
 - Saving either leaves the to-do's own copy as it was, so nobody is named as having changed it.
 
-Stored in two more columns of `todo_how` (`supabase/hq/026_todo_groups.sql`, run once by a founder). Until then the lists show as before and the action answers `groups_unstored` (503).
+Stored in two more columns of `todo_how` (`supabase/hq/027_todo_groups.sql`, run once by a founder). Until then the lists show as before and the action answers `groups_unstored` (503).
 
 Stored in `todo_how` (`supabase/hq/024_todo_steps.sql`, run once by a founder). Until then a to-do is a line and a tick box, and nothing else on Today changes.
 
