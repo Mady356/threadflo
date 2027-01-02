@@ -68,6 +68,13 @@ test("hearts add up from many phones at once, and only the shop reads the totals
   await sql("update picks_items set hearts = 99 where position = 1"); await sql("update picks_links set opens = 9999"); assert.ok(await answerPicks(c, { do: "heart", n: 1, on: true }, db)); assert.ok(await answerPicks(c, { do: "open" }, db)); assert.deepEqual((await sql("select hearts from picks_items where position = 1"))[0].hearts, 99);
   assert.equal(await answerPicks(c, { do: "heart", n: 9, on: true }, db), false, "no such piece"); for (const bad of [{ do: "heart", n: 0, on: true }, { do: "heart", n: 1.5, on: true }, { do: "heart", n: 1, on: "yes" }, { do: "price", n: 1 }, {}]) await refuses(answerPicks(c, bad as any, db), 400, /not (here|possible)/);
   assert.deepEqual((await sql("select column_name from information_schema.columns where table_name in ('picks_links','picks_items') and column_name ~ '(ip|agent|device|phone|session|visitor)$'")), [], "there is nowhere to keep who tapped");
+  const ours = ["id", "code", "business_id", "entity_id", "location_id", "customer_id", "prices", "video", "stopped_at", "expires_at", "created_by", "created_at", "link_id", "position", "product_id", "name"], columns = (await sql("select distinct column_name from information_schema.columns where table_name in ('picks_links','picks_items') order by 1")).map((r) => r.column_name as string);
+  assert.deepEqual(columns.filter((c) => !ours.includes(c)), ["coming_at", "coming_on", "coming_part", "hearts", "last_opened_at", "opens"], "the privacy page says this is all that is kept about her visit (app/legal/privacy): change both together");
+});
+
+test("the shop is told the day the page was last opened, and a heart alone is not an open", async () => {
+  const { db } = await open(), c = code((await send(db)).link), opened = async () => (await listPicks(seller, branch, db))[0].opened; assert.equal(await opened(), null);
+  await answerPicks(c, { do: "heart", n: 1, on: true }, db); assert.equal(await opened(), null); await answerPicks(c, { do: "open" }, db); assert.ok(Math.abs(Date.now() - Date.parse((await opened())!)) < 60_000);
 });
 
 test("choosing a day", async () => {
