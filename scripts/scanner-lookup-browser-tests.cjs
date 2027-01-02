@@ -110,6 +110,7 @@ async function main() {
     const field = page.getByRole("textbox", { name: "Label or item code", exact: true });
     const find = page.getByRole("button", { name: "Find", exact: true });
     const use = page.getByRole("button", { name: "Use code", exact: true });
+    const again = page.getByRole("button", { name: "Scan again", exact: true });
     const details = page.getByRole("heading", { name: "Item details", exact: true });
     const back = page.getByRole("button", { name: "Back to scanner", exact: true });
     const title = name => page.getByRole("heading", { name, exact: true });
@@ -168,6 +169,7 @@ async function main() {
     await expect(page.locator("body")).toContainText(product.name);
     await expect(page.locator("body")).toContainText(product.code);
     await expect(details).toHaveCount(0);
+    await expect(again).toBeVisible();
     await capture("explicit-suggestion-390");
     const priorRequests = lookups.length;
     await use.click();
@@ -188,16 +190,36 @@ async function main() {
     await expect(use).toHaveCount(0);
     await expect(page.getByText(otherScope.name)).toHaveCount(0);
     await capture("unknown-code-390");
+    // "Scan again" clears the result for a fresh start; the last code and its result stay on the screen.
+    await again.click();
+    await expect(title("Code not found")).toHaveCount(0);
+    await expect(again).toHaveCount(0);
+    await expect(field).toHaveValue("");
+    await expect(page.locator(".label-last")).toContainText("Code not found");
+    await expect(page.locator(".label-last")).toContainText(otherScope.code);
+    await expect(page.getByText("Camera paused", { exact: true })).toHaveCount(0);
+    await capture("scan-again-390");
+    // Typed, then Enter, so the cursor is still in the field: the first press counts, wherever it lands on the button.
+    for (const [name, button] of [["FIC-A-O1", again], [otherScope.code, again], ["FIC-A-O1", use]]) {
+      await field.fill(name);
+      await field.press("Enter");
+      await button.click({ position: { x: 40, y: 6 } });
+      await expect(button).toHaveCount(0);
+    }
+    await checkItem(product);
+    await back.click();
     await submit("Shared-code");
     await expect(page.getByText(/several records match/i).first()).toBeVisible();
     await expect(field).toHaveValue("Shared-code");
     await expect(use).toHaveCount(0);
     await expect(details).toHaveCount(0);
+    await expect(again).toBeVisible();
     await capture("ambiguous-label-390");
     await submit("RETRY-CODE");
     await expect(page.getByText(/could(n.t| not) check|unable to check/i).first()).toBeVisible();
     await expect(page.getByText(/code not found/i)).toHaveCount(0);
     await expect(field).toHaveValue("RETRY-CODE");
+    await expect(again).toHaveCount(0); // The code was not checked, so "Try again" is the way on.
     await capture("lookup-failure-390");
     await page.getByRole("button", { name: "Try again", exact: true }).click();
     await checkItem(product);

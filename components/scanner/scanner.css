@@ -299,7 +299,9 @@ dialog.label-scanner {
     border-radius: 0;
     border: 0;
   }
-  .label-scanner:has(input:focus) .label-camera {
+  /* Room for the keyboard while typing, but not under a result: the tap that takes the cursor away
+     would move the result's buttons from under the finger and be lost. */
+  .label-scanner:has(input:focus):not(:has(.label-result)) .label-camera {
     min-height: 70px;
   }
 }

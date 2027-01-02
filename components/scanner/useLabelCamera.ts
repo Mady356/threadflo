@@ -12,6 +12,7 @@ import {
   NO_CAMERA_CONTROLS,
   type CameraControls,
 } from "@/lib/scanner/camera-controls";
+import { oncePerLabel } from "@/lib/scanner/once-per-label";
 
 type CameraState =
   "idle" | "starting" | "active" | "denied" | "unsupported" | "interrupted";
@@ -28,6 +29,7 @@ export function useLabelCamera(
     resume = useRef(false);
   const reading = useRef({ paused, onRead });
   reading.current = { paused, onRead };
+  const labels = useRef<ReturnType<typeof oncePerLabel> | null>(null);
   const [state, setState] = useState<CameraState>("idle");
   // Torch and zoom: offered only when this phone's camera says it has them.
   const track = useRef<MediaStreamTrack | null>(null);
@@ -115,8 +117,7 @@ export function useLabelCamera(
       track.current = lens ?? null;
       setControls(offered);
       setZoom(offered.zoomLevels[0] ?? 0);
-      let previous = "",
-        emptySince = 0;
+      const seen = (labels.current = oncePerLabel());
       const next = async () => {
         if (session.current !== id) return;
         if (
@@ -128,16 +129,8 @@ export function useLabelCamera(
             const code = await decode(el);
             if (session.current !== id) return;
             if (!reading.current.paused) {
-              if (code) {
-                emptySince = 0;
-                if (code !== previous) {
-                  previous = code;
-                  reading.current.onRead(code);
-                }
-              } else {
-                emptySince ||= performance.now();
-                if (performance.now() - emptySince > 350) previous = "";
-              }
+              const read = seen.see(code, performance.now());
+              if (read) reading.current.onRead(read);
             }
           } catch (error) {
             if (error instanceof UnsupportedLabelDecoder) {
@@ -245,11 +238,17 @@ export function useLabelCamera(
     () => apply({ zoom: nextZoom(controls, zoom) }),
     [apply, controls, zoom],
   );
+  /** Lets the label still in view be read once more. */
+  const readAgain = useCallback(
+    () => labels.current?.again(performance.now()),
+    [],
+  );
   return {
     video,
     state,
     start,
     stop,
+    readAgain,
     controls,
     torchOn,
     zoom,

@@ -182,6 +182,12 @@ function ScannerSession({
     setColour("");
     sourceResult.current = null;
   }
+  /** Clears the result. Unlike "Scan another label", the label still in view may be read again. */
+  function scanAgain() {
+    edit("");
+    setTyping(false);
+    camera.readAgain();
+  }
   function close() {
     cancel();
     camera.stop();
@@ -673,6 +679,21 @@ function ScannerSession({
                 ))}
                 {panel.kind === "failure" && (
                   <Button onClick={() => void find(code)}>Try again</Button>
+                )}
+                {["unknown", "ambiguous", "suggestion"].includes(
+                  panel.kind,
+                ) && (
+                  <Button
+                    variant={
+                      panel.kind === "suggestion" ? "secondary" : "primary"
+                    }
+                    className={
+                      panel.kind === "suggestion" ? "label-scan-next" : ""
+                    }
+                    onClick={scanAgain}
+                  >
+                    Scan again
+                  </Button>
                 )}
                 {sale && ["added", "duplicate"].includes(panel.kind) && (
                   <Button
