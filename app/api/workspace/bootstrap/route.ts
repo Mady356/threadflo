@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { releasedBranches } from "@/lib/app-checks/release";
 import { picksOn } from "@/lib/picks/release";
+import { photoSearchOn } from "@/lib/photo-search/release";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { agentOn } from "@/lib/online-agent/release";
 import { whatsappOn } from "@/lib/whatsapp/release";
@@ -90,6 +91,7 @@ async function handleGET(request: Request) {
       ...(checksOn.length ? { checksOn } : {}),
       ...(whatsapp ? { whatsapp } : {}),
       ...(picksOn(actor.businessId) ? { picks: true } : {}),
+      ...(!productionLocal && !salesLocal && photoSearchOn(actor.businessId) ? { photoSearch: true } : {}),
       ...(!productionLocal && !salesLocal && agentOn(actor.businessId) && ["owner", "admin"].includes(actor.role) ? { askedOnline: true } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {

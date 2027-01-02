@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { googleSignInOn } from "@/lib/auth/google";
 import { picksAnywhere } from "@/lib/picks/release";
+import { photoSearchReader } from "@/lib/photo-search/release";
 import { Emails, LEGAL, LegalPage, Mail } from "../legal";
 
 export const metadata: Metadata = { title: "Privacy policy · Threadflo" };
 
 export default function Page() {
+  const photoReader = photoSearchReader();
   return (
     <LegalPage title="Privacy policy">
       <p>
@@ -41,6 +43,17 @@ export default function Page() {
           <li>puts no cookies on your phone. Your phone itself remembers which hearts are yours.</li>
         </ul>
         <p>Anyone who has the link can open it. It closes after 30 days, or sooner if the shop stops it.</p>
+      </> : null}
+
+      {photoReader ? <>
+        <h2>Finding pieces from a photo</h2>
+        <p>A shop can turn on a part of Threadflo that finds its closest pieces from a picture, such as one a customer shows on a phone. While it is on:</p>
+        <ul>
+          <li>the shop&rsquo;s own item photos are sent to {photoReader}, which turns each into a list of numbers that is close for photos that look alike. We keep those numbers with the item;</li>
+          <li>the part of a customer&rsquo;s picture with the garment in it is sent to {photoReader} in the same way, to compare it with the shop&rsquo;s items. We do not keep the picture or anything made from it;</li>
+          <li>we keep for 180 days what the shop&rsquo;s staff noted about what was asked for, such as a colour or a price limit, and whether anything fitted. No name or number is kept with it.</li>
+        </ul>
+        <p>{photoReader} may process these photos outside India.</p>
       </> : null}
 
       <h2>If you are shopping on a store that uses Threadflo</h2>

@@ -1,0 +1,87 @@
+/* Find from a photo (docs/integrations/photo-search.md). Not in Figma yet: it uses the Sales card (2188:13401) and the
+   layout of the picks screens (3232:5028) as they are, and adds only what those do not have. */
+.tf-app .pr-flow-page.ps-flow[open] { display: flex; flex-direction: column; height: 100dvh; background: var(--tf-card); }
+/* The owner's page fills what Purchase gives a page, as Purchase's own pages do, and scrolls inside it. */
+.tf-app .ps-page { display: flex; flex: 1; flex-direction: column; height: 100%; min-height: 0; background: var(--tf-card); }
+.tf-app .ps-page > .ps-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.tf-app .ps-flow { padding: 0; }
+.tf-app :is(.ps-flow, .ps-page) > .tf-task-header { flex: none; padding: 16px 16px 14px; border: 1px solid var(--tf-border); }
+.tf-app .ps-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 16px; background: var(--tf-card); }
+.tf-app .ps-body h2 { margin: 0; padding: 16px 0 6px; font: 600 15px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app .ps-body > h2:first-child { padding-top: 0; }
+.tf-app .ps-body .tf-alert { margin: 0 0 12px; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--tf-primary-soft); }
+.tf-app .ps-body .tf-alert strong { font: 500 14px/20px var(--tf-font); }
+.tf-app .ps-body .tf-alert p { margin: 2px 0 0; font: 400 12px/18px var(--tf-font); }
+.tf-app .ps-note { margin: 10px 0 0; font: 400 13px/19px var(--tf-font); color: var(--tf-muted); }
+.tf-app :is(.ps-link, .ps-heading > button) { flex: none; min-height: 44px; padding: 0; border: 0; background: none; font: 400 13px/18px var(--tf-font); color: var(--tf-muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Taking a photo and keeping the part with the garment. */
+.tf-app .ps-pick { display: flex; flex-direction: column; gap: 10px; }
+.tf-app .ps-lead { margin: 0 0 2px; font: 400 14px/20px var(--tf-font); color: var(--tf-ink); }
+.tf-app .ps-pick > .tf-button { width: 100%; min-height: 48px; }
+.tf-app .ps-pick > .tf-button svg { width: 18px; height: 18px; }
+.tf-app .ps-file { display: none; }
+.tf-app .ps-crop-wrap { display: flex; justify-content: center; }
+.tf-app .ps-crop { position: relative; display: inline-block; max-width: 100%; overflow: hidden; border-radius: 12px; background: var(--tf-primary-soft); line-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tf-app .ps-crop > img { display: block; width: auto; max-width: 100%; height: auto; max-height: 52dvh; pointer-events: none; }
+.tf-app .ps-crop-box { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgb(26 26 46 / 0.55); cursor: move; touch-action: none; }
+.tf-app :is(.ps-crop-box, .ps-crop-handle):focus-visible { outline: 3px solid var(--tf-primary); outline-offset: -3px; }
+.tf-app .ps-crop-handle { position: absolute; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; touch-action: none; }
+.tf-app .ps-crop-handle::after { content: ""; position: absolute; width: 18px; height: 18px; border: 0 solid #fff; }
+.tf-app .ps-crop-handle[data-corner="nw"] { top: -2px; left: -2px; cursor: nwse-resize; }
+.tf-app .ps-crop-handle[data-corner="ne"] { top: -2px; right: -2px; cursor: nesw-resize; }
+.tf-app .ps-crop-handle[data-corner="sw"] { bottom: -2px; left: -2px; cursor: nesw-resize; }
+.tf-app .ps-crop-handle[data-corner="se"] { right: -2px; bottom: -2px; cursor: nwse-resize; }
+.tf-app .ps-crop-handle[data-corner="nw"]::after { top: 0; left: 0; border-top-width: 5px; border-left-width: 5px; }
+.tf-app .ps-crop-handle[data-corner="ne"]::after { top: 0; right: 0; border-top-width: 5px; border-right-width: 5px; }
+.tf-app .ps-crop-handle[data-corner="sw"]::after { bottom: 0; left: 0; border-bottom-width: 5px; border-left-width: 5px; }
+.tf-app .ps-crop-handle[data-corner="se"]::after { right: 0; bottom: 0; border-right-width: 5px; border-bottom-width: 5px; }
+
+/* What was found, and what she asks for next. */
+.tf-app .ps-hers { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+.tf-app .ps-hers :is(img, .tf-photo) { flex: none; width: 46px; height: 56px; overflow: hidden; border-radius: 10px; background: var(--tf-primary-soft); object-fit: cover; }
+.tf-app .ps-hers .tf-photo img { width: 100%; height: 100%; object-fit: cover; }
+.tf-app .ps-hers span:not(.tf-photo, .wf-no-photo) { flex: 1; min-width: 0; }
+/* In "more like this" the strip is the item it started from, and opens it. */
+.tf-app .ps-hers > button:not(.ps-link) { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 0; border: 0; background: none; text-align: left; }
+.tf-app .ps-hers > button > em { flex: none; font: 400 13px/18px var(--tf-font); color: var(--tf-muted); text-decoration: underline; text-underline-offset: 3px; }
+.tf-app .ps-hers strong { display: block; font: 600 15px/20px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; }
+.tf-app .ps-hers small { display: block; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ps-row { display: flex; align-items: center; gap: 6px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.tf-app .ps-row::-webkit-scrollbar { display: none; }
+/* The name of a row stays put while its choices slide under it. */
+.tf-app .ps-row > span:first-child { position: sticky; left: -16px; z-index: 1; display: flex; flex: none; align-items: center; align-self: stretch; width: 62px; margin-left: -16px; padding-left: 16px; background: var(--tf-card); font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ps-chip { flex: none; min-height: 44px; padding: 4px 0; border: 0; background: none; }
+.tf-app .ps-chip > span { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--tf-border); border-radius: 18px; background: var(--tf-card); font: 500 13px/18px var(--tf-font); color: var(--tf-ink); white-space: nowrap; }
+.tf-app .ps-chip[aria-pressed="true"] > span { border-color: var(--tf-primary-dark); background: var(--tf-primary-soft); box-shadow: inset 0 0 0 1px var(--tf-primary-dark); }
+.tf-app .ps-chip i { width: 12px; height: 12px; border: 1px solid rgb(26 26 46 / 0.25); border-radius: 50%; }
+.tf-app .ps-chip small { font: 400 12px/18px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ps-amount { flex: none; }
+.tf-app .ps-amount label { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: 4px 0; padding: 0 12px; border: 1px solid var(--tf-border); border-radius: 18px; background: var(--tf-card); font: 500 13px/18px var(--tf-font); color: var(--tf-ink); white-space: nowrap; }
+.tf-app .ps-amount label:focus-within { border-color: var(--tf-primary-dark); box-shadow: 0 0 0 2px var(--tf-primary-soft); }
+.tf-app .ps-amount input { width: 58px; min-height: 0; padding: 0; border: 0; outline: 0; background: transparent; font: 500 13px/18px var(--tf-font); color: var(--tf-ink); }
+.tf-app .ps-amount input::placeholder { font-weight: 400; color: var(--tf-muted); opacity: 1; }
+.tf-app .ps-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 0; font: 400 13px/19px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ps-show { width: 100%; min-height: 48px; margin-top: 8px; }
+.tf-app .ps-card { min-height: 0; padding-bottom: 2px; }
+.tf-app .ps-card .wf-product-name { min-height: 0; }
+.tf-app .ps-card > small { display: block; margin-top: 2px; padding: 0 2px; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); overflow-wrap: anywhere; }
+.tf-app .ps-card > small [data-here="true"] { font-weight: 500; color: var(--tf-ink); }
+.tf-app .ps-more { align-self: flex-start; min-height: 44px; margin-top: auto; padding: 0 2px; border: 0; background: none; font: 500 13px/18px var(--tf-font); color: var(--tf-primary-dark); }
+.tf-app .ps-footer { display: flex; flex: none; flex-direction: column; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--tf-border); background: var(--tf-card); }
+.tf-app .ps-footer .tf-button { width: 100%; min-height: 48px; }
+.tf-app .ps-sheet label { display: grid; gap: 6px; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ps-sheet textarea { width: 100%; min-height: 88px; padding: 10px 12px; border: 1px solid var(--tf-border); border-radius: 12px; background: var(--tf-card); font: 400 14px/20px var(--tf-font); color: var(--tf-ink); resize: none; }
+
+/* The owner's check. */
+.tf-app .ps-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tf-app .ps-heading > h2 { padding-top: 0; }
+.tf-app .ps-list { margin: 0; padding: 0; list-style: none; }
+.tf-app .ps-have { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--tf-border); }
+.tf-app .ps-have > .tf-photo { flex: none; width: 56px; height: 72px; overflow: hidden; border-radius: 10px; background: var(--tf-primary-soft); }
+.tf-app .ps-have > .tf-photo img { width: 100%; height: 100%; object-fit: cover; }
+.tf-app .ps-bare { font: 400 10px/12px var(--tf-font); text-align: center; color: var(--tf-muted); }
+.tf-app .ps-have > span:not(.tf-photo) { flex: 1; min-width: 0; }
+.tf-app :is(.ps-have, .ps-asked) strong { display: block; font: 500 14px/20px var(--tf-font); color: var(--tf-ink); overflow-wrap: anywhere; }
+.tf-app :is(.ps-have, .ps-asked) small { display: block; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.tf-app .ps-asked { padding: 10px 0; border-bottom: 1px solid var(--tf-border); }

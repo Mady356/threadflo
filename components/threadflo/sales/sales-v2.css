@@ -140,6 +140,7 @@
 .tf-app .sales-v2-product-variants label { display:flex; flex-direction:column; min-width:0; gap:4px; min-height:66px; padding:7px 12px 9px; border:1px solid var(--tf-border); border-radius:10px; background:#f9f8fa; font:400 11px/16px var(--tf-font); color:var(--tf-muted); }
 .tf-app .sales-v2-product-variants select { width:100%; min-width:0; border:0; padding:0; background:transparent; color:var(--tf-ink); font:500 13px/20px var(--tf-font); }
 .tf-app .sales-v2-product-variants > small { display:block; margin-top:10px; font:400 12px/18px var(--tf-font); color:var(--tf-muted); }
+.tf-app .sales-v2-product-more { width:100%; min-height:48px; margin-top:12px; }
 .tf-app .sales-v2-product-footer { min-height:83px; flex:none; padding:17px 18px 18px; background:var(--tf-card); }
 .tf-app .sales-v2-product-footer .tf-button { width:100%; }
 .tf-app .sales-v2-catalogue-empty h2 { margin:0; font:400 16px/26px var(--tf-font); }

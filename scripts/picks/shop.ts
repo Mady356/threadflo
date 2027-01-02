@@ -7,8 +7,9 @@ import type { Stand } from "./rest";
 export const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const SHOP = id(1), GROUP = id(2), MAIN = id(3), SECOND = id(4), OTHER = id(5), OWNER = id(9), SELLER = id(10), HELPER = id(8), FLOOR = id(11), STORE = id(12), KARIGAR = id(13), ADITI = id(21), TEXTILES = id(22), STRANGER = id(23);
 export const LEHENGA = id(100), SAREE = id(101), DESIGN = id(102), MUSTARD = id(103), RED = id(104), KURTA = id(105), CODED = id(106), BARE = id(107);
-export async function shop(photos: Partial<Record<string, Buffer>> = {}): Promise<Stand & { sql: (q: string, a?: unknown[]) => Promise<any[]> }> {
-  const pg = new PGlite(), files = new Map<string, Buffer>();
+/** `extensions` are for checks that need more of Postgres than this shop does, such as pgvector. */
+export async function shop(photos: Partial<Record<string, Buffer>> = {}, extensions?: Record<string, any>): Promise<Stand & { sql: (q: string, a?: unknown[]) => Promise<any[]> }> {
+  const pg = new PGlite(extensions ? { extensions } : undefined), files = new Map<string, Buffer>();
   await pg.exec(`create role anon; create role authenticated; create role service_role bypassrls; alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     create table businesses(id uuid primary key, name text); create table business_groups(id uuid primary key, name text, is_demo boolean default false, auth_business_id uuid);
     create table company_entities(id uuid primary key, business_group_id uuid, name text, entity_type text, gstin text, is_active boolean default true, default_godown_id uuid);
