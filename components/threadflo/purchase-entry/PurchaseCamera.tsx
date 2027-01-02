@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   inspectPhoto,
+  ITEM_CAMERA_SIZE,
   qualityHint,
   type PhotoIssue,
 } from "@/lib/smart-capture/photo-quality";
@@ -313,7 +314,10 @@ export function PurchaseCamera({
     }
     setMessage("Opening camera…");
     void navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .getUserMedia({
+        video: { facingMode: "environment", ...ITEM_CAMERA_SIZE },
+        audio: false,
+      })
       .then((s) => {
         if (!alive) {
           s.getTracks().forEach((t) => t.stop());
