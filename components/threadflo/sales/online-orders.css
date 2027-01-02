@@ -8,6 +8,9 @@
 .tf-app .online-orders .tf-alert { margin: 0 0 8px; border: 0; background: var(--tf-primary-soft); }
 .tf-app .online-orders .tf-alert strong { font: 500 14px/21px var(--tf-font); }
 .tf-app .online-orders .tf-alert p { margin: 2px 0 0; }
+/* A warning: amber, as Notice and the import task draw one. Only its title takes the strong colour. */
+.tf-app .online-orders .tf-alert.tf-watch { background: var(--tf-warning-soft); color: var(--tf-ink); }
+.tf-app .online-orders .tf-alert.tf-watch strong { color: var(--tf-warning); }
 .tf-app .online-orders-update { width: 100%; min-height: 48px; margin: 0 0 8px; }
 .tf-app .online-orders-peek { margin: 0 0 16px; }
 .online-orders-heading { display: flex; align-items: center; justify-content: space-between; }

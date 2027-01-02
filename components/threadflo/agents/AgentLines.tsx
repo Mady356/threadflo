@@ -18,7 +18,7 @@ export function AgentLines({ lines, look, only = ["notice", "row", "values"] }: 
   return <>{shown.map((line, index) => {
     const key = `${line.agent}-${line.kind}-${index}`;
     if (line.kind === "notice") return look !== "more"
-      ? <Alert key={key} title={line.title}><p>{line.text}</p></Alert>
+      ? <Alert key={key} tone={line.tone === "attention" ? "watch" : "neutral"} title={line.title}><p>{line.text}</p></Alert>
       : <Notice key={key} tone={line.tone === "attention" ? "attention" : "information"} title={line.title}>{line.text}</Notice>;
     if (line.kind === "row" && look === "menu") {
       const body = <><span><strong>{line.title}</strong><small>{line.detail}</small></span><span aria-hidden="true">{line.value || (line.href ? "›" : "")}</span></>;
