@@ -92,11 +92,16 @@
 .parts nav:first-child a { padding: 5px 11px; border-radius: 7px; font-weight: 600; color: var(--hq-muted); white-space: nowrap; }
 .parts nav:first-child a:hover { color: var(--hq-ink); }
 .parts nav:first-child a[aria-current] { background: var(--hq-paper); color: var(--hq-accent); box-shadow: 0 0 0 1px var(--hq-rule); }
-.parts nav:last-child, .parts nav:last-child span { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.parts nav:last-child a { color: var(--hq-muted); }
-.parts nav:last-child a:hover { color: var(--hq-accent); }
-.parts nav:last-child strong { font-weight: 600; color: var(--hq-ink); }
+.parts nav:last-of-type, .parts nav:last-of-type span { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.parts nav:last-of-type a { color: var(--hq-muted); }
+.parts nav:last-of-type a:hover { color: var(--hq-accent); }
+.parts nav:last-of-type strong { font-weight: 600; color: var(--hq-ink); }
 .parts nav svg { width: 12px; height: 12px; color: var(--hq-muted); }
+/* A few words or a button from the page on screen, at the right end of the bar (Problems: how many there are, and Add). */
+.partsEnd { display: flex; align-items: center; gap: 10px; margin-left: auto; color: var(--hq-muted); white-space: nowrap; }
+.partsEnd:empty { display: none; }
+/* With those in it the bar goes onto a second line sooner, so that the path is never squeezed. */
+.parts:has(> .partsEnd:not(:empty)) { flex-wrap: wrap; }
 
 .view { flex: 1; display: flex; flex-direction: column; }
 .land {

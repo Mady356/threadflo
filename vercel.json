@@ -86,7 +86,8 @@
       "claude/supplier-agents": false,
       "claude/standalone-readers": false,
       "claude/shop-floor-agents": false,
-      "claude/pilot-pulse": false
+      "claude/pilot-pulse": false,
+      "claude/project-thread-rvlqs8": false
     }
   }
 }

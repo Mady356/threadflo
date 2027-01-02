@@ -1,5 +1,5 @@
 import {
-  Activity, ArrowLeft, Brain, ChartColumn, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
+  Activity, ArrowDown, ArrowLeft, ArrowUp, Brain, ChartColumn, ChevronDown, ArrowRightLeft, ArrowUpRight, BookOpen, Bot, Boxes,
   CheckCheck, ChevronRight, CircleHelp, ClipboardList, ClipboardPen, Clock3, Contact, CreditCard,
   Ellipsis, Factory, FileCheck2, FilePlus2, FileSearch, FileText,
   Files, History, Images, Inbox, Landmark, Layers,
@@ -47,6 +47,8 @@ const icons: Record<string, LucideIcon> = {
   "circle-check": CircleCheck, "eye": Eye, "flag": Flag, "grip-vertical": GripVertical, "play": Play, "settings": Settings,
   // Sales (Figma page 13, frames 116–118).
   "mail": Mail, "sparkles": Sparkles,
+  // Problems (Figma page 13, frames 131–133).
+  "arrow-up": ArrowUp, "arrow-down": ArrowDown,
 };
 
 export function Glyph({ name }: { name: string }) {
