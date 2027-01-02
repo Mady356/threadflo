@@ -1,6 +1,7 @@
 -- "Picks" (docs/integrations/picks-link.md): a private page of the pieces a customer liked. The shop sends her the link itself.
--- Nobody signs in on that page, so nothing here says who opened it or who tapped: only totals. Only the server reads or
--- writes these tables. Off for everyone unless THREADFLO_PICKS names the business.
+-- Nobody signs in on that page, so nothing here says who opened it or who tapped: only totals, and when it was last opened.
+-- The privacy page lists what is kept (app/legal/privacy). Only the server reads or writes these tables. Off for everyone
+-- unless THREADFLO_PICKS names the business.
 begin;
 
 -- What the page says about the shop. An owner or admin wrote it for the public, so it is kept apart from the business records.
@@ -28,7 +29,6 @@ create table public.picks_links (
   prices boolean not null default true,
   video boolean not null default true,
   opens integer not null default 0 check (opens between 0 and 9999),
-  first_opened_at timestamptz,
   last_opened_at timestamptz,
   coming_on date,
   coming_part text check (coming_part in ('morning', 'afternoon', 'evening', 'later')),
@@ -62,7 +62,7 @@ begin
   select l.id into v_link from public.picks_links l where l.code = p_code and l.stopped_at is null and l.expires_at > now();
   if v_link is null then return null; end if;
   if p_kind = 'open' then
-    update public.picks_links l set opens = least(l.opens + 1, 9999), first_opened_at = coalesce(l.first_opened_at, now()), last_opened_at = now() where l.id = v_link returning l.opens into v_total;
+    update public.picks_links l set opens = least(l.opens + 1, 9999), last_opened_at = now() where l.id = v_link returning l.opens into v_total;
   elsif p_kind in ('heart', 'unheart') then
     update public.picks_items i set hearts = case when p_kind = 'heart' then least(i.hearts + 1, 99) else greatest(i.hearts - 1, 0) end where i.link_id = v_link and i.position = p_item returning i.hearts into v_total;
   end if;
