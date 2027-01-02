@@ -15,6 +15,7 @@ require.extensions[".css"] = () => {};
 Object.assign(globalThis, { React });
 const { AgentLines } = require("../components/threadflo/agents/AgentLines") as typeof import("../components/threadflo/agents/AgentLines");
 const { MainButton, MoreRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
+const { ReasonRow } = require("../components/threadflo/checks/ItemReturns") as typeof import("../components/threadflo/checks/ItemReturns");
 const { RecordRow } = require("../components/threadflo/connections/parts") as typeof import("../components/threadflo/connections/parts");
 const { ViewFoot, ViewMore, ViewStatus } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
 
@@ -77,4 +78,11 @@ test("the likely reason for a stock difference is a further small line inside it
   assert.match(drawn("Likely: 1 sent on order #1036."), /^<a [^>]*class="tf-directory-row"[^>]*><span class="tf-directory-identity"><strong>Trail Cap · Rust<\/strong><small>Threadflo 8 · Shopify 10<\/small><small>Likely: 1 sent on order #1036\.<\/small><\/span>/);
   assert.equal((drawn().match(/<small>/g) ?? []).length, 1, "without a reason the row is as it was");
   assert.doesNotMatch(readFileSync("components/threadflo/connections/StockDifferences.tsx", "utf8"), /<p[^>]*>\{why/, "nothing of it under the row's line");
+});
+
+test("the reasons on an item's Returns page are the two-line rows of the item's own page, without an arrow", () => {
+  assert.equal(renderToStaticMarkup(<ReasonRow title="Too small" detail="Navy / M · SR-104" value="1 pc" />), '<div class="more-menu-row"><span><strong>Too small</strong><small>Navy / M · SR-104</small></span><span>1 pc</span></div>');
+  assert.equal(renderToStaticMarkup(<ReasonRow title="No reason written" detail="" />), '<div class="more-menu-row"><span><strong>No reason written</strong></span></div>');
+  const screen = readFileSync("components/threadflo/checks/ItemReturns.tsx", "utf8");
+  assert.equal(screen.match(/<ReasonRow /g)!.length, 2, "the counter's reasons and the ones given online alike"); assert.doesNotMatch(screen, /tf-check-reason/);
 });

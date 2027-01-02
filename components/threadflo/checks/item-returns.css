@@ -1,4 +1,3 @@
-.tf-check-reason { min-height: 61px; }
-.tf-check-reason dt { min-width: 0; font: 500 14px/20px var(--tf-font); overflow-wrap: anywhere; }
-.tf-check-reason dt small { display: block; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
-.tf-check-reason dd { flex: none; }
+/* The rows are the item page's own (.more-menu-row). A reason can be long: it wraps, and the number of pieces beside it does not. */
+.tf-check-page .more-menu-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.tf-check-page .more-menu-row > span:last-child { flex: none; font: 500 13px/18px var(--tf-font); }
