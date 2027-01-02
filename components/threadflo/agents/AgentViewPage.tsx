@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { viewFoot } from "@/lib/connection-agents/foot";
 import { agentHref, type View, type ViewAction } from "@/lib/connection-agents/lines";
 import { agentInfo } from "@/lib/connection-agents/registry";
+import { openedFrom } from "@/lib/threadflo/online-orders";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { Heading, NavRow, Notice, RecordRow, Value } from "../connections/parts";
 import { MoreSurface } from "../MoreSurface";
@@ -90,7 +91,7 @@ export function AgentViewPage() {
         {shown.top ? <p className="cx-support">{shown.top}</p> : null}
         {shown.sections.map((section, index) => <div key={index} className="agent-values">
           {section.heading ? <Heading>{section.heading}</Heading> : null}
-          {(section.rows ?? []).map((row, at) => <RecordRow key={row.title + at} title={row.title} detail={row.detail} value={row.value} href={row.href} chevron={Boolean(row.href)} />)}
+          {(section.rows ?? []).map((row, at) => <RecordRow key={row.title + at} title={row.title} detail={row.detail} value={row.value} href={row.href && openedFrom(row.href, "/more/integrations/tells/view?" + params)} chevron={Boolean(row.href)} />)}
           {(section.values ?? []).map(([label, value]) => <Value key={label} label={label} value={value} />)}
         </div>)}
         {shown.bottom ? <p className="cx-support">{shown.bottom}</p> : null}

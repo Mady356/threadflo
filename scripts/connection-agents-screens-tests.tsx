@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { openedFrom, orderBack } from "../lib/threadflo/online-orders";
 import { orderFoot, viewFoot } from "../lib/connection-agents/foot";
 import { NEED_YOU, agentInfo } from "../lib/connection-agents/registry";
 import type { AgentLine, ViewAction } from "../lib/connection-agents/lines";
@@ -15,7 +16,7 @@ import type { AgentLine, ViewAction } from "../lib/connection-agents/lines";
 require.extensions[".css"] = () => {};
 Object.assign(globalThis, { React });
 const { AgentLines } = require("../components/threadflo/agents/AgentLines") as typeof import("../components/threadflo/agents/AgentLines");
-const { MainButton, MoreRows, NeedYouRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
+const { AgentRow, MainButton, MoreRows, NeedYouRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
 const { ReasonRow } = require("../components/threadflo/checks/ItemReturns") as typeof import("../components/threadflo/checks/ItemReturns");
 const { RecordRow } = require("../components/threadflo/connections/parts") as typeof import("../components/threadflo/connections/parts");
 const { ViewFoot, ViewMore, ViewStatus } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
@@ -103,6 +104,18 @@ test("the three pages with a new name", () => {
   const titles = (name: string) => [...readFileSync(`lib/server/connection-agents/agents/${name}.ts`, "utf8").matchAll(/title: "([^"]+)", context/g)].map(found => found[1]);
   assert.deepEqual(titles("cash-owed"), ["Cash on delivery owed"]); assert.deepEqual(titles("bank-lines"), ["Unexplained bank lines", "Unexplained bank lines", "Bank line"]);
   assert.equal(agentInfo("cash-owed")!.name, "Cash on delivery owed"); assert.equal(agentInfo("bank-lines")!.name, "Unexplained bank lines");
+});
+
+test("Back and Done on an order go to the list it was opened from, and nowhere that is not ours", () => {
+  const order = "/sales/orders/online/order?id=1038", sent = "/sales/orders/online?view=done", owed = "/more/integrations/tells/view?agent=cash-owed&view=list";
+  const goesBack = (href: string) => orderBack(new URL(href, "https://threadflo.invalid").searchParams.get("from"));
+  for (const from of [sent, NEED_YOU, owed]) assert.equal(goesBack(openedFrom(order, from)), from);
+  assert.equal(openedFrom(order, "/sales/orders/online"), order, "To send is where it goes anyway"); assert.equal(goesBack(order), "/sales/orders/online");
+  assert.equal(openedFrom("/more/products/1", sent), "/more/products/1", "only an order is told");
+  for (const other of ["https://evil.example.test/sales/orders/online", "//evil.example.test/sales/orders/online", "javascript:alert(1)", "/sales/orders/online/../../login", "/login", "", "http://["]) assert.equal(orderBack(other), "/sales/orders/online", other);
+  assert.match(renderToStaticMarkup(<AgentRow row={{ title: "#1038", detail: "Customer not available", href: order }} from={sent} />), /href="\/sales\/orders\/online\/order\?id=1038&amp;from=%2Fsales%2Forders%2Fonline%3Fview%3Ddone"/);
+  const screen = readFileSync("components/threadflo/sales/OnlineOrders.tsx", "utf8"); assert.match(screen, /back=\{back\}/); assert.match(screen, /router\.push\(back\)\}>Done/);
+  assert.match(readFileSync("components/threadflo/agents/AgentViewPage.tsx", "utf8"), /openedFrom\(row\.href, /, "an agent's own list as well");
 });
 
 test("a long value keeps its label on one line and stays at the right, and a note stands clear of the status line", () => {

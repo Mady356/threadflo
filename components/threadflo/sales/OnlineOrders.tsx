@@ -4,9 +4,10 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import { itemsLabel, lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
+import { itemsLabel, lineDetail, onlineNotice, openedFrom, orderBack, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
 import { orderFoot, type FootLink } from "@/lib/connection-agents/foot";
 import type { Row, View } from "@/lib/connection-agents/lines";
+import { NEED_YOU } from "@/lib/connection-agents/registry";
 import { useAgentLines } from "@/lib/connection-agents/use-lines";
 import { AgentLines } from "../agents/AgentLines";
 import { ApprovedIcon } from "../ApprovedIcon";
@@ -60,14 +61,14 @@ function OrderSearch({ query, setQuery }: { query: string; setQuery: (query: str
     {scan ? <Scanner open title="Scan an item" manualPlaceholder="Type the item code" onClose={() => setScan(false)} onScanValue={async value => { setQuery(value.trim().slice(0, 100)); setScan(false); return true; }} /> : null}
   </>;
 }
-/** A row an agent gives: an order's own row when it opens something, and the same without an arrow when it does not. */
-export function AgentRow({ row }: { row: Row }) {
-  return row.href ? <DirectoryRecord name={row.title} detail={row.detail} value={row.value} href={row.href} />
+/** A row an agent gives: an order's own row when it opens something, and the same without an arrow when it does not. `from`: the list it stands in. */
+export function AgentRow({ row, from }: { row: Row; from: string }) {
+  return row.href ? <DirectoryRecord name={row.title} detail={row.detail} value={row.value} href={openedFrom(row.href, from)} />
     : <div className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{row.title}</strong><small>{row.detail}</small></span>{row.value ? <span className="tf-directory-value">{row.value}</span> : null}</div>;
 }
 /** What "Need you" shows once it is read. */
 export function NeedYouRows({ view }: { view: View }) {
-  return <>{view.sections.map((section, at) => <Fragment key={at}><h2 aria-live="polite">{section.heading}</h2>{(section.rows ?? []).map((row, index) => <AgentRow key={row.title + index} row={row} />)}</Fragment>)}
+  return <>{view.sections.map((section, at) => <Fragment key={at}><h2 aria-live="polite">{section.heading}</h2>{(section.rows ?? []).map((row, index) => <AgentRow key={row.title + index} row={row} from={NEED_YOU} />)}</Fragment>)}
     {view.bottom ? <p className="online-orders-note">{view.bottom}</p> : null}</>;
 }
 /** Online orders, only those that need a person ("Orders that need you"). Opened from its row on Sales Orders, and Back goes there. */
@@ -107,7 +108,7 @@ export function OnlineOrders() {
 }
 
 function OnlineOrdersList() {
-  const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send";
+  const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send", here = view === "done" ? list + "?view=done" : list;
   const [page, setPage] = useState<OnlinePage | null>(null), [shown, setShown] = useState(view), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState(() => new Date()), more = useRef<AbortController | null>(null);
   const { read: update, reading: updating, readError: updateError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []), "orders");
@@ -160,10 +161,10 @@ function OnlineOrdersList() {
         <OrderSearch query={query} setQuery={setQuery} />
         <AgentLines lines={agentLines} look="sales" only={["row"]} />
         {agentLines.map((line, index) => line.kind === "group" && line.view === view && line.rows.length ? <Fragment key={line.agent + index}><h2>{line.heading}</h2>
-          {line.rows.map((row, at) => <AgentRow key={row.title + at} row={row} />)}</Fragment> : null)}
+          {line.rows.map((row, at) => <AgentRow key={row.title + at} row={row} from={here} />)}</Fragment> : null)}
         {ready && shown === view ? <h2 aria-live="polite">{heading}</h2> : null}
         {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : null}
-        {orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={flags.has(order.id) ? `${flags.get(order.id)} · ${itemsLabel(order)}` : rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
+        {orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={flags.has(order.id) ? `${flags.get(order.id)} · ${itemsLabel(order)}` : rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={openedFrom(orderHref(order), here)} />)}
         {loading ? <p role="status">Loading online orders…</p> : ready && !error && !orders.length ? <p className="sales-v2-orders-empty">{query ? `No matching orders ${view === "to_send" ? "to send. Try Sent." : "here. Try To send."}` : view === "to_send" ? "Nothing to send." : "No sent orders in the last 60 days."}</p> : null}
         {page && shown === view && page.next !== null ? <Button disabled={loading} onClick={() => void loadMore()}>Load more orders</Button> : null}
       </> : null}
@@ -193,7 +194,7 @@ export function MoreRows({ rows }: { rows: FootLink[] }) {
 }
 
 export function OnlineOrderDetails() {
-  const entity = useWorkspaceBootstrap().data?.activeEntityId || "", router = useRouter(), id = useSearchParams().get("id") || "";
+  const entity = useWorkspaceBootstrap().data?.activeEntityId || "", router = useRouter(), params = useSearchParams(), id = params.get("id") || "", back = orderBack(params.get("from"));
   const [detail, setDetail] = useState<OnlineDetail | null>(null), [error, setError] = useState(""), [attempt, setAttempt] = useState(0), [now, setNow] = useState(() => new Date());
   useEffect(() => {
     if (!entity) return;
@@ -209,7 +210,7 @@ export function OnlineOrderDetails() {
   // Each agent can ask for something. The most urgent is the button; the rest, and Shopify, are rows at the end.
   const foot = orderFoot(agentLines, detail?.shopifyUrl ?? null);
   return <section className="so-screen sales-v2 online-orders online-order" data-figma-node="3074:1339">
-    <TaskHeader title={order ? "Order " + order.name : "Online order"} back={list} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
+    <TaskHeader title={order ? "Order " + order.name : "Online order"} back={back} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
     <div className="so-body">
       {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : !order || !detail ? <p role="status">Opening the order…</p> : <>
         <p className="online-order-status" data-status={order.waits || order.tooOld ? "waits" : order.status}>{statusLine(order)}</p>
@@ -231,7 +232,7 @@ export function OnlineOrderDetails() {
     </div>
     <footer className="online-order-footer">
       <MainButton main={foot.main} />
-      <Button onClick={() => router.push(list)}>Done</Button>
+      <Button onClick={() => router.push(back)}>Done</Button>
     </footer>
   </section>;
 }

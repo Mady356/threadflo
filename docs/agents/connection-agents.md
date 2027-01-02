@@ -55,6 +55,8 @@ An agent's file exports `agent: AgentModule` with any of: `count` (the words bes
 
 **"Orders that need you" is a view of Online orders**, at `/sales/orders/online?view=need_you`: the same header, search and rows, and the bottom menu. Its list comes from the agent's view `list`, so nothing changed in how Online orders loads. The search follows the rule of Online orders' own (`lib/server/connection-agents/order-search.ts`).
 
+**Back goes where you came from.** An order opened from Sent, from "Need you" or from one of an agent's own lists goes back there, by Back and by Done (`openedFrom` and `orderBack` in `lib/threadflo/online-orders.ts`). Only those lists are followed.
+
 **Money is written in one of two ways** (`lib/connection-agents/lines.ts`):
 
 | Helper | For | Looks like |
