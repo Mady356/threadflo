@@ -28,6 +28,8 @@
 .view .statement { display: grid; gap: 2px; padding: 12px 18px 15px; border-radius: 14px; }
 .statement small { color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: 0; }
 .statement strong { font-size: 16px; line-height: 23px; font-weight: 700; letter-spacing: -.3px; }
+.statement .proposed { display: grid; gap: 1px; margin-top: 9px; padding-top: 10px; border-top: 1px dashed var(--hq-wire); font-size: 14px; line-height: 21px; font-weight: 500; }
+.statement .proposed small { color: var(--hq-muted); font-weight: 500; }
 .spot { position: relative; flex: none; width: calc(var(--unit) * var(--share)); }
 .view .node { display: flex; align-items: flex-start; gap: 6px; min-height: 38px; padding: 9px 10px 10px 8px; }
 .view .node[data-level="1"] { padding: 12px 18px 13px 8px; }

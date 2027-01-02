@@ -49,13 +49,13 @@ test("what a founder types is tidied", () => {
   const { name, detail } = typed({
     name: "  Bills   are\nretyped ", happens: " Each bill is typed again. \r\n\r\n\r\n Nobody checks. ", why: ["  New codes ", "", "No time"],
     proof: [{ id: "p1", kind: "told", who: " A shop owner ", words: " It takes\nall morning ", link: "" }], costs: { text: "An hour a day", link: " https://example.com/hour " },
-    measure: " Hours a day spent typing bills ", paid: { kind: "person", what: "A  typist", price: "", link: null }, parts: ["module:purchase", "module:purchase"], note: "",
+    measure: " Hours a day spent typing bills ", paid: { kind: "person", what: "A  typist", price: "", link: null }, parts: ["module:purchase", "module:purchase"], note: "", proposed: " Bills are  typed twice ",
   });
   assert.equal(name, "Bills are retyped");
   assert.deepEqual(detail, {
     happens: "Each bill is typed again.\n\nNobody checks.", why: ["New codes", "No time"],
     proof: [{ id: "p1", kind: "told", who: "A shop owner", words: "It takes\nall morning", link: null }], costs: { text: "An hour a day", link: "https://example.com/hour" },
-    measure: "Hours a day spent typing bills", paid: { kind: "person", what: "A typist", price: null, link: null }, parts: ["module:purchase"], note: null,
+    measure: "Hours a day spent typing bills", paid: { kind: "person", what: "A typist", price: null, link: null }, parts: ["module:purchase"], note: null, proposed: "Bills are typed twice",
   });
   // Left empty, each box is nothing at all. What was sent and is not a box is dropped.
   assert.deepEqual(typed({ happens: "", why: null, proof: undefined, costs: { text: "", link: "" }, paid: null, parts: [], owner: "someone" }).detail, empty);
@@ -72,7 +72,7 @@ test("what a founder types is refused by name when it is wrong", () => {
     [quote({ who: " " }), "invalid_who"], [quote({ kind: "guess" }), "invalid_command"], [quote({ id: "P 1" }), "invalid_command"], [quote({ words: "x".repeat(limits.words + 1) }), "invalid_words"],
     [{ proof: [...quote({}).proof, ...quote({}).proof] }, "invalid_command"], [{ proof: Array.from({ length: limits.proof + 1 }, (_, index) => ({ ...quote({}).proof[0], id: "p" + index })) }, "too_much_proof"],
     [{ costs: { text: "", link: "https://example.com" } }, "invalid_costs"], [{ measure: "x".repeat(limits.measure + 1) }, "invalid_measure"], [{ paid: { kind: "product", what: "" } }, "invalid_what"], [{ paid: { kind: "robot", what: "A robot" } }, "invalid_command"],
-    [{ parts: ["module:bakery"] }, "invalid_part"], [{ parts: Array(limits.parts + 1).fill("module:purchase") }, "too_many_parts"], [{ note: "x".repeat(limits.note + 1) }, "invalid_note"],
+    [{ parts: ["module:bakery"] }, "invalid_part"], [{ parts: Array(limits.parts + 1).fill("module:purchase") }, "too_many_parts"], [{ note: "x".repeat(limits.note + 1) }, "invalid_note"], [{ proposed: "x".repeat(limits.name + 1) }, "invalid_name"],
   ];
   for (const [input, code] of wrong) refused(() => typed(input), code);
   refused(() => typed({ name: "" }, true), "invalid_statement");
@@ -80,7 +80,7 @@ test("what a founder types is refused by name when it is wrong", () => {
   for (const link of ["http://example.com", "javascript:alert(1)", "example.com", "https://user:pass@example.com", "https://localhost", "https://example.com/a b", 7]) refused(() => typed(quote({ link })), "invalid_link");
   // HQ is not a vault: a key is refused wherever it is pasted.
   const key = ["sk", "live", "0".repeat(24)].join("_");
-  for (const input of [{ name: key }, { happens: "the key is " + key }, { why: [key] }, quote({ words: key }), { note: key }, { costs: { text: key } }, { measure: key }, { paid: { kind: "product", what: key } }]) refused(() => typed(input), "private_text");
+  for (const input of [{ name: key }, { happens: "the key is " + key }, { why: [key] }, quote({ words: key }), { note: key }, { proposed: key }, { costs: { text: key } }, { measure: key }, { paid: { kind: "product", what: key } }]) refused(() => typed(input), "private_text");
 });
 
 test("every refusal has words for the founder", () => {

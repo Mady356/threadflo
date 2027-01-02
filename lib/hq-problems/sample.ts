@@ -9,7 +9,7 @@ type Line = Partial<Detail> & { id: string; name: string; agreed?: boolean };
 const proof = (kind: ProofKind, who: string, words: string | null = null, link: string | null = null) => ({ id: kind, kind, who, words, link });
 
 const lines: Line[] = [
-  { id: "", name: "Running the bakery takes more hours than baking does.", happens: "An invented example. The real one is kept in HQ.", agreed: true },
+  { id: "", name: "Running the bakery takes more hours than baking does.", happens: "An invented example. The real one is kept in HQ.", proposed: "A small bakery sells out of what people want by noon and throws the rest away at night.", agreed: true },
   { id: "1", name: "Bread is thrown away", happens: "What is left at closing time goes in the bin, and nobody counts it.", agreed: true },
   { id: "1.1", name: "We bake by guess", happens: "Each morning starts with yesterday’s numbers, if anyone remembers them." },
   { id: "1.1.1", name: "Nobody writes down what sold out", happens: "The shelf is empty by noon and the next day’s batch is the same size.", why: ["There is no time at the counter", "It is nobody’s job"],
@@ -28,7 +28,7 @@ const lines: Line[] = [
 export const sampleId = (number: string) => "5b3e0000-0000-4000-8000-" + (number ? number.replaceAll(".", "") : "").padStart(12, "0");
 
 export const sampleProblems = (): Problem[] => lines.map(({ id, name, agreed, ...detail }) => ({
-  happens: null, why: [], proof: [], costs: null, measure: null, paid: null, parts: [], note: null, ...detail,
+  happens: null, why: [], proof: [], costs: null, measure: null, paid: null, parts: [], note: null, proposed: null, ...detail,
   id: sampleId(id), version: 1, parent: id ? sampleId(id.split(".").slice(0, -1).join(".")) : null, position: id ? Number(id.split(".").at(-1)) : 1,
   name, suggested: !agreed, updatedBy: agreed ? "mady" : null, updatedAt: "2026-12-20T06:30:00.000Z",
 }));

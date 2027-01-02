@@ -134,7 +134,8 @@ export function Problems({ snapshot }: { snapshot: MapSnapshot }) {
     <div className={styles.land} style={{ "--levels": levels, "--shares": sharesOf(levels) } as CSSProperties}>
       <Wires lit={lit} watch={JSON.stringify([view.problems.map(problem => [problem.id, problem.parent, problem.position, problem.name, problem.happens]), [...folded], chosenId, Boolean(open)])} />
       <Link className={styles.statement} href={openHref(statement.id)} prefetch={false} data-node={statement.id} data-lit={lit.has(statement.id) || undefined} aria-current={chosen === statement ? "true" : undefined}>
-        <small>Problem statement</small><strong>{statement.name}</strong></Link>
+        <small>Problem statement</small><strong>{statement.name}</strong>
+        {statement.proposed && <span className={styles.proposed}><small>Claude proposes these words. No founder has agreed to them yet.</small>{statement.proposed}</span>}</Link>
       {statement.under.length ? <>
         <div className={styles.captions} aria-hidden="true">{captions.slice(0, levels).map((text, index) => <span key={text} style={{ "--share": share(index + 1) } as CSSProperties}>{text}</span>)}</div>
         <Level branches={statement.under} chosen={chosenId} lit={lit} folded={folded} toggle={toggle} /></>
@@ -263,6 +264,14 @@ function OnePane({ branch, statement, snapshot, reload }: { branch: Branch; stat
       <div className={form.actions}>
         <button type="button" className={work.btn} data-primary disabled={busy} onClick={() => run({ action: "agree", items: [{ id: branch.id, version: branch.version }] })}><Glyph name="check" />Agree</button>
         {waiting.length > 1 && <button type="button" className={work.btn} disabled={busy} onClick={() => run({ action: "agree", items: waiting.map(({ id, version }) => ({ id, version })) })}>Agree to this and the {waiting.length - 1} under it</button>}
+      </div>
+    </div>}
+    {branch.proposed && <div className={styles.suggested}>
+      <p><strong>Claude proposes these words.</strong> The ones above stay until you take them.</p>
+      <p>{branch.proposed}</p>
+      <div className={form.actions}>
+        <button type="button" className={work.btn} data-primary disabled={busy} onClick={() => run(change(branch, { name: branch.proposed!, proposed: null }))}><Glyph name="check" />Use these words</button>
+        <button type="button" className={work.btn} disabled={busy} onClick={() => run(change(branch, { proposed: null }))}>Keep ours</button>
       </div>
     </div>}
     {problem && <p role="alert" className={form.problem}>{problem}</p>}
@@ -428,8 +437,10 @@ function EditForm({ branch: latest, statement, snapshot, saved, removed }: { bra
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget), text = (name: string) => String(data.get(name) ?? "");
-    run(top ? change(branch, { name: text("name"), happens: text("happens"), note: text("note") }) : change(branch, {
-      name: text("name"), parent: text("parent"), happens: text("happens"), why: text("why").split("\n"), parts, note: text("note"),
+    // New words of the founder's own settle what Claude proposed.
+    const proposed = text("name").trim() === branch.name ? branch.proposed : null;
+    run(top ? change(branch, { name: text("name"), happens: text("happens"), note: text("note"), proposed }) : change(branch, {
+      name: text("name"), proposed, parent: text("parent"), happens: text("happens"), why: text("why").split("\n"), parts, note: text("note"),
       costs: text("costs") || text("costsLink") ? { text: text("costs"), link: text("costsLink") } : null,
       measure: text("measure"),
       paid: paid ? { kind: paid, what: text("paidWhat"), price: text("paidPrice"), link: text("paidLink") } : null,

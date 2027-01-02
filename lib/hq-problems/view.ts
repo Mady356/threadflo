@@ -34,6 +34,8 @@ export type Detail = {
   /** Living Map items that already help, by id. */
   parts: string[];
   note: string | null;
+  /** Other words Claude proposes for a problem a founder has agreed to. They never replace the founder's own by themselves. */
+  proposed: string | null;
 };
 export type Problem = Detail & {
   id: string; version: number;
@@ -179,13 +181,14 @@ export function readProblem(input: Record<string, unknown>, statement: boolean, 
     why: list(input.why, limits.whys, "too_many_whys").map(line => text(line, limits.why, "invalid_why")).filter((line): line is string => line !== null),
     proof: readProof(input.proof), costs: readCosts(input.costs), measure: text(input.measure, limits.measure, "invalid_measure", true), paid: readPaid(input.paid),
     parts: [...new Set(parts)], note: text(input.note, limits.note, "invalid_note", true),
+    proposed: text(input.proposed, statement ? limits.statement : limits.name, code),
   } };
 }
 
 /** The detail out of a stored row or a problem, with what an older row did not have yet left empty. */
 export function detailOf(value: unknown): Detail {
-  const { happens = null, why = [], proof = [], costs = null, measure = null, paid = null, parts = [], note = null } = (value && typeof value === "object" ? value : {}) as Partial<Detail>;
-  return { happens, why, proof, costs, measure, paid, parts, note };
+  const { happens = null, why = [], proof = [], costs = null, measure = null, paid = null, parts = [], note = null, proposed = null } = (value && typeof value === "object" ? value : {}) as Partial<Detail>;
+  return { happens, why, proof, costs, measure, paid, parts, note, proposed };
 }
 
 /** What the page says when HQ refuses something. */

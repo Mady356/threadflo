@@ -26,6 +26,7 @@ Two things follow:
 | Why it happens | One reason on each line |
 | What Threadflo has for it | Items of the Map, with how far each is today |
 | Notes | Anything else |
+| Words Claude proposes | Other words for a problem a founder has already agreed to |
 
 Only the title is required.
 
@@ -34,6 +35,7 @@ Only the title is required.
 - **The tree.** The statement runs across the top. Under it there is one column for each level, and the page reads 1, 1.1, 1.1.1, then down. The order is the founders': most important first.
 - **How each smallest problem is known.** One sign on each: the best proof it has. With no proof it has a dashed edge and counts as **our own guess**. The bar at the foot says how many there are of each. Only the smallest problems are counted, because a problem with others under it is carried by those.
 - **Suggested or agreed.** A problem written by Claude is a suggestion until a founder presses **Agree** or changes its words. An agreed one has its number filled in. A founder can agree to one problem, or to one and everything under it. Adding what a shop said is proof, and does not count as agreeing.
+- **Words Claude proposes.** Claude never writes over words a founder agreed to. Its own stand beside them, on the page for the statement and in the side pane for any problem, until a founder presses **Use these words** or **Keep ours**.
 - **One problem, opened.** Everything it holds, and buttons to change it, to add a problem under it, to move one up or down, and to add what a shop said.
 - **On a phone** the tree is a list. Each level steps in.
 

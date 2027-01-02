@@ -70,7 +70,7 @@ test("Problems: the tree the founders change, on real Postgres as HQ's own login
   const proof = { id: "p1", kind: "told", who: "Owner of an invented shop", words: "I look for it all morning.", link: null };
   await change(advik, stock, { proof: [proof], costs: { text: "An hour a day", link: "https://example.com/hour" }, measure: "Hours a day", paid: { kind: "person", what: "A storeman", price: "₹9,000 a month", link: null }, parts: ["module:purchase"], why: ["No list"] });
   const full = await shown(stock);
-  assert.deepEqual(detailOf(full), { happens: "Nobody knows where a piece is.", why: ["No list"], proof: [proof], costs: { text: "An hour a day", link: "https://example.com/hour" }, measure: "Hours a day", paid: { kind: "person", what: "A storeman", price: "₹9,000 a month", link: null }, parts: ["module:purchase"], note: null });
+  assert.deepEqual(detailOf(full), { happens: "Nobody knows where a piece is.", why: ["No list"], proof: [proof], costs: { text: "An hour a day", link: "https://example.com/hour" }, measure: "Hours a day", paid: { kind: "person", what: "A storeman", price: "₹9,000 a month", link: null }, parts: ["module:purchase"], note: null, proposed: null });
   assert.equal(full.version, 2);
   // The second founder's stale edit is refused, not written over the first.
   await assert.rejects(save(mady, { id: stock, version: 1, name: "Stock is lost" }), code("stale"));
@@ -151,6 +151,12 @@ test("Problems: the tree the founders change, on real Postgres as HQ's own login
   const at = (number: string) => shown(sampleId(number));
   assert.deepEqual([(await at("1.1.1")).number, (await at("1.1.1")).suggested, (await tree()).statement!.suggested], ["1.1.1", true, false]);
   assert.deepEqual(detailOf(await at("1.1.1")), detailOf(sampleProblems().find(problem => problem.id === sampleId("1.1.1"))));
+  // Words Claude proposes for the agreed statement sit beside the founder's own until a founder takes them.
+  const agreed = (await tree()).statement!;
+  assert.deepEqual([agreed.name, Boolean(agreed.proposed)], [sampleProblems()[0].name, true]);
+  await change(mady, agreed.id, { name: agreed.proposed, proposed: null });
+  const taken = (await tree()).statement!;
+  assert.deepEqual([taken.name, taken.proposed, taken.suggested, taken.version], [agreed.proposed, null, false, 2]);
   // Adding what a shop said, or saving it as it was, is not agreeing to it. Changing the words or its place makes it the founder's own.
   await change(mady, sampleId("1.1.1"), { proof: [proof] });
   await change(mady, sampleId("1.1.1"), {});
