@@ -12,6 +12,7 @@ import { purchaseDraftId } from "../../lib/threadflo/purchase-drafts";
 import { validateSalesOrder } from "../../lib/threadflo/sales-order";
 import { validateOrder } from "../../lib/production/orders";
 import { SAMPLE_ME, sampleRows } from "../../lib/whatsapp/sample";
+import { client } from "./sql-client";
 import { act, mediaUrl, partsFor, readState } from "../../lib/whatsapp/server";
 
 const NOW = Date.parse("2026-12-25T06:00:00Z"), DAY = 86_400_000, id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -57,32 +58,13 @@ test("only what was plainly said is filled in, and the rest stays in words", () 
   assert.doesNotMatch(JSON.stringify([doc, order, job]), /bhej|Ok ji|Book 4|You gave him/, "the chat itself never leaves the WhatsApp part");
 });
 
-/** The parts of the database client this code uses, over real SQL, as the server's own role. */
-function client(pg: PGlite, log: string[], removed: string[]): any {
-  const run = async (sql: string, args: unknown[]) => { log.push(sql); try { return { data: (await pg.query(sql, args)).rows as any[], error: null }; } catch (error) { return { data: null, error }; } };
-  const json = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? JSON.stringify(v) : v);
-  return {
-    from(table: string) {
-      const args: unknown[] = [], where: string[] = []; let cols = "*", tail = "", verb = "select", values: any, conflict = "", one = false; const p = (v: unknown) => `$${args.push(json(v))}`;
-      const q: any = { select: (c: string) => { cols = c; return q; }, insert: (v: any) => { verb = "insert"; values = v; return q; }, update: (v: any) => { verb = "update"; values = v; return q; }, upsert: (v: any, o: any) => { verb = "insert"; values = v; conflict = o.onConflict; return q; },
-        eq: (c: string, v: unknown) => { where.push(`${c} = ${p(v)}`); return q; }, neq: (c: string, v: unknown) => { where.push(`${c} <> ${p(v)}`); return q; }, gte: (c: string, v: unknown) => { where.push(`${c} >= ${p(v)}`); return q; }, lt: (c: string, v: unknown) => { where.push(`${c} < ${p(v)}`); return q; }, in: (c: string, v: unknown[]) => { where.push(`${c}::text = any(${p(v)}::text[])`); return q; }, ilike: (c: string, v: unknown) => { where.push(`${c} ilike ${p(v)}`); return q; }, match: (m: object) => { for (const [c, v] of Object.entries(m)) q.eq(c, v); return q; },
-        order: (c: string, o?: any) => { tail = ` order by ${c}${o?.ascending === false ? " desc" : ""}`; return q; }, limit: (n: number) => { tail += ` limit ${n}`; return q; }, maybeSingle: () => { one = true; return q; },
-        then: (ok: any, no: any) => { const names: string[] = values ? Object.keys(values) : [], cond = () => (where.length ? ` where ${where.join(" and ")}` : "");
-          const sql = verb === "select" ? `select ${cols} from ${table}${cond()}${tail}` : verb === "update" ? `update ${table} set ${names.map((k) => `${k} = ${p(values[k])}`).join(", ")}${cond()} returning ${cols}` : `insert into ${table}(${names.join(",")}) values(${names.map((k) => p(values[k])).join(",")})${conflict ? ` on conflict(${conflict}) do update set ${names.map((k) => `${k} = excluded.${k}`).join(", ")}` : ""} returning ${cols}`;
-          return run(sql, args).then((r) => (one && r.data ? { data: r.data[0] ?? null, error: null } : r)).then((r) => (r.data ? { ...r, data: JSON.parse(JSON.stringify(r.data)) } : r)).then(ok, no); } };
-      return q;
-    },
-    rpc: async (name: string, a: object) => { const keys = Object.keys(a), r = await run(`select * from ${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(",")})`, Object.values(a)); return r.data ? { data: r.data.map((x) => x[name]), error: null } : r; },
-    storage: { from: () => ({ remove: async (f: string[]) => { removed.push(...f); return { error: null }; }, createSignedUrl: async (f: string) => ({ data: { signedUrl: `https://files.test/${f}` }, error: null }) }) },
-  };
-}
 async function shop() {
   const pg = new PGlite(), log: string[] = [], removed: string[] = [], at = (days: number) => new Date(NOW - days * DAY).toISOString();
   await pg.exec(`create role anon; create role authenticated; create role service_role bypassrls; alter default privileges in schema public grant all on tables to anon, authenticated, service_role; create schema auth; create table auth.users(id uuid primary key); create table businesses(id uuid primary key);
     insert into auth.users values('${OWNER}'),('${WORKER}'); insert into businesses values('${SHOP}'),('${OTHER}');`);
-  await pg.exec(readFileSync("supabase/migrations/20261225200000_whatsapp_part.sql", "utf8"));
+  for (const f of ["20261225200000_whatsapp_part", "20270102090000_employees"]) await pg.exec(readFileSync(`supabase/migrations/${f}.sql`, "utf8"));
   await pg.exec(`insert into whatsapp_links(business_id,user_id,status) values('${SHOP}','${OWNER}','linked'),('${SHOP}','${WORKER}','linked'),('${OTHER}','${WORKER}','linked');
-    insert into whatsapp_chats(business_id,user_id,name,role,chosen) values('${SHOP}','${OWNER}','Kiran Fabrics','supplier',true),('${SHOP}','${WORKER}','SECRET friend','buyer',true);
+    insert into whatsapp_chats(business_id,user_id,key,name,role,chosen) values('${SHOP}','${OWNER}','919800000008','Kiran Fabrics','supplier',true),('${SHOP}','${WORKER}','919800000009','SECRET friend','buyer',true);
     insert into whatsapp_designs(id,business_id,name,photo,posted_at) values('${LEHENGA}','${SHOP}','Maroon lehenga','shop/lehenga.jpg','${at(20)}'),('${id(21)}','${SHOP}','Old saree',null,'${at(60)}'),('${id(22)}','${OTHER}','Not this shop',null,'${at(60)}');
     insert into whatsapp_items(id,business_id,user_id,kind,person,role,said_at,data) values('${id(30)}','${SHOP}','${OWNER}','purchase','Kiran Fabrics','supplier','${at(0)}','{"title":"Purchase","source":"chat","photo":"me/bill.jpg","lines":[{"who":"You","text":"bhej do"}],"fields":[]}'),
      ('${id(31)}','${SHOP}','${WORKER}','order','SECRET buyer','buyer','${at(0)}','{"title":"SECRET order","source":"voice_note","voice":{"file":"w/voice.ogg","seconds":4}}');
@@ -127,7 +109,7 @@ test("the screens work on a phone: approve, correct, answer, tell buyers, stop",
     await title("Order for Meera: 4 maroon lehengas"); await page.getByText("Not said yet").waitFor(); await press("Approve order"); await press("Approve job"); await title("3 to answer, 2 promises");
     await press(/Anita asked/); await page.getByLabel("Your reply").fill("₹1,450 each"); await press("Open in WhatsApp"); assert.deepEqual(await page.evaluate("opened"), [`https://wa.me/910000000000?text=${encodeURIComponent("₹1,450 each")}`]); await press("I sent it"); await title(/Riya asked/); await press("Back");
     await tab("Demand"); await title("6 buyers are waiting for the maroon lehenga"); await fits(); await press(/Maroon lehenga/); await press("See who is waiting"); await page.getByText("2 more asked through your staff").waitFor(); await press("It’s back in stock"); await title("Back in stock. 4 buyers to tell."); await press("Tell Meera in WhatsApp"); await title("Back in stock. 3 buyers to tell."); await press("Later, keep them on Home"); await title(/5 to answer/);
-    await tab("More"); await press(/Stop reading my WhatsApp/); await press("Stop reading"); await tab("Home"); await title("Before you link your number"); const link = page.getByRole("button", { name: "Link my number" }); await link.click(); await page.getByText(/still being tested/).waitFor(); await fits();
+    await tab("More"); await press(/Stop reading my WhatsApp/); await press("Stop reading"); await tab("Home"); await title("Before you link your number"); await page.getByText("WhatsApp could ban this number.").waitFor(); await press("Link my number"); await page.getByLabel("Your WhatsApp number").fill("123"); await press("Get my code"); await page.getByText(/not a full phone number/).waitFor(); await page.getByLabel("Your WhatsApp number").fill("98000 00001"); await press("Get my code"); await title("Type this code on your phone"); await page.getByText("ABCD-2345").waitFor(); await fits(); await press("Cancel"); await title("Which number do you want to link?");
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

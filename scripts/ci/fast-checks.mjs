@@ -121,6 +121,7 @@ export const SUITES = [
   { name: 'agents-supplier-payment-planner', area: 'Supplier payment proposal from explicit bills and a cash range', cmd: npm('test:agents:supplier-payment-planner'), script: 'test:agents:supplier-payment-planner' },
   { name: 'vyapar-import', area: 'Vyapar backup: opened on the device, prices with GST, nothing added twice, history and stock left behind', cmd: npm('test:vyapar-import'), script: 'test:vyapar-import' },
   { name: 'instagram', area: 'Instagram for a shop: signed messages, the 24 hours, one account per business, a post that never goes up twice, and words nobody made up', cmd: npm('test:instagram'), script: 'test:instagram' },
+  { name: 'employees', area: 'AI employees: hiring, WhatsApp alone and together, only chosen chats kept, nothing the chat did not say', cmd: npm('test:employees'), script: 'test:employees' },
   { name: 'whatsapp-part', area: 'WhatsApp part: what each person sees, privacy between owner and workers, and the screens', cmd: npm('test:whatsapp-part'), script: 'test:whatsapp-part' },
   { name: 'legal', area: 'Privacy, terms and data deletion pages: no detail left blank, and someone to write to', cmd: npm('test:legal'), script: 'test:legal' },
   { name: 'online-agent', area: 'The agent on a shop\'s Shopify store: what it may say, who may reach it, its limits, and the fee', cmd: npm('test:online-agent'), script: 'test:online-agent' },

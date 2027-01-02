@@ -1,0 +1,17 @@
+{
+  "name": "threadflo-whatsapp-link",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Holds the WhatsApp links of people who chose to link their number, and hands the app the chats they chose. It cannot send a message.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node cli.mjs",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "baileys": "7.2.4"
+  }
+}

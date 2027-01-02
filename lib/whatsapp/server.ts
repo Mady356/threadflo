@@ -4,9 +4,11 @@ import { EVIDENCE_BUCKET } from "@/lib/server/vision-storage";
 import { AuthError } from "@/lib/server/auth";
 import type { OperationalActor } from "@/lib/server/operational/authz";
 import { canAccessFunction } from "@/lib/function-access";
-import { look, NotPossible, plan, WEEK, type Action, type AskRow, type Change, type ItemRow, type Me, type Parts, type Rows, type State } from "./model";
+import { hired } from "@/lib/employees/hired";
+import { knownFor } from "./known";
+import { look, NotPossible, plan, WEEK, type Action, type AskRow, type Change, type ItemRow, type Known, type LinkRow, type Me, type Parts, type Rows, type State } from "./model";
 
-type Actor = Pick<OperationalActor, "businessId" | "userId" | "role">;
+type Actor = Pick<OperationalActor, "businessId" | "userId" | "role"> & Partial<Pick<OperationalActor, "businessGroupId">>;
 const DB = () => createSupabaseAdminClient() as any;
 const meOf = (a: Actor): Me => ({ id: a.userId, admin: a.role === "owner" || a.role === "admin" });
 const got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error) throw new AuthError("WhatsApp could not be opened. Try again.", 503); return r.data as T; };
@@ -20,7 +22,7 @@ export const FROM_STAFF = "id,user_id,design_id,topic,person_key,booked,asked_at
 export async function loadRows(actor: Actor, now: number, db = DB()): Promise<Rows> {
   const since = new Date(now - WEEK).toISOString(), old = new Date(now - 90 * 86_400_000).toISOString(), shop = (t: string, cols: string) => db.from(t).select(cols).eq("business_id", actor.businessId), mine = (t: string, cols: string) => shop(t, cols).eq("user_id", actor.userId);
   const [link, linked, chats, open, before, own, staff, designs, topics, parts] = await Promise.all([
-    mine("whatsapp_links", "status").maybeSingle(), shop("whatsapp_links", "user_id").eq("status", "linked"), mine("whatsapp_chats", "id,name,people,role,phone,chosen").order("name").limit(2000),
+    mine("whatsapp_links", "status,phone,code,trouble,asked_at").maybeSingle(), shop("whatsapp_links", "user_id").eq("status", "linked"), mine("whatsapp_chats", "id,name,people,role,phone,chosen").order("name").limit(2000),
     mine("whatsapp_items", ITEM).eq("status", "open").order("said_at").limit(500), mine("whatsapp_items", ITEM).neq("status", "open").gte("said_at", old).order("said_at", { ascending: false }).limit(500),
     mine("whatsapp_asks", `${FROM_STAFF},person,phone,words,wants`).gte("asked_at", since).limit(2000), shop("whatsapp_asks", FROM_STAFF).neq("user_id", actor.userId).gte("asked_at", since).limit(5000),
     shop("whatsapp_designs", "id,name,photo,posted_at,groups,reposted_at,hidden_at").order("posted_at", { ascending: false }).limit(500), shop("whatsapp_topics", "topic,decision").limit(1000), shop("business_parts", "purchase,production,sales").maybeSingle(),
@@ -32,7 +34,7 @@ export async function loadRows(actor: Actor, now: number, db = DB()): Promise<Ro
   // An order keeps the id of the record it came from, so its own table says whether it was finished.
   const approved = (kind: ItemRow["kind"]) => items.filter((i) => i.kind === kind && i.status === "approved" && (i.decided_at ?? "") >= since).map((i) => i.id), orders = approved("order"), jobs = approved("job"), found = async (table: string, ids: string[]) => (ids.length ? got<{ id: string }[]>(await shop(table, "id").in("id", ids)).map((r) => r.id) : []);
   const made = (await Promise.all([found("sales_orders", orders), found("production_orders", jobs)])).flat();
-  return { can: canOf(actor.role), made, linked: got<{ status: string } | null>(link)?.status === "linked", people: got<unknown[]>(linked).length, items, asks, designs: quiet, chats: got(chats), topics: got(topics), parts: got<Parts | null>(parts) ?? ALL_PARTS };
+  return { can: canOf(actor.role), made, linked: got<LinkRow | null>(link)?.status === "linked", link: link.data, people: got<unknown[]>(linked).length, items, asks, designs: quiet, chats: got(chats), topics: got(topics), parts: got<Parts | null>(parts) ?? ALL_PARTS };
 }
 
 /** Storage paths become addresses that check who is asking. */
@@ -41,7 +43,14 @@ function withMedia(state: State): State {
   const design = (d: State["designs"][number]) => ({ ...d, photo: d.photo ? url(d.id, "design") : null });
   return { ...state, approve: state.approve.map(item), answer: state.answer.map(item), promised: state.promised.map(item), finish: state.finish.map(item), people: state.people.map((p) => ({ ...p, open: p.open.map(item), promised: p.promised.map(item), before: p.before.map(item) })), more: state.more.map(design), quiet: state.quiet.map(design), designs: state.designs.map(design) };
 }
-export const readState = async (actor: Actor, now = Date.now(), db = DB()) => withMedia(look(await loadRows(actor, now, db), meOf(actor), now));
+export const readState = async (actor: Actor, now = Date.now(), db = DB()) => withKnown(actor, withMedia(look(await loadRows(actor, now, db), meOf(actor), now)), db);
+/** Adds what the rest of the shop knows to each open message. A shop that uses WhatsApp alone has nobody to ask, and a failed look-up never hides a message. */
+async function withKnown(actor: Actor, state: State, db: any): Promise<State> {
+  if (!actor.businessGroupId) return state;
+  const known = await knownFor(actor as Required<Actor>, [...state.approve, ...state.answer, ...state.promised], { uses: state.parts, can: canOf(actor.role) }, db).catch(() => new Map<string, Known[]>());
+  const add = <T extends State["approve"][number]>(i: T): T => (known.has(i.id) ? { ...i, known: known.get(i.id) } : i);
+  return known.size ? { ...state, approve: state.approve.map(add), answer: state.answer.map(add), promised: state.promised.map(add) } : state;
+}
 
 export async function act(actor: Actor, action: Action, now = Date.now(), db = DB()): Promise<State> {
   let changes: Change[];
@@ -55,8 +64,14 @@ export async function act(actor: Actor, action: Action, now = Date.now(), db = D
     else if (c.to === "topics") got(await db.from("whatsapp_topics").upsert({ ...shop, topic: c.topic, decision: c.decision, decided_at: new Date(now).toISOString() }, { onConflict: "business_id,topic" }).select("topic"));
     else if (c.to === "parts") got(await db.from("business_parts").upsert({ ...shop, ...c.set }, { onConflict: "business_id" }).select("business_id"));
     else if (c.to === "chats") { got(await db.from("whatsapp_chats").update({ chosen: false }).match(me).select("id")); if (c.ids.length) got(await db.from("whatsapp_chats").update({ chosen: true }).match(me).in("id", c.ids).select("id")); }
+    else if (c.to === "link") {
+      if (!(await hired(actor.businessId, "whatsapp", db))) throw new AuthError("The WhatsApp Assistant does not work here yet.", 409);
+      const old = got<{ attempt: number } | null>(await db.from("whatsapp_links").select("attempt").match(me).maybeSingle());
+      got(await db.from("whatsapp_links").upsert({ ...me, status: "linking", phone: c.phone, attempt: (old?.attempt ?? 0) + 1, asked_at: new Date(now).toISOString(), code: null, trouble: null }, { onConflict: "business_id,user_id" }).select("id"));
+    }
     else if (c.to === "staff") { const r = await db.rpc("whatsapp_tell_staff", { p_business: actor.businessId, p_user: actor.userId, p_design: c.design, p_since: c.since }); if (r.error) throw new AuthError("Your staff could not be told. Try again.", 503); }
     else {
+      got(await db.from("whatsapp_links").update({ phone: null, code: null, trouble: null }).match(me).select("id"));
       const files = got<string[]>(await db.rpc("whatsapp_stop", { p_business: actor.businessId, p_user: actor.userId }));
       if (files.length) { const gone = await db.storage.from(EVIDENCE_BUCKET).remove(files); if (gone.error) { console.error("whatsapp stop: files left in storage", files.length); throw new AuthError("Reading has stopped and your messages are deleted. Some photos or voice notes are still being deleted. Contact Threadflo so we can confirm it.", 503); } }
     }
