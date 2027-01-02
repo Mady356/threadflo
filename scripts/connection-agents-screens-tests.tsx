@@ -56,3 +56,9 @@ test("an agent's own page ends with one main button and Done, or Done alone", ()
   for (const view of [null, {}, { more: [link("November 2026")] }]) { const { foot } = drawn(view); assert.equal(buttons(foot), 1); assert.match(foot, /tf-primary[^>]*>Done/); }
   assert.match(drawn({ more: [link("November 2026")] }).more, /More.*November 2026/); assert.equal(drawn({ actions: [copy] }).more, "");
 });
+
+test("the row about an online listing opens its page on the shop's website in a new tab, or is plain", () => {
+  const row = (href?: string): AgentLine => ({ kind: "row", agent: "listing-check", title: "Online listing", detail: "One photo", ...(href && { href }) }), drawn = (href?: string) => renderToStaticMarkup(<AgentLines lines={[row(href)]} look="menu" />);
+  assert.match(drawn("https://example-caps.in/products/trail-cap"), /^<a href="https:\/\/example-caps\.in\/products\/trail-cap" target="_blank" rel="noreferrer" class="more-menu-row">.*›<\/span><\/a>$/);
+  assert.match(drawn(), /^<div class="more-menu-row">/); assert.doesNotMatch(drawn(), /›/); assert.doesNotMatch(drawn("/more/products/1"), /target=/);
+});

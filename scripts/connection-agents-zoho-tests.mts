@@ -299,7 +299,7 @@ test("24 · the list, one line with its orders, and the list to copy", async () 
   start(["bank-lines"], tables);
   const list = (await open("list"))!, rows = list.sections[0].rows!;
   assert.deepEqual([list.title, list.context, list.sections[0].heading], ["Bank lines", "Zoho Books · 3 not matched", "3 lines"]);
-  assert.deepEqual(rows.map(row => [row.title.replace(" 2026", ""), row.detail, row.value]), [["31 Dec · ₹5,000", "Threadflo cannot explain this one · NEFT", undefined], ["30 Dec · ₹1,952.80", "Razorpay · 2 orders less ₹47.20 fees", "See"], ["28 Dec · ₹3,000", "Shiprocket’s payout for 3 orders", "See"]]);
+  assert.deepEqual(rows.map(row => [row.title.replace(" 2026", ""), row.detail, row.value]), [["31 Dec · ₹5,000", "Threadflo cannot explain this one · NEFT", undefined], ["30 Dec · ₹1,952.80", "Razorpay · 2 orders less ₹47.20 fees", undefined], ["28 Dec · ₹3,000", "Shiprocket’s payout for 3 orders", undefined]]);
   assert.match(list.bottom!, /^Match them in Zoho Books\. Threadflo changes nothing there\./);
   assert.deepEqual(list.actions, [{ kind: "link", label: "Open Zoho Books", href: "https://books.zoho.in", external: true }]);
   const one = (await open("line", { line: "1" }))!;

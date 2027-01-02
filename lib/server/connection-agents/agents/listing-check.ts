@@ -5,7 +5,7 @@
  */
 import { listingHealth } from "@/lib/intelligence/online-selling/listing-health";
 import { optionText } from "@/lib/integrations/shopify/reason-text";
-import type { AgentModule } from "../module";
+import type { AgentContext, AgentModule } from "../module";
 import { askShop, shopOfContext } from "../shopify-shop";
 
 export type Listing = { id: string; status: string; photos: number | null; descriptionLength: number; soldOut: string[]; observedAt: string; title: string | null; choices: { id: string; options: Record<string, string> }[] };
@@ -35,15 +35,30 @@ export function lacking(listing: Listing): string[] {
   return found;
 }
 
+/** An address read more than a day before the listing may be of a page that has moved since. */
+const DAY = 86_400_000;
+/**
+ * Each listing's page on the shop's website, where Threadflo holds its address (channel_product_pages). Those are read only while adverts
+ * for sold-out pieces (27) is on, and nothing is asked of Shopify for this. A draft or an archived product has no page to open.
+ */
+async function pagesOf(ctx: AgentContext, shop: string, listings: Listing[]): Promise<Map<string, string>> {
+  const shown = new Map(listings.filter(one => ["ACTIVE", "UNLISTED"].includes(one.status.toUpperCase())).map(one => [one.id, one]));
+  if (!shown.size) return new Map();
+  const { data, error } = await ctx.db.from("channel_product_pages").select("external_product_id,host,handle,observed_at").eq("business_id", ctx.actor.businessId).eq("provider", "shopify").eq("provider_account_id", shop).in("external_product_id", [...shown.keys()]);
+  // The row says what it says without the page, so not being able to look only leaves the arrow out.
+  return new Map(((error ? [] : data ?? []) as { external_product_id: string; host: string; handle: string; observed_at: string }[])
+    .filter(one => Date.parse(one.observed_at) > Date.parse(shown.get(one.external_product_id)?.observedAt ?? "") - DAY).map(one => [one.external_product_id, `https://${one.host}/products/${encodeURIComponent(one.handle)}`]));
+}
+
 export const agent: AgentModule = {
   lines: {
     async item(ctx, params) {
       const shop = shopOfContext(ctx), item = params.get("product") || "";
       if (!shop || !/^[0-9a-f-]{36}$/i.test(item)) return [];
-      const listings = await askShop<Listing[]>(ctx, shop, "channel_listings_of", { p_item: item, p_entities: ctx.entities });
-      return listings.flatMap(listing => {
-        const words = lacking(listing).join(" · ");
-        return words ? [{ kind: "row" as const, title: listings.length > 1 && listing.title ? `Online listing · ${listing.title}` : "Online listing", detail: words[0].toUpperCase() + words.slice(1) }] : [];
+      const listings = await askShop<Listing[]>(ctx, shop, "channel_listings_of", { p_item: item, p_entities: ctx.entities }), short = listings.map(listing => ({ listing, words: lacking(listing).join(" · ") })).filter(one => one.words), pages = await pagesOf(ctx, shop, short.map(one => one.listing));
+      return short.map(({ listing, words }) => {
+        const page = pages.get(listing.id);
+        return { kind: "row" as const, title: listings.length > 1 && listing.title ? `Online listing · ${listing.title}` : "Online listing", detail: words[0].toUpperCase() + words.slice(1), ...(page && { href: page }) };
       });
     },
   },

@@ -345,7 +345,7 @@ test("21 · a questioned payment: the row, the date to answer by, and the edge o
     const [needs, ...rest] = await ask("sales_orders"); assert.deepEqual(rest, [], "said once: the list behind the first row holds it");
     start(["questioned-payments"], tables); const [mine] = await ask("sales_orders");
     assert.deepEqual([needs.kind === "row" && needs.title, needs.kind === "row" && needs.detail], ["1 online order needs you", "1 questioned payment"]);
-    assert.ok(mine.kind === "row"); assert.equal(mine.title, "A bank is questioning ₹3,499"); assert.match(mine.detail, new RegExp(`^Order #1019 · answer by ${day}`)); assert.equal(mine.value, "See"); assert.match(mine.href!, /view=one&ref=disp_D1$/);
+    assert.ok(mine.kind === "row"); assert.equal(mine.title, "A bank is questioning ₹3,499"); assert.match(mine.detail, new RegExp(`^Order #1019 · answer by ${day}`)); assert.equal(mine.value, undefined, "the arrow is enough"); assert.match(mine.href!, /view=one&ref=disp_D1$/);
   }
   assert.deepEqual(await ask("sales_orders", {}, "manager"), [], "the shop's money: not there for anyone else, in the gathered list either");
   for (const view of ["list", "one"]) assert.equal(await open("questioned-payments", view, { ref: "disp_D1" }, "staff"), null);

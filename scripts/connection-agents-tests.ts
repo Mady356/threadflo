@@ -109,3 +109,10 @@ test("no customer is called she, her, he or his, in any word a shop reads", () =
   const folder = "lib/server/connection-agents/agents/", words = [...AGENTS.map(one => JSON.stringify(one)), ...readdirSync(folder).map(name => readFileSync(folder + name, "utf8"))];
   for (const text of words) assert.doesNotMatch(text, /\b(?:she|her|hers|he|him|his)\b/i);
 });
+
+test("a row that only opens a list or a page does not say \"See\": the arrow does", () => {
+  const folder = "lib/server/connection-agents/agents/";
+  for (const name of readdirSync(folder)) assert.doesNotMatch(readFileSync(folder + name, "utf8"), /value: "See"/, name);
+  assert.deepEqual(AGENTS.filter(one => one.example.value === "See").map(one => one.key), [], "nor does an example");
+  assert.deepEqual(AGENTS.map(one => one.example.value).filter(value => /^[A-Z][a-z]+( in)?$/.test(value)).sort(), ["Answer", "Check", "Check in", "Look", "Record"], "words that say what happens stay");
+});

@@ -98,9 +98,9 @@ export const agent: AgentModule = {
     async sales_orders(ctx) {
       const found = await waiting(ctx), [first] = found;
       if (!first || await inNeedYou(ctx, found)) return [];
-      if (found.length === 1) return [{ kind: "row", title: `A bank is questioning ${money(first.line.amount)}`, detail: `${named(first)} · ${answerBy(first, ctx.now)}`, value: "See", href: pageOf(first) }];
+      if (found.length === 1) return [{ kind: "row", title: `A bank is questioning ${money(first.line.amount)}`, detail: `${named(first)} · ${answerBy(first, ctx.now)}`, href: pageOf(first) }];
       const all = found.reduce((sum, one) => sum + Math.round(one.line.amount * 100), 0) / 100;
-      return [{ kind: "row", title: `Banks are questioning ${count(found.length, "payment")}`, detail: `${money(all)} in all · first: ${answerBy(first, ctx.now)}`, value: "See", href: viewHref("questioned-payments", "list") }];
+      return [{ kind: "row", title: `Banks are questioning ${count(found.length, "payment")}`, detail: `${money(all)} in all · first: ${answerBy(first, ctx.now)}`, href: viewHref("questioned-payments", "list") }];
     },
   },
   views: {

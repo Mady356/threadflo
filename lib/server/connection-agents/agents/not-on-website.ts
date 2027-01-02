@@ -25,7 +25,7 @@ export const agent: AgentModule = {
   lines: {
     async items(ctx) {
       const found = await unlisted(ctx, 1);
-      return found?.pieces ? [{ kind: "row", title: `${count(found.pieces, "piece")} ${found.pieces === 1 ? "is" : "are"} not on your website`, detail: "Finished, in the shop, no listing matched", value: "See", href: viewHref("not-on-website", "list") }] : [];
+      return found?.pieces ? [{ kind: "row", title: `${count(found.pieces, "piece")} ${found.pieces === 1 ? "is" : "are"} not on your website`, detail: "Finished, in the shop, no listing matched", href: viewHref("not-on-website", "list") }] : [];
     },
   },
   views: {

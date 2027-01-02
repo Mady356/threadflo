@@ -89,7 +89,7 @@ async function list(ctx: AgentContext): Promise<View> {
     bottom: readAt ? `${read} Zoho Books has matched every bank line it holds for these days.` : "Open Zoho Books under Connections and press Test connection. Threadflo reads the bank lines then.", actions: await openBooks(ctx) };
   const row = (line: BankLine): Row => {
     const payout = found.get(line.id);
-    return { title: `${shortDay(line.day, ctx.now)} · ${money(line.amount)}`, ...(payout ? { detail: madeOf(payout), value: "See", href: viewHref("bank-lines", "line", { line: line.id }) }
+    return { title: `${shortDay(line.day, ctx.now)} · ${money(line.amount)}`, ...(payout ? { detail: madeOf(payout), href: viewHref("bank-lines", "line", { line: line.id }) }
       : { detail: [line.way === "out" ? "Money out" : "", "Threadflo cannot explain this one", line.words].filter(Boolean).join(" · ") }) };
   };
   return { title: "Bank lines", context: `Zoho Books · ${lines.length} not matched`, top: "Bank lines that Zoho Books has not matched to anything.", sections: [{ heading: count(lines.length, "line"), rows: lines.slice(0, SHOWN).map(row) }],

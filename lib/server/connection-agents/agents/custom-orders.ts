@@ -44,7 +44,7 @@ export const agent: AgentModule = {
   lines: {
     async jobs(ctx) {
       const orders = await waiting(ctx);
-      return orders.length ? [{ kind: "row", title: `${count(orders.length, "custom order")} to make`, detail: `${orders.length === 1 ? "Ordered" : "Oldest ordered"} ${ago(orders[0].placedAt, ctx.now)}`, value: "See", href: viewHref("custom-orders", "list") }] : [];
+      return orders.length ? [{ kind: "row", title: `${count(orders.length, "custom order")} to make`, detail: `${orders.length === 1 ? "Ordered" : "Oldest ordered"} ${ago(orders[0].placedAt, ctx.now)}`, href: viewHref("custom-orders", "list") }] : [];
     },
     online_order: onOrder,
   },

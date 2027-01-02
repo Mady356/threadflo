@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { actor, business, entity, installFakeDatabase, noTokensRead, stores } from "./connection-agents/fake-db.mts";
+import { actor, business, entity, installFakeDatabase, noTokensRead, stores, otherBusiness } from "./connection-agents/fake-db.mts";
 
 const fake = installFakeDatabase(), stored = globalThis.fetch;
 Object.assign(process.env, { PROVIDER_TOKEN_ENCRYPTION_KEY: randomBytes(32).toString("hex"), SHOPIFY_CLIENT_ID: "id", SHOPIFY_CLIENT_SECRET: "secret", SHOPIFY_REDIRECT_URI: "http://localhost:3000/api/integrations/shopify/callback", THREADFLO_SHOPIFY_COMMERCE: "1", THREADFLO_SHOPIFY_VARIANT_REVIEW: "1" });
@@ -175,7 +175,7 @@ test("4 · custom orders: a row on Jobs, a list, and the words on one page only"
   let waiting = [{ id: gid, name: "#1040", placedAt: twoDays, lines: ["l1040"] }, { id: "gid://shopify/Order/1042", name: "#1042", placedAt: iso(now), lines: ["a", "b"] }];
   fake.rpc.channel_custom_orders = body => { assert.deepEqual(body, { p_business: business, p_account: shop }); return waiting; };
   const jobs = await lines("jobs"), onOrder = await lines("online_order", { id: "1040" }), list = await view("custom-orders", "list"), listed = await listFor(actor(), "shopify", MODULES, stores);
-  assert.deepEqual(jobs, [{ kind: "row", title: "2 custom orders to make", detail: "Oldest ordered 2 days ago", value: "See", href: "/more/integrations/tells/view?agent=custom-orders&view=list", agent: "custom-orders" }]);
+  assert.deepEqual(jobs, [{ kind: "row", title: "2 custom orders to make", detail: "Oldest ordered 2 days ago", href: "/more/integrations/tells/view?agent=custom-orders&view=list", agent: "custom-orders" }]);
   assert.deepEqual(onOrder.map((one: any) => [one.title, one.detail]), [["Made to order", "See what was asked for"]]);
   assert.deepEqual(await lines("online_order", { id: "1" }), []);
   assert.deepEqual(list!.sections[0].rows!.map(row => [row.title, row.detail]), [["#1040", "1 custom item · ordered 2 days ago"], ["#1042", "2 custom items · ordered today"]]);
@@ -201,7 +201,7 @@ test("6 · not on your website: silent until something is matched, and claims on
   fake.rpc.channel_unlisted_items = body => { assert.deepEqual([body.p_business, body.p_account, body.p_entity], [business, shop, entity]); return answer; };
   assert.deepEqual(await lines("items"), [], "nothing matched: every item would be listed"); assert.match((await view("not-on-website", "list"))!.top!, /Match some Shopify products/);
   answer = { matched: 9, unmatched: 2, items: 2, pieces: 6, rows: [{ id: "i1", title: "Cotton kurta", colour: "Navy", size: "M", pieces: 4, photo: true }, { id: "i2", title: "Printed dupatta", colour: null, size: null, pieces: 2, photo: false }] };
-  assert.deepEqual((await lines("items")).map((one: any) => [one.title, one.detail, one.value]), [["6 pieces are not on your website", "Finished, in the shop, no listing matched", "See"]]);
+  assert.deepEqual((await lines("items")).map((one: any) => [one.title, one.detail, one.value]), [["6 pieces are not on your website", "Finished, in the shop, no listing matched", undefined]]);
   const list = (await view("not-on-website", "list"))!;
   assert.deepEqual(list.sections[0].rows, [{ title: "Cotton kurta · Navy / M", detail: "4 pcs in the shop · has a photo", href: "/more/products/i1" }, { title: "Printed dupatta", detail: "2 pcs in the shop · needs a photo", href: "/more/products/i2" }]);
   assert.equal(list.top, "Finished pieces in the shop that no Shopify listing is matched to. 2 choices in Shopify are not matched yet, so some of these may be there already.");
@@ -214,11 +214,17 @@ test("7 · listing check: each finding is something that was read, and a whole l
   for (const [over, said] of [[{}, ""], [{ photos: 1, descriptionLength: 0, soldOut: ["v1"] }, "one photo · no description · XL sold out"], [{ photos: 0 }, "no photos"], [{ photos: 2, soldOut: ["v1", "v2"] }, "two photos · XL and XXL sold out"], [{ photos: 3 }, ""], [{ photos: null }, ""],
     [{ soldOut: ["v0", "v1", "v2"] }, "sold out"], [{ status: "DRAFT", soldOut: ["v0"] }, "still a draft"], [{ status: "ARCHIVED" }, "archived in Shopify"], [{ status: "UNLISTED", soldOut: ["v1"] }, "XL sold out"], [{ soldOut: ["v0"], choices: [{ id: "v0", options: { title: "Default Title" } }] }, "sold out"]] as const)
     assert.equal(lacking(listing(over)).join(" · "), said, JSON.stringify(over));
-  start(business, ["listing-check"]); let answer = [listing({ photos: 1 })];
+  start(business, ["listing-check"], BASE, { channel_product_pages: [] }); let answer = [listing({ photos: 1 })];
   fake.rpc.channel_listings_of = body => { assert.deepEqual([body.p_item, body.p_entities], [entity, [entity]]); return answer; };
   assert.deepEqual(await lines("item", { product: entity }), [{ kind: "row", title: "Online listing", detail: "One photo", agent: "listing-check" }]);
   answer = [listing()]; assert.deepEqual(await lines("item", { product: entity }), []); answer = []; assert.deepEqual(await lines("item", { product: entity }), [], "not matched, or not read yet: nothing is claimed");
   assert.deepEqual(await lines("item", { product: "x" }), []);
+  // Its page on the shop's website, only where Threadflo already holds the address.
+  const page = (over: object = {}) => ({ business_id: business, provider: "shopify", provider_account_id: shop, external_product_id: listing().id, host: "example-caps.in", handle: "trail-cap", observed_at: listing().observedAt, ...over });
+  const opens = async (rows: object[], over: object = {}) => { answer = [listing({ photos: 1, ...over })]; fake.tables.channel_product_pages = rows; const [row] = await lines("item", { product: entity }); return (row as any).href; };
+  assert.equal(await opens([page()]), "https://example-caps.in/products/trail-cap");
+  for (const [why, rows, over] of [["not read", [], {}], ["another shop's", [page({ provider_account_id: "another.myshopify.com" })], {}], ["another business's", [page({ business_id: otherBusiness })], {}], ["read long before the listing", [page({ observed_at: "2026-01-01T00:00:00Z" })], {}], ["a draft has no page", [page()], { status: "DRAFT" }]] as const) assert.equal(await opens([...rows], over), undefined, why);
+  fake.broken.add("channel_product_pages"); assert.equal(await opens([page()]), undefined, "when it cannot be looked up, the row is still there");
 });
 
 test("8 · why pieces come back: beside the counter's reasons, and only with the permission", async () => {

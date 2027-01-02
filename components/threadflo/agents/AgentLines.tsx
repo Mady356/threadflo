@@ -22,6 +22,7 @@ export function AgentLines({ lines, look, only = ["notice", "row", "values"] }: 
       : <Notice key={key} tone={line.tone === "attention" ? "attention" : "information"} title={line.title}>{line.text}</Notice>;
     if (line.kind === "row" && look === "menu") {
       const body = <><span><strong>{line.title}</strong><small>{line.detail}</small></span><span aria-hidden="true">{line.value || (line.href ? "›" : "")}</span></>;
+      if (line.href?.startsWith("https://")) return <a key={key} href={line.href} target="_blank" rel="noreferrer" className="more-menu-row">{body}</a>;
       return line.href ? <Link key={key} href={line.href} prefetch={false} className="more-menu-row">{body}</Link> : <div key={key} className="more-menu-row">{body}</div>;
     }
     if (line.kind === "row") {
