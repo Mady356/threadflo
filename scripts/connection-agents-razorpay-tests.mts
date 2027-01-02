@@ -351,7 +351,7 @@ test("21 · a questioned payment: the row, the date to answer by, and the edge o
   for (const view of ["list", "one"]) assert.equal(await open("questioned-payments", view, { ref: "disp_D1" }, "staff"), null);
   // The same order could not be delivered, and that is the reason "Orders that need you" gives for it. The bank's date must still be seen.
   const failed = { business_id: business, provider: "shiprocket", provider_account_id: "sr-1", parcel_ref: "p1", order_ref: "#1019", state: "failed", state_at: daysAgo(1), observed_at: NOW.toISOString() };
-  start(["questioned-payments", "orders-need-you", "failed-deliveries"], { channel_orders: [order("1019", "PAID")], gateway_lines: [q(), paid("#1019")], courier_parcels: [failed] });
+  start(["questioned-payments", "orders-need-you", "failed-deliveries"], { channel_orders: [{ ...order("1019", "PAID"), total: "3499.00", currency: "INR", payment_methods: ["UPI"] }], gateway_lines: [q(), paid("#1019")], courier_parcels: [failed] });
   fake.tables.provider_connections.push({ business_id: business, provider: "shiprocket", account_id: "sr-1" });
   assert.deepEqual((await ask("sales_orders")).map(one => one.kind === "row" && [one.agent, one.detail.split(" · ")[0]]), [["orders-need-you", "1 failed delivery"], ["questioned-payments", "Order #1019"]]);
   start(["questioned-payments"], {});
