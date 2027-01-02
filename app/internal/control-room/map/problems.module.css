@@ -1,0 +1,155 @@
+/* HQ Problems (Figma page 13, frames 131 to 133). Tokens come from the HQ shell, wires and the reading pane from the Map. */
+/* The workspace sizes every h2, h3, h4, colours every link and boxes every button by its tag. Rules for those name the page first, so that they win. */
+.view { container: problems / inline-size; }
+.plain { flex: 1; display: grid; align-content: start; justify-items: center; padding: 48px 28px; background: var(--hq-canvas); }
+.plain > div { width: min(100%, 560px); margin: 0; background: var(--hq-paper); border: 1px solid var(--hq-rule); }
+.plain form { width: 100%; }
+
+/* The tree: the statement, then one column for each level that is showing. Every column is as wide as the next, so the levels line up. */
+.land {
+  --top: 184px; --gap: 44px; --side: 28px;
+  --wide: clamp(176px, calc((100cqi - 2 * var(--side) - var(--top) - var(--gap) * var(--levels)) / var(--levels)), 320px);
+  flex: 1; display: grid; grid-template: auto 1fr auto / var(--top) auto; justify-content: safe center; align-items: center; column-gap: var(--gap);
+  position: relative; isolation: isolate; padding: 26px var(--side) 28px; background: var(--hq-canvas); overflow-x: auto;
+}
+.view .level { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.view .level[data-level="1"] { grid-area: 2 / 2; gap: 30px; }
+.view .level[data-level="2"] { gap: 20px; }
+.view .branch { display: flex; align-items: center; gap: var(--gap); margin: 0; }
+.captions { grid-area: 1 / 2; display: flex; gap: var(--gap); margin-bottom: 14px; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 500; }
+.captions span { flex: none; width: var(--wide); }
+
+.view .statement, .view .node {
+  border: 1px solid var(--hq-rule); border-radius: 12px; background: var(--hq-paper); box-shadow: 0 1px 3px #1b1f350a; color: var(--hq-ink);
+  font-size: 13px; line-height: 18px; letter-spacing: -.2px; transition: background-color .14s, border-color .14s;
+}
+.view .statement { grid-area: 2 / 1; display: grid; gap: 6px; padding: 14px; border-radius: 16px; }
+.statement small { color: var(--hq-accent); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: 0; }
+.statement strong { font-weight: 700; }
+.spot { position: relative; flex: none; width: var(--wide); }
+.view .node { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 8px 10px 8px 12px; }
+.view .node[data-level="1"] { min-height: 64px; padding: 12px 18px 12px 14px; }
+.view .node[data-level="2"] { min-height: 48px; padding: 10px 18px 10px 14px; }
+.words { flex: 1; min-width: 0; }
+.words strong { display: block; font-weight: 600; }
+.node[data-level="1"] .words strong, .node[data-level="2"] .words strong { font-weight: 700; }
+.node[data-level="1"] .words strong { font-size: 14px; line-height: 20px; }
+.words small { display: block; margin-top: 2px; color: var(--hq-muted); font-size: 12px; line-height: 17px; font-weight: 500; letter-spacing: 0; }
+/* A suggestion has a plain number. Once a founder has agreed to it or changed it, the number is filled in. */
+.number { flex: none; padding: 0 1px; color: var(--hq-muted); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.number[data-agreed] { padding: 0 6px; border-radius: 6px; background: var(--hq-soft); color: var(--hq-accent); font-weight: 700; }
+.sign { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: var(--hq-muted); }
+.sign svg { width: 14px; height: 14px; }
+.sign i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sign[data-proof="told"] { background: var(--hq-ok); color: var(--hq-paper); }
+.sign[data-proof="notes"] { color: var(--hq-ok); }
+.view .node[data-guess] { border: 1px dashed color-mix(in srgb, var(--hq-muted) 70%, white); box-shadow: none; }
+
+.view .statement:hover, .view .node:hover { border-color: var(--hq-line); text-decoration: none; }
+.view .node[data-lit] { border-color: var(--hq-line); background: var(--hq-soft); }
+.view .node[data-lit] .number[data-agreed] { background: var(--hq-paper); }
+.view .statement[aria-current], .view .node[aria-current] { border: 1px solid var(--hq-accent); background: var(--hq-accent); color: var(--hq-paper); }
+.view [aria-current] :is(small, .number, .sign) { color: var(--hq-paper); }
+.view [aria-current] :is(.number[data-agreed], .sign[data-proof]) { background: color-mix(in srgb, var(--hq-paper) 20%, transparent); }
+
+/* Sits on the line where it leaves the problem. */
+.view .fold {
+  position: absolute; top: 50%; right: -11px; z-index: 1; display: grid; place-items: center; min-width: 22px; height: 22px; min-height: 0; margin: -11px 0 0; padding: 0 5px;
+  border: 1px solid var(--hq-rule); border-radius: 11px; background: var(--hq-paper); color: var(--hq-muted); font-size: 12px; line-height: 1; font-weight: 700; opacity: 0; transition: opacity .14s;
+}
+.view .spot:hover .fold, .view .fold:focus-visible, .view .fold[data-shut] { opacity: 1; }
+.view .fold:hover { border-color: var(--hq-line); color: var(--hq-accent); }
+.view .fold[data-shut] { color: var(--hq-accent); }
+.view .first { grid-area: 2 / 2; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px dashed var(--hq-wire); border-radius: 12px; color: var(--hq-accent); font-size: 13px; font-weight: 600; }
+.view .first:hover { background: var(--hq-paper); text-decoration: none; }
+
+.view .key { grid-area: 3 / 1 / 4 / 3; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 30px 0 0; padding: 0; list-style: none; color: var(--hq-muted); font-size: 12px; line-height: 20px; font-weight: 500; }
+.view .key li { display: flex; align-items: center; gap: 7px; margin: 0; }
+.key b { color: var(--hq-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.key li > i { width: 18px; height: 14px; border: 1px dashed color-mix(in srgb, var(--hq-muted) 70%, white); border-radius: 4px; background: var(--hq-paper); }
+
+.gone { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 28px; border-bottom: 1px solid var(--hq-rule); background: var(--hq-soft); color: var(--hq-ink); font-size: 13px; line-height: 20px; }
+.gone p { flex: 1; min-width: 0; }
+
+/* The right end of the Map's tab bar */
+.add.add { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 1px solid var(--hq-rule); border-radius: 8px; color: var(--hq-accent); font-weight: 600; }
+.add svg { width: 14px; height: 14px; }
+.add.add:hover { background: var(--hq-hover); text-decoration: none; }
+.add.add[aria-current] { background: var(--hq-soft); border-color: var(--hq-soft); }
+
+/* The side pane */
+.pane .badge { width: auto; min-width: 38px; padding: 0 9px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pane small a { font-weight: 500; }
+.pane .text { margin: 0; color: var(--hq-ink); white-space: pre-line; }
+.pane .text + .text { margin-top: 8px; }
+.pane .text small { display: block; margin-top: 1px; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.suggested { display: grid; gap: 10px; margin-bottom: 16px; padding: 12px 14px 14px; border-radius: 10px; background: var(--hq-hover); font-size: 13px; line-height: 20px; }
+.suggested svg { width: 14px; height: 14px; }
+.line { display: flex; align-items: flex-start; gap: 8px; }
+.line > p { flex: 1; min-width: 0; }
+.pane .out { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: -1px 0; border-radius: 6px; }
+.out svg { width: 14px; height: 14px; }
+.pane .out:hover { background: var(--hq-hover); }
+.pane .small { flex: none; display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--hq-muted); }
+.gone .small { flex: none; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--hq-muted); }
+.small svg { width: 14px; height: 14px; }
+.small:hover:not(:disabled) { background: var(--hq-hover) !important; color: var(--hq-accent) !important; }
+.pane .small:disabled { opacity: .3; }
+.pane .proof { margin: 10px 0 0; padding: 12px 14px 8px; border-radius: 10px; background: var(--hq-hover); }
+.proof blockquote { margin: 0 0 6px; color: var(--hq-ink); font-size: 14px; line-height: 21px; font-weight: 500; white-space: pre-line; }
+.proof blockquote::before { content: "“"; }
+.proof blockquote::after { content: "”"; }
+.proof figcaption { display: flex; align-items: center; gap: 7px; min-height: 24px; color: var(--hq-muted); font-size: 12px; line-height: 18px; }
+.proof figcaption > span { flex: 1; min-width: 0; }
+.proof figcaption b { color: var(--hq-ink); font-weight: 600; }
+.proof figcaption > svg { width: 14px; height: 14px; }
+.proof[data-proof="told"] figcaption > svg, .proof[data-proof="notes"] figcaption > svg { color: var(--hq-ok); }
+.pane .proof > div { margin: 4px 0 6px; }
+.pane .carried { margin: 8px 0 0; }
+.pane .why { display: grid; gap: 6px; padding-left: 16px; list-style: disc; }
+.pane .why li { margin: 0; }
+.pane .why li::marker { color: var(--hq-accent); }
+.pane .under { margin: 0; padding: 0; list-style: none; }
+.pane .under li { display: flex; align-items: center; gap: 4px; margin: 0; }
+.pane .under b { flex: none; min-width: 34px; color: var(--hq-accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.arrows { flex: none; display: flex; }
+.pane .by { margin-top: 18px; }
+.steps { display: flex; gap: 16px; }
+
+.pane .form { grid-template-columns: minmax(0, 1fr); margin: 0 0 4px; }
+.pane .form fieldset > ul { margin: 0 0 8px; padding: 0; list-style: none; }
+.parts li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 0 4px 2px; font-size: 13px; line-height: 20px; }
+.parts li + li { border-top: 1px solid var(--hq-rule); }
+.more { display: grid; gap: 14px; padding-left: 14px; border-left: 2px solid var(--hq-rule); }
+.pane .form :global(input[type="radio"]) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.confirm { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hq-rule); }
+.confirm p { color: var(--hq-warn); font-size: 13px; line-height: 20px; }
+
+/* No room beside the tree: the statement moves on top of it. */
+@container problems (max-width: 1100px) {
+  .land { --top: 0px; --gap: 36px; --side: 22px; grid-template: auto auto 1fr auto / auto;
+    --wide: clamp(176px, calc((100cqi - 2 * var(--side) - var(--gap) * (var(--levels) - 1)) / var(--levels)), 320px); }
+  .view .statement { grid-area: 1 / 1; margin-bottom: 18px; padding: 10px 14px 12px; border-radius: 12px; gap: 2px; }
+  .captions { grid-area: 2 / 1; margin-bottom: 10px; }
+  .view .level[data-level="1"], .view .first { grid-area: 3 / 1; }
+  .view .key { grid-area: 4 / 1; }
+}
+/* On a phone the tree is a list: each level steps in, and a line down the side shows what it belongs to. */
+@container problems (max-width: 700px) {
+  .land { display: block; padding: 18px 16px 28px; overflow-x: visible; }
+  .wires, .captions { display: none; }
+  .spot { width: auto; }
+  .view .branch { display: block; }
+  .view .branch > .level { margin: 8px 0 0 13px; padding-left: 13px; border-left: 1.25px solid var(--hq-wire); }
+  .view .level[data-level="1"] { gap: 22px; }
+  .view .level[data-level="2"] { gap: 12px; }
+  .view .fold { right: 8px; opacity: 1; }
+  .view .node[data-level] { padding-right: 38px; }
+  .view .level > .branch:not(:has(> .level, .fold)) > .spot > .node { padding-right: 10px; }
+}
+@media (pointer: coarse) {
+  .view .fold { opacity: 1; }
+  .pane :is(.small, .out) { width: 36px; height: 36px; }
+  .add.add { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .view :is(.node, .statement, .fold) { transition: none; } }
