@@ -129,6 +129,7 @@ export const SUITES = [
   { name: 'purchase-photo-details', area: 'Work and other colours chosen on a new item: kept with it, found by item search, never on stock', cmd: tsx('scripts/purchase-photo-details-tests.ts'), requires: ['scripts/purchase-photo-details-tests.ts'] },
   { name: 'piece-codes', area: 'Short piece codes: assignment, lookup, printing and barcode guns', cmd: npm('test:piece-codes'), script: 'test:piece-codes' },
   { name: 'scanner-camera-controls', area: 'Label camera torch and zoom appear only when the phone offers them', cmd: nodeTest('scripts/scanner-camera-controls.test.ts'), requires: ['scripts/scanner-camera-controls.test.ts'] },
+  { name: 'scanner-once-per-label', area: 'Label camera reads a label once while it stays in view, and again only when asked', cmd: nodeTest('scripts/scanner-once-per-label.test.ts'), requires: ['scripts/scanner-once-per-label.test.ts'] },
   { name: 'bill-reading', area: 'Bill reading: model choice, provider contract and the scoring sheet', cmd: npm('test:bills'), script: 'test:bills' },
   { name: 'bill-read-recovery', area: 'A bill read that dies midway: seen as stopped at the next look, read again by one reader only, plain words for staff', cmd: nodeTest('scripts/invoice-read-recovery.test.ts'), requires: ['scripts/invoice-read-recovery.test.ts'] },
   { name: 'bill-read-dispatch', area: 'Reopening a purchase picks up only its own stopped bill read; a plain look never starts one', cmd: tsx('scripts/invoice-dispatch-tests.ts'), requires: ['scripts/invoice-dispatch-tests.ts'] },

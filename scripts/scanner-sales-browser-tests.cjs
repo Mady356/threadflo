@@ -338,6 +338,11 @@ async function main() {
     await find("UNKNOWN-001");
     await expect(scanner).toContainText(/not found|unknown code/i);
     await expect(field).toHaveValue("UNKNOWN-001");
+    await capture("sales-unknown-375");
+    await action("Scan again").click();
+    await expect(action("Scan again")).toHaveCount(0);
+    await expect(field).toHaveValue("");
+    assert.deepEqual(selection(), []);
     await find("LOOKUP-OFFLINE");
     await expect(scanner).toContainText(
       /could not check|couldn’t check|couldn't check/i,

@@ -109,6 +109,7 @@ const barcode = getCode128Bars("FICBARA0001");
         { mode, barcode, store: initialStore },
       );
       const page = await context.newPage();
+      let lookups = 0;
       await page.route("**/api/**", (route) => {
         const u = new URL(route.request().url());
         if (u.pathname === "/api/workspace/bootstrap")
@@ -121,8 +122,10 @@ const barcode = getCode128Bars("FICBARA0001");
               activeEntityId: entity,
             },
           });
-        if (u.pathname === "/api/scanner/resolve")
+        if (u.pathname === "/api/scanner/resolve") {
+          lookups++;
           return route.fulfill({ json: { kind: "unknown" } });
+        }
         return route.fulfill({ json: {} });
       });
       await page.goto(base.origin + "/scan");
@@ -161,6 +164,22 @@ const barcode = getCode128Bars("FICBARA0001");
           await page.evaluate(() => window.cameraFixture.paint());
           await hit;
           await expect(field).toHaveValue("FICBARA0001");
+          // The label never leaves the view. "Scan again" reads it once more for each press, and nothing is read without one.
+          const again = page.getByRole("button", { name: "Scan again" });
+          for (const reads of [1, 2, 3]) {
+            await expect(again).toBeVisible();
+            await page.waitForTimeout(1500);
+            assert.equal(lookups, reads);
+            await again.click();
+            await expect(
+              page.getByText("Camera on · scanning automatically", {
+                exact: true,
+              }),
+            ).toBeVisible();
+            await expect(field).toHaveValue("");
+            await expect.poll(() => lookups).toBe(reads + 1);
+            await expect(field).toHaveValue("FICBARA0001");
+          }
         }
         if (mode === "granted") {
           await page.evaluate(() =>
