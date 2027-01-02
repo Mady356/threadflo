@@ -45,7 +45,12 @@ export type ViewAction =
   | { kind: "file"; label: string; accept: string };
 /** One of an agent's own pages: a list, or one record. */
 export type View = {
-  title: string; context?: string; status?: string; top?: string;
+  title: string; context?: string;
+  /** One short line under the header, drawn as the status of an online order is: a dot and grey words. */
+  status?: string;
+  /** Something is left to do: the dot is in the app's colour, as it is for an order still to send. */
+  open?: boolean;
+  top?: string;
   sections: { heading?: string; rows?: Row[]; values?: [label: string, value: string][] }[];
   bottom?: string;
   /** The first is the button at the foot, beside Done. Any other is a row under "More" (foot.ts). */

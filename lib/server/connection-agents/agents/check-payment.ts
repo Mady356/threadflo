@@ -42,8 +42,9 @@ async function look(ctx: AgentContext, params: URLSearchParams): Promise<View | 
   const here = viewHref("check-payment", "look", { invoice: invoice.id, entity: invoice.entity }), again = readAgain(ctx, here), pay = { kind: "link", label: "Record payment", href: record + "&action=payment" } as const;
   return {
     title: "Look in Razorpay", context: invoice.number || undefined, back: record,
+    status: found.length ? `Found · ${count(found.length, "payment")} of this amount` : state.at || state.more ? `Nothing for ${money(invoice.owed)} in the last ${within}` : "Razorpay has not been read yet", open: found.length > 0,
     sections: [
-      { heading: found.length ? `Found · ${count(found.length, "payment")} of this amount` : state.at || state.more ? `Nothing for ${money(invoice.owed)} in the last ${within}` : "Razorpay has not been read yet", rows: found.map(row) },
+      ...(found.length ? [{ rows: found.map(row) }] : []),
       { heading: "Payment", values: [["Outstanding", money(invoice.owed)], ["Recorded here", "Not yet"]] },
     ],
     bottom: [readWords(state, ctx.now), again.length ? "" : "An owner or admin can read it again.",

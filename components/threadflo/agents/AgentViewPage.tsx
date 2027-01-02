@@ -8,6 +8,7 @@ import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { Heading, NavRow, Notice, RecordRow, Value } from "../connections/parts";
 import { MoreSurface } from "../MoreSurface";
 import { ActionLink, Button } from "../ui";
+import "../sales/online-orders.css";
 import "./agents.css";
 
 const MOST = 1_500_000;
@@ -21,6 +22,10 @@ export function ViewFoot({ main, back, busy, act }: { main: ViewAction | null; b
       : <Button variant="primary" loading={main.kind === "file" && busy} onClick={() => act(main)}>{main.label}</Button>}
     <ActionLink variant={main ? "secondary" : "primary"} href={back}>Done</ActionLink>
   </>;
+}
+/** The status line, as the online order screen draws its own. */
+export function ViewStatus({ view }: { view: Pick<View, "status" | "open"> }) {
+  return view.status ? <p className="online-order-status" data-status={view.open ? "to_send" : undefined}>{view.status}</p> : null;
 }
 /** Whatever else can be opened, copied, saved or chosen: the last rows on the page. */
 export function ViewMore({ more, busy, act }: { more: ViewAction[]; busy: boolean; act: Act }) {
@@ -81,7 +86,7 @@ export function AgentViewPage() {
       footer={<ViewFoot main={foot.main} back={back} busy={busy} act={act} />}>
       {error ? <><Notice tone="error" title="This could not be opened">{error}</Notice><Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></> : !shown ? <p className="cx-status" role="status">Opening…</p> : <>
         {note ? <p className="cx-support" role="status">{note}</p> : null}
-        {shown.status ? <p className="agent-view-status">{shown.status}</p> : null}
+        <ViewStatus view={shown} />
         {shown.top ? <p className="cx-support">{shown.top}</p> : null}
         {shown.sections.map((section, index) => <div key={index} className="agent-values">
           {section.heading ? <Heading>{section.heading}</Heading> : null}

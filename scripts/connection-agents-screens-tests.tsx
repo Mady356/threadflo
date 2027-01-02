@@ -15,7 +15,7 @@ require.extensions[".css"] = () => {};
 Object.assign(globalThis, { React });
 const { AgentLines } = require("../components/threadflo/agents/AgentLines") as typeof import("../components/threadflo/agents/AgentLines");
 const { MainButton, MoreRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
-const { ViewFoot, ViewMore } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
+const { ViewFoot, ViewMore, ViewStatus } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
 
 test("a warning is drawn as one on Sales screens, and a plain note stays as it was", () => {
   const note = (tone?: "attention" | "information"): AgentLine => ({ kind: "notice", agent: "wallet-low", title: "Shiprocket wallet: ₹212", text: "Add money before you book.", ...(tone && { tone }) });
@@ -61,4 +61,12 @@ test("the row about an online listing opens its page on the shop's website in a 
   const row = (href?: string): AgentLine => ({ kind: "row", agent: "listing-check", title: "Online listing", detail: "One photo", ...(href && { href }) }), drawn = (href?: string) => renderToStaticMarkup(<AgentLines lines={[row(href)]} look="menu" />);
   assert.match(drawn("https://example-caps.in/products/trail-cap"), /^<a href="https:\/\/example-caps\.in\/products\/trail-cap" target="_blank" rel="noreferrer" class="more-menu-row">.*›<\/span><\/a>$/);
   assert.match(drawn(), /^<div class="more-menu-row">/); assert.doesNotMatch(drawn(), /›/); assert.doesNotMatch(drawn("/more/products/1"), /target=/);
+});
+
+test("the status line on an agent's own page is the one an online order has: a dot and grey words", () => {
+  const drawn = (view: { status?: string; open?: boolean }) => renderToStaticMarkup(<ViewStatus view={view} />);
+  assert.equal(drawn({ status: "To make · Paid", open: true }), '<p class="online-order-status" data-status="to_send">To make · Paid</p>');
+  assert.equal(drawn({ status: "Closed, says Razorpay" }), '<p class="online-order-status">Closed, says Razorpay</p>'); assert.equal(drawn({}), "");
+  assert.match(readFileSync("components/threadflo/sales/OnlineOrders.tsx", "utf8"), /<p className="online-order-status" data-status=/, "the same element as the order's own");
+  assert.match(readFileSync("components/threadflo/sales/online-orders.css", "utf8"), /^\.tf-app \.online-order-status \{/m, "and the rule is not kept to that screen");
 });

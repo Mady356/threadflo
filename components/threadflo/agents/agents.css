@@ -2,7 +2,6 @@
 .agent-setting { align-items: center; cursor: pointer; }
 .agent-setting select { font: inherit; color: inherit; background: transparent; border: 0; text-align: right; padding: 8px 0 8px 12px; min-height: 44px; }
 .agent-setting select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
-.agent-view-status { margin: 0; font-weight: 600; }
 .agent-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .agent-values { display: contents; }
 /* Two buttons at the foot: the last row on the page still scrolls clear of them, as on Stock differences. */

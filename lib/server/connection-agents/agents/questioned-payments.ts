@@ -68,6 +68,7 @@ async function page(ctx: AgentContext, params: URLSearchParams): Promise<View | 
   return {
     title: "Questioned payment", context: `${named(one)} · ${money(line.amount)}`, back: viewHref("questioned-payments", "list"),
     status: answer ? capital(answerBy(one, now)) : line.state === "open" ? `The date to answer was ${by}` : ended[line.state] ?? "No longer open, says Razorpay",
+    open: answer,
     sections: [
       { heading: "What the bank says", values: says },
       { heading: "Proof gathered", values: facts, ...(order && { rows: [{ title: named(one), detail: "Open the order", href: orderHref(order.id) }] }) },

@@ -296,7 +296,7 @@ test("19 · a payment of that amount, never called the customer's, and how many 
   start(["check-payment"], { sales_visits: [invoice(20000)], channel_orders: [order("1042", "PAID")], gateway_lines: [{ ...two, happened_at: new Date(Date.now() - 60_000).toISOString() }, line("pay_Made7777", "payment", { amount: 20000, order_ref: "1042" }), line("pay_x", "payment", { amount: 20000, happened_at: daysAgo(9) }), { ...line("pay_y", "payment", { amount: 20000 }), business_id: otherBusiness }] });
   row().last_read_summary = { linesReadAt: new Date().toISOString() };
   const found = (await open("check-payment", "look", { invoice: visit }))!;
-  assert.equal(found.context, "SI-2056"); assert.equal(found.sections[0].heading, "Found · 2 payments of this amount");
+  assert.equal(found.context, "SI-2056"); assert.deepEqual([found.status, found.open, found.sections[0].heading], ["Found · 2 payments of this amount", true, undefined]);
   assert.match(found.sections[0].rows![0].detail, /^(?:Today|Yesterday), \d+:\d\d [ap]m · reference ending 3391$/); assert.equal(found.sections[0].rows![0].title, "₹20,000 · UPI");
   assert.match(found.sections[0].rows![1].detail, /reference ending 7777 · for online order #1042$/);
   assert.match(found.bottom!, /does not mark the invoice paid\. Record the payment if this one is the customer’s\.$/); assert.doesNotMatch(JSON.stringify(found), /\b(?:she|her|hers)\b|Meera/i);
@@ -306,11 +306,11 @@ test("19 · a payment of that amount, never called the customer's, and how many 
   assert.deepEqual(staff.actions!.map(one => one.label), ["Record payment"]); assert.match(staff.bottom!, /An owner or admin can read it again/);
   fake.tables.gateway_lines = [];
   const none = (await open("check-payment", "look", { invoice: visit }))!;
-  assert.equal(none.sections[0].heading, "Nothing for ₹20,000 in the last 7 days"); assert.match(none.bottom!, /^Razorpay last read: today, /);
+  assert.deepEqual([none.status, none.open, none.sections.map(one => one.heading)], ["Nothing for ₹20,000 in the last 7 days", false, ["Payment"]]); assert.match(none.bottom!, /^Razorpay last read: today, /);
   row().last_read_summary = {};
-  assert.equal((await open("check-payment", "look", { invoice: visit }))!.sections[0].heading, "Razorpay has not been read yet");
+  assert.equal((await open("check-payment", "look", { invoice: visit }))!.status, "Razorpay has not been read yet");
   start(["check-payment"], { sales_visits: [invoice(20000)], gateway_lines: [line("pay_x", "payment", { amount: 20000, happened_at: daysAgo(9) })] }, business, { "check-payment": { lookDays: 10 } });
-  assert.match((await open("check-payment", "look", { invoice: visit }))!.sections[0].heading!, /^Found · 1 payment /, "the shop's own number of days");
+  assert.match((await open("check-payment", "look", { invoice: visit }))!.status!, /^Found · 1 payment /, "the shop's own number of days");
 });
 
 test("20 · what was sent to the bank, for which orders, less which fees, and what has not gone", async () => {
@@ -369,7 +369,7 @@ test("21 · its page: what the bank says, the proof, and the courier's word kept
   const lines = [line("disp_D1", "dispute", { payment_ref: "pay_1", amount: 3499, state: "open", answer_by: by, reason: "Goods not received", happened_at: "2026-12-30T05:00:00Z" }), line("pay_1", "payment", { order_ref: "#1019", amount: 3499, happened_at: "2026-12-08T04:59:00Z" }), line("rfnd_1", "refund", { payment_ref: "pay_1", amount: 100, state: "processed", happened_at: "2026-12-20T05:00:00Z" })];
   start(["questioned-payments"], { channel_orders: [order("1019", "PAID")], gateway_lines: lines, courier_parcels: [parcel] });
   const page = (await open("questioned-payments", "one", { ref: "disp_D1" }))!, facts = new Map(page.sections[1].values);
-  assert.equal(page.context, "Order #1019 · ₹3,499"); assert.match(page.status!, /^Answer by /);
+  assert.equal(page.context, "Order #1019 · ₹3,499"); assert.match(page.status!, /^Answer by /); assert.equal(page.open, true);
   assert.deepEqual(page.sections[0].values!.slice(0, 2), [["Reason", "Goods not received"], ["Amount", "₹3,499"]]);
   assert.match(facts.get("Order placed")!, /^8 Dec/); assert.match(facts.get("Sent")!, /^10 Dec.* · Delhivery, through Shiprocket$/); assert.match(facts.get("Delivered")!, /^12 Dec.*, says the courier$/); assert.match(facts.get("Refunded")!, /^₹100, .*says Razorpay$/);
   assert.match(page.bottom!, /^If nobody answers by .+, ₹3,499 is taken back\. Send the proof in Razorpay\. Threadflo cannot\.$/);
@@ -377,7 +377,7 @@ test("21 · its page: what the bank says, the proof, and the courier's word kept
   const copy = page.actions![0]; assert.ok(copy.kind === "copy"); assert.match(copy.text, /^Order #1019 · ₹3,499\nRazorpay payment: pay_1\n[\s\S]*Waybill number: MADEUPWB1\nDelivered: 12 Dec.*says the courier/); assert.doesNotMatch(copy.text, /</);
   fake.broken.add("courier_parcels"); assert.match((await open("questioned-payments", "one", { ref: "disp_D1" }))!.bottom!, /courier says could not be read just now/); fake.broken.clear();
   fake.tables.gateway_lines = [{ ...lines[0], payment_ref: "pay_gone" }]; assert.match((await open("questioned-payments", "one", { ref: "disp_D1" }))!.bottom!, /could not tell which online order/);
-  fake.tables.gateway_lines = [{ ...lines[0], answer_by: daysAgo(1) }]; const passed = (await open("questioned-payments", "one", { ref: "disp_D1" }))!; assert.match(passed.status!, /^The date to answer was /); assert.doesNotMatch(passed.bottom!, /If nobody answers/);
+  fake.tables.gateway_lines = [{ ...lines[0], answer_by: daysAgo(1) }]; const passed = (await open("questioned-payments", "one", { ref: "disp_D1" }))!; assert.match(passed.status!, /^The date to answer was /); assert.equal(passed.open, false); assert.doesNotMatch(passed.bottom!, /If nobody answers/);
   for (const ref of ["disp_None", "pay_1", ""]) assert.equal(await open("questioned-payments", "one", { ref }), null, ref);
   const shown = { id: "1", name: "#1", placedAt: "2026-12-08T05:00:00Z", payment: "PAID", sent: false, tracking: [] };
   assert.deepEqual(proofOf({ line: lines[0], payment: null, order: shown }, [], [], NOW).map(([label]) => label), ["Order placed"], "nothing known, nothing claimed");
