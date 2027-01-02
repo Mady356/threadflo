@@ -6,7 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { VISUAL_BUSINESS_COOKIE, bindBusiness, isBusinessId } from "@/lib/server/visual-access";
 import { resolveHostedBusiness } from "@/lib/server/visual-hosted";
 
-const VISUAL_ROLES = new Set(["owner", "admin", "manager", "purchase", "inventory", "production"]);
+const VISUAL_ROLES = new Set(["owner", "admin", "manager", "staff", "purchase", "inventory", "production"]);
 
 export function hostedVisualWrites() {
   return isSupabaseConfigured() && hasSupabaseAdminClient();

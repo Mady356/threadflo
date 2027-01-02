@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Facts } from "@/components/auth/StartScreen";
 import { useAuth } from "@/lib/auth";
 import { formatPhone } from "@/lib/communications/phone";
-import { accessLabel, WIDER_ACCESS, WORK_ACCESS } from "@/lib/onboarding/access";
+import { accessLabel, ACCESS, ACCESS_NOTE } from "@/lib/onboarding/access";
 import type { InviteRole } from "@/lib/onboarding/policy";
 import { MoreSurface } from "./MoreSurface";
 import { useWhileOpen } from "./useWhileOpen";
@@ -37,18 +37,16 @@ async function call(path: string, method: string, body?: unknown) {
 }
 
 function AccessChoices({ value, onChange, disabled }: { value: string; onChange: (role: InviteRole) => void; disabled?: boolean }) {
-  return <>{([["Can work on", WORK_ACCESS], ["Or give wider access", WIDER_ACCESS]] as const).map(([title, choices]) => (
-    <fieldset key={title} className="tf-team-choices" disabled={disabled}>
-      <legend>{title}</legend>
-      {choices.map((choice) => <label key={choice.role}>
-        <input type="radio" name="access" value={choice.role} checked={value === choice.role} onChange={() => onChange(choice.role)} />
-        <span><strong>{choice.title}</strong><small>{choice.detail}</small></span>
-      </label>)}
-    </fieldset>
-  ))}</>;
+  return <><fieldset className="tf-team-choices" disabled={disabled}>
+    <legend>Access</legend>
+    {ACCESS.map((choice) => <label key={choice.role}>
+      <input type="radio" name="access" value={choice.role} checked={value === choice.role} onChange={() => onChange(choice.role)} />
+      <span><strong>{choice.title}</strong><small>{choice.detail}</small></span>
+    </label>)}
+  </fieldset><p className="tf-start-note">{ACCESS_NOTE}</p></>;
 }
 
-/** Who can sign in to this business. Employees, under More, is a separate list of names. Figma page 90, O3. */
+/** Who can sign in to this business. Employees, under More, is a separate list of names. Figma page 90, O3 and T1. */
 export function Team() {
   const { refreshSession } = useAuth();
   const [team, setTeam] = useState<TeamData | null>(null);
@@ -97,7 +95,7 @@ export function Team() {
     return <MoreSurface title={member.name} onBack={back} node="3175:3087" className="tf-team">
       {member.joinedAt ? <Badge>Joined {day(member.joinedAt)}</Badge> : null}
       <Facts rows={[["Signs in with", (you ? team?.you.email : member.email) || "Not recorded"], ["Mobile number, as typed", member.mobile ? readable(member.mobile) : "Not given"],
-        ["Can work on", accessLabel(member.role)], ...(member.addedBy ? [["Added by", member.addedBy] as [string, string]] : [])]} />
+        ["Access", accessLabel(member.role)], ...(member.addedBy ? [["Added by", member.addedBy] as [string, string]] : [])]} />
       {said}{problem}
       {member.role === "owner" ? null : <>
         <div><Button variant="contextual" disabled={busy} onClick={() => { setRole(member.role as InviteRole); setAsk("access"); }}>Change access</Button></div>
@@ -131,7 +129,7 @@ export function Team() {
     return <MoreSurface title={invitation.name} onBack={back} node="3184:3305" className="tf-team"
       footer={<><Button variant="primary" loading={busy} onClick={() => decide(true)}>Let in</Button><Button disabled={busy} onClick={() => decide(false)}>Not them</Button></>}>
       <Badge tone="watch">Asking to join</Badge>
-      <Facts rows={[["Name on the account", request.name || "Not given"], ["Signed in with", request.email], ["Mobile number, as typed", readable(request.mobile)], ["Will work on", accessLabel(invitation.role)]]} />
+      <Facts rows={[["Name on the account", request.name || "Not given"], ["Signed in with", request.email], ["Mobile number, as typed", readable(request.mobile)], ["Access", accessLabel(invitation.role)]]} />
       <p className="tf-start-note">Is this the person you sent the link to? The email is confirmed. Nobody has checked the mobile number.</p>
       {problem}
     </MoreSurface>;
@@ -152,7 +150,7 @@ export function Team() {
       footer={link ? <><Button variant="primary" disabled={busy} onClick={share}>Share link</Button><Button disabled={busy} onClick={() => setQr(true)}>Show QR code</Button></>
         : <Button variant="primary" loading={busy} onClick={renew}>New link</Button>}>
       <Badge tone={open ? "neutral" : "watch"}>{open ? "Waiting to join" : invitation.status === "declined" ? "Turned down" : "Link ran out"}</Badge>
-      <Facts rows={[["Can work on", accessLabel(invitation.role)], ...(invitation.status === "declined" ? [] : [[open ? "Link works until" : "Link ran out", day(invitation.expiresAt)] as [string, string]]), ...(invitation.phone ? [["Phone", readable(invitation.phone)] as [string, string]] : [])]} />
+      <Facts rows={[["Access", accessLabel(invitation.role)], ...(invitation.status === "declined" ? [] : [[open ? "Link works until" : "Link ran out", day(invitation.expiresAt)] as [string, string]]), ...(invitation.phone ? [["Phone", readable(invitation.phone)] as [string, string]] : [])]} />
       <p className="tf-start-note">{byPhone ? "They join with a code sent to this phone." : link ? "The link works once. When it is used, you see who it is and let them in."
         : open ? "To share it again, make a new link. The one already sent will stop working."
         : invitation.status === "declined" ? "They were not let in. Make a new link for the right person." : "Make a new link to ask them again."}</p>

@@ -27,6 +27,7 @@ import type { Place } from "../PlaceSelect";
 import { ModuleNavigation } from "../ModuleNavigation";
 import { useAuth } from "@/lib/auth";
 import { canShare } from "@/lib/share/policy";
+import { seesBuyingPrices } from "@/lib/buying-prices";
 import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
 import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
@@ -62,8 +63,10 @@ export function RecordedPurchase({
   justRecorded?: boolean;
 }) {
   const params = useSearchParams(), { user } = useAuth();
+  // Once a purchase is saved, its amounts, bill and returns are for the owner and managers.
+  const hidden = !seesBuyingPrices(user?.role);
   const [printing, setPrinting] = useState(false),
-    [viewing, setViewing] = useState(justRecorded && canShare(user?.role ?? null, "purchase", "document")),
+    [viewing, setViewing] = useState(justRecorded && !hidden && canShare(user?.role ?? null, "purchase", "document")),
     [receiving, setReceiving] = useState(params.get("receive") === "1" && doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty))),
     [pendingModule, setPendingModule] = useState<string | null>(null),
     [history, setHistory] = useState(params.get("history") === "1"),
@@ -113,13 +116,13 @@ export function RecordedPurchase({
             <span>
               {quantities} · {doc.lines.length} invoice {doc.lines.length === 1 ? "line" : "lines"}
             </span>
-            <strong>{money(totals.net)}</strong>
+            <strong>{hidden ? "" : money(totals.net)}</strong>
           </div>
           <div className="wf-review-row">
             <span>Receiving location</span>
             <span>{receivingLocation}</span>
           </div>
-          {doc.recordId ? (
+          {hidden ? <small>Amounts and the supplier’s bill are kept for the owner and managers.</small> : doc.recordId ? (
             <AccountingStatus purchaseId={doc.recordId} row detailReference={String(doc.h.vchr || doc.h.bill_no || doc.recordId)} />
           ) : (
             <small>Received · accounting review needed</small>
@@ -203,7 +206,7 @@ export function RecordedPurchase({
           ) : null}
         </section>
         <section className="purchase-recorded-actions">
-          <div>
+          {hidden ? null : <><div>
             <ActionLink
               variant="contextual"
               href={`/purchase/purchase-returns?purchase=${encodeURIComponent(doc.recordId || "")}`}
@@ -223,7 +226,7 @@ export function RecordedPurchase({
             <span>Original supplier invoice</span>
             <small>Open ›</small>
           </Button> : <div className="purchase-recorded-absent-source"><span>Original invoice</span><small>Not attached</small></div>}
-          <hr />
+          <hr /></>}
           <Button
             variant="navigation"
             disabled={!doc.recordId}
@@ -234,17 +237,17 @@ export function RecordedPurchase({
           </Button>
           <hr />
           <Button variant="navigation" onClick={() => setHistory(true)}>
-            <span>History &amp; linked records</span>
+            <span>{hidden ? "Who saved it" : <>History &amp; linked records</>}</span>
             <small>View ›</small>
           </Button>
-          {doc.recordId ? <PurchaseCreditEvidence purchaseId={doc.recordId} invoice={String(doc.h.bill_no||"")} supplier={String(doc.h.supplier_name||"")} /> : null}
+          {doc.recordId && !hidden ? <PurchaseCreditEvidence purchaseId={doc.recordId} invoice={String(doc.h.bill_no||"")} supplier={String(doc.h.supplier_name||"")} /> : null}
         </section>
       </div>
-      <footer className="wf-action-bar wf-purchase-share">
+      {hidden ? null : <footer className="wf-action-bar wf-purchase-share">
         <Button variant="primary" onClick={share}>
           Share purchase files
         </Button>
-      </footer>
+      </footer>}
       <div className="purchase-recorded-navigation">
         <ModuleNavigation
           pathname="/purchase"

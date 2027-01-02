@@ -29,6 +29,7 @@ const MODULE_ACCESS: Record<AppRole, AppModule[]> = {
   owner: ALL_MODULES,
   admin: ALL_MODULES,
   manager: OPERATIONAL_MODULES,
+  staff: ["purchase", "production", "sales", "customers", "products", "scan"],
   purchase: ["purchase", "products", "scan"],
   production: ["production", "products", "scan"],
   inventory: ["inventory", "scan", "products"],

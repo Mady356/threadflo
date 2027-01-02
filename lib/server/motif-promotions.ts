@@ -7,7 +7,7 @@ import { PROMOTABLE, motifPromotionAvailable, promotableValues, promotionStatus,
 import { PromotionInputError, currentAccepted, promotionReview, reversalReview, validatePromotion } from "@/lib/vision/motif-promotion-review";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const REQUESTERS = ["owner", "admin", "manager", "purchase"];
+const REQUESTERS = ["owner", "admin", "manager", "staff", "purchase"];
 const GOVERNORS = ["owner", "admin", "manager"];
 
 function enabled() {

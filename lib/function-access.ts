@@ -94,6 +94,19 @@ export const ROLE_FUNCTION_PRESETS: Record<AppRole, FunctionKey[]> = {
   owner: [...FUNCTION_KEYS],
   admin: [...FUNCTION_KEYS],
   manager: [...FUNCTION_KEYS].filter((key) => !["manage_permissions", "override_records", "record_external_worker_payment_later"].includes(key)),
+  // One kind of staff: they record purchases, production and sales. Approvals stay with managers.
+  staff: [
+    "upload_invoice", "review_invoice", "supplier_item_mapping", "item_master_create", "item_master_edit",
+    "purchase_entry", "invoice_review", "product_intake", "send_to_warehouse", "send_to_production",
+    "inward_stock", "godown_transfer",
+    "create_job_issue", "job_issue", "assign_external_worker", "assign_work_to_external_worker",
+    "print_issue_slip", "receive_work", "job_receive", "qc_check", "create_correction",
+    "upload_job_photo", "upload_work_photo", "mark_work_blocked", "request_rate_approval", "submit_work",
+    "view_external_worker_ledger",
+    "browse_sale_products", "sales_entry", "add_to_cart", "checkout", "customer_followup", "request_discount",
+    "request_catalogue_photo", "show_similar_products", "alteration_request", "return_request",
+    ...operational,
+  ],
   purchase: [
     "upload_invoice", "review_invoice", "supplier_item_mapping", "item_master_create", "item_master_edit",
     "purchase_entry", "invoice_review", "product_intake", "send_to_warehouse", "send_to_production",

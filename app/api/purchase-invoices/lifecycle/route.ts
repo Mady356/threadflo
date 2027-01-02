@@ -1,6 +1,7 @@
 import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from 'next/server';
 import { AuthError, authErrorResponse } from '@/lib/server/auth';
+import { savedPurchaseFor } from '@/lib/buying-prices';
 import { assertOperationRole, requireOperationalActor } from '@/lib/server/operational/authz';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { boundedBody } from '@/lib/server/vision-storage';
@@ -21,7 +22,7 @@ async function handleGET(request:Request){
     if(error)throw new AuthError('Invoice lifecycle unavailable. Apply migration 026.',503);
     if(!data)return json({document:null});
     await assertReceiptAccess(db,actor,data);
-    return json({document:data.document,stage:data.stage,purchase_id:data.purchase_id});
+    return json({document:savedPurchaseFor(actor.role,data.document),stage:data.stage,purchase_id:data.purchase_id});
   }catch(e){return e instanceof AuthError?authErrorResponse(e):json({error:'Could not load invoice'},503);}
 }
 async function handlePOST(request:Request){
@@ -30,7 +31,7 @@ async function handlePOST(request:Request){
     const actor=await requireOperationalActor({write:true});assertOperationRole(actor.role,'purchase_inward');
     const {action,document:doc}=await (await boundedBody(request,1024*1024)).json() as {action:'receive'|'post';document:VoucherDocument};
     if(!['receive','post'].includes(action))throw new AuthError('Invalid action',400);
-    if(action==='post'&&!['owner','admin','manager'].includes(actor.role))throw new AuthError('An owner or manager must approve posting.',403);
+    
     try{validatePurchaseAction(doc,action);}catch(e){throw new AuthError(e instanceof Error?e.message:'Invalid invoice',400);}
     const id=String(doc.h.purchase_draft_id||doc.id);
     if(!UUID.test(id)||!UUID.test(String(doc.h.company_entity_id))||!UUID.test(String(doc.h.party))||!UUID.test(String(doc.h.godown)))throw new AuthError('Choose saved supplier and location records before receiving.',400);

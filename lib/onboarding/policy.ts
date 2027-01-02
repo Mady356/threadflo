@@ -1,6 +1,6 @@
 import type { AppRole } from "@/lib/auth-types";
 
-export const INVITE_ROLES = ["admin", "manager", "purchase", "production", "sales"] as const;
+export const INVITE_ROLES = ["admin", "manager", "staff", "purchase", "production", "sales"] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
 
 export const OTP_COOLDOWN_MS = 30_000;

@@ -47,3 +47,28 @@ export function shopRecordsFor<T extends Record<string, unknown>>(role: string |
     accounting: rows("accounting").filter((row) => NOT_BUYING.test(String(row.related_entity_type || ""))),
   };
 }
+
+/**
+ * A saved purchase for someone who may not see what was paid: what came, how many and who saved it, without amounts or
+ * the supplier's bill. Staff type the amounts in when they record a purchase; once it is saved they are the owner's.
+ */
+const PAID = /rate|amount|disc|total|charge|freight|packing|round|paid|due|value|price|cost|tds|tcs|credit|net|taxable|cgst|sgst|igst|cess/i;
+const BILL = /capture_pages|invoice_upload|invoice_ingestion|manual_invoice_attachment|source/i;
+type Saved = { h?: Row; lines?: unknown; [key: string]: unknown };
+export function savedPurchaseFor<T>(role: string | null | undefined, document: T): T {
+  if (seesBuyingPrices(role) || !plain(document)) return document;
+  const doc = document as Saved, keep = (row: unknown, also?: RegExp) => plain(row)
+    ? Object.fromEntries(Object.entries(row).filter(([key]) => !PAID.test(key) && !also?.test(key))) : row;
+  return {
+    ...Object.fromEntries(Object.entries(doc).filter(([key]) => !PAID.test(key) && !BILL.test(key) && key !== "history")),
+    h: keep(doc.h, BILL), lines: Array.isArray(doc.lines) ? doc.lines.map((line) => keep(line)) : [], amountsHidden: true,
+  } as T;
+}
+/** The same, for every saved purchase anywhere in an answer: { receipts: [{ document }] } and the like. */
+export function savedPurchasesFor<T>(role: string | null | undefined, value: T): T {
+  if (seesBuyingPrices(role)) return value;
+  const walk = (inner: unknown): unknown => Array.isArray(inner) ? inner.map(walk) : !plain(inner) ? inner
+    : Object.fromEntries(Object.entries(inner).filter(([key]) => key !== "total" && key !== "summaryTotal").map(([key, next]) =>
+      [key, key === "document" ? savedPurchaseFor(role, next) : key === "header" ? (plain(next) ? Object.fromEntries(Object.entries(next).filter(([k]) => !PAID.test(k) && !BILL.test(k))) : next) : walk(next)]));
+  return walk(value) as T;
+}

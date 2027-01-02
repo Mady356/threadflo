@@ -106,7 +106,7 @@ export async function createInvitations(input: {
   const admin = createSupabaseAdminClient();
   const created: Array<{ id: string; fullName: string; phoneE164: string | null; role: string; token: string; smsStatus: string; expiresAt: string | null }> = [];
   for (const member of input.members) {
-    if (!isInviteRole(member.role)) throw new AuthError("Choose what they can work on.", 400);
+    if (!isInviteRole(member.role)) throw new AuthError("Choose their access.", 400);
     if (member.fullName.trim().length < 2) throw new AuthError("Enter each person's name.", 400);
     const { data: existing } = member.phoneE164 ? await admin
       .from("business_invitations")

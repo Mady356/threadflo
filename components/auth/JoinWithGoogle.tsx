@@ -52,7 +52,7 @@ export function JoinWithGoogle({ token, preview, reload, switchedOn }: { token: 
     return <StartScreen title={`You are in ${preview.businessName}`} node="3176:3066" footer={<Button variant="primary" loading={busy}
       // A full load: the session was opened before there was a business to show.
       onClick={() => { setBusy(true); window.location.assign(preview.needsSwitch ? "/more/team" : open.href); }}>{preview.needsSwitch ? "Choose the business" : open.label}</Button>}>
-      <Facts rows={[["Signed in as", preview.inviteeName], ["Can work on", accessLabel(preview.role)], ["Added by", owner]]} />
+      <Facts rows={[["Signed in as", preview.inviteeName], ["Access", accessLabel(preview.role)], ["Added by", owner]]} />
       {preview.needsSwitch ? <Alert title="You have another business open">Choose {preview.businessName} in Team to work in it.</Alert>
         : <Alert title="Add threadflo to your home screen">In your browser’s menu, choose Add to Home screen. It then opens like any other app.</Alert>}
     </StartScreen>;
@@ -79,7 +79,7 @@ export function JoinWithGoogle({ token, preview, reload, switchedOn }: { token: 
   if (auth.status === "loading") return <StartScreen title={`Join ${preview.businessName}`}><p role="status">Checking your account…</p></StartScreen>;
 
   if (auth.status !== "authenticated") return <StartScreen title={`Join ${preview.businessName}`} node="3176:3016" footer={<GoogleButton next={`/join/${token}`} />}>
-    <div className="tf-start-card"><strong>{owner} added you</strong><span>{preview.inviteeName} · can work on {accessLabel(preview.role)}</span></div>
+    <div className="tf-start-card"><strong>{owner} added you</strong><span>{preview.inviteeName} · {accessLabel(preview.role)}</span></div>
     <p>Use the Google account on your phone. There is no password to make.</p>
     <p>No Google account? Choose Create account when Google opens. It is free.</p>
     {stopped ? <p className="tf-start-error" role="alert">Google did not sign you in. Try again.</p> : null}

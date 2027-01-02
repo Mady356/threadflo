@@ -27,3 +27,5 @@
 .purchase-history-activity > summary { min-height: 36px; align-content: center; }
 .purchase-history-summary { padding: 8px 0; }
 .purchase-history-summary > p { margin: 4px 0; }
+.purchase-record-saved-by { display: block; margin-top: 4px; }
+.purchase-record-hidden { margin: 12px 0 0; color: var(--tf-text-secondary, inherit); font: 400 12px/16px var(--tf-font); }
