@@ -80,6 +80,7 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 - **Never mark anything paid. Never record a sale. Never start a job.** Open the existing screen, ready, and let staff confirm.
 - **Every number of days or rupees is a first guess of ours.** Put it in the agent's `settings` so the shop can change it. State the starting value in this file.
 - **No "See".** A row that only opens a list or a page has its arrow and no word. A word beside a row says what happens there: Record, Answer, Check in, Look, Check, Add, Write.
+- **One name.** An agent's own page is called what its switch is called. Where it shows (`where`) ends the sentence "It shows on …" on its switch page.
 - **Plain words.** What a shop owner would say: "failed delivery", not NDR; "came back", not RTO; "cash on delivery", "payout", "weight charge". The word "agent" never reaches a screen.
 - **Made-up data only** in tests, fixtures, screenshots and pull requests.
 - **Keep the file version.** Where an engine already works from a file the shop has, it still does.

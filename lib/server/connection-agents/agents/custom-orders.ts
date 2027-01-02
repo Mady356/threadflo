@@ -52,7 +52,7 @@ export const agent: AgentModule = {
     async list(ctx): Promise<View | null> {
       if (!shopOfContext(ctx)) return null;
       const orders = await waiting(ctx);
-      return { title: "Custom orders", context: "Shopify · From online orders", back: "/production",
+      return { title: "Custom orders to make", context: "Shopify · From online orders", back: "/production",
         sections: [{ heading: orders.length ? `${orders.length} to make` : "Nothing custom to make",
           rows: orders.flatMap(one => { const id = orderNumber(one.id); return id ? [{ title: one.name, detail: `${count(one.lines.length, "custom item")} · ordered ${ago(one.placedAt, ctx.now)}`, href: pageOf(id) }] : []; }) }],
         bottom: orders.length ? "An order stays here until Shopify says it was sent. Threadflo does not know which job is for which order." : "An online order with something to print or choose shows here while it waits to be sent." };

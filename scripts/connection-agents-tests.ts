@@ -24,6 +24,7 @@ test("the list is the 27 agreed, each with its own key, a home and words to show
     for (const one of a.settings ?? []) assert.ok(Number.isInteger(one.start) && one.min <= one.start && one.start <= one.max, a.key + "." + one.key);
     // No agent has a name on a screen: the word never reaches one.
     assert.doesNotMatch([a.name, a.where, a.reads, a.never, a.example.title, a.example.detail].join(" "), /\bagents?\b/i, a.key);
+    assert.doesNotMatch(a.where, /^(Its|On|In|Under)\b/, a.key + ": where it shows ends the sentence \u201cIt shows on \u2026\u201d");
   }
   assert.equal(agentInfo("failed-deliveries")?.number, 10);
   assert.equal(agentInfo("constructor"), null);
@@ -111,6 +112,11 @@ test("one list says what is most urgent, and it holds the seven that need a pers
 test("no customer is called she, her, he or his, in any word a shop reads", () => {
   const folder = "lib/server/connection-agents/agents/", words = [...AGENTS.map(one => JSON.stringify(one)), ...readdirSync(folder).map(name => readFileSync(folder + name, "utf8"))];
   for (const text of words) assert.doesNotMatch(text, /\b(?:she|her|hers|he|him|his)\b/i);
+});
+
+test("a page an agent has of its own carries the name of its switch", () => {
+  for (const one of AGENTS.filter(one => (one.mainView && !one.page) || one.key === "supplier-bills"))
+    assert.ok([": ", " = "].some(is => readFileSync(`lib/server/connection-agents/agents/${one.key}.ts`, "utf8").includes(`title${is}"${one.name}"`)), one.key + " is called " + one.name);
 });
 
 test("a row that only opens a list or a page does not say \"See\": the arrow does", () => {

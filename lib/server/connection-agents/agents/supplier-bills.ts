@@ -61,7 +61,7 @@ export const agent: AgentModule = {
     async bills(ctx, params): Promise<View | null> {
       const party = params.get("party") || "", found = await differences(ctx, party);
       if (!UUID.test(party)) return null;
-      return { title: "Zoho Books differs", back: home(party), sections: [{ heading: found.length ? count(found.length, "bill") : "No bill differs", rows: found.map(one => ({ title: one.name, detail: one.text, href: purchase(one.id, party) })) }],
+      return { title: "Supplier bills that differ", context: "Zoho Books", back: home(party), sections: [{ heading: found.length ? count(found.length, "bill") : "No bill differs", rows: found.map(one => ({ title: one.name, detail: one.text, href: purchase(one.id, party) })) }],
         bottom: "As Zoho Books was last read. Threadflo changes no bill, here or there." };
     },
   },

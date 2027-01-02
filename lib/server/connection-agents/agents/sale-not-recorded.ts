@@ -71,7 +71,7 @@ export const agent: AgentModule = {
   views: {
     async list(ctx): Promise<View> {
       const waiting = await unrecorded(ctx);
-      return { title: "Online orders", context: "Sent, no sale recorded", back: "/sales/orders/online?view=done", top: `Orders sent in the last ${count(ctx.settings.days, "day")}.`,
+      return { title: "Sent, sale not recorded", context: "Online orders", back: "/sales/orders/online?view=done", top: `Orders sent in the last ${count(ctx.settings.days, "day")}.`,
         sections: [{ heading: waiting.length ? `${waiting.length} with no sale recorded` : "Every sent order has its sale", rows: waiting.slice(0, MOST).map(order => row(order, ctx.now)) }],
         bottom: waiting.length > MOST ? `The newest ${MOST} are shown.` : undefined };
     },
