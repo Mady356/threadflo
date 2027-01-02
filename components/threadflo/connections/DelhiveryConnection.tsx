@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { MoreSurface } from "../MoreSurface";
 import { ActionLink, Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, RecordRow, Value, day, when } from "./parts";
+import { TellsRow } from "../agents/slots";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 
 type Connection = {
   accountId: string; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null; needsToken: boolean;
@@ -22,6 +24,8 @@ const isStep = (value: string | null): value is Step => value !== null && Object
 /** Connect Delhivery, Figma section 3056:367 (approved 23 Dec 2026). The token lives only in this component until it is checked. */
 export function DelhiveryConnection() {
   const requested = useSearchParams().get("step");
+  // Where Threadflo tells the shop about its parcels, those go with the connection (disconnectDelhivery).
+  const parcels = Boolean(useWorkspaceBootstrap().data?.agents?.lists?.includes("delhivery"));
   const [status, setStatus] = useState<Status | null>(null);
   const [loadError, setLoadError] = useState("");
   const [token, setToken] = useState("");
@@ -84,7 +88,7 @@ export function DelhiveryConnection() {
           await load();
           if (!result.ok) setMessage({ tone: "error", title: "Delhivery is still connected", text: result.error });
           setConfirm(false);
-        }}>Threadflo deletes its copy of the token and stops reading. What was already read stays in Threadflo. The token still works in Delhivery until someone requests a new one.</DisconnectSheet>
+        }}>Threadflo deletes its copy of the token and stops reading. {parcels ? "The parcels it read from Delhivery are removed from Threadflo." : "What was already read stays in Threadflo."} The token still works in Delhivery until someone requests a new one.</DisconnectSheet>
       ) : null}
     </MoreSurface>
   );
@@ -109,6 +113,7 @@ export function DelhiveryConnection() {
       <Value label="Waybill checked" value={connection.lastRead?.waybill || "None"} />
       <Value label="Shipment status" value={connection.lastRead?.shipmentStatus || "Not given"} />
       <Value label="Connected by" value={`${connection.connectedByYou ? "You" : "Owner or admin"} · ${day(connection.connectedAt)}`} />
+      <TellsRow connection="delhivery" heading />
       <Heading>Manage</Heading>
       <Button loading={busy} onClick={() => void read()}>Read again now</Button>
       {disconnect}

@@ -13,6 +13,8 @@ export type Bootstrap = {
   flags?: { ask?: boolean; startFromFiles?: boolean; shopOrders?: boolean };
   /** Branches where the in-app checks are switched on. Absent means none. */
   checksOn?: string[];
+  /** Agents on a shop's connections (lib/connection-agents). `on`: the ones switched on. `lists`: for an owner or admin, the connections that have a list of them. Absent means none is released. */
+  agents?: { on: string[]; lists: string[] };
   /** Present only when this business has the WhatsApp part: which of the other parts it uses. */
   whatsapp?: { purchase: boolean; production: boolean; sales: boolean };
   /** True only when this business can send picks. */

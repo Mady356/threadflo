@@ -6,10 +6,11 @@ import type { ShopifyNext } from "@/lib/threadflo/stock-differences";
 import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
 import { ConnectField, DisconnectSheet, Heading, NavRow, Notice, Value, day } from "./parts";
+import { TellsRow } from "../agents/slots";
 
-type LastRead = { ordersReadAt?: string | null; ordersComplete?: boolean; catalogueComplete?: boolean };
+type LastRead = { ordersReadAt?: string | null; ordersComplete?: boolean; catalogueComplete?: boolean; linesLeft?: unknown };
 type Connection = { accountId: string; accountName: string | null; connectedAt: string; connectedByYou: boolean; lastReadAt: string | null; lastError: string | null; needsSignIn?: boolean; scopes?: string[]; lastRead?: LastRead | null };
-type Status = { configured: boolean; connection?: Connection | null };
+type Status = { configured: boolean; keeps?: boolean; connection?: Connection | null };
 const PROVIDERS = {
   shopify: {
     name: "Shopify", connectNode: "3051:145", connectedNode: "3051:188", action: "Continue to Shopify", account: "Store",
@@ -32,6 +33,13 @@ const COMMERCE = {
   reads: [["Store", "Name and currency"], ["Products", "Names, options and SKUs"], ["Orders", "Last 60 days, no customer details"], ["Stock", "Pieces available to sell"]],
   notice: ["Your store is not changed", "Threadflo asks Shopify for read access only. You sign in on Shopify\u2019s page; Threadflo never sees your password."],
   stops: "Threadflo removes its access in Shopify and stops reading your store. The orders and stock it read are removed from Threadflo. Your product list and matches stay, in case you connect again. Your Shopify store is not changed.",
+} as const;
+/** Razorpay, once Threadflo released any of the lines that need payments read (lib/server/connection-agents/readers/razorpay.ts). Until then it reads two dates, as above. */
+const PAYMENTS = {
+  connectNode: "3051:243", connectedNode: undefined,
+  reads: [["Payments", "Amount, date, fee and how it was paid"], ["Refunds", "Amount, date and whether each went"], ["Questioned payments", "Amount, reason and date to answer by"], ["Sent to your bank", "Amount, date and reference"]],
+  notice: ["No money can be moved", "Threadflo asks Razorpay for read access only. It cannot take payments, refund or change settings. Payments are read only when you turn on a line that needs them. No payer\u2019s name, phone number or e-mail address is kept."],
+  stops: "Threadflo removes its access in Razorpay and stops reading your payments. What it read is removed from Threadflo. Your Razorpay account is not changed.",
 } as const;
 const ERRORS: Record<string, string> = {
   authorization_cancelled: "You cancelled the sign-in. Nothing was connected.",
@@ -66,9 +74,9 @@ function brought(c: Connection) {
  * Both are read-only. The owner signs in on the provider's own page.
  */
 export function ProviderConnect({ provider, variantReview = false, onlineAgent = false, commerce = false }: { provider: keyof typeof PROVIDERS; variantReview?: boolean; onlineAgent?: boolean; commerce?: boolean }) {
-  const p = commerce ? { ...PROVIDERS[provider], ...COMMERCE } : PROVIDERS[provider];
   const params = useSearchParams();
   const [status, setStatus] = useState<Status | null>(null);
+  const p = commerce ? { ...PROVIDERS[provider], ...COMMERCE } : provider === "razorpay" && status?.keeps ? { ...PROVIDERS.razorpay, ...PAYMENTS } : PROVIDERS[provider];
   const [loadError, setLoadError] = useState("");
   const [store, setStore] = useState("");
   // Kept apart: a read can take minutes, and the owner must be able to disconnect meanwhile. A read is refused once they do.
@@ -104,7 +112,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
   const read = async () => {
     const result = await post("read"), got = result.status?.connection;
     if (result.code === "disconnected") return;
-    setMessage(result.ok ? { tone: "success", title: "Read just now", text: commerce && got ? brought(got) : `Threadflo can read from ${p.name}.` }
+    setMessage(result.ok ? { tone: "success", title: "Read just now", text: commerce && got ? brought(got) : status?.keeps && got?.lastRead?.linesLeft ? "There is more to read than one update could bring. Read again to get the rest." : `Threadflo can read from ${p.name}.` }
       : got?.needsSignIn ? null : { tone: "error", title: `${p.name} could not be read`, text: result.error || "Try again." });
   };
   const unread = Boolean(commerce && status?.connection && !notShared(status.connection) && !status.connection.lastRead?.ordersReadAt && !status.connection.lastError);
@@ -149,6 +157,7 @@ export function ProviderConnect({ provider, variantReview = false, onlineAgent =
         {commerce ? <NavRow title="Check a day’s orders" href="/more/integrations/shopify/check" /> : null}
         {onlineAgent ? <NavRow title="Online agent" href="/more/integrations/shopify/online-agent" /> : null}
       </> : null}
+      <TellsRow connection={provider} heading={!(provider === "shopify" && (commerce || variantReview || onlineAgent))} />
       <Heading>Manage</Heading>
       {connection.needsSignIn ? null : <Button loading={Boolean(busy.read)} disabled={busy.disconnect} onClick={() => void read()}>{busy.read && commerce ? "Reading… this can take a few minutes" : unread ? "Read now" : "Read again now"}</Button>}
       <Button variant="danger" onClick={() => setConfirm(true)}>Disconnect</Button>

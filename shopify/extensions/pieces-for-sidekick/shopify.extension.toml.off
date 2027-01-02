@@ -1,0 +1,16 @@
+# Shape: https://shopify.dev/docs/apps/build/sidekick/build-app-data ("Configure your app extension"). Off while the name ends in .off.
+# Before this is published, shopify.app.toml needs, under [sidekick]:
+#   extensions_summary = "Find which products have pieces in the shop or with a karigar, and when those are due"
+api_version = "2026-10"
+
+[[extensions]]
+type = "ui_extension"
+name = "Threadflo pieces search"
+handle = "pieces-for-sidekick"
+description = "Finds which products have pieces being made by a karigar (artisan), how many are free in the shop, and when the pieces being made are due. Counts and dates only."
+
+[[extensions.targeting]]
+target = "admin.app.tools.data"
+module = "./src/index.js"
+tools = "./tools.json"
+instructions = "./instructions.md"

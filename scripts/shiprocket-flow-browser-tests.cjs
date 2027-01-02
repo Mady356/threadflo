@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const base = process.env.DELHIVERY_TEST_BASE || "http://127.0.0.1:3197";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(base).hostname));
 const user = { id: "59000000-0000-4000-8000-000000000001", businessId: "59000000-0000-4000-8000-000000000002", businessName: "Fixture Textiles", email: "owner@example.test", name: "Fixture owner", role: "owner", source: "development" };
-const EMAIL = "threadflo@example.test", PASSWORD = "fixture-password-1";
+const EMAIL = "threadflo@example.test", PASSWORD = "fixture-password-1", NEWS = "https://app.threadflo.in/api/parcel-news/0f0e0d0c-1111-4222-8333-abcdefabcdef", TOKEN = "made-up-token-".padEnd(64, "0");
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -14,7 +14,7 @@ const EMAIL = "threadflo@example.test", PASSWORD = "fixture-password-1";
     await context.addCookies([{ name: "satvaseekr_dev_auth", value: "1", url: base }]);
     await context.addInitScript((fixture) => localStorage.setItem("satvaseekr-dev-auth-user", JSON.stringify(fixture)), user);
     const page = await context.newPage(), errors = [];
-    let connection = null, allowed = false, sent = 0;
+    let connection = null, allowed = false, sent = 0, reading = null, lastSent = null;
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/api/**", async (route) => {
       const name = new URL(route.request().url()).pathname, json = (body, status = 200) => route.fulfill({ status, json: body });
@@ -23,9 +23,11 @@ const EMAIL = "threadflo@example.test", PASSWORD = "fixture-password-1";
       if (name === "/api/bridge/status") return json({ connections: [], zoho: { configured: true, company: null, label: "Not connected", sync: null } });
       if (name === "/api/integrations/connections") return json({ providers: { meta_ads: { state: "unavailable" }, shopify: { state: "not_connected" }, razorpay: { state: "unavailable" }, delhivery: { state: "not_connected" }, shiprocket: { state: "not_connected" } } });
       if (name.endsWith("/delhivery/status")) return json({ configured: true, connection: null });
-      if (name.endsWith("/shiprocket/status")) return json({ configured: true, connection });
+      if (name.endsWith("/shiprocket/status")) return json({ configured: true, connection, ...(reading ? { reading } : {}) });
+      if (name.endsWith("/shiprocket/keep")) { assert.equal(route.request().method(), "DELETE"); connection = { ...connection, keptSignedIn: undefined }; return json({ ok: true }); }
+      if (name.endsWith("/shiprocket/news")) { reading = { on: true, news: { address: NEWS, madeAt: "2027-01-01T06:00:00Z", lastNewsAt: null } }; return json({ address: NEWS, token: TOKEN }); }
       if (name.endsWith("/shiprocket/connect")) {
-        sent++; const body = route.request().postDataJSON();
+        sent++; const body = route.request().postDataJSON(); lastSent = body;
         await new Promise((resolve) => setTimeout(resolve, 400));
         if (body.password !== PASSWORD) return json({ error: "Shiprocket did not accept this sign-in.", code: "login_refused" }, 401);
         if (!allowed) return json({ error: "This API user cannot see shipments.", code: "shipments_not_allowed" }, 403);
@@ -65,6 +67,25 @@ const EMAIL = "threadflo@example.test", PASSWORD = "fixture-password-1";
     const kept = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }) + location.href);
     assert.ok(!kept.includes(PASSWORD), "the password is never written to the browser");
     assert.equal(sent, 4); assert.deepEqual(errors, []);
+    assert.deepEqual(lastSent, { email: EMAIL, password: PASSWORD }, "while nothing is released the sign-in sends what it always did");
+
+    // Released for this shop: the tick box (Figma 3276:6401), and the block for parcel news. Neither is there before.
+    const shot = (name) => process.env.SHIPROCKET_SHOTS ? page.screenshot({ path: path.join(process.env.SHIPROCKET_SHOTS, `${name}.png`), fullPage: false }) : null;
+    assert.equal(await page.getByText("Keep Threadflo signed in").count(), 0);
+    reading = { on: false, news: null }; await page.goto(`${base}/more/integrations/shiprocket?step=form`); await at("3058:984", 3); await page.getByText("Shipments and Orders").waitFor();
+    await button("I have the password").click(); await at("3058:1038", 4);
+    const tick = page.getByRole("checkbox", { name: /Keep Threadflo signed in/ }); assert.equal(await tick.isChecked(), false, "unticked until the owner ticks it");
+    await page.getByLabel("API user email").fill(EMAIL); await page.getByLabel("API user password").fill(PASSWORD); await tick.check(); await shot("sign-in");
+    await button("Check and connect").click(); await at("3058:1170"); assert.equal(lastSent.keep, true);
+    await page.getByText("Parcel news from Shiprocket").waitFor(); assert.equal(await button("Make the address and token").count(), 0, "nothing to make while everything is off");
+    connection = { ...connection, keptSignedIn: true }; reading = { on: true, news: null }; await page.reload(); await at("3058:1170");
+    assert.equal(await page.getByText("Sign in again by").count(), 0);
+    await button("Make the address and token").click(); await page.getByText(TOKEN).waitFor(); await page.getByText(TOKEN).scrollIntoViewIfNeeded(); await shot("news");
+    for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `nothing runs off a ${width} screen`); }
+    await page.reload(); await at("3058:1170"); await page.getByText(NEWS).waitFor(); assert.equal(await page.getByText(TOKEN).count(), 0, "the token is shown once");
+    await tick.click(); await page.getByText("The password is deleted").waitFor(); assert.equal(await tick.count(), 0); await page.getByText("Sign in again by").waitFor(); await shot("connected");
+    await button("Disconnect").click(); await page.getByText("deletes what it read from Shiprocket").waitFor();
+    assert.ok(!(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }) + location.href)).includes(PASSWORD)); assert.deepEqual(errors, []);
     console.log("PASS Shiprocket guided flow: every screen, wrong password, missing permission, 10-day sign-in, phone Back and disconnect; password never stored in the browser");
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exitCode = 1; });

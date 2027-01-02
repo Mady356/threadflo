@@ -18,6 +18,7 @@ import { WorkerAdvances, type WorkerAdvance } from "./production/WorkerAdvances"
 import { WorkerPayment, WorkerPaymentReceipt, validReceipt, type PostedPayment } from "./production/WorkerPayment";
 import { ContactEditor } from "./ContactEditor";
 import { SupplierDeliveries } from "./checks/SupplierDeliveries";
+import { SlotLines } from "./agents/slots";
 import { WorkerPieces } from "./checks/WorkerPieces";
 import {
   ActionLink,
@@ -747,6 +748,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                           ? `${money(account.summary.balanceDue)} due${onlyInvoice?.due_date && account.summary.balanceDue > 0 ? " · " + formatAccountingDate(onlyInvoice.due_date) : ""}`
                           : "Balance not confirmed"} />
                       <SupplierDeliveries entity={entity} party={id} />
+                      <SlotLines slot="supplier" look="sales" params={{ entity, party: id }} />
                       <DirectoryRecord name="Tax details"
                         detail={contactGstStatus(party.metadata) === "Registered" ? "Not verified" : contactGstStatus(party.metadata)}
                         onClick={() => selectPane("tax")} />

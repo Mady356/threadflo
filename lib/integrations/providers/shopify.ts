@@ -3,9 +3,10 @@
  * The only write call is DELETE api_permissions/current, which removes Threadflo's own access on disconnect.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { readCatalogue, readOrders, shopifyCommerceEnabled, type OrdersLeft, type Rpc } from "../shopify/commerce-read";
+import { readCatalogue, readListingFacts, readOrders, readPages, shopifyCommerceEnabled, type OrdersLeft, type Rpc } from "../shopify/commerce-read";
 import { ProviderError, beginState, deleteRow, finishState, loadRow, open, patchRow, publicConnection, quietRows, saveRow, seal, storageReady, type Row } from "./store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { wantedFromShopify } from "@/lib/server/connection-agents/shopify-wanted";
 
 export const SHOPIFY_VERSION = "2026-10";
 export const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
@@ -170,8 +171,23 @@ const rpc: Rpc = async (name, args) => {
 };
 type LastRead = { ordersUpTo?: string | null; ordersComplete?: boolean; /** Where the last read stopped for lack of time. */ ordersLeft?: OrdersLeft | null;
   /** When orders last arrived, and whether the newest try for them failed. */ ordersReadAt?: string | null; ordersFailed?: boolean; variants?: number; catalogueComplete?: boolean;
-  /** When products and stock were last asked for, whether or not they all came. */ catalogueAskedAt?: string };
-const READ_BUDGET_MS = 200_000;
+  /** When products and stock were last asked for, whether or not they all came. */ catalogueAskedAt?: string;
+  /** What was read beside the orders for the agents that are on, as "custom+tracking", and whether the last try for returns failed. */ also?: string; returnsFailed?: boolean;
+  /** The same for what each listing has. */ listingsAskedAt?: string; listingsFailed?: boolean;
+  /** And for where each product's page is. */ pagesAskedAt?: string; pagesFailed?: boolean };
+const READ_BUDGET_MS = 200_000, LISTINGS_NEED_MS = 30_000;
+/**
+ * Orders come by what changed, so an order read before an agent was switched on would never bring what that agent needs. The first
+ * read after it goes through the last 60 days once more. Returns that Shopify would not give are tried for all of them once a day, not each time.
+ */
+function beside(want: Awaited<ReturnType<typeof wantedFromShopify>>, previous: LastRead, whole: boolean) {
+  const had = (previous.also ?? "").split("+"), missing = [...want.orders].filter(one => !had.includes(one)), again = missing.some(one => one !== "returns" || !previous.returnsFailed || whole);
+  return { again, after: (returnsFailed: boolean): Pick<LastRead, "also" | "returnsFailed"> => {
+    if (!want.orders.size && previous.also === undefined) return {};
+    const returns = want.orders.has("returns"), short = returns && (returnsFailed || (!again && !had.includes("returns")));
+    return { also: want.orders.size ? [...want.orders].filter(one => one !== "returns" || !short).sort().join("+") : undefined, returnsFailed: short || undefined };
+  } };
+}
 
 /**
  * One live, read-only pass over the store. Records when it worked, or why it did not. `what`: orders alone take a few questions, and
@@ -201,13 +217,16 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
       // Orders first: they are what staff wait for. Half the time each, so a large catalogue cannot starve them.
       // An owner can allow products and not orders. Read what was allowed; never report the rest as read.
       const allowed = row.granted_scope.includes("read_orders");
+      const want = await wantedFromShopify(businessId, row.granted_scope), more = beside(want, previous, what === "all");
+      if (want.customGone && previous.also?.split("+").includes("custom")) await save("forget_channel_custom_lines", { p_business: businessId });
       const orders = allowed
-        ? await readOrders(query, save, { ...at, since: previous.ordersUpTo ?? null, left: previous.ordersLeft, productsAt, deadline: started + READ_BUDGET_MS / 2 })
+        ? await readOrders(query, save, { ...at, since: more.again ? null : previous.ordersUpTo ?? null, left: more.again ? null : previous.ordersLeft, productsAt, deadline: started + READ_BUDGET_MS / 2, ...(want.orders.size && { want: want.orders }) })
         : { upTo: null, complete: false, left: null, sold: [] };
       // One row comes back for each item a product read has brought.
       const known = what === "orders" && orders.sold.length ? await save("channel_matches", { p_business: businessId, p_account: row.account_id, p_variants: orders.sold }) : null;
       const all = what === "all" || !productsAt || (Array.isArray(known) && known.length < orders.sold.length);
-      summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersLeft: orders.left, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false };
+      summary = { ...summary, ordersUpTo: orders.upTo, ordersComplete: orders.complete, ordersLeft: orders.left, ordersReadAt: allowed ? new Date(started).toISOString() : null, ordersFailed: false,
+        ...(allowed && more.after("returnsFailed" in orders && orders.returnsFailed === true)) };
       ordersArrived = true;
       if (all) summary.catalogueAskedAt = new Date(started).toISOString();
       await patch({ last_read_summary: { ...previous, ...summary } });
@@ -217,6 +236,20 @@ export async function readNow(businessId: string, http: Fetch = fetch, save: Rpc
       } else if (row.granted_scope.includes("read_inventory")) {
         const catalogue = await readCatalogue(query, save, { ...at, deadline: started + READ_BUDGET_MS });
         summary = { ...summary, variants: catalogue.variants, catalogueComplete: catalogue.complete };
+      }
+      // Once a day, with the products, or as soon as there is time for it after the listing check was switched on.
+      const asked = previous.listingsAskedAt, failed = (error: unknown) => { if (["disconnected", "reauthorise"].includes((error as ProviderError).code)) throw error; return false; };
+      if (!want.listings) { if (asked) summary = { ...summary, listingsAskedAt: undefined, listingsFailed: undefined }; }
+      else if (all || !asked) {
+        const now = Date.now(), time = now < started + READ_BUDGET_MS - LISTINGS_NEED_MS;
+        const came = time && await readListingFacts(query, save, { ...at, deadline: started + READ_BUDGET_MS }).catch(failed);
+        summary = { ...summary, listingsAskedAt: time ? new Date(now).toISOString() : undefined, listingsFailed: time && !came ? true : undefined };
+      }
+      if (!want.pages) { if (previous.pagesAskedAt) summary = { ...summary, pagesAskedAt: undefined, pagesFailed: undefined }; }
+      else if (all || !previous.pagesAskedAt) {
+        const now = Date.now(), time = now < started + READ_BUDGET_MS - LISTINGS_NEED_MS;
+        const came = time && await readPages(query, save, { ...at, deadline: started + READ_BUDGET_MS }).catch(failed);
+        summary = { ...summary, pagesAskedAt: time ? new Date(now).toISOString() : undefined, pagesFailed: time && !came ? true : undefined };
       }
     }
     await patch({ account_name: read.shop.name, last_read_at: new Date().toISOString(), last_read_summary: summary, last_error: problem });

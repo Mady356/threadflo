@@ -1,0 +1,13 @@
+# Shape: https://shopify.dev/docs/api/admin-extensions/2026-10 ("shopify.extension.toml"). Shopify's tools add a line with a uid themselves.
+# Off while the name ends in .off. See README.md.
+api_version = "2026-10"
+
+[[extensions]]
+type = "ui_extension"
+name = "Threadflo pieces"
+handle = "pieces-card"
+description = "Pieces in the shop and with a karigar"
+
+[[extensions.targeting]]
+target = "admin.product-details.block.render"
+module = "./src/PiecesCard.jsx"

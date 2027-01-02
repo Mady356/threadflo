@@ -22,6 +22,15 @@ export type OnlineDetail = { shop: OnlineShop; order: OnlineOrder; shopifyUrl: s
 /** Shopify's own number at the end of its long id. It is what the address of a Threadflo page and of a Shopify page uses. */
 export const orderNumber = (id: string) => /^gid:\/\/shopify\/Order\/(\d{1,20})$/.exec(id)?.[1] ?? null;
 export const orderGid = (number: string) => /^\d{1,20}$/.test(number) ? "gid://shopify/Order/" + number : null;
+/** Online orders, "To send": where an order goes back to, unless it was opened from another of our lists. */
+const HOME = "/sales/orders/online", ORDER = HOME + "/order?id=", LISTS = [HOME, "/more/integrations/tells/view"];
+/** An order's address that remembers the list it is opened from. "To send" needs no telling, and any other address is left as it is. */
+export const openedFrom = (href: string, from: string) => href.startsWith(ORDER) && from !== HOME ? `${href}&from=${encodeURIComponent(from)}` : href;
+/** Where Back and Done go from an order. An address that is not one of our lists is never followed. */
+export function orderBack(from: string | null): string {
+  if (!from) return HOME;
+  try { const url = new URL(from, "https://threadflo.invalid"); return url.origin === "https://threadflo.invalid" && LISTS.includes(url.pathname) ? url.pathname + url.search : HOME; } catch { return HOME; }
+}
 export const shopifyOrderUrl = (shop: string, number: string) => `https://${shop}/admin/orders/${number}`;
 
 const payments: Record<string, string> = { PAID: "Paid", PENDING: "Payment pending", AUTHORIZED: "Payment not taken yet", PARTIALLY_PAID: "Partly paid", PARTIALLY_REFUNDED: "Partly refunded",

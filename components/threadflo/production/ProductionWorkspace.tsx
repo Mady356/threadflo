@@ -31,6 +31,7 @@ import {
 } from "@/lib/production/workspace";
 import { SRC } from "@/lib/threadflo/voucher-config";
 import { Button, DirectoryRecord, Sheet, Photo, SearchInput, money } from "../ui";
+import { SlotLines } from "../agents/slots";
 import { useProduction } from "./useProduction";
 import {
   ReceiptEditor,
@@ -821,6 +822,7 @@ export function ProductionWorkspace({
       {!job&&!selectedWorker&&section==='issues'?<>
         <div className="production-home-content">
           <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder={'Search job, karigar or item'}/><span className="production-search-divider" aria-hidden="true"/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
+          {!selectingReceipts&&filter!=='Completed'&&!query&&section==='issues'?<SlotLines slot="jobs" look="sales" params={{entity}}/>:null}
           {!selectingReceipts&&filter!=='Completed'?<div className="production-receive-entry"><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></div>:null}
           {selectingReceipts ? (
             <div className="production-selection-heading">

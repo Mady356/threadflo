@@ -1,8 +1,8 @@
-/** Shiprocket merchant connection: the three requests, the password rule and the table rules. No network. */
+/** Shiprocket merchant connection: the eight requests, the password rule and the table rules. No network. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { cleanLogin, readShipments, signIn, tokenEnd } from "../lib/integrations/providers/shiprocket";
+import { buildRequest, cleanLogin, readShipments, signIn, tokenEnd, type Ask } from "../lib/integrations/providers/shiprocket";
 
 const code = async (fn: () => unknown) => { try { await fn(); return "ok"; } catch (e) { return (e as { code?: string }).code ?? "threw"; } };
 const login = { email: "threadflo@example.test", password: "fixture-password" };
@@ -40,8 +40,16 @@ async function main() {
   assert.equal(tokenEnd(jwt(now / 1000 + 3600), now), "2026-12-23T07:00:00.000Z");
   assert.equal(tokenEnd(jwt(now / 1000 + 999 * 86400), now), limit, "never later than 240 hours");
 
-  const source = readFileSync("lib/integrations/providers/shiprocket.ts", "utf8");
-  assert.deepEqual([...source.matchAll(/send\("([^"?]+)/g)].map((m) => m[1]).sort(), ["/auth/login", "/auth/logout", "/shipments"], "no other Shiprocket request exists");
+  // Every address is made in one place, from one list. Whatever else the token could do, nothing here can ask for it.
+  const base = "https://apiv2.shiprocket.in/v1/external", at = (ask: string, parts?: object) => { const { method, url } = buildRequest(ask as Ask, parts); return `${method} ${url.replace(base, "")}`; };
+  assert.deepEqual([at("signIn"), at("signOut"), at("shipments"), at("orders", { query: { page: 2 } }), at("order", { id: "16178831" }), at("failed"), at("weights"), at("wallet")],
+    ["POST /auth/login", "POST /auth/logout", "GET /shipments", "GET /orders?page=2", "GET /orders/show/16178831", "GET /ndr/all", "GET /billing/discrepancy", "GET /account/details/wallet-balance"]);
+  const source = readFileSync("lib/integrations/providers/shiprocket.ts", "utf8"), list = source.slice(source.indexOf("const REQUESTS"), source.indexOf("} as const"));
+  assert.equal([...list.matchAll(/method: "/g)].length, 8, "those eight are the whole list"); assert.equal([...list.matchAll(/method: "POST"/g)].length, 2, "and only sign-in and sign-out post");
+  for (const wrong of ["constructor", "toString", "cancel", "/orders/cancel"]) assert.equal(await code(() => buildRequest(wrong as Ask)), "read_only");
+  for (const id of ["1/../../cancel", "", "abc", "1?x=1", undefined]) assert.equal(await code(() => buildRequest("order", { id })), "read_only");
+  assert.equal(await code(() => buildRequest("orders", { id: "1" })), "read_only"); assert.equal(await code(() => buildRequest("orders", { query: { search_customer_info: "x" } })), "read_only");
+  assert.equal([...source.matchAll(/await http\(/g)].length, 1, "one place sends"); assert.equal([...source.matchAll(/https:\/\/apiv2/g)].length, 1); assert.ok(!/[^.\w]fetch\(/.test(source));
 
   const db = new PGlite();
   await db.exec("create role anon; create role authenticated; create role service_role; create schema auth; create table auth.users(id uuid primary key); create table public.businesses(id uuid primary key);");
@@ -52,6 +60,6 @@ async function main() {
   await assert.rejects(insert("1234567", ["read_only"])); await assert.rejects(insert("owner@example.test", ["unscoped_token"]));
   await insert("1234567", ["unscoped_token"]);
   await db.close();
-  console.log("PASS Shiprocket connection: three requests only, password never returned or echoed, buyer details dropped, 10-day limit, clear failures, table rules");
+  console.log("PASS Shiprocket connection: eight requests only, password never returned or echoed, buyer details dropped, 10-day limit, clear failures, table rules");
 }
 main().catch((e) => { console.error(e); process.exitCode = 1; });

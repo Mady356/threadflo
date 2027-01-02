@@ -58,3 +58,10 @@
 .cx-support { margin: 0; font: var(--tf-type-support); color: var(--tf-muted); }
 .tf-app .cx-screen[data-figma-node="3074:1577"] > .more-body { padding-top: 12px; }
 .tf-app.tf-approved .cx-screen[data-figma-node="3074:1577"]:has(.more-footer > :nth-child(2)) > .more-body { padding-bottom: calc(153px + var(--more-keyboard-inset, 0px)); }
+/* Keep Threadflo signed in, 3276:6401: a tick box beside a title and its explanation, all of it one tap area. */
+.tf-app .cx-screen .cx-tick { display: flex; align-items: flex-start; gap: var(--tf-space-3); min-height: var(--tf-touch); padding: 12px 0; cursor: pointer; }
+.tf-app .cx-screen .cx-tick > input { flex: none; width: 20px; height: 20px; min-height: 20px; margin: 0; accent-color: var(--tf-primary-dark); }
+.cx-tick > span { display: flex; flex-direction: column; gap: var(--tf-space-1); min-width: 0; }
+.cx-tick strong { font: 500 14px/19px var(--tf-font); color: var(--tf-ink); }
+.cx-tick small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
+.cx-long { overflow-wrap: anywhere; user-select: all; }

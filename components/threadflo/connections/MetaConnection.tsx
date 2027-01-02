@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { MoreSurface } from "../MoreSurface";
 import { Button } from "../ui";
 import { DisconnectSheet, Heading, NavRow, Notice, RecordRow, Value, day, when } from "./parts";
+import { TellsRow } from "../agents/slots";
 import { useProviderStates } from "./useProviderStates";
 
 type Account = { id: string; name: string; currency: string; timezone_name: string };
@@ -118,6 +119,7 @@ export function MetaConnection() {
       <Value label="Connected" value={day(status?.connection?.connectedAt)} />
       <Heading>Next</Heading>
       <NavRow title="Ad spend and campaigns" href="/more/integrations/meta-ads/performance" />
+      <TellsRow connection="meta_ads" />
       <Heading>Manage</Heading>
       <Button variant="danger" onClick={() => setConfirm(true)}>Disconnect</Button>
     </>);

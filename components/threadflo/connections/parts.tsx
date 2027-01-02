@@ -21,13 +21,13 @@ export function Heading({ children }: { children: ReactNode }) {
 export function Value({ label, value }: { label: string; value: ReactNode }) {
   return <div className="tf-review-value" data-figma-component="2939:377"><span>{label}</span><span>{value}</span></div>;
 }
-/** Figma Operational record row V2.2 2939:358. */
-export function RecordRow({ title, detail, value, href, onClick, chevron = true, selected = false }: {
-  title: string; detail: string; value?: string; href?: string; onClick?: () => void; chevron?: boolean; selected?: boolean;
+/** Figma Operational record row V2.2 2939:358. `more`: one further small line, inside the row. */
+export function RecordRow({ title, detail, more, value, href, onClick, chevron = true, selected = false }: {
+  title: string; detail: string; more?: string; value?: string; href?: string; onClick?: () => void; chevron?: boolean; selected?: boolean;
 }) {
   const body = (
     <>
-      <span className="tf-directory-identity"><strong>{title}</strong><small>{detail}</small></span>
+      <span className="tf-directory-identity"><strong>{title}</strong><small>{detail}</small>{more ? <small>{more}</small> : null}</span>
       {value ? <span className="tf-directory-value">{value}</span> : null}
       {chevron ? <img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" /> : null}
     </>
@@ -47,6 +47,7 @@ export function NavRow({ title, status, href, onClick }: { title: string; status
       <img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" />
     </>
   );
+  if (href?.startsWith("https://")) return <a href={href} target="_blank" rel="noreferrer" className="cx-nav" data-figma-component="2965:33105">{body}</a>;
   return href
     ? <Link href={href} prefetch={false} className="cx-nav" data-figma-component="2965:33105">{body}</Link>
     : <button type="button" onClick={onClick} className="cx-nav" data-figma-component="2965:33105">{body}</button>;

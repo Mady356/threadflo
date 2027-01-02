@@ -1,0 +1,8 @@
+/* Agents on connections (proposed). Only what the shared parts do not already give. */
+.agent-setting { align-items: center; cursor: pointer; }
+.agent-setting select { font: inherit; color: inherit; background: transparent; border: 0; text-align: right; padding: 8px 0 8px 12px; min-height: 44px; }
+.agent-setting select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
+.agent-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.agent-values { display: contents; }
+/* Two buttons at the foot: the last row on the page still scrolls clear of them, as on Stock differences. */
+.tf-app.tf-approved .agent-view:has(.more-footer > :nth-child(2)) > .more-body { padding-bottom: calc(153px + var(--more-keyboard-inset, 0px)); }
