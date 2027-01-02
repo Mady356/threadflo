@@ -56,7 +56,7 @@ test("Jev chooses the main colour from the shop's words; the item still gets one
     let sent: any, main: Record<string, number> = {}, second: Record<string, number> = {};
     globalThis.fetch = async (_, init) => {
       sent = JSON.parse(String(init?.body)); const said = (p: Record<string, number>) => ({ type: "choice", choice: Object.keys(p)[0], confidence: Object.values(p)[0], probabilities: p });
-      return new Response(JSON.stringify({ model: JEV_PHOTO_MODEL, answers: Object.fromEntries(fields.map((f) => [f.id, said(f.key === "colour.primary" ? main : f.key === "colour.secondary" ? second : { cannot_tell: 1 })])) }));
+      return new Response(JSON.stringify({ model: JEV_PHOTO_MODEL, answers: Object.fromEntries(Object.keys(sent.questions).map((id) => [id, said(id === idOf("colour.primary") ? main : id === idOf("colour.secondary") ? second : { cannot_tell: 1 })])) }));
     };
     const read = async () => { const { proposal, model, ...more } = await readProductPhotos([{ assetId: "a", bytes }], saree, undefined, "jev", words), profile = appendVisual(saree, proposal, { id: "run", model, assetIds: ["a"], at: "2026-12-26T00:00:00.000Z" }); return { profile, more: more as any, item: profile.observations.find((o) => o.attribute_key === "colour.primary")! }; };
     main = { Wine: 0.9, Red: 0.1 }; second = { maroon: 0.5, gold_tone: 0.3, green: 0.2 };
@@ -82,7 +82,7 @@ test("the words come from this shop's own items only; without them, or for other
     const rows: Record<string, unknown[]> = { company_entities: [{ id: "branch-1" }, { id: "branch-2" }], inventory_units: items(...times(20, "Rani")), products: items(...times(20, "Rani"), ...times(5, "Wine")) }; let down = "", choices: string[] = [];
     globalThis.fetch = async (input, init) => {
       const url = new URL(input instanceof Request ? input.url : String(input)); asked.push(url);
-      if (url.hostname === "api.typesafe.ai") { const { questions } = JSON.parse(String(init?.body)); choices = Object.keys(questions[idOf("colour.primary")].criteria); return json({ model: JEV_PHOTO_MODEL, answers: Object.fromEntries(fields.map((f) => [f.id, { type: "choice", choice: "cannot_tell", confidence: 1, probabilities: { cannot_tell: 1 } }])) }); }
+      if (url.hostname === "api.typesafe.ai") { const { questions } = JSON.parse(String(init?.body)); choices = Object.keys(questions[idOf("colour.primary")].criteria); return json({ model: JEV_PHOTO_MODEL, answers: Object.fromEntries(Object.keys(questions).map((id) => [id, { type: "choice", choice: "cannot_tell", confidence: 1, probabilities: { cannot_tell: 1 } }])) }); }
       if (url.hostname === "api.openai.com") return json({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify({ product_visible: true, category: null, category_photo: null, details: [] }) }] }] });
       const table = url.pathname.split("/").at(-1)!; return table === down ? json({ message: "down" }, 500) : json(rows[table]);
     };

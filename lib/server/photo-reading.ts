@@ -16,7 +16,7 @@ export const hostedPhotoRun = (run: { mode: string; profile_shape?: { capQueryAs
   run.mode === "product" && hostedPhotoReading() && !run.profile_shape?.capQueryAssetId && !run.profile_shape?.classificationLane;
 
 type Target = { component_id: string; region_id: string | null };
-export type PhotoField = { id: string; target: Target; key: string; many: boolean; values: string[]; line: string };
+export type PhotoField = { id: string; target: Target; key: string; many: boolean; values: string[]; part: string; line: string };
 // Matters of taste, or details that need one region per artwork. Left to a person.
 const SKIP = /^cap\.(aesthetic|decoration)\./;
 
@@ -32,8 +32,8 @@ export function photoFields(profile: ClothingProfile, assetIds: string[]): Photo
       for (const region of regions) {
         const target = { component_id: component.component_id, region_id: region?.region_id ?? null };
         try { validateTarget(profile, target, attribute.key); } catch { continue; }
-        const id = `d${fields.length + 1}`, many = attribute.value_type === "enum_list";
-        fields.push({ id, target, key: attribute.key, many, values, line: `${id}: ${attribute.key.replaceAll(".", " ").replaceAll("_", " ")}${region ? ` of the ${region.label}` : ""}, on the ${component.label || component.category} (${component.category.replaceAll("_", " ")}). ${many ? "One or more" : "Exactly one"} of: ${values.join(", ")}.${attribute.notes ? ` ${attribute.notes}` : ""}` });
+        const id = `d${fields.length + 1}`, many = attribute.value_type === "enum_list", part = `${component.label || component.category} (${component.category.replaceAll("_", " ")})`;
+        fields.push({ id, target, key: attribute.key, many, values, part, line: `${id}: ${attribute.key.replaceAll(".", " ").replaceAll("_", " ")}${region ? ` of the ${region.label}` : ""}, on the ${part}. ${many ? "One or more" : "Exactly one"} of: ${values.join(", ")}.${attribute.notes ? ` ${attribute.notes}` : ""}` });
         if (fields.length === 80) return fields;
       }
     }
