@@ -52,7 +52,7 @@ An item counts as custom when at least one answer is left after that. Shops that
 | 8: only on an item | Also a list of its own | The item's Returns page exists only when something came back at the counter |
 | 4: "Start a job" | Opens the existing screen empty | Filling in a piece there saves a draft by itself, before staff have decided |
 | 4: two buttons | "Open the order" as a row under "More" | To get back to the order |
-| 7: the row opens nothing | It opens the product's page on the shop's website, in a new tab, where Threadflo holds that address | The address (`channel_product_pages`) is read only while 27, adverts for sold-out pieces, is on. Without it, or for a draft, the row opens nothing. It is kept without "www.", so it opens only where the shop's plain address works too |
+| 7: the row opens nothing | It opens the product's page on the shop's website, in a new tab | The address (`channel_product_pages`) is read once a day with the products, while 7 or 27 is on. It is opened at the shop's myshopify.com address, which Shopify keeps connected and sends on to the shop's main one ([Shopify](https://help.shopify.com/en/manual/domains/domain-type/change-primary-domain)). For a draft, or a product that is not on the website, the row opens nothing |
 
 4 is not gathered by "Orders that need you": the drawing does not list it, and it has its own row on Jobs.
 

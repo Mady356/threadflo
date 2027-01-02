@@ -8,7 +8,7 @@ Status: **proposed, built for review, off for everyone.** Agents 27 and 9 of [th
 
 **Reads from Meta**, with `ads_read` and two questions only (`lib/integrations/meta-ads/adverts.ts`): what each advert spent yesterday, and for the running ones the address they open. Kept: the advert's id, its name, the spend, the currency and the product page. Nothing about who saw it.
 
-**Reads from Shopify**, once a day with the products: the address of each product's page (`ThreadfloProductPages`, in `commerce-extras.ts`). It was not stored before. Needs no new permission.
+**Reads from Shopify**, once a day with the products: the address of each product's page (`ThreadfloProductPages`, in `commerce-extras.ts`). It was not stored before. The listing check (7) opens it too, so it is read while either is on. Needs no new permission.
 
 **When it reads Meta.** Whenever an owner opens the Meta ads screen, and on the shared timer between 6 and 7 in the morning, India time (`readAdvertsDue(until)` in `lib/server/connection-agents/readers/meta-adverts.ts`, called from `readers/timer.ts`). Once a morning is enough, because what an advert spent yesterday does not change. The timer part was added when this branch was joined to the base.
 

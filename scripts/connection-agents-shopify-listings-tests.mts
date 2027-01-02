@@ -56,6 +56,7 @@ const http = (async (_url: any, init: any) => {
     ThreadfloReturned: () => pick([{ id: "gid://shopify/Order/1036", returnStatus: "RETURNED" }]), ThreadfloReturns: () => pick([back]),
     ThreadfloSoldOut: () => ({ productVariants: { ...none, nodes: [{ id: "v1", inventoryQuantity: 0, inventoryPolicy: "DENY", inventoryItem: { tracked: true }, product: { id: "p1" } }, { id: "v2", inventoryQuantity: 0, inventoryPolicy: "CONTINUE", inventoryItem: { tracked: true }, product: { id: "p1" } }, { id: "v3", inventoryQuantity: 0, inventoryPolicy: "DENY", inventoryItem: { tracked: false }, product: { id: "p1" } }] } }),
     ThreadfloListings: () => ({ products: { ...none, nodes: [{ id: "p1", status: "ACTIVE", description: " A cap. ", media: { ...none, nodes: [{ mediaContentType: "IMAGE" }, { mediaContentType: "VIDEO" }] } }] } }),
+    ThreadfloProductPages: () => ({ products: { ...none, nodes: [{ id: "p1", handle: "Trail-Cap", onlineStoreUrl: "https://www.example-caps.in/products/trail-cap" }, { id: "p2", handle: "hidden", onlineStoreUrl: null }] } }),
   };
   return Response.json({ data: data[name]() });
 }) as typeof fetch;
@@ -71,7 +72,7 @@ const switchTo = (...on: string[]) => { fake.rpc.connection_agent_switches_of = 
 const read = (what: "all" | "orders" = "all") => readNow(business, http, save, what);
 const summary = () => fake.tables.provider_connections[0].last_read_summary;
 const names = () => questions.map(one => one.name), saved = (name: string) => saves.filter(one => one.name === name).map(one => one.args);
-const OWN = ["ThreadfloTracking", "ThreadfloCustom", "ThreadfloReturned", "ThreadfloReturns", "ThreadfloSoldOut", "ThreadfloListings"];
+const OWN = ["ThreadfloTracking", "ThreadfloCustom", "ThreadfloReturned", "ThreadfloReturns", "ThreadfloSoldOut", "ThreadfloListings", "ThreadfloProductPages"];
 
 test("the questions asked today are today's, to the letter, and each new one only reads", () => {
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -150,7 +151,9 @@ test("returns are read only when Shopify gave the permission, and never cost the
 test("listing facts: only photos counted, sold out only when Shopify will not sell it, the words of a description not kept", async () => {
   start(business, ["listing-check"]); await read();
   assert.deepEqual(saved("record_channel_listings").map(one => [one.p_complete, one.p_listings]), [[false, [{ id: "p1", status: "ACTIVE", photos: 1, descriptionLength: 6, soldOut: ["v1"] }]], [true, []]]);
-  questions = []; await read("orders"); assert.ok(!names().includes("ThreadfloListings"), "once a day, with the products");
+  // Its row opens the product's page, so where that is gets read for it too, and not for the agents that do not need it.
+  assert.deepEqual(saved("record_channel_product_pages").map(one => [one.p_complete, one.p_pages]), [[false, [{ id: "p1", handle: "trail-cap", host: "example-caps.in" }]], [true, []]]);
+  questions = []; await read("orders"); assert.ok(!names().includes("ThreadfloListings") && !names().includes("ThreadfloProductPages"), "once a day, with the products");
   start(business, ["listing-check"]); refuse = ["ThreadfloListings"]; await read(); assert.deepEqual([summary().listingsFailed, fake.tables.provider_connections[0].last_error, saved("record_channel_listings")], [true, null, []], "what was known stays, and the rest was read");
   const film = Array.from({ length: 10 }, (_, i) => ({ mediaContentType: i ? "VIDEO" : "IMAGE" }));
   assert.equal(extras.listingRow({ id: "p", status: "ACTIVE", description: "", media: { pageInfo: { hasNextPage: true }, nodes: film } }, []).photos, null, "not all looked at: not known, which is not one");
@@ -219,10 +222,10 @@ test("7 · listing check: each finding is something that was read, and a whole l
   assert.deepEqual(await lines("item", { product: entity }), [{ kind: "row", title: "Online listing", detail: "One photo", agent: "listing-check" }]);
   answer = [listing()]; assert.deepEqual(await lines("item", { product: entity }), []); answer = []; assert.deepEqual(await lines("item", { product: entity }), [], "not matched, or not read yet: nothing is claimed");
   assert.deepEqual(await lines("item", { product: "x" }), []);
-  // Its page on the shop's website, only where Threadflo already holds the address.
+  // Its page on the shop's website, once its address was read. The shop's own Shopify address leads there whether or not the website is set up with "www.".
   const page = (over: object = {}) => ({ business_id: business, provider: "shopify", provider_account_id: shop, external_product_id: listing().id, host: "example-caps.in", handle: "trail-cap", observed_at: listing().observedAt, ...over });
   const opens = async (rows: object[], over: object = {}) => { answer = [listing({ photos: 1, ...over })]; fake.tables.channel_product_pages = rows; const [row] = await lines("item", { product: entity }); return (row as any).href; };
-  assert.equal(await opens([page()]), "https://example-caps.in/products/trail-cap");
+  assert.equal(await opens([page()]), `https://${shop}/products/trail-cap`); assert.match(shop, /\.myshopify\.com$/);
   for (const [why, rows, over] of [["not read", [], {}], ["another shop's", [page({ provider_account_id: "another.myshopify.com" })], {}], ["another business's", [page({ business_id: otherBusiness })], {}], ["read long before the listing", [page({ observed_at: "2026-01-01T00:00:00Z" })], {}], ["a draft has no page", [page()], { status: "DRAFT" }]] as const) assert.equal(await opens([...rows], over), undefined, why);
   fake.broken.add("channel_product_pages"); assert.equal(await opens([page()]), undefined, "when it cannot be looked up, the row is still there");
 });

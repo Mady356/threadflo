@@ -22,5 +22,5 @@ export async function wantedFromShopify(business: string, scopes: string[]): Pro
   if (on.some(state => OURS.includes(state.info.key) || state.info.homes.includes("delhivery"))) orders.add("tracking");
   if (has("custom-orders")) orders.add("custom");
   if (has("return-reasons") && scopes.includes(RETURNS_PERMISSION)) orders.add("returns");
-  return { orders, listings: has("listing-check"), pages: has("adverts-sold-out"), customGone };
+  return { orders, listings: has("listing-check"), pages: has("adverts-sold-out") || has("listing-check"), customGone };
 }

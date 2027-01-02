@@ -62,7 +62,7 @@ export const AGENTS: AgentInfo[] = [
   agent(6, "not-on-website", "Not on your website", ["shopify"], ["items"], ["14 pieces are not on your website", "Finished, in the shop, no listing matched", ""], "Items",
     "From Shopify: which products it has. From Threadflo: finished pieces in the shop.", "It does not put anything on Shopify.", { mainView: "list" }),
   agent(7, "listing-check", "Listing check", ["shopify"], ["item"], ["Online listing", "One photo · no description · XL sold out", ""], "Item details",
-    "From Shopify: how many photos each matched product has, whether it has a description, and which choices are sold out.", "It does not edit the listing."),
+    "From Shopify: how many photos each matched product has, whether it has a description, which choices are sold out, and the address of its page.", "It does not edit the listing."),
   agent(8, "return-reasons", "Why pieces come back", ["shopify"], ["item_returns"], ["Too small · said online", "Navy / M · orders #1012 and #1020", "2 pcs"], "Item details, under Returns",
     "From Shopify: the reason chosen for each returned item. The customer’s own note is not kept.", "It does not accept, refuse or refund a return.", { mainView: "list" }),
   agent(9, "inside-shopify", "Inside Shopify", ["shopify"], [], ["In the shop", "3 pcs · 2 with a karigar, due Thursday", ""], "Shopify’s own product page. This is a trial, and it shows nothing until Threadflo’s card is added in Shopify",
