@@ -47,6 +47,7 @@ export function NavRow({ title, status, href, onClick }: { title: string; status
       <img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" />
     </>
   );
+  if (href?.startsWith("https://")) return <a href={href} target="_blank" rel="noreferrer" className="cx-nav" data-figma-component="2965:33105">{body}</a>;
   return href
     ? <Link href={href} prefetch={false} className="cx-nav" data-figma-component="2965:33105">{body}</Link>
     : <button type="button" onClick={onClick} className="cx-nav" data-figma-component="2965:33105">{body}</button>;

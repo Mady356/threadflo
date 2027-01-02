@@ -39,14 +39,14 @@ export const agent: AgentModule = {
   views: {
     async month(ctx, params): Promise<View> {
       const current = india(ctx.now), asked = params.get("month") || "", month = /^20\d{2}-(0[1-9]|1[0-2])$/.test(asked) && asked <= current ? asked : current;
-      const parcels = await sent(ctx, month), other = (to: string): ViewAction => ({ kind: "link", label: `See ${monthName(to, ctx.now)}`, href: viewHref("sending-costs", "month", { month: to }) });
-      const actions = [other(move(month, -1)), ...(month < current ? [other(move(month, 1))] : [])], title = "Sending costs", context = `${monthName(month, ctx.now)} · ${count(parcels.length, "parcel")}`;
-      if (!parcels.length) return { title, context, top: "Shiprocket has told Threadflo of no parcels booked in this month.", sections: [], actions };
+      const parcels = await sent(ctx, month), other = (to: string): ViewAction => ({ kind: "link", label: monthName(to, ctx.now), href: viewHref("sending-costs", "month", { month: to }) });
+      const more = [other(move(month, -1)), ...(month < current ? [other(move(month, 1))] : [])], title = "Sending costs", context = `${monthName(month, ctx.now)} · ${count(parcels.length, "parcel")}`;
+      if (!parcels.length) return { title, context, top: "Shiprocket has told Threadflo of no parcels booked in this month.", sections: [], more };
       // Payment fees are an extra. When they cannot be read the page says so, and the parcels still show.
       const fees = await paymentFees(ctx, start(month), start(move(month, 1))).catch(() => undefined), found = costs(parcels, fees ?? null);
       return { title, context, top: "What it cost to send these parcels and be paid for them, from what Shiprocket says. Costs only. This is not profit.",
         sections: [{ heading: found.each !== null ? `${money(found.total)} in all · ${money(Math.round(found.each))} a parcel` : `${money(found.total)} known so far`, rows: found.rows }],
-        bottom: [found.backOnCash ? `${found.backOnCash} of the ${found.back} that came back ${found.backOnCash === 1 ? "was" : "were"} cash on delivery.` : "", fees === undefined ? "Payment fees could not be read, so they are not in this sum." : ""].filter(Boolean).join(" ") || undefined, actions };
+        bottom: [found.backOnCash ? `${found.backOnCash} of the ${found.back} that came back ${found.backOnCash === 1 ? "was" : "were"} cash on delivery.` : "", fees === undefined ? "Payment fees could not be read, so they are not in this sum." : ""].filter(Boolean).join(" ") || undefined, more };
     },
   },
 };

@@ -21,7 +21,7 @@ export type Line =
   | { kind: "line_note"; line: string; text: string }
   /** Stock differences only: the likely reason, under one item. */
   | { kind: "reason"; item: string; text: string }
-  /** A button at the foot of the screen. It opens a page; it never does anything by itself. */
+  /** An online order only: something to open. The most urgent is the button at its foot, the rest are rows under "More" (foot.ts). It never does anything by itself. */
   | { kind: "action"; label: string; href: string; external?: boolean };
 export type AgentLine = Line & { agent: string };
 
@@ -37,7 +37,11 @@ export type ViewAction =
 export type View = {
   title: string; context?: string; status?: string; top?: string;
   sections: { heading?: string; rows?: Row[]; values?: [label: string, value: string][] }[];
-  bottom?: string; actions?: ViewAction[];
+  bottom?: string;
+  /** The first is the button at the foot, beside Done. Any other is a row under "More" (foot.ts). */
+  actions?: ViewAction[];
+  /** Only rows under "More", for a page whose foot is Done alone. */
+  more?: ViewAction[];
   /** Where Back goes. Without it, back to the agent's own switch page. */
   back?: string;
 };

@@ -5,3 +5,5 @@
 .agent-view-status { margin: 0; font-weight: 600; }
 .agent-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .agent-values { display: contents; }
+/* Two buttons at the foot: the last row on the page still scrolls clear of them, as on Stock differences. */
+.tf-app.tf-approved .agent-view:has(.more-footer > :nth-child(2)) > .more-body { padding-bottom: calc(153px + var(--more-keyboard-inset, 0px)); }

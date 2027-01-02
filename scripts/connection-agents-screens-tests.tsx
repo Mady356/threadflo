@@ -7,12 +7,15 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { AgentLine } from "../lib/connection-agents/lines";
+import { orderFoot, viewFoot } from "../lib/connection-agents/foot";
+import type { AgentLine, ViewAction } from "../lib/connection-agents/lines";
 
 // The screens bring their style files with them, which only the app's own build reads.
 require.extensions[".css"] = () => {};
 Object.assign(globalThis, { React });
 const { AgentLines } = require("../components/threadflo/agents/AgentLines") as typeof import("../components/threadflo/agents/AgentLines");
+const { MainButton, MoreRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
+const { ViewFoot, ViewMore } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
 
 test("a warning is drawn as one on Sales screens, and a plain note stays as it was", () => {
   const note = (tone?: "attention" | "information"): AgentLine => ({ kind: "notice", agent: "wallet-low", title: "Shiprocket wallet: ₹212", text: "Add money before you book.", ...(tone && { tone }) });
@@ -23,4 +26,33 @@ test("a warning is drawn as one on Sales screens, and a plain note stays as it w
   // The screen's own colour for a note is the stronger rule, so the amber one has to name the screen too.
   const css = readFileSync("components/threadflo/sales/online-orders.css", "utf8"), plain = css.indexOf(".tf-app .online-orders .tf-alert {"), amber = css.indexOf(".tf-app .online-orders .tf-alert.tf-watch {");
   assert.ok(plain >= 0 && amber > plain); assert.match(css.slice(amber), /^[^}]*background: var\(--tf-warning-soft\)/); assert.match(css, /\.tf-watch strong \{ color: var\(--tf-warning\); \}/);
+});
+
+const action = (agent: string, label: string, external = false): AgentLine => ({ kind: "action", agent, label, href: external ? "https://provider.example.test" : "/somewhere", ...(external && { external }) });
+const buttons = (html: string) => (html.match(/class="tf-button/g) ?? []).length;
+test("an online order ends with one main button and Done, and the most urgent thing is the button", () => {
+  const sale = action("sale-not-recorded", "Record the sale"), answer = action("failed-deliveries", "Answer in Shiprocket", true), refund = action("refunds-not-sent", "Open Razorpay", true), shopify = "https://admin.example.test/orders/1";
+  const foot = (lines: AgentLine[], url: string | null = shopify) => { const { main, more } = orderFoot(lines, url); return [main?.label ?? null, ...more.map(one => one.label)]; };
+  assert.deepEqual(foot([sale, refund, answer]), ["Answer in Shiprocket", "Open Razorpay", "Record the sale", "Open in Shopify"]);
+  assert.deepEqual(foot([sale]), ["Record the sale", "Open in Shopify"]);
+  assert.deepEqual(foot([]), ["Open in Shopify"], "with no agent it is as it always was");
+  assert.deepEqual(foot([], null), [null], "the order is still being read");
+  // Two nobody ranked go by their own numbers, whatever order they came in.
+  assert.deepEqual(foot([action("follow-parcels", "b"), action("can-go-today", "a")]).slice(0, 2), ["a", "b"]);
+  const { main, more } = orderFoot([sale, answer], shopify), button = renderToStaticMarkup(<MainButton main={main} />), rows = renderToStaticMarkup(<MoreRows rows={more} />);
+  assert.equal(buttons(button), 1); assert.match(button, /tf-primary[^>]*target="_blank"[^>]*>Answer in Shiprocket/);
+  assert.equal(buttons(rows), 0); assert.match(rows, /^<h2>More<\/h2>/); assert.equal(rows.match(/people-chevron/g)!.length, 2);
+  assert.match(rows, /<a class="tf-directory-row" href="https:\/\/admin\.example\.test\/orders\/1" target="_blank" rel="noreferrer">/, "what leaves Threadflo opens in a new tab");
+  assert.match(rows, /<a class="tf-directory-row" href="\/somewhere"><span/, "and what stays does not");
+  assert.equal(renderToStaticMarkup(<MoreRows rows={[]} />), "", "no heading over nothing");
+});
+
+test("an agent's own page ends with one main button and Done, or Done alone", () => {
+  const link = (label: string, external = false): ViewAction => ({ kind: "link", label, href: external ? "https://provider.example.test" : "/somewhere", ...(external && { external }) }), file: ViewAction = { kind: "file", label: "Read another file", accept: ".csv" }, copy: ViewAction = { kind: "copy", label: "Copy the proof", text: "x" };
+  const drawn = (view: Parameters<typeof viewFoot>[0]) => { const { main, more } = viewFoot(view); return { foot: renderToStaticMarkup(<ViewFoot main={main} back="/back" busy={false} act={() => {}} />), more: renderToStaticMarkup(<ViewMore more={more} busy={false} act={() => {}} />) }; };
+  const two = drawn({ actions: [copy, link("Open Razorpay", true), file] });
+  assert.equal(buttons(two.foot), 2); assert.match(two.foot, /tf-primary[^>]*>Copy the proof.*data-tf-action="secondary"[^>]*>Done/);
+  assert.match(two.more, /More<\/h2><a href="https:\/\/provider\.example\.test" target="_blank" rel="noreferrer" class="cx-nav"/); assert.match(two.more, /<button type="button" class="cx-nav"[^>]*><strong>Read another file/); assert.equal(buttons(two.more), 0);
+  for (const view of [null, {}, { more: [link("November 2026")] }]) { const { foot } = drawn(view); assert.equal(buttons(foot), 1); assert.match(foot, /tf-primary[^>]*>Done/); }
+  assert.match(drawn({ more: [link("November 2026")] }).more, /More.*November 2026/); assert.equal(drawn({ actions: [copy] }).more, "");
 });

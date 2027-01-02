@@ -251,7 +251,7 @@ test("26 · sending costs: a month in India, each rupee once, and never called a
   assert.equal(page.bottom, "1 of the 2 that came back was cash on delivery.");
   assert.match(page.top!, /Costs only\. This is not profit\.$/);
   assert.doesNotMatch(JSON.stringify(page).replace("This is not profit.", ""), /profit|margin|earn/i);
-  assert.deepEqual(page.actions!.map(one => one.label), ["See November 2026", "See January"]);
+  assert.deepEqual([page.actions, page.more!.map(one => one.label)], [undefined, ["November 2026", "January"]]);
   assert.doesNotMatch(JSON.stringify((await view("sending-costs", "month", { month: "2026-12" }))!.sections), /Razorpay/, "only when it is connected");
   for (const month of ["", "2027-02", "2026-13", "nonsense"]) assert.equal((await view("sending-costs", "month", { month }))!.context, "January · 0 parcels", month);
   start({ courier_parcels: [p("delivered"), p("delivered", { freight: null }), p("returned")], gateway_lines });

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { itemsLabel, lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
+import { orderFoot, type FootLink } from "@/lib/connection-agents/foot";
 import { useAgentLines } from "@/lib/connection-agents/use-lines";
 import { AgentLines } from "../agents/AgentLines";
 import { ApprovedIcon } from "../ApprovedIcon";
@@ -124,6 +125,20 @@ function Line({ line, currency, shop, note }: { line: OnlineLine; currency: stri
   return <div className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{line.name}</strong><small>{detail}</small></span><span className="tf-directory-value">{value}</span></div>;
 }
 
+/** The one main button at the foot of an order. What leaves Threadflo opens in a new tab. */
+export function MainButton({ main }: { main: FootLink | null }) {
+  if (!main) return null;
+  return main.external ? <a className="tf-button tf-primary" href={main.href} target="_blank" rel="noreferrer">{main.label}</a> : <ActionLink variant="primary" href={main.href}>{main.label}</ActionLink>;
+}
+/** What else can be opened from an order: the last rows on the page. */
+export function MoreRows({ rows }: { rows: FootLink[] }) {
+  if (!rows.length) return null;
+  return <><h2>More</h2>{rows.map(row => {
+    const body = <><span className="tf-directory-identity"><strong>{row.label}</strong></span><img src="/approved/icons/people-chevron.svg" width="16" height="16" alt="" /></>;
+    return row.external ? <a key={row.href + row.label} className="tf-directory-row" href={row.href} target="_blank" rel="noreferrer">{body}</a> : <Link key={row.href + row.label} className="tf-directory-row" href={row.href} prefetch={false}>{body}</Link>;
+  })}</>;
+}
+
 export function OnlineOrderDetails() {
   const entity = useWorkspaceBootstrap().data?.activeEntityId || "", router = useRouter(), id = useSearchParams().get("id") || "";
   const [detail, setDetail] = useState<OnlineDetail | null>(null), [error, setError] = useState(""), [attempt, setAttempt] = useState(0), [now, setNow] = useState(() => new Date());
@@ -138,8 +153,8 @@ export function OnlineOrderDetails() {
   // What the switched-on agents add to this order. Nothing is asked while none is on.
   const agentLines = useAgentLines("online_order", { id }, Boolean(order));
   const notes = new Map(agentLines.flatMap(line => line.kind === "line_note" ? [[line.line, line.text] as const] : []));
-  // Each agent has its own: one can ask for the sale while another says the parcel needs an answer. The first stands out.
-  const actions = agentLines.flatMap(line => line.kind === "action" ? [line] : []);
+  // Each agent can ask for something. The most urgent is the button; the rest, and Shopify, are rows at the end.
+  const foot = orderFoot(agentLines, detail?.shopifyUrl ?? null);
   return <section className="so-screen sales-v2 online-orders online-order" data-figma-node="3074:1339">
     <TaskHeader title={order ? "Order " + order.name : "Online order"} back={list} context={order ? `Shopify · ${dayTime(order.placedAt, now)}` : "Shopify"} />
     <div className="so-body">
@@ -158,12 +173,11 @@ export function OnlineOrderDetails() {
           {(order.status === "to_send" || order.status === "sent") && order.outstanding > 0 ? <div><dt>{order.cashOnDelivery ? "Collect on delivery" : "Still to pay"}</dt><dd>{orderMoney(order.outstanding, order.currency)}</dd></div> : <div><dt>Payment</dt><dd>{order.payment}</dd></div>}
         </dl>
         <p className="online-orders-note">The customer’s name and address stay in Shopify. Stock changes only when staff record the sale.</p>
+        <MoreRows rows={foot.more} />
       </>}
     </div>
     <footer className="online-order-footer">
-      {actions.map((action, index) => action.external ? <a key={action.agent + action.label} className={index ? "tf-button" : "tf-button tf-primary"} href={action.href} target="_blank" rel="noreferrer">{action.label}</a>
-        : <ActionLink key={action.agent + action.label} variant={index ? "secondary" : "primary"} href={action.href}>{action.label}</ActionLink>)}
-      {detail ? <a className={actions.length ? "tf-button" : "tf-button tf-primary"} href={detail.shopifyUrl} target="_blank" rel="noreferrer">Open in Shopify</a> : null}
+      <MainButton main={foot.main} />
       <Button onClick={() => router.push(list)}>Done</Button>
     </footer>
   </section>;
