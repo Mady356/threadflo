@@ -282,6 +282,19 @@ test("1 · all seven that feed it at once: each its own number and words, each o
   assert.equal((await ask("sales_orders", {}, "staff"))[0].title, "5 online orders need you");
 });
 
+test("1 · its search finds what Online orders' own would: the number, an item on the order, or a scanned code", async () => {
+  const line = (title: string, option: string, sku: string | null, variant: string) => ({ id: "l1", title, option, sku, variant, quantity: 1, toSend: 0, total: "749.00" }), none = { inventory_units: [], item_colour_code_aliases: [], purchase_item_code_map: [], products: [], channel_variant_mappings: [] };
+  const tables = { ...none, channel_orders: [order(1038, { lines: [line("Trail Cap", "Rust", "TC-R", "v1")] }), order(1031, { lines: [line("Peak Cap", "Navy", null, "v2")] })], online_order_sales: [tie(1038, uuid(700)), tie(1031, uuid(701))],
+    courier_parcels: [parcel("shiprocket", "1", "failed", { order_ref: "#1038" }), parcel("shiprocket", "2", "returned", { order_ref: "#1031", returned_at: ago(2) }), parcel("shiprocket", "3", "failed", { order_ref: "#77" })] };
+  const find = async (q: string, over: Record<string, any[]> = {}) => { start(["orders-need-you", "failed-deliveries", "came-back"], undefined, { ...tables, ...over }); const { sections, bottom } = (await open("orders-need-you", "list", { q }))!; return [sections[0].heading, sections[0].rows!.map(one => one.title), bottom]; };
+  assert.deepEqual(await find(""), ["3 need you", ["#1038", "#77", "#1031"], undefined]); assert.ok(!fake.calls.some(call => /inventory_units|products/.test(call.path)), "nothing is looked up until somebody searches");
+  for (const [typed, titles] of [["1038", ["#1038"]], ["#10", ["#1038", "#1031"]], [" peak cap navy ", ["#1031"]], ["tc-r", ["#1038"]], ["77", ["#77"]]] as const) assert.deepEqual(await find(typed), [`${titles.length} ${titles.length === 1 ? "needs" : "need"} you`, titles, undefined], typed);
+  assert.deepEqual(await find("lehenga"), ["No matching orders", [], undefined]);
+  // A Threadflo label stands for an item, and a person matched that item to what the shop sells.
+  const held = { inventory_units: [{ company_entity_id: entity, barcode: "UF-9", product_id: uuid(60), purchase: null }], channel_variant_mappings: [{ business_id: business, provider: "shopify", provider_account_id: shop, decision: "confirmed", product_id: uuid(60), external_variant_id: "v2" }] };
+  assert.deepEqual((await find("UF-9", held))[1], ["#1031"]); assert.ok(noTokensRead(fake));
+});
+
 const ALL = () => AGENTS.map(one => one.key), page = async (n: number, role = "owner") => ask("online_order", { id: "555000" + n }, role);
 /** Every labelled value, note and text on one order, as [label, value]. */
 const facts = (lines: any[]) => lines.flatMap(one => one.kind === "values" ? one.values : one.kind === "notice" ? [["notice", one.title + ". " + one.text]] : one.kind === "row" ? [[one.title, one.detail]] : []) as [string, string][];

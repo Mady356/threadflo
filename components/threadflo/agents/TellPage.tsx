@@ -47,7 +47,7 @@ export function TellPage({ agentKey, connection }: { agentKey: string; connectio
         <Heading>What you will see</Heading>
         <p className="cx-support">An example from a made-up shop. It shows on {info.where}.</p>
         <RecordRow title={info.example.title} detail={info.example.detail} value={info.example.value || undefined} chevron={false} />
-        {page.on && info.mainView ? <NavRow title="Open it" status={page.count ?? undefined} href={viewHref(info.key, info.mainView)} /> : null}
+        {page.on && info.mainView ? <NavRow title="Open it" status={page.count ?? undefined} href={info.page ?? viewHref(info.key, info.mainView)} /> : null}
         {page.on && info.settings?.length ? <>
           {info.settings.map(one => <label key={one.key} className="tf-review-value agent-setting"><span>{one.label}</span>
             <select aria-label={one.label} disabled={busy || !page.canChange} value={page.settings[one.key]} onChange={event => void save(true, { ...page.settings, [one.key]: Number(event.target.value) })}>

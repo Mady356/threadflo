@@ -8,13 +8,14 @@ import test from "node:test";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { orderFoot, viewFoot } from "../lib/connection-agents/foot";
+import { NEED_YOU, agentInfo } from "../lib/connection-agents/registry";
 import type { AgentLine, ViewAction } from "../lib/connection-agents/lines";
 
 // The screens bring their style files with them, which only the app's own build reads.
 require.extensions[".css"] = () => {};
 Object.assign(globalThis, { React });
 const { AgentLines } = require("../components/threadflo/agents/AgentLines") as typeof import("../components/threadflo/agents/AgentLines");
-const { MainButton, MoreRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
+const { MainButton, MoreRows, NeedYouRows } = require("../components/threadflo/sales/OnlineOrders") as typeof import("../components/threadflo/sales/OnlineOrders");
 const { ReasonRow } = require("../components/threadflo/checks/ItemReturns") as typeof import("../components/threadflo/checks/ItemReturns");
 const { RecordRow } = require("../components/threadflo/connections/parts") as typeof import("../components/threadflo/connections/parts");
 const { ViewFoot, ViewMore, ViewStatus } = require("../components/threadflo/agents/AgentViewPage") as typeof import("../components/threadflo/agents/AgentViewPage");
@@ -85,4 +86,21 @@ test("the reasons on an item's Returns page are the two-line rows of the item's 
   assert.equal(renderToStaticMarkup(<ReasonRow title="No reason written" detail="" />), '<div class="more-menu-row"><span><strong>No reason written</strong></span></div>');
   const screen = readFileSync("components/threadflo/checks/ItemReturns.tsx", "utf8");
   assert.equal(screen.match(/<ReasonRow /g)!.length, 2, "the counter's reasons and the ones given online alike"); assert.doesNotMatch(screen, /tf-check-reason/);
+});
+
+test("what needs a person is a view of Online orders: its rows, no tabs and no Done", () => {
+  const html = renderToStaticMarkup(<NeedYouRows view={{ title: "Online orders", sections: [{ heading: "2 need you", rows: [{ title: "#1038", detail: "Could not be delivered · answer today", value: "₹749", href: "/sales/orders/online/order?id=1" }, { title: "#77", detail: "Could not be delivered · answer today" }] }] }} />);
+  assert.match(html, /^<h2 aria-live="polite">2 need you<\/h2><a class="tf-directory-row"/); assert.match(html, /<div class="tf-directory-row online-order-line"><span class="tf-directory-identity"><strong>#77/, "no arrow where there is no order to open");
+  const screen = readFileSync("components/threadflo/sales/OnlineOrders.tsx", "utf8"), view = screen.slice(screen.indexOf("function OrdersNeedYou"), screen.indexOf("export function OnlineOrders()"));
+  assert.match(view, /<TaskHeader title="Online orders" back="\/sales\/orders" context="Need you" \/>/); assert.match(view, /<OrderSearch /); assert.doesNotMatch(view, /final-sales-tabs|Done|<footer/);
+  assert.equal(screen.match(/<OrderSearch /g)!.length, 2, "one search box, used by both");
+  // Its address is one the bottom menu shows on, and the agent's own switch page opens it too.
+  assert.equal(agentInfo("orders-need-you")!.page, NEED_YOU); assert.equal(NEED_YOU.split("?")[0], "/sales/orders/online");
+  assert.match(readFileSync("app/more/integrations/tells/view/page.tsx", "utf8"), /if \(info\?\.page && view === info\.mainView\) redirect\(info\.page\)/);
+});
+
+test("the three pages with a new name", () => {
+  const titles = (name: string) => [...readFileSync(`lib/server/connection-agents/agents/${name}.ts`, "utf8").matchAll(/title: "([^"]+)", context/g)].map(found => found[1]);
+  assert.deepEqual(titles("cash-owed"), ["Cash on delivery owed"]); assert.deepEqual(titles("bank-lines"), ["Unexplained bank lines", "Unexplained bank lines", "Bank line"]);
+  assert.equal(agentInfo("cash-owed")!.name, "Cash on delivery owed"); assert.equal(agentInfo("bank-lines")!.name, "Unexplained bank lines");
 });

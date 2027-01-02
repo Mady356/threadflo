@@ -76,19 +76,19 @@ export async function presentWith(db: Db, actor: OperationalActor, entity: strin
 }
 const present = async (...args: Parameters<typeof presentWith>) => (await presentWith(...args)).orders;
 
+/** The shop's items matched to what a typed or scanned code stands for. A scanned label carries Threadflo's own code, which Shopify does not know. */
+export async function variantsForCode(db: Db, actor: OperationalActor, entity: string, account: string, code: string): Promise<string[]> {
+  const products = await itemsForCode(db, actor, entity, code);
+  if (!products.length) return [];
+  const { data, error } = await db.from("channel_variant_mappings").select("external_variant_id").eq("business_id", actor.businessId).eq("provider", "shopify").eq("provider_account_id", account).eq("decision", "confirmed").in("product_id", products);
+  if (error) throw unavailable();
+  return (data as { external_variant_id: string }[]).map(row => row.external_variant_id);
+}
+
 export async function onlineOrders(actor: OperationalActor, input: { entity: string; view: "to_send" | "done"; query: string; offset: number; limit?: number }): Promise<OnlinePage> {
   const db = salesDatabase(), { shop, account } = await shopOf(db, actor), limit = input.limit ?? pageSize;
   if (shop.state !== "ready") return { shop, orders: [], total: 0, next: null };
-  let variants: string[] = [];
-  if (input.query) {
-    // A scanned label carries Threadflo's own code, which Shopify does not know.
-    const products = await itemsForCode(db, actor, input.entity, input.query);
-    if (products.length) {
-      const { data, error } = await db.from("channel_variant_mappings").select("external_variant_id").eq("business_id", actor.businessId).eq("provider", "shopify").eq("provider_account_id", account).eq("decision", "confirmed").in("product_id", products);
-      if (error) throw unavailable();
-      variants = (data as { external_variant_id: string }[]).map(row => row.external_variant_id);
-    }
-  }
+  const variants = input.query ? await variantsForCode(db, actor, input.entity, account, input.query) : [];
   const { data, error } = await db.rpc("channel_orders_page", { p_business: actor.businessId, p_account: account, p_view: input.view, p_query: input.query, p_variants: variants, p_offset: input.offset, p_limit: limit });
   if (error || !data) throw unavailable();
   const page = data as { total: number; orders: StoredOrder[] }, after = input.offset + page.orders.length;

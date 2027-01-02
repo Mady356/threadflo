@@ -157,7 +157,7 @@ test("1 · orders that need you: one row on Sales, and where an order is", async
     "parcels-not-moving": { needs: async () => { throw Error("down"); } },
     "cash-owed": { needs: async () => [need("1029", ["late payout", "late payouts"], 13)] } };
   assert.deepEqual(await linesFor(actor(), "sales_orders", entity, new URLSearchParams(), modules, stores),
-    [{ kind: "row", title: "3 online orders need you", detail: "2 failed deliveries · 1 parcel came back", href: "/more/integrations/tells/view?agent=orders-need-you&view=list", agent: "orders-need-you" }], "the one that is off and the one that failed add nothing");
+    [{ kind: "row", title: "3 online orders need you", detail: "2 failed deliveries · 1 parcel came back", href: "/sales/orders/online?view=need_you", agent: "orders-need-you" }], "the one that is off and the one that failed add nothing");
   const list = await viewFor(actor(), "orders-need-you", "list", new URLSearchParams(), entity, modules, stores);
   assert.deepEqual([list?.sections[0].heading, list?.sections[0].rows?.map(one => one.title)], ["3 need you", ["#1038", "#1037", "#1031"]]);
   assert.equal((await listFor(actor(), "shopify", modules, stores)).find(agent => agent.key === "orders-need-you")?.count, "3 need you");

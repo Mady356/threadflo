@@ -29,6 +29,8 @@ export type AgentInfo = {
   slots: Slot[];
   /** Its own list or page, opened from its switch page while it is on. */
   mainView?: string;
+  /** That view is drawn by one of the app's own screens, at this address, and not as an agent's page. */
+  page?: string;
   /** An example line from a made-up shop. */
   example: { title: string; detail: string; value: string };
   where: string;
@@ -39,12 +41,14 @@ export type AgentInfo = {
   ownerOnly?: boolean;
 };
 
-const agent = (number: number, key: string, name: string, homes: Connection[], slots: Slot[], example: [string, string, string], where: string, reads: string, never: string, more: Pick<AgentInfo, "mainView" | "settings" | "ownerOnly"> = {}): AgentInfo =>
+/** "Orders that need you" is a view of Online orders (components/threadflo/sales/OnlineOrders.tsx). */
+export const NEED_YOU = "/sales/orders/online?view=need_you";
+const agent = (number: number, key: string, name: string, homes: Connection[], slots: Slot[], example: [string, string, string], where: string, reads: string, never: string, more: Pick<AgentInfo, "mainView" | "page" | "settings" | "ownerOnly"> = {}): AgentInfo =>
   ({ number, key, name, homes, slots, example: { title: example[0], detail: example[1], value: example[2] }, where, reads, never, ...more });
 
 export const AGENTS: AgentInfo[] = [
   agent(1, "orders-need-you", "Orders that need you", ["shopify"], ["sales_orders", "online_order"], ["6 online orders need you", "2 failed deliveries · 1 came back · 3 others", ""], "Sales Orders, and on each order",
-    "What the other lines you switched on have found, and where each order is. It reads nothing new.", "It decides nothing. It only gathers what needs a person.", { mainView: "list" }),
+    "What the other lines you switched on have found, and where each order is. It reads nothing new.", "It decides nothing. It only gathers what needs a person.", { mainView: "list", page: NEED_YOU }),
   agent(2, "can-go-today", "Orders that can go today", ["shopify"], ["online_orders", "online_order"], ["#1041", "Waits for Ramesh · 1 pc due Thursday", "₹749"], "Online orders, and on each order",
     "From Shopify: the items on each order. From Threadflo: pieces in the shop and pieces with a karigar.", "It does not hold a piece, promise the customer a date or change the order."),
   agent(3, "sale-not-recorded", "Sent, sale not recorded", ["shopify"], ["online_orders", "online_order"], ["#1036", "Sent 29 Dec · no sale recorded", "Record"], "Online orders, under Sent",

@@ -3,11 +3,13 @@
  * It reads nothing new. On Sales it gathers what the other switched-on agents found that needs a person, and on an
  * order it says where the order is, one line for each connection that knows something.
  */
-import { count, daysBetween, money, shortDay, viewHref, type Line, type View } from "@/lib/connection-agents/lines";
+import { count, daysBetween, money, shortDay, type Line, type View } from "@/lib/connection-agents/lines";
+import { NEED_YOU } from "@/lib/connection-agents/registry";
 import { orderGid } from "@/lib/threadflo/online-orders";
 import { booksStep } from "../books-step";
 import { gatewayOfOrders } from "../gateway";
 import type { AgentContext, AgentModule, Need } from "../module";
+import { ordersFound, searched } from "../order-search";
 import { carrier, parcelKey, parcelsOfOrders, type Parcel } from "../parcels";
 import { manages } from "../state";
 
@@ -86,16 +88,18 @@ export const agent: AgentModule = {
   lines: {
     async sales_orders(ctx) {
       const needs = await ctx.needs(), n = needsCount(needs);
-      return n ? [{ kind: "row", title: `${count(n, "online order")} ${n === 1 ? "needs" : "need"} you`, detail: needsSummary(needs), href: viewHref("orders-need-you", "list") }] : [];
+      return n ? [{ kind: "row", title: `${count(n, "online order")} ${n === 1 ? "needs" : "need"} you`, detail: needsSummary(needs), href: NEED_YOU }] : [];
     },
     online_order: whereItIs,
   },
   views: {
-    async list(ctx): Promise<View> {
-      const needs = oneReasonEach(await ctx.needs()), n = needs.length;
+    // Drawn by Online orders, as a view of it. The search takes one reason for each order first, so that it finds what the list shows.
+    async list(ctx, params): Promise<View> {
+      const all = oneReasonEach(await ctx.needs()), query = searched(params), found = query ? await ordersFound(ctx, all.flatMap(need => need.order ?? []), query) : null;
+      const needs = found ? all.filter(need => need.order ? found.has(need.order) : need.title.toLowerCase().includes(query.toLowerCase())) : all, n = needs.length;
       return { title: "Online orders", context: "Need you", back: "/sales/orders",
-        sections: [{ heading: n ? `${n} ${n === 1 ? "needs" : "need"} you` : "Nothing needs you", rows: needs.map(need => ({ title: need.title, detail: need.text, value: need.value, href: need.href })) }],
-        bottom: n ? undefined : "When a line you switched on finds something, it shows here." };
+        sections: [{ heading: n ? `${n} ${n === 1 ? "needs" : "need"} you` : query ? "No matching orders" : "Nothing needs you", rows: needs.map(need => ({ title: need.title, detail: need.text, value: need.value, href: need.href })) }],
+        bottom: n || query ? undefined : "When a line you switched on finds something, it shows here." };
     },
   },
 };

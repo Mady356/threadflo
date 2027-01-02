@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { itemsLabel, lineDetail, onlineNotice, orderMoney, rowDetail, dayTime, shortDetail, statusLine, updatedTime, type OnlineDetail, type OnlineLine, type OnlineOrder, type OnlinePage, type OnlineShop } from "@/lib/threadflo/online-orders";
 import { orderFoot, type FootLink } from "@/lib/connection-agents/foot";
+import type { Row, View } from "@/lib/connection-agents/lines";
 import { useAgentLines } from "@/lib/connection-agents/use-lines";
 import { AgentLines } from "../agents/AgentLines";
 import { ApprovedIcon } from "../ApprovedIcon";
@@ -51,10 +52,64 @@ const empty: Record<Exclude<OnlineShop["state"], "ready">, [string, string]> = {
   never: ["No orders read yet", "Update to bring in the last 60 days of orders."],
 };
 
+/** The one search box of this screen and of its "Need you" view: an order number, an item, or a scanned label. */
+function OrderSearch({ query, setQuery }: { query: string; setQuery: (query: string) => void }) {
+  const [scan, setScan] = useState(false);
+  return <>
+    <div className="tf-approved-context-search"><ApprovedIcon name="search" /><input aria-label="Search online orders" placeholder="Search order number or item" maxLength={100} value={query} onChange={event => setQuery(event.target.value)} /><button type="button" aria-label="Scan an item" onClick={() => setScan(true)}><ApprovedIcon name="scan" /></button></div>
+    {scan ? <Scanner open title="Scan an item" manualPlaceholder="Type the item code" onClose={() => setScan(false)} onScanValue={async value => { setQuery(value.trim().slice(0, 100)); setScan(false); return true; }} /> : null}
+  </>;
+}
+/** A row an agent gives: an order's own row when it opens something, and the same without an arrow when it does not. */
+export function AgentRow({ row }: { row: Row }) {
+  return row.href ? <DirectoryRecord name={row.title} detail={row.detail} value={row.value} href={row.href} />
+    : <div className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{row.title}</strong><small>{row.detail}</small></span>{row.value ? <span className="tf-directory-value">{row.value}</span> : null}</div>;
+}
+/** What "Need you" shows once it is read. */
+export function NeedYouRows({ view }: { view: View }) {
+  return <>{view.sections.map((section, at) => <Fragment key={at}><h2 aria-live="polite">{section.heading}</h2>{(section.rows ?? []).map((row, index) => <AgentRow key={row.title + index} row={row} />)}</Fragment>)}
+    {view.bottom ? <p className="online-orders-note">{view.bottom}</p> : null}</>;
+}
+/** Online orders, only those that need a person ("Orders that need you"). Opened from its row on Sales Orders, and Back goes there. */
+function OrdersNeedYou() {
+  const entity = useWorkspaceBootstrap().data?.activeEntityId || "";
+  const [view, setView] = useState<View | null>(null), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!entity) return;
+    const controller = new AbortController();
+    setLoading(true); setError("");
+    const timer = setTimeout(() => {
+      void fetch("/api/connection-agents/view?" + new URLSearchParams({ agent: "orders-need-you", view: "list", entity, q: query }), { cache: "no-store", credentials: "include", signal: controller.signal })
+        .then(async response => {
+          const body = (await response.json().catch(() => null)) as (View & { error?: string }) | null;
+          if (!response.ok || !body?.sections) throw Error(response.status === 404 ? "This is not switched on." : body?.error || "Online orders are unavailable. Try again.");
+          if (!controller.signal.aborted) { setView(body); setLoading(false); }
+        })
+        .catch(reason => { if (!controller.signal.aborted) { setView(null); setError((reason as Error).message); setLoading(false); } });
+    }, query ? 200 : 0);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [entity, query, attempt]);
+  return <section className="so-screen final-sales-orders sales-v2 online-orders" data-figma-node="3278:6543">
+    <TaskHeader title="Online orders" back="/sales/orders" context="Need you" />
+    <div className="so-body so-worklist">
+      <OrderSearch query={query} setQuery={setQuery} />
+      {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : null}
+      {view ? <NeedYouRows view={view} /> : null}
+      {loading ? <p role="status">Loading online orders…</p> : null}
+    </div>
+  </section>;
+}
+
 export function OnlineOrders() {
+  const workspace = useWorkspaceBootstrap().data, needYou = useSearchParams().get("view") === "need_you";
+  // Until the workspace is known it is not said that nothing is on. Where it is off, this address is Online orders as always.
+  return needYou && (!workspace || workspace.agents?.on.includes("orders-need-you")) ? <OrdersNeedYou /> : <OnlineOrdersList />;
+}
+
+function OnlineOrdersList() {
   const entity = useWorkspaceBootstrap().data?.activeEntityId || "", params = useSearchParams(), view = params.get("view") === "done" ? "done" : "to_send";
   const [page, setPage] = useState<OnlinePage | null>(null), [shown, setShown] = useState(view), [query, setQuery] = useState(""), [loading, setLoading] = useState(true), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
-  const [scan, setScan] = useState(false), [now, setNow] = useState(() => new Date()), more = useRef<AbortController | null>(null);
+  const [now, setNow] = useState(() => new Date()), more = useRef<AbortController | null>(null);
   const { read: update, reading: updating, readError: updateError } = useShopifyRead(useCallback(() => setAttempt(n => n + 1), []), "orders");
   useEffect(() => () => more.current?.abort(), []);
   useEffect(() => {
@@ -102,11 +157,10 @@ export function OnlineOrders() {
           <Link href={list + "?view=done"} replace aria-current={view === "done" ? "page" : undefined}>Sent</Link>
         </nav>
         <AgentLines lines={agentLines} look="sales" only={["notice"]} />
-        <div className="tf-approved-context-search"><ApprovedIcon name="search" /><input aria-label="Search online orders" placeholder="Search order number or item" maxLength={100} value={query} onChange={event => setQuery(event.target.value)} /><button type="button" aria-label="Scan an item" onClick={() => setScan(true)}><ApprovedIcon name="scan" /></button></div>
+        <OrderSearch query={query} setQuery={setQuery} />
         <AgentLines lines={agentLines} look="sales" only={["row"]} />
         {agentLines.map((line, index) => line.kind === "group" && line.view === view && line.rows.length ? <Fragment key={line.agent + index}><h2>{line.heading}</h2>
-          {line.rows.map((row, at) => row.href ? <DirectoryRecord key={row.title + at} name={row.title} detail={row.detail} value={row.value} href={row.href} />
-            : <div key={row.title + at} className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{row.title}</strong><small>{row.detail}</small></span>{row.value ? <span className="tf-directory-value">{row.value}</span> : null}</div>)}</Fragment> : null)}
+          {line.rows.map((row, at) => <AgentRow key={row.title + at} row={row} />)}</Fragment> : null)}
         {ready && shown === view ? <h2 aria-live="polite">{heading}</h2> : null}
         {error ? <div role="alert">{error}<Button onClick={() => setAttempt(n => n + 1)}>Retry</Button></div> : null}
         {orders.map(order => <DirectoryRecord key={order.id} name={order.name} detail={flags.has(order.id) ? `${flags.get(order.id)} · ${itemsLabel(order)}` : rowDetail(order, now)} value={orderMoney(order.total, order.currency)} href={orderHref(order)} />)}
@@ -114,7 +168,6 @@ export function OnlineOrders() {
         {page && shown === view && page.next !== null ? <Button disabled={loading} onClick={() => void loadMore()}>Load more orders</Button> : null}
       </> : null}
     </div>
-    {scan ? <Scanner open title="Scan an item" manualPlaceholder="Type the item code" onClose={() => setScan(false)} onScanValue={async value => { setQuery(value.trim().slice(0, 100)); setScan(false); return true; }} /> : null}
   </section>;
 }
 
