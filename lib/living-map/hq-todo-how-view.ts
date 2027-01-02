@@ -20,7 +20,7 @@ export type TodoHow = {
   answer: string | null; answeredLabel: string | null; answeredAt: string | null; seen: boolean;
   /** The to-do that waits for this answer. */ parent: string | null;
   /** HQ is writing the steps now. */ writing: boolean;
-  /** The heading it is listed under (migration 025). */ topic: string | null;
+  /** The heading it is listed under (migration 026). */ topic: string | null;
   /** What finished looks like, in the founders' words. */ doneWhen: string | null;
 };
 export const howLimits = { steps: 12, text: 200, button: 24, link: 400, answer: 800, files: 100, count: 500, suggestions: 60, topic: 40, doneWhen: 300 } as const;

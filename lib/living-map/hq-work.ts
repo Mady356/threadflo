@@ -388,7 +388,7 @@ const errors: Record<string, string> = {
   not_a_job: "Only a job draft can be queued.",
   item_required: "Choose the map item this job is about first.",
   todos_unstored: "To-dos aren’t set up on this HQ yet: its database is missing the to-do table (migration 008).",
-  groups_unstored: "Groups need one more change in HQ’s database. Run supabase/hq/025_todo_groups.sql once.",
+  groups_unstored: "Groups need one more change in HQ’s database. Run supabase/hq/026_todo_groups.sql once.",
   how_unstored: "Steps and answers need one more table in HQ’s database. Run supabase/hq/024_todo_steps.sql once.",
   bad_link: "Use a whole address that starts with https://.",
   suggest_unset: "HQ’s AI isn’t set up here. Write the steps yourself.",

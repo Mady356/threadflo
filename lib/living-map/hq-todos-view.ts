@@ -44,7 +44,7 @@ export type TodosView = {
   steps: boolean;
   /** HQ's AI can suggest steps here. */
   suggests: boolean;
-  /** Migration 025 is applied, so a to-do can be in a group and say what done looks like. */
+  /** Migration 026 is applied, so a to-do can be in a group and say what done looks like. */
   groups: boolean;
 };
 

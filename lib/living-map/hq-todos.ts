@@ -44,7 +44,7 @@ export async function howStored(db: Db) {
   return how;
 }
 
-// Migration 025, the same way: until it is applied the lists have no groups.
+// Migration 026, the same way: until it is applied the lists have no groups.
 let groups = false;
 /** Whether a to-do can be in a group and say what done looks like. */
 export async function groupsStored(db: Db) {

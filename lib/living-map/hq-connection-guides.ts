@@ -54,21 +54,26 @@ export const connectionGuides: Record<string, ConnectionGuide> = {
   },
   wispr: {
     who: "Each founder", time: "About 5 minutes",
-    need: "Wispr Flow on a Mac or Windows computer with Notetaker, and the same Claude account you connect to HQ.",
+    need: "Wispr Flow on a Mac or Windows computer with Notetaker, and Claude or ChatGPT. One of the two is enough; use the one you connect to HQ.",
     parts: [
-      { title: "Connect Wispr Flow to Claude", steps: [
+      { title: "If you use Claude", steps: [
         { text: "In Wispr Flow open Settings → MCP and press Add to Claude. Claude’s page opens in your browser." },
         { text: "Sign in with your Wispr Flow account and approve. If you sign in with Google, Apple or Microsoft, finish within 5 minutes." },
         { text: "On a Claude Team or Enterprise plan an Owner may have to add the connector first. Then it is under Settings → Connectors." }] },
-      { title: "Connect HQ to Claude", steps: [{ text: "Follow Claude, ChatGPT & Gemini on this page, in the same Claude account." }] },
+      { title: "If you use ChatGPT", steps: [
+        { text: "In Wispr Flow open Settings → MCP and press Add to ChatGPT. ChatGPT’s page opens in your browser." },
+        { text: "Sign in with the Wispr Flow account that holds your notes and approve. If you sign in with Google, Apple or Microsoft, finish within 5 minutes." },
+        { text: "In a shared ChatGPT workspace an administrator may have to allow Wispr Flow first. Then it is under Settings → Plugins." }] },
+      { title: "Connect HQ to the same one", steps: [{ text: "Follow Claude, ChatGPT & Gemini on this page, in the same Claude or ChatGPT account." }] },
       { title: "Save a call", steps: [
         { text: "Tell the other person that you take notes, and record the call with Wispr’s Notetaker." },
-        { text: "In a Claude chat press + → Connectors and switch on both Wispr Flow and Threadflo HQ." },
-        { text: "Ask Claude to save it. Read what it wrote before you allow it.", code: "Find today’s call with <shop> in Wispr Flow. Save a short summary, the decisions and the next steps to Threadflo HQ. Leave out phone numbers and the transcript." }] },
+        { text: "Start a chat with both. In Claude press + → Connectors and switch on Wispr Flow and Threadflo HQ. In ChatGPT type @ and choose each of them." },
+        { text: "Ask it to save the call. Read what it wrote before you allow it.", code: "Find today’s call with <shop> in Wispr Flow. Save a short summary, the decisions and the next steps to Threadflo HQ. Leave out phone numbers and the transcript." }] },
     ],
-    check: "The call is in HQ under Connected chats → Saved chats, or on Today if Claude saved a to-do or decision.",
-    stop: "In Claude open Settings → Connectors and disconnect Wispr Flow.",
-    know: ["HQ cannot see Wispr Flow itself, so this row never says Connected.", "Claude can read the whole Wispr account, not only Threadflo calls. Ordinary dictation is not shared.", "On Wispr’s free plan, meetings older than 30 days show only a title, date and attendees."],
+    check: "The call is in HQ under Connected chats → Saved chats, or on Today if the chat saved a to-do or decision.",
+    stop: "In Claude open Settings → Connectors and disconnect Wispr Flow. In ChatGPT open Settings → Plugins, choose Wispr Flow and press Disconnect.",
+    know: ["HQ cannot see Wispr Flow itself, so this row never says Connected.", "The chat can read every meeting in your Wispr account and its calendar, not only Threadflo calls. Ordinary dictation is not shared.",
+      "On a personal ChatGPT plan OpenAI may train on what ChatGPT reads this way while “Improve the model for everyone” is on. You can switch it off under Settings → Data controls.", "On Wispr’s free plan, meetings older than 30 days show only a title, date and attendees."],
   },
   whatsapp: {
     who: "One founder adds the number once, then its owner links it", time: "About 20 minutes",

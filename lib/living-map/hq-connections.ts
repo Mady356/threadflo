@@ -68,8 +68,8 @@ export function connectionGroups(data: WorkerOverviewView, now = Date.now()): Co
     { title: "Conversations", note: "HQ sends to a shop only when a founder presses Send on an email reply in Sales.", rows: [
       whatsapp(data.connections, now), slack(data),
       gmail(data.connections?.gmail, now),
-      // Wispr Flow connects to Claude, not to HQ, so HQ never knows whether it is there.
-      { id: "wispr", icon: "clipboard-pen", name: "Wispr Flow", does: "Claude reads your call notes and saves the ones you ask for to HQ.", status: "Through Claude", tone: "neutral", details: [] },
+      // Wispr Flow connects to Claude or ChatGPT, not to HQ, so HQ never knows whether it is there.
+      { id: "wispr", icon: "clipboard-pen", name: "Wispr Flow", does: "Claude or ChatGPT reads your call notes and saves the ones you ask for to HQ.", status: "Through a chat", tone: "neutral", details: [] },
     ] },
     { title: "Doing the work", rows: [
       { id: "chats", icon: "messages-square", name: "Claude, ChatGPT & Gemini", does: "Your chats read HQ and add to it.", status: "See Connected chats", tone: "neutral", details: [] },

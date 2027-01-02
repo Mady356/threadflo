@@ -333,7 +333,7 @@ function readAbout(input: Json): { topic?: string; doneWhen?: string } {
     throw new ChatToolError(error.code === "private_text" ? "The group or doneWhen looks like it holds a password or a key. Leave it out." : `group is one line of at most ${howLimits.topic} characters, doneWhen at most ${howLimits.doneWhen}.`);
   }
 }
-const groupsUnstored = "This HQ can’t keep groups or doneWhen yet: a founder has to run supabase/hq/025_todo_groups.sql once. Nothing was saved. Send it again without them.";
+const groupsUnstored = "This HQ can’t keep groups or doneWhen yet: a founder has to run supabase/hq/026_todo_groups.sql once. Nothing was saved. Send it again without them.";
 const stepsUnstored = "This HQ can’t keep steps or answers yet: a founder has to run supabase/hq/024_todo_steps.sql once. Nothing was saved.";
 
 export const chatTools: Record<string, Tool> = {

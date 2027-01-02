@@ -12,7 +12,7 @@ Each row says what the connection may do, its status, and links to the page wher
 | HQ database | It answered this page. |
 | GitHub | Whether HQ has its read-only GitHub key. |
 | Gmail | What each mailbox's script last told HQ ([hq-mail.md](hq-mail.md)). |
-| Wispr Flow | Nothing: it connects to Claude, not to HQ, so the row says "Through Claude". |
+| Wispr Flow | Nothing: it connects to Claude or ChatGPT, not to HQ, so the row says "Through a chat". Its guide has both ways (ChatGPT asked for by Maadhavan, 2 January 2027). |
 | Claude in the cloud | Whether the three settings of cloud jobs are there ([hq-cloud.md](hq-cloud.md)). Nothing was tried. |
 | Claude, ChatGPT & Gemini | The **Connected chats** card on the same page. |
 

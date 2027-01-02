@@ -122,7 +122,7 @@ export async function workTodo(db: Pool, founder: Founder, input: Json, people: 
       await writeHow(client, question, { ask: "answer", parent: id });
       return { change: "steps", answer: question };
     });
-    // The group it is listed under, and what done looks like (migration 025). The to-do itself is not touched, so the copy the page holds stays current.
+    // The group it is listed under, and what done looks like (migration 026). The to-do itself is not touched, so the copy the page holds stays current.
     case "about": {
       const about = { ...(input.topic !== undefined && { topic: readOr(readTopic, input.topic) }), ...(input.doneWhen !== undefined && { done_when: readOr(readDoneWhen, input.doneWhen) }) };
       if (!Object.keys(about).length) throw new TodoError("invalid_command");
@@ -177,7 +177,7 @@ export function readSuggested(value: unknown): TodoStep[] {
   });
   return steps;
 }
-/** What is already known about it: what done looks like, and the groups in use. Nothing before migration 025. */
+/** What is already known about it: what done looks like, and the groups in use. Nothing before migration 026. */
 async function known(db: Pick<Pool, "query">, id: string) {
   if (!(await groupsStored(db).catch(() => false))) return { doneWhen: null, groups: [] as string[], topic: null };
   const [{ rows: [own] }, { rows }] = await Promise.all([db.query<{ done_when: string | null; topic: string | null }>("SELECT done_when, topic FROM threadflo_hq.todo_how WHERE todo=$1", [id]),
