@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { billInboxOn, drainBillInbox } from "@/lib/communications/bill-inbox";
 import { handleCloudWebhookGet, handleCloudWebhookPost } from "@/lib/communications/webhook";
 import { scheduleCommsWork } from "@/lib/communications/worker";
+import { drainChats, readerOn } from "@/lib/whatsapp/read";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
     if (r.status === 200) {
       scheduleCommsWork();
       if (billInboxOn()) after(() => drainBillInbox().catch((e) => console.error("[bill-inbox]", (e as Error)?.message)));
+      if (readerOn()) after(() => drainChats().catch((e) => console.error("[whatsapp] reader", (e as Error)?.message)));
     }
     return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
   } catch (e) {

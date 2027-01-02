@@ -12,6 +12,7 @@ import { purchaseDraftId } from "../../lib/threadflo/purchase-drafts";
 import { validateSalesOrder } from "../../lib/threadflo/sales-order";
 import { validateOrder } from "../../lib/production/orders";
 import { SAMPLE_ME, sampleRows } from "../../lib/whatsapp/sample";
+import { client } from "./sql-client";
 import { act, mediaUrl, partsFor, readState } from "../../lib/whatsapp/server";
 
 const NOW = Date.parse("2026-12-25T06:00:00Z"), DAY = 86_400_000, id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -57,25 +58,6 @@ test("only what was plainly said is filled in, and the rest stays in words", () 
   assert.doesNotMatch(JSON.stringify([doc, order, job]), /bhej|Ok ji|Book 4|You gave him/, "the chat itself never leaves the WhatsApp part");
 });
 
-/** The parts of the database client this code uses, over real SQL, as the server's own role. */
-function client(pg: PGlite, log: string[], removed: string[]): any {
-  const run = async (sql: string, args: unknown[]) => { log.push(sql); try { return { data: (await pg.query(sql, args)).rows as any[], error: null }; } catch (error) { return { data: null, error }; } };
-  const json = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? JSON.stringify(v) : v);
-  return {
-    from(table: string) {
-      const args: unknown[] = [], where: string[] = []; let cols = "*", tail = "", verb = "select", values: any, conflict = "", one = false; const p = (v: unknown) => `$${args.push(json(v))}`;
-      const q: any = { select: (c: string) => { cols = c; return q; }, insert: (v: any) => { verb = "insert"; values = v; return q; }, update: (v: any) => { verb = "update"; values = v; return q; }, upsert: (v: any, o: any) => { verb = "insert"; values = v; conflict = o.onConflict; return q; },
-        eq: (c: string, v: unknown) => { where.push(`${c} = ${p(v)}`); return q; }, neq: (c: string, v: unknown) => { where.push(`${c} <> ${p(v)}`); return q; }, gte: (c: string, v: unknown) => { where.push(`${c} >= ${p(v)}`); return q; }, lt: (c: string, v: unknown) => { where.push(`${c} < ${p(v)}`); return q; }, in: (c: string, v: unknown[]) => { where.push(`${c}::text = any(${p(v)}::text[])`); return q; }, ilike: (c: string, v: unknown) => { where.push(`${c} ilike ${p(v)}`); return q; }, match: (m: object) => { for (const [c, v] of Object.entries(m)) q.eq(c, v); return q; },
-        order: (c: string, o?: any) => { tail = ` order by ${c}${o?.ascending === false ? " desc" : ""}`; return q; }, limit: (n: number) => { tail += ` limit ${n}`; return q; }, maybeSingle: () => { one = true; return q; },
-        then: (ok: any, no: any) => { const names: string[] = values ? Object.keys(values) : [], cond = () => (where.length ? ` where ${where.join(" and ")}` : "");
-          const sql = verb === "select" ? `select ${cols} from ${table}${cond()}${tail}` : verb === "update" ? `update ${table} set ${names.map((k) => `${k} = ${p(values[k])}`).join(", ")}${cond()} returning ${cols}` : `insert into ${table}(${names.join(",")}) values(${names.map((k) => p(values[k])).join(",")})${conflict ? ` on conflict(${conflict}) do update set ${names.map((k) => `${k} = excluded.${k}`).join(", ")}` : ""} returning ${cols}`;
-          return run(sql, args).then((r) => (one && r.data ? { data: r.data[0] ?? null, error: null } : r)).then((r) => (r.data ? { ...r, data: JSON.parse(JSON.stringify(r.data)) } : r)).then(ok, no); } };
-      return q;
-    },
-    rpc: async (name: string, a: object) => { const keys = Object.keys(a), r = await run(`select * from ${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(",")})`, Object.values(a)); return r.data ? { data: r.data.map((x) => x[name]), error: null } : r; },
-    storage: { from: () => ({ remove: async (f: string[]) => { removed.push(...f); return { error: null }; }, createSignedUrl: async (f: string) => ({ data: { signedUrl: `https://files.test/${f}` }, error: null }) }) },
-  };
-}
 async function shop() {
   const pg = new PGlite(), log: string[] = [], removed: string[] = [], at = (days: number) => new Date(NOW - days * DAY).toISOString();
   await pg.exec(`create role anon; create role authenticated; create role service_role bypassrls; alter default privileges in schema public grant all on tables to anon, authenticated, service_role; create schema auth; create table auth.users(id uuid primary key); create table businesses(id uuid primary key);

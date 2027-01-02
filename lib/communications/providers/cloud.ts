@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import type { Connection, OutboundSpec } from "../types";
-import type { InboundEvent, MessagingProvider, ProviderTemplate, Recipient, SendResult } from "./types";
+import type { InboundEvent, Said, MessagingProvider, ProviderTemplate, Recipient, SendResult } from "./types";
 
 /**
  * WhatsApp Business Platform — Cloud API adapter (official Graph API only).
@@ -92,6 +92,17 @@ const iso = (unixSeconds: unknown) => {
 };
 const str = (v: unknown, max = 4096) => (typeof v === "string" ? v.slice(0, max) : null);
 
+/** What one message holds, whoever wrote it. */
+function saidIn(m: any): Said {
+  const type = String(m.type || "");
+  return type === "text" ? { type: "text", text: str(m.text?.body) || "" }
+    : type === "interactive" && (m.interactive?.button_reply || m.interactive?.list_reply)
+      ? { type: "interactive", replyId: str((m.interactive.button_reply || m.interactive.list_reply).id, 200) || "", title: str((m.interactive.button_reply || m.interactive.list_reply).title, 200) || "" }
+    : type === "button" ? { type: "button", payload: str(m.button?.payload, 200) || "", text: str(m.button?.text, 200) || "" }
+    : ["image", "audio", "video", "document", "sticker"].includes(type) ? { type: "media", mediaType: type, caption: str(m[type]?.caption, 1000), mediaId: str(m[type]?.id, 64), fileName: str(m[type]?.filename, 200) }
+    : { type: "unsupported", providerType: type.slice(0, 40) || "unknown" };
+}
+
 /** Splits a Cloud API webhook body into independent events. Unknown shapes become `unknown`, never errors. */
 export function parseCloudWebhook(body: any): InboundEvent[] {
   const events: InboundEvent[] = [];
@@ -102,6 +113,13 @@ export function parseCloudWebhook(body: any): InboundEvent[] {
     for (const change of Array.isArray(entry?.changes) ? entry.changes : []) {
       const value = change?.value || {};
       const senderId = str(value?.metadata?.phone_number_id, 64);
+      if (change?.field === "smb_message_echoes" && senderId) {
+        for (const m of Array.isArray(value.message_echoes) ? value.message_echoes : []) {
+          const id = str(m?.id, 200), to = str(m?.to, 20);
+          if (id && to) events.push({ kind: "echo", senderId, providerMessageId: id, to, timestamp: iso(m.timestamp), message: saidIn(m) });
+        }
+        continue;
+      }
       if (change?.field !== "messages" || !senderId) {
         events.push({ kind: "unknown", senderId, reason: `field:${String(change?.field).slice(0, 40)}` });
         continue;
@@ -111,14 +129,7 @@ export function parseCloudWebhook(body: any): InboundEvent[] {
         const id = str(m?.id, 200);
         if (!id) continue;
         const contact = contacts.find((c) => (m.from && c.wa_id === m.from) || (m.from_user_id && c.user_id === m.from_user_id)) || contacts[0] || {};
-        const type = String(m.type || "");
-        const message: Extract<InboundEvent, { kind: "message" }>["message"] =
-          type === "text" ? { type: "text", text: str(m.text?.body) || "" }
-          : type === "interactive" && (m.interactive?.button_reply || m.interactive?.list_reply)
-            ? { type: "interactive", replyId: str((m.interactive.button_reply || m.interactive.list_reply).id, 200) || "", title: str((m.interactive.button_reply || m.interactive.list_reply).title, 200) || "" }
-          : type === "button" ? { type: "button", payload: str(m.button?.payload, 200) || "", text: str(m.button?.text, 200) || "" }
-          : ["image", "audio", "video", "document", "sticker"].includes(type) ? { type: "media", mediaType: type, caption: str(m[type]?.caption, 1000), mediaId: str(m[type]?.id, 64), fileName: str(m[type]?.filename, 200) }
-          : { type: "unsupported", providerType: type.slice(0, 40) || "unknown" };
+        const message = saidIn(m);
         events.push({
           kind: "message",
           senderId,

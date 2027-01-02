@@ -4,9 +4,10 @@ import { EVIDENCE_BUCKET } from "@/lib/server/vision-storage";
 import { AuthError } from "@/lib/server/auth";
 import type { OperationalActor } from "@/lib/server/operational/authz";
 import { canAccessFunction } from "@/lib/function-access";
-import { look, NotPossible, plan, WEEK, type Action, type AskRow, type Change, type ItemRow, type Me, type Parts, type Rows, type State } from "./model";
+import { knownFor } from "./known";
+import { look, NotPossible, plan, WEEK, type Action, type AskRow, type Change, type ItemRow, type Known, type Me, type Parts, type Rows, type State } from "./model";
 
-type Actor = Pick<OperationalActor, "businessId" | "userId" | "role">;
+type Actor = Pick<OperationalActor, "businessId" | "userId" | "role"> & Partial<Pick<OperationalActor, "businessGroupId">>;
 const DB = () => createSupabaseAdminClient() as any;
 const meOf = (a: Actor): Me => ({ id: a.userId, admin: a.role === "owner" || a.role === "admin" });
 const got = <T,>(r: { data: T | null; error: unknown }): T => { if (r.error) throw new AuthError("WhatsApp could not be opened. Try again.", 503); return r.data as T; };
@@ -41,7 +42,14 @@ function withMedia(state: State): State {
   const design = (d: State["designs"][number]) => ({ ...d, photo: d.photo ? url(d.id, "design") : null });
   return { ...state, approve: state.approve.map(item), answer: state.answer.map(item), promised: state.promised.map(item), finish: state.finish.map(item), people: state.people.map((p) => ({ ...p, open: p.open.map(item), promised: p.promised.map(item), before: p.before.map(item) })), more: state.more.map(design), quiet: state.quiet.map(design), designs: state.designs.map(design) };
 }
-export const readState = async (actor: Actor, now = Date.now(), db = DB()) => withMedia(look(await loadRows(actor, now, db), meOf(actor), now));
+export const readState = async (actor: Actor, now = Date.now(), db = DB()) => withKnown(actor, withMedia(look(await loadRows(actor, now, db), meOf(actor), now)), db);
+/** Adds what the rest of the shop knows to each open message. A shop that uses WhatsApp alone has nobody to ask, and a failed look-up never hides a message. */
+async function withKnown(actor: Actor, state: State, db: any): Promise<State> {
+  if (!actor.businessGroupId) return state;
+  const known = await knownFor(actor as Required<Actor>, [...state.approve, ...state.answer, ...state.promised], { uses: state.parts, can: canOf(actor.role) }, db).catch(() => new Map<string, Known[]>());
+  const add = <T extends State["approve"][number]>(i: T): T => (known.has(i.id) ? { ...i, known: known.get(i.id) } : i);
+  return known.size ? { ...state, approve: state.approve.map(add), answer: state.answer.map(add), promised: state.promised.map(add) } : state;
+}
 
 export async function act(actor: Actor, action: Action, now = Date.now(), db = DB()): Promise<State> {
   let changes: Change[];

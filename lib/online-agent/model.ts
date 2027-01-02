@@ -18,13 +18,13 @@ export class AgentDown extends Error {}
 type Item = { type?: string; call_id?: string; name?: string; arguments?: string; content?: { type?: string; text?: string }[] };
 
 /** `label` groups one shop's calls, so the unchanging part of the instructions is read from cache. It is not an id of a shopper. */
-export function openaiModel({ key, model = agentModel(), label, http = fetch }: { key: string; model?: string; label: string; http?: typeof fetch }): Model {
+export function openaiModel({ key, model = agentModel(), label, most = 900, http = fetch }: { key: string; model?: string; label: string; /** The longest answer, in tokens. */ most?: number; http?: typeof fetch }): Model {
   return async ({ system, input, tools, only }, signal) => {
     let payload: { status?: string; output?: Item[]; usage?: Parameters<typeof costOf>[1] };
     try {
       const response = await http("https://api.openai.com/v1/responses", {
         method: "POST", signal: AbortSignal.any([AbortSignal.timeout(20_000), ...(signal ? [signal] : [])]), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model, store: false, instructions: system, input, tools: tools.map((t) => ({ type: "function", strict: true, ...t })), tool_choice: only ? { type: "function", name: only } : "required", max_output_tokens: 900, prompt_cache_key: label, ...reasoningFor(model, "none") }),
+        body: JSON.stringify({ model, store: false, instructions: system, input, tools: tools.map((t) => ({ type: "function", strict: true, ...t })), tool_choice: only ? { type: "function", name: only } : "required", max_output_tokens: most, prompt_cache_key: label, ...reasoningFor(model, "none") }),
       });
       if (!response.ok) throw new AgentDown(`The AI provider answered ${response.status}`);
       payload = await response.json();

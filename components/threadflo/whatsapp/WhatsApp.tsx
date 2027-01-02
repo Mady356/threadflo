@@ -64,7 +64,7 @@ export function WhatsApp({ state: S, act, finish, path, go, back, now = Date.now
       <h2 className="wa-sub wa-ruled">Never shown to anyone in the shop</h2><ul className="wa-never">{["Your messages, photos and voice notes", "The names of people you talk to", "How many chats or orders are yours"].map((t) => <li key={t}><X size={16} aria-hidden />{t}</li>)}</ul></Page>;
     if (screen === "parts") return <PartsPage S={S} busy={busy} note={note} act={run} back={back} />;
     if (screen === "stop") return <Page back={back} kicker="Your WhatsApp" title="Stop Threadflo reading this number?" actions={<>{note}<Main caution busy={busy} onClick={() => run({ do: "stop" }, () => go("more", true))}>Stop reading</Main><Quiet onClick={back}>Keep it on</Quiet></>}>
-      <Facts rows={[["Reading", "Stops now"], ["Orders and purchases already made", "Stay in the shop"], ["Your chats kept by Threadflo", "Deleted"], ["On your phone", "Remove Threadflo under Linked devices"]]} /></Page>;
+      <Facts rows={[["Reading", "Stops now"], ["Orders and purchases already made", "Stay in the shop"], ["Your chats kept by Threadflo", "Deleted"], ["On your phone", "Disconnect under Account, Business Platform"]]} /></Page>;
     if (screen === "chats") return <Chats S={S} busy={busy} note={note} act={run} go={go} back={back} />;
     if (screen === "link" || !S.linked) return <Before back={screen === "link" ? back : undefined} leave={() => go("more")} />;
     if (!S.reading) return <Chats S={S} busy={busy} note={note} act={run} go={go} />;
@@ -93,8 +93,10 @@ function Home({ S, go, now, note, finish }: { S: State; go: Props["go"]; now: nu
 
 type One_ = { item: Item; busy: boolean; note: ReactNode; now: number; back: () => void; count?: string; act: (a: Action) => void };
 const Proof = ({ item }: { item: Item }) => <>{item.voice && <Voice {...item.voice} />}{item.heard && <p className="wa-heard">{item.heard}</p>}{item.photo && <Photo src={item.photo} name={item.source === "bill" ? "The bill" : "The photo in the chat"} className={item.source === "bill" ? "wa-bill" : "wa-hero"} />}{item.lines?.length ? <Chat lines={item.lines} /> : null}</>;
+/** What the rest of the shop knows, for the person to use. It is never sent to anybody. */
+const Knows = ({ item }: { item: Item }) => item.known?.length ? <div className="wa-knows"><Facts rows={item.known.map((k) => [`From ${FINISH[k.part]}`, k.text])} /></div> : null;
 const Approve = ({ item: i, busy, note, now, back, count, act, fix }: One_ & { fix: () => void }) => <Page back={back} count={count} kicker={`${cap(made(i))}${i.source === "chat" || i.source === "bill" ? ` ${whenSaid(i.said_at, now)}` : ""}`} title={heading(i)} actions={<>{note}<Main busy={busy} onClick={() => act({ do: "approve", id: i.id })}>Approve {WORD[i.kind]}</Main><Quiet busy={busy} onClick={fix}>Not right</Quiet></>}>
-  <Proof item={i} />{i.check && <p className="wa-check">{i.check}</p>}<Facts rows={(i.fields ?? []).map((f) => [f.label, f.value ?? "Not said yet"])} /></Page>;
+  <Proof item={i} />{i.check && <p className="wa-check">{i.check}</p>}<Facts rows={(i.fields ?? []).map((f) => [f.label, f.value ?? "Not said yet"])} /><Knows item={i} /></Page>;
 
 function Fix({ item: i, busy, note, back, act }: One_) {
   const [fields, setFields] = useState(i.fields ?? []), shown = workOut(fields), auto = shown !== fields, was = i.fields ?? [], changed = fields.findIndex((f, n) => (f.value ?? "") !== (was[n]?.value ?? ""));
@@ -108,13 +110,13 @@ function useSent() { const [sent, setSent] = useState(false); return { sent, ope
 function Answer({ item: i, busy, note, now, back, count, act }: One_) {
   const [reply, setReply] = useState(i.reply ?? ""), { sent, open } = useSent();
   return <Page back={back} count={count} kicker={i.source === "demand" ? "Back in stock" : waitText(i.said_at, now)} title={i.title} actions={<>{note}{sent ? <><Main busy={busy} onClick={() => act({ do: "done", id: i.id })}>I sent it</Main><Quiet onClick={() => open(i.phone, reply)}>Open WhatsApp again</Quiet></> : <><Main onClick={() => open(i.phone, reply)}>Open in WhatsApp</Main><Quiet busy={busy} onClick={() => act({ do: "dismiss", id: i.id })}>No reply needed</Quiet></>}</>}>
-    <Proof item={i} /><label className="wa-reply"><span>Your reply</span><textarea value={reply} rows={3} maxLength={1000} placeholder="Write a reply, or write it in WhatsApp" onChange={(e) => setReply(e.target.value)} /></label></Page>;
+    <Proof item={i} /><Knows item={i} /><label className="wa-reply"><span>Your reply</span><textarea value={reply} rows={3} maxLength={1000} placeholder="Write a reply, or write it in WhatsApp" onChange={(e) => setReply(e.target.value)} /></label></Page>;
 }
 function Promise_({ item: i, busy, note, now, back, count, act, today }: One_ & { today: string }) {
   const { sent, open } = useSent(), who = firstName(i.person), ours = i.kind === "promise_by_us", early = Boolean(i.due_on && i.due_on > today);
   return <Page back={back} count={count} kicker={i.due_on ? cap(dueText(i.due_on, today)) : "No date was given"} title={i.title} actions={<>{note}{ours ? (sent ? <><Main busy={busy} onClick={() => act({ do: "done", id: i.id })}>I sent it</Main><Quiet onClick={() => open(i.phone, "")}>Open WhatsApp again</Quiet></> : <><Main onClick={() => open(i.phone, "")}>Open in WhatsApp</Main><Quiet busy={busy} onClick={() => act({ do: "done", id: i.id })}>Already done</Quiet></>)
     : <><Main busy={busy} onClick={() => act({ do: "done", id: i.id })}>Yes, it’s done</Main>{!early && <Quiet busy={busy} onClick={() => { openIn(i.phone, ""); act({ do: "later", id: i.id }); }}>Not yet, ask {who}</Quiet>}</>}</>}>
-    <Proof item={i} /><p className="wa-heard">Said {whenSaid(i.said_at, now)}.</p>{!early && <h2 className="wa-ask">{i.question ?? (ours ? "Have you done it?" : "Did it happen?")}</h2>}</Page>;
+    <Proof item={i} /><Knows item={i} /><p className="wa-heard">Said {whenSaid(i.said_at, now)}.</p>{!early && <h2 className="wa-ask">{i.question ?? (ours ? "Have you done it?" : "Did it happen?")}</h2>}</Page>;
 }
 
 const Designs = ({ list, go, quiet, all }: { list: Design[]; go: Props["go"]; quiet?: boolean; all?: boolean }) => <div className={`wa-designs${quiet ? " wa-faded" : ""}`}>{(all ? list : list.slice(0, 3)).map((d) => <button type="button" key={d.id} onClick={() => go(`${quiet ? "quiet" : "design"}/${d.id}`)}><Photo src={d.photo} name="" /><strong>{d.name}</strong><small>{quiet ? some(d.days, "day") : `${d.asked} asked`}</small></button>)}</div>;
@@ -151,10 +153,10 @@ const PART: [keyof Parts, string, string][] = [["purchase", "Purchase", "Bills, 
 const PartsPage = ({ S, busy, note, act, back }: { S: State; busy: boolean; note: ReactNode; act: (a: Action) => void; back: () => void }) => <Page back={back} kicker="Parts" title="Use only what your business needs" actions={<>{note}<p className="wa-note">{S.admin ? "A part that is off is hidden from the tabs for everyone in the shop. Turn one on later and nothing is lost." : "Only the owner or an admin can change parts."}</p></>}>
   <div className="wa-list wa-loose">{([[null, "WhatsApp", "Reads the chats you choose"], ...PART] as const).map(([part, name, what]) => <div className="wa-open" key={name}><span className="wa-words"><strong id={`wa-part-${name}`}>{name}</strong><small>{what}</small></span><button type="button" role="switch" className="wa-switch" aria-labelledby={`wa-part-${name}`} aria-checked={part ? S.parts[part] : true} disabled={busy || !part || !S.admin} onClick={() => part && act({ do: "part", part, on: !S.parts[part] })} /></div>)}</div></Page>;
 
-const RISKS = [["WhatsApp could ban this number.", "It doesn’t allow apps like Threadflo, even ones that only read. That risk is yours to take."], ["Only the chats you choose are kept.", "WhatsApp passes on every chat. The rest are thrown away at once, never saved."], ["Nobody in the shop can open your chats.", "They see facts, such as a design that someone asked for. Never your words."]];
+const RISKS = [["It uses WhatsApp’s own service for businesses.", "Your number has to be on the WhatsApp Business app. You keep using it as you do now."], ["Only the chats you choose are kept.", "WhatsApp passes on every one-to-one chat. From the rest, only the name and number are kept, so you can choose them later."], ["Groups are not read.", "WhatsApp does not pass them on."], ["Nobody in the shop can open your chats.", "They see facts, such as a design that someone asked for. Never your words."]];
 function Before({ back, leave }: { back?: () => void; leave: () => void }) {
   const [asked, setAsked] = useState(false);
-  // What follows this button is still being tested on a founder's number, so it says so instead of pretending.
+  // What follows this button is not built yet: Meta has to approve Threadflo first. So it says so instead of pretending.
   return <Page low={!back} back={back} title="Before you link your number" actions={<>{asked && <p className="wa-note" role="status">Linking is still being tested. We will tell you when you can link your number.</p>}<Main onClick={() => setAsked(true)}>Link my number</Main><Quiet onClick={leave}>Not now</Quiet></>}>
     <div className="wa-risks">{RISKS.map(([t, w]) => <div key={t}><strong>{t}</strong><p>{w}</p></div>)}</div></Page>;
 }

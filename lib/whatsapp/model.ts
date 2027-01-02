@@ -7,9 +7,17 @@ export type Kind = "purchase" | "order" | "job" | "answer" | "promise_to_us" | "
 /** `key` marks the numbers a total is worked out from. No value: nobody said it. */
 export type Field = { label: string; value: string | null; key?: "quantity" | "rate" | "total" };
 export type Line = { who: string; text: string; me?: boolean };
+/** `part` is the area of the shop that knew it. */
+export type Known = { part: keyof Parts; text: string };
 export type ItemData = {
   title: string; source: "chat" | "message" | "voice_note" | "bill" | "demand"; fields?: Field[]; lines?: Line[]; reply?: string;
   photo?: string; voice?: { file?: string; seconds: number }; heard?: string; check?: string; question?: string;
+  /** Threadflo could not read or open these messages, so the person has to. */
+  unopened?: true;
+  /** The garment or fabric, in plain words, for looking it up. */
+  about?: string;
+  /** What the rest of the shop knows about this, worked out each time it is opened and never stored. */
+  known?: Known[];
   /** What Threadflo first wrote, kept when a person corrected it. */
   first?: Field[]; wrong?: true;
   /** Its draft is waiting in Purchase, which lists its own unfinished purchases. */

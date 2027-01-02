@@ -1,4 +1,5 @@
 import { isBillEvent, recordBillMessages } from "./bill-inbox";
+import { takeMessages } from "@/lib/whatsapp/intake";
 import { commsDB } from "./db";
 import { recordWebhookEvents } from "./delivery";
 import { cloudEnv, parseCloudWebhook, verifyCloudChallenge, verifyCloudSignature } from "./providers/cloud";
@@ -21,7 +22,8 @@ export async function handleCloudWebhookPost(raw: Uint8Array, signature: string 
   const events = parseCloudWebhook(json), bills = events.filter(isBillEvent);
   // Threadflo's own number for forwarded bills. Every other number belongs to one shop.
   if (bills.length) await recordBillMessages(bills);
-  const rest = events.filter((e) => !isBillEvent(e));
+  // A number the WhatsApp employee reads: only chosen chats are kept, and the rest never reach the job messages either.
+  const rest = await takeMessages(events.filter((e) => !isBillEvent(e)));
   if (!rest.length) return { status: 200, body: JSON.stringify({ ok: true }) };
   const result = await recordWebhookEvents(commsDB(), "whatsapp_cloud", rest);
   return { status: 200, body: JSON.stringify({ ok: true, ...result }) };

@@ -94,6 +94,7 @@
   "app/api/communications/webhooks/whatsapp/route.ts",
   "app/api/demo/seed/route.ts",
   "app/api/dev/local-session/route.ts",
+  "app/api/employees/route.ts",
   "app/api/integrations/accounting/enqueue/route.ts",
   "app/api/integrations/connections/route.ts",
   "app/api/integrations/delhivery/connect/route.ts",

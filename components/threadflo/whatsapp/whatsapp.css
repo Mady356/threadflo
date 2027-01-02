@@ -46,3 +46,4 @@
 .wa-search{display:flex;align-items:center;gap:10px;margin-top:14px;border-bottom:1px solid var(--tf-border);color:var(--tf-muted)}.wa-search input{flex:1;min-width:0;height:46px;border:0;background:none;font:400 16px/22px var(--tf-font);color:var(--tf-ink);outline:none}.wa-search:focus-within{border-color:var(--tf-primary-dark)}
 .wa .wa-chats button{display:flex;align-items:center;gap:14px;width:100%;min-height:62px}.wa-tick{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--tf-muted);display:grid;place-items:center;color:#fff}[aria-checked=true]>.wa-tick{background:var(--tf-ink);border-color:var(--tf-ink)}
 @media(prefers-reduced-motion:reduce){.wa-switch::after{transition:none}}
+.wa-knows{margin-top:14px;padding:2px 14px;border-radius:14px;background:var(--tf-primary-soft)}.wa-knows .wa-facts{margin-top:0!important}.wa-knows .wa-facts>*{min-height:40px;padding:10px 0}
