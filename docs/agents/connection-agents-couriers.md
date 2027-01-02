@@ -50,7 +50,7 @@ All are first guesses.
 - **13 has two more groups:** due but not late, and not known. When Shiprocket says nothing at all of payouts, the page says so and calls nothing late.
 - **14 falls back to the weight the shop entered** when fewer than three parcels can tell. A charge at the piece's usual weight, or one Shiprocket says is settled, is listed apart and not counted.
 - **15 quotes the band.** The quote can hold Shiprocket's own short forms, as it wrote them.
-- **26 counts a parcel that came back once.** Freight holds the parcels that did not come back. Both ways of the others, and those still on the way back, are in their own row, so the rows add up. The cost for each parcel shows only when every cost is known. Razorpay's fee already holds its GST, so the tax is not added again. It counts every online payment of the month, not only those for these parcels. "See by item" is not built.
+- **26 counts a parcel that came back once.** Freight holds the parcels that did not come back. Both ways of the others, and those still on the way back, are in their own row, so the rows add up. The sum is of the whole rupees the rows show. The cost for each parcel shows only when every cost is known. Razorpay's fee already holds its GST, so the tax is not added again. It counts every online payment of the month, not only those for these parcels. "See by item" is not built.
 
 ## How it was checked
 

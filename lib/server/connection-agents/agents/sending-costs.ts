@@ -24,7 +24,8 @@ export function costs(parcels: Parcel[], fees: { fees: number; payments: number;
   if (cash.length) rows.push({ title: "Cash-on-delivery fees", value: money(cashFees), detail: count(cash.length, "parcel") });
   if (back.length) rows.push({ title: "Parcels that came back", value: money(ways), detail: `${count(back.length, "parcel")}, both ways` + (notBothWays ? ` · cost not given in full for ${notBothWays}` : "") });
   if (fees) rows.push({ title: "Payment fees", value: money(fees.fees), detail: `Razorpay, with GST · ${count(fees.payments, "payment")}` + (fees.unknown ? ` · fee not given for ${fees.unknown}` : "") });
-  const total = freight + cashFees + ways + (fees?.fees ?? 0), unpriced = noFreight + notBothWays;
+  // Each row shows whole rupees. The sum is of what the rows show, so that it adds up for whoever checks it.
+  const total = [freight, cashFees, ways, fees?.fees ?? 0].reduce((sum, one) => sum + Math.round(one), 0), unpriced = noFreight + notBothWays;
   return { total, each: parcels.length && !unpriced && !fees?.unknown ? total / parcels.length : null, rows, unpriced, back: back.length, backOnCash: back.filter(one => one.cash_on_delivery).length };
 }
 

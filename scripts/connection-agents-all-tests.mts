@@ -205,7 +205,9 @@ test("Razorpay's fee has its GST inside: never added again, never taken off, in 
   start(["sending-costs"], undefined, { gateway_lines: two });
   const ctx: any = { actor: actor(), db: salesDatabase(), connected: new Map([["razorpay", acc]]) }, fees = await paymentFees(ctx, ago(10), ago(0));
   assert.deepEqual(fees, { fees: 998.28, payments: 2, unknown: 0 });
-  assert.equal(costs([{ ...PARCEL, state: "delivered", freight: 100 } as any], fees).total, 1098.28);
+  const shown = (freight: number, cash_fee: number) => { const { rows, total } = costs([{ ...PARCEL, state: "delivered", freight, cash_fee } as any], fees); return [rows.map(one => one.value), total]; };
+  assert.deepEqual(shown(100, 0), [["₹100", "₹998"], 1098]);
+  assert.deepEqual(shown(100.4, 10.4), [["₹100", "₹10", "₹998"], 1108], "the sum is of what the rows show: whoever adds them up gets the same");
 });
 
 test("24 · a payout counts with what was paid out where that is stored, and with the amount to collect where it is not", async () => {
