@@ -27,6 +27,7 @@ While nothing is released for a business, its screens ask the server nothing new
 | Parcels and payments as the providers report them, and how they join an online order | `lib/server/connection-agents/parcels.ts`, `gateway.ts` |
 | The readers, whether anything that needs one is on, and the one timer that runs them all | `lib/server/connection-agents/readers/`, `books-reader.ts` |
 | What a payment's fee and tax mean | `feesOf` in `lib/server/connection-agents/gateway.ts` |
+| What stands at the foot, and how lines about one order or one parcel are put together | `lib/connection-agents/foot.ts`, `once.ts` |
 | The three addresses the screens ask | `app/api/connection-agents/` (`route.ts`, `lines/`, `view/`) |
 | The screens: the list, one agent's page, an agent's own list or record | `components/threadflo/agents/`, `app/more/integrations/tells/` |
 | Where lines can appear on existing screens | `SlotLines`, `TellsRow`, `InvoiceLines` in `components/threadflo/agents/slots.tsx` |
@@ -34,9 +35,34 @@ While nothing is released for a business, its screens ask the server nothing new
 
 An agent's file exports `agent: AgentModule` with any of: `count` (the words beside its name in the list), `lines` (one function for each screen it speaks on), `views` (its own pages), `needs` (things that need a person, which "Orders that need you" gathers, each with its rank from `URGENT`) and `file` (a file the shop chose on one of its pages). An agent that is not built yet exports `{}` and says nothing.
 
-**Most urgent first.** `URGENT` in `lib/connection-agents/registry.ts` is the one list: failed deliveries, questioned payments, parcels not moving, parcels that came back, refunds not sent, cash owed, sale not recorded. "Orders that need you" goes by it, and gives each order once, with its most urgent reason, so the kinds on its row add up to its count. The groups on Online orders, under Sent, go by it too.
+**Most urgent first.** `URGENT` in `lib/connection-agents/registry.ts` is the one list: failed deliveries, questioned payments, parcels not moving, parcels that came back, refunds not sent, cash owed, sale not recorded. "Orders that need you" goes by it, and gives each order once, with its most urgent reason, so the kinds on its row add up to its count. The groups on Online orders, under Sent, go by it too, and so does the main button on an order.
+
+**One order, one group.** Under Sent an order stands in one group only, that of its most urgent agent. A heading counts the rows left in its group, and a group left with none is not shown. So "5 with no sale recorded" leaves out the orders listed above it under something more urgent; 3's own list still holds them all. An agent gives every row with its `order`, and the heading without a number (`counted`); `linesFor` does the rest (`oneGroupEach` in `lib/connection-agents/once.ts`). A row that is not about one order, such as 13's "2 cash payouts are late", is left alone.
 
 **Said once.** Several agents can speak of one parcel on an order's page. An agent asks `ctx.says(key)` what another has said there, and leaves it out. Where 10, 11 or 12 gives the reason, the tries or the day, "Where it is" gives only the state ("Could not be delivered"), and 17 gives only what is left, such as the waybill and the last place. An order with several Delhivery parcels is spelled out whole.
+
+**One parcel, one block.** On an order, a block of values about its parcel is marked `parcel`, and `linesFor` makes one block of all of them (`oneParcel` in `once.ts`):
+
+- With "Where it is" (1) there, the rows of 10, 11, 12 and 17 go inside it, after "Sent". A block that gives the state of the same parcel (`of`) takes the place of 1's own one-line row about it. The money rows and "In the books" follow.
+- Inside it a row has lost its own heading, so 10 and 12 say what the heading said (`inside`): "Courier says · Could not be delivered · Customer not available", "Came back · Reached you 28 Dec, says the courier".
+- With 1 off, blocks under the same heading are one.
+- One grey note: that of the most urgent agent in the block, else 1's.
+- "Refund" (22) is about money, and keeps its own block.
+
+**A bank's question** (21) has no row of its own on Sales Orders while the row of 1 is there, because 1's list holds it. It keeps its row when that list gives the same order a more urgent reason, or a date to answer by would go unseen.
+
+**At the foot: one main button and "Done".** On an online order the main button is what the most urgent agent asks for, or "Open in Shopify" when none asks for anything. On an agent's own page it is the first of `actions`; a page with only `more` ends with "Done" alone. Everything else is a row under "More", the last thing on the page (`lib/connection-agents/foot.ts`).
+
+**"Orders that need you" is a view of Online orders**, at `/sales/orders/online?view=need_you`: the same header, search and rows, and the bottom menu. Its list comes from the agent's view `list`, so nothing changed in how Online orders loads. The search follows the rule of Online orders' own (`lib/server/connection-agents/order-search.ts`).
+
+**Money is written in one of two ways** (`lib/connection-agents/lines.ts`):
+
+| Helper | For | Looks like |
+|---|---|---|
+| `money` | Every amount, but those below. `shopMoney` is the same for an amount in the shop's own currency | ₹1,498 |
+| `bankMoney` | A sum that has to match a bank statement, with all it is made of: 20's payouts, their fees and refunds; 24's bank lines and their page; the payouts on 13's page; the total of a payout file (18); and the words copied to answer a bank (21) | ₹18,412.00 |
+
+Two amounts said to differ are written with `apart`: whole rupees, and both to the paisa only where whole rupees would look the same.
 
 **What was paid out, and what went to the bank,** shows in "Where it is" to an owner or admin only. Anyone else sees where the parcel is.
 
@@ -51,6 +77,7 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 - **Never profit, never a forecast, never a purchase draft** (`finance.profit`, `forecast.demand` and `purchase.draft` stay off). Costs and cash only.
 - **Never mark anything paid. Never record a sale. Never start a job.** Open the existing screen, ready, and let staff confirm.
 - **Every number of days or rupees is a first guess of ours.** Put it in the agent's `settings` so the shop can change it. State the starting value in this file.
+- **No "See".** A row that only opens a list or a page has its arrow and no word. A word beside a row says what happens there: Record, Answer, Check in, Look, Check, Add, Write.
 - **Plain words.** What a shop owner would say: "failed delivery", not NDR; "came back", not RTO; "cash on delivery", "payout", "weight charge". The word "agent" never reaches a screen.
 - **Made-up data only** in tests, fixtures, screenshots and pull requests.
 - **Keep the file version.** Where an engine already works from a file the shop has, it still does.
@@ -60,6 +87,7 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 | Suite | What it covers |
 |---|---|
 | `scripts/connection-agents-tests.ts` | the list, Threadflo's own switch, the words for an order |
+| `scripts/connection-agents-screens-tests.tsx` | how the screens draw it all: a warning in amber, the foot and "More", the status line, a row with a reason, the "need you" view |
 | `scripts/connection-agents-server-tests.mts` | who is asked what; nothing asked while off; owner-only; joins by order number; agent 1 |
 | `scripts/connection-agents-db-tests.mts` | the tables and functions on a real Postgres with every migration (needs `initdb` on the PATH and a user that is not root) |
 | `scripts/connection-agents-couriers-tests.mts` | agents 10 to 16 and 26, on made-up parcels |
@@ -81,7 +109,7 @@ The screens a line can be added to (`Slot`): `sales_orders`, `online_orders`, `o
 
 | # | Agent | Key | State |
 |---|---|---|---|
-| 1 | Orders that need you | `orders-need-you` | Built: the row on Sales, its list, and "Where it is" on an order |
+| 1 | Orders that need you | `orders-need-you` | Built: the row on Sales, its list as a view of Online orders, and "Where it is" on an order |
 | 2 | Orders that can go today | `can-go-today` | Built: [Shopify orders](connection-agents-shopify-orders.md) |
 | 3 | Sent, sale not recorded | `sale-not-recorded` | Built: [Shopify orders](connection-agents-shopify-orders.md) |
 | 4 | Custom orders to make | `custom-orders` | Built: [Shopify listings](connection-agents-shopify-listings.md). Keeps customer-typed words while an order is unsent: a founder decides |
@@ -141,6 +169,7 @@ Both courier readers let the days in 11 and 13 be counted past each parcel's own
 - **`shopify/extensions/`**: two new folders, `pieces-card` and `pieces-for-sidekick`. Their settings files end in `.off` so that publishing the online agent does not publish them. Neither was ever built or run.
 - **`quietRows` in `lib/integrations/providers/store.ts`** can look at named businesses only.
 - **Shared with the online order screens**: `lib/server/online-orders.ts`, `lib/server/shopify-stock.ts` and `components/threadflo/Shell.tsx`, without a change to what they show.
+- **Returns, on an item** (`components/threadflo/checks/ItemReturns.tsx`, a check that is already in use): its reasons are drawn as the two-line rows of the item's own page.
 
 ## To switch one on for a shop (not done anywhere)
 

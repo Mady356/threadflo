@@ -32,7 +32,7 @@ On Online orders, under To send, in place of the row's usual note. On the order,
 
 ## 3 · Sent, sale not recorded
 
-On Online orders, under Sent: "2 with no sale recorded" comes last of the groups, because nothing runs out on it: ten rows and then "See all". Each opens **Record sale**. On the order: the same button, or "Sale recorded" with a link to it. It also feeds "Orders that need you".
+On Online orders, under Sent: "2 with no sale recorded" comes last of the groups, because nothing runs out on it: ten rows and then "See all". An order in a more urgent group is left out here, and still in the list. Each opens **Record sale**. On the order: the same button, or "Sale recorded" with a link to it. It also feeds "Orders that need you".
 
 Record sale shows the items, which of them cannot go in because they are not matched, and the total. "Open the sale" saves an ordinary draft and opens it in Sell. Staff choose the exact piece, answer the GST question, say how it was paid, and confirm there. The price is what the customer paid for each item. If that differs from the shop's own price, Sell asks for a manager, as it does today. Delivery charges are not added: the screen shows Shopify's total beside the sale's.
 

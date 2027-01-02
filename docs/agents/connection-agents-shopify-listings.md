@@ -51,7 +51,8 @@ An item counts as custom when at least one answer is left after that. Shops that
 | 8: "5 pcs · 2 from online orders", "Four of five were too small" | The counter's own numbers and advice stay as they are | An online return may also be written at the counter, and would count twice |
 | 8: only on an item | Also a list of its own | The item's Returns page exists only when something came back at the counter |
 | 4: "Start a job" | Opens the existing screen empty | Filling in a piece there saves a draft by itself, before staff have decided |
-| 4: two buttons | A third, "Open the order" | To get back to the order |
+| 4: two buttons | "Open the order" as a row under "More" | To get back to the order |
+| 7: the row opens nothing | It opens the product's page on the shop's website, in a new tab, where Threadflo holds that address | The address (`channel_product_pages`) is read only while 27, adverts for sold-out pieces, is on. Without it, or for a draft, the row opens nothing. It is kept without "www.", so it opens only where the shop's plain address works too |
 
 4 is not gathered by "Orders that need you": the drawing does not list it, and it has its own row on Jobs.
 

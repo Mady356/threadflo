@@ -26,7 +26,7 @@ Status: **proposed, built for review, off for everyone.** Not applied, not relea
 | 21 | On Sales, for owners and admins: "A bank is questioning ₹3,499 · answer by 6 Jan". Its page: the bank's reason, the facts stored about the order and parcel, and "Copy the proof" | Stored questioned payments, the order, the courier's word | Answers the bank | none |
 | 22 | On an order Shopify shows as refunded: "Refund of 29 Dec failed · not sent again", or waiting | Stored refunds, the order | Sends a refund | Waiting 3 days or more |
 
-21 and 22 also feed "Orders that need you". A failed refund goes quiet once a later refund of at least that amount on the same payment did not fail.
+21 and 22 also feed "Orders that need you". While its row is on Sales Orders, 21 adds none of its own there, unless the order is in that list for a more urgent reason. "Copy the proof" gives amounts to the paisa, because the bank compares them with its own. A failed refund goes quiet once a later refund of at least that amount on the same payment did not fail.
 
 ## Before switching on
 

@@ -4,7 +4,7 @@ Status: **proposed, built for review, off for everyone.** Nothing is released, a
 
 | # | Key | What it says, and where | What it reads |
 |---|---|---|---|
-| 10 | `failed-deliveries` | Online orders, under Sent: "2 could not be delivered", each with the courier's reason and which try. On the order: the reason, the tries, and a button that opens the courier's own panel | Parcels marked failed, at Shiprocket and Delhivery |
+| 10 | `failed-deliveries` | Online orders, under Sent: "2 could not be delivered", each with the courier's reason and which try. On the order: the reason and the tries, inside "Where it is" while 1 is on, and a button that opens the courier's own panel | Parcels marked failed, at Shiprocket and Delhivery |
 | 11 | `parcels-not-moving` | Online orders, under Sent: "3 not moving". On the order: one line | Booked, moving, lost and damaged parcels, at both |
 | 12 | `came-back` | Online orders, under Sent: "3 came back" and "On the way back". "Not checked in" where that is known. On the order: the courier's date, and a button to Threadflo's returns screen | Returned and returning parcels, at both; and for a sale recorded from the online order (agent 3), whether its pieces were taken back |
 | 13 | `cash-owed` | Its own list: late, due, not known, paid out. One row on Online orders, under Sent, under "Cash on delivery", when something is late | Delivered cash-on-delivery parcels at Shiprocket |
