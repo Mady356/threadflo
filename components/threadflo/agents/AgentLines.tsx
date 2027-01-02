@@ -31,8 +31,8 @@ export function AgentLines({ lines, look, only = ["notice", "row", "values"] }: 
         : <div key={key} className="tf-directory-row online-order-line"><span className="tf-directory-identity"><strong>{line.title}</strong><small>{line.detail}</small></span>{line.value ? <span className="tf-directory-value">{line.value}</span> : null}</div>;
     }
     if (line.kind === "values") return look !== "more"
-      ? <div key={key} className="agent-values"><h2>{line.heading}</h2><dl className="online-order-payment">{line.values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{line.note ? <p className="online-orders-note">{line.note}</p> : null}</div>
-      : <div key={key} className="agent-values"><Heading>{line.heading}</Heading>{line.values.map(([label, value]) => <Value key={label} label={label} value={value} />)}{line.note ? <p className="cx-support">{line.note}</p> : null}</div>;
+      ? <div key={key} className="agent-values"><h2>{line.heading}</h2><dl className="online-order-payment">{line.values.map(([label, value], at) => <div key={label + at}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{line.note ? <p className="online-orders-note">{line.note}</p> : null}</div>
+      : <div key={key} className="agent-values"><Heading>{line.heading}</Heading>{line.values.map(([label, value], at) => <Value key={label + at} label={label} value={value} />)}{line.note ? <p className="cx-support">{line.note}</p> : null}</div>;
     return null;
   })}</>;
 }

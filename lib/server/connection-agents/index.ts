@@ -8,6 +8,7 @@ import { salesDatabase } from "@/lib/server/sales-database";
 import { allowedEntities } from "@/lib/server/sales-workspace";
 import { AGENTS, agentInfo, agentsOf, urgency, type AgentInfo, type Connection, type Slot } from "@/lib/connection-agents/registry";
 import type { AgentLine, Line, View } from "@/lib/connection-agents/lines";
+import { oneGroupEach, oneParcel } from "@/lib/connection-agents/once";
 import type { AgentContext, AgentModule, Need } from "./module";
 import { MODULES } from "./modules";
 import { agentStates, manages, type AgentState } from "./state";
@@ -34,7 +35,7 @@ async function asked(actor: OperationalActor, entity: string | null, modules: Re
   return { states, context };
 }
 
-/** The lines every switched-on agent adds to one screen, in the agents' own order. On Online orders the most urgent come first. */
+/** The lines every switched-on agent adds to one screen, in the agents' own order. On Online orders the most urgent come first, and each order is in one group. */
 export async function linesFor(actor: OperationalActor, slot: Slot, entity: string, params: URLSearchParams, modules = MODULES, stores: Stores = allowedEntities): Promise<AgentLine[]> {
   const found = await asked(actor, entity, modules, stores);
   if (!found) return [];
@@ -49,7 +50,8 @@ export async function linesFor(actor: OperationalActor, slot: Slot, entity: stri
   };
   const all = await Promise.all(speaking.map(async state => (await says(state.info.key)).map((line): AgentLine => ({ ...line, agent: state.info.key }))));
   const first = (key: string) => (slot === "online_orders" ? urgency(key) : 0);
-  return all.flat().sort((a, b) => first(a.agent) - first(b.agent) || order.get(a.agent)! - order.get(b.agent)!);
+  const lines = all.flat().sort((a, b) => first(a.agent) - first(b.agent) || order.get(a.agent)! - order.get(b.agent)!);
+  return slot === "online_orders" ? oneGroupEach(lines) : slot === "online_order" ? oneParcel(lines) : lines;
 }
 
 /** One of an agent's own pages. Null: the agent is not on, has no such page, or has nothing to show there. */

@@ -8,7 +8,7 @@ import { shortDay } from "@/lib/connection-agents/lines";
 import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, checkedIn, daysAgo, orderOf, orderValue, ordersFor, parcelNeed, parcelsOnOrder, parcelTitle, RETURNS, stillNews } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
-import { orderHref, type Parcel } from "../parcels";
+import { orderHref, parcelKey, type Parcel } from "../parcels";
 
 const WHAT: [string, string] = ["parcel that came back", "parcels that came back"];
 /** The courier's date, or the nearest thing to one for how long to list it. */
@@ -38,21 +38,23 @@ export const agent: AgentModule = {
       if (params.get("view") !== "done") return [];
       const { here, coming } = await back(ctx), orders = await ordersFor(ctx, coming);
       return [
-        ...(here.length ? [{ kind: "group" as const, view: "done" as const, heading: `${here.length} came back`, rows: here.map(({ one, order, checked }) =>
-          ({ title: parcelTitle(one, order), detail: reached(one, ctx.now) + (checked === "no" ? " · not checked in" : ""), value: "Check in", href: order ? orderHref(order.id) : RETURNS })) }] : []),
+        ...(here.length ? [{ kind: "group" as const, view: "done" as const, heading: "came back", counted: true, rows: here.map(({ one, order, checked }) =>
+          ({ title: parcelTitle(one, order), detail: reached(one, ctx.now) + (checked === "no" ? " · not checked in" : ""), value: "Check in", href: order ? orderHref(order.id) : RETURNS, order: order?.id })) }] : []),
         ...(coming.length ? [{ kind: "group" as const, view: "done" as const, heading: "On the way back", rows: coming.map(one => {
           const order = orderOf(orders, one);
-          return { title: parcelTitle(one, order), detail: leaving(one, ctx.now), value: orderValue(order), href: order ? orderHref(order.id) : undefined };
+          return { title: parcelTitle(one, order), detail: leaving(one, ctx.now), value: orderValue(order), href: order ? orderHref(order.id) : undefined, order: order?.id };
         }) }] : []),
       ];
     },
     async online_order(ctx, params) {
       const parcels = (await parcelsOnOrder(ctx, params))?.parcels ?? [], id = params.get("id") || "", here = parcels.find(one => one.state === "returned");
       const checked = here ? (await taken(ctx, [id])).get(id) : undefined;
-      if (here && checked !== "yes") return [{ kind: "values", heading: "Came back", values: [["Reached you", here.returned_at ? `${shortDay(here.returned_at, ctx.now)}, says the courier` : "Says the courier"], ...(checked === "no" ? [["Checked in", "Not yet"] as [string, string]] : [])], note: "Stock changes only when you check each piece in." },
+      const rest: [string, string][] = checked === "no" ? [["Checked in", "Not yet"]] : [];
+      if (here && checked !== "yes") return [{ kind: "values", heading: "Came back", values: [["Reached you", here.returned_at ? `${shortDay(here.returned_at, ctx.now)}, says the courier` : "Says the courier"], ...rest], parcel: { of: parcelKey(here), inside: [["Came back", reached(here, ctx.now)], ...rest] }, note: "Stock changes only when you check each piece in." },
         { kind: "action", label: "Check the pieces in", href: RETURNS }];
       const coming = parcels.find(one => one.state === "returning" && stillNews(one, ctx.now));
-      return coming ? [{ kind: "values", heading: "On the way back", values: [["Left", coming.return_started_at ? `${shortDay(coming.return_started_at, ctx.now)}, says the courier` : "Says the courier"]], note: "Stock changes only when you check each piece in." }] : [];
+      return coming ? [{ kind: "values", heading: "On the way back", values: [["Left", coming.return_started_at ? `${shortDay(coming.return_started_at, ctx.now)}, says the courier` : "Says the courier"]],
+        parcel: { of: parcelKey(coming), inside: [["Coming back", coming.return_started_at ? `Left ${shortDay(coming.return_started_at, ctx.now)}, says the courier` : "Says the courier"]] }, note: "Stock changes only when you check each piece in." }] : [];
     },
   },
   async needs(ctx) {

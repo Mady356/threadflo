@@ -10,6 +10,7 @@ import { billOfOrder, type OrderBill } from "../books-step";
 import { type GatewayLine } from "../gateway";
 import { OPEN_RAZORPAY, ending, everyLine, linesBy, methodName, ordersByRef, type OnlineOrderRow } from "../gateway-links";
 import type { AgentContext, AgentModule } from "../module";
+import { oneReasonEach } from "./orders-need-you";
 import { ParcelsUnavailable, carrier, orderHref, parcelsOfOrders, type Parcel } from "../parcels";
 
 type Question = { line: GatewayLine; payment: GatewayLine | null; order: OnlineOrderRow | null };
@@ -78,6 +79,16 @@ async function page(ctx: AgentContext, params: URLSearchParams): Promise<View | 
   };
 }
 
+/**
+ * "Orders that need you" (1) has its own row on Sales Orders, and its list holds every one of these questions. A question on an order
+ * that list gives a more urgent reason for is not in it, so then the row here stays: a date to answer by must not go unseen.
+ */
+async function inNeedYou(ctx: AgentContext, found: Question[]): Promise<boolean> {
+  if (!(await ctx.says("orders-need-you")).length) return false;
+  const listed = oneReasonEach(await ctx.needs()).filter(need => need.rank === urgency("questioned-payments"));
+  return found.every(one => listed.some(need => one.order ? need.order === one.order.id : need.href === pageOf(one)));
+}
+
 export const agent: AgentModule = {
   async count(ctx) {
     const n = (await waiting(ctx)).length;
@@ -86,7 +97,7 @@ export const agent: AgentModule = {
   lines: {
     async sales_orders(ctx) {
       const found = await waiting(ctx), [first] = found;
-      if (!first) return [];
+      if (!first || await inNeedYou(ctx, found)) return [];
       if (found.length === 1) return [{ kind: "row", title: `A bank is questioning ${money(first.line.amount)}`, detail: `${named(first)} · ${answerBy(first, ctx.now)}`, value: "See", href: pageOf(first) }];
       const all = found.reduce((sum, one) => sum + Math.round(one.line.amount * 100), 0) / 100;
       return [{ kind: "row", title: `Banks are questioning ${count(found.length, "payment")}`, detail: `${money(all)} in all · first: ${answerBy(first, ctx.now)}`, value: "See", href: viewHref("questioned-payments", "list") }];

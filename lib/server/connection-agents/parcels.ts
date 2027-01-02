@@ -98,6 +98,8 @@ export async function recordParcels(db: AgentContext["db"], input: { business: s
   return Number(data ?? 0);
 }
 
+/** Which parcel a block on an order's page speaks of (`parcel.of` in lines.ts). */
+export const parcelKey = (one: Pick<Parcel, "provider" | "parcel_ref">) => `${one.provider}:${one.parcel_ref}`;
 const NAMES: Record<Courier, string> = { shiprocket: "Shiprocket", delhivery: "Delhivery" };
 /** Who is carrying it, in the words a shop uses: the courier's own name where Shiprocket gives one. */
 export const carrier = (one: Pick<Parcel, "provider" | "courier">) => one.courier && one.courier.toLowerCase() !== one.provider ? `${one.courier}, through ${NAMES[one.provider]}` : NAMES[one.provider];

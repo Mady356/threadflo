@@ -340,15 +340,23 @@ test("21 · a questioned payment: the row, the date to answer by, and the edge o
   const paid = (order_ref: string | null) => line("pay_1", "payment", { order_ref, amount: 3499, happened_at: "2026-12-08T04:59:00Z" });
   // However the number was written at Razorpay, it is the same order.
   for (const written of ["#1019", "1019", "5550001019"]) {
-    start(["questioned-payments", "orders-need-you"], { channel_orders: [order("1019", "PAID")], gateway_lines: [q(), paid(written)] });
-    const [needs, mine] = await ask("sales_orders");
+    const tables = { channel_orders: [order("1019", "PAID")], gateway_lines: [q(), paid(written)] };
+    start(["questioned-payments", "orders-need-you"], tables);
+    const [needs, ...rest] = await ask("sales_orders"); assert.deepEqual(rest, [], "said once: the list behind the first row holds it");
+    start(["questioned-payments"], tables); const [mine] = await ask("sales_orders");
     assert.deepEqual([needs.kind === "row" && needs.title, needs.kind === "row" && needs.detail], ["1 online order needs you", "1 questioned payment"]);
     assert.ok(mine.kind === "row"); assert.equal(mine.title, "A bank is questioning ₹3,499"); assert.match(mine.detail, new RegExp(`^Order #1019 · answer by ${day}`)); assert.equal(mine.value, "See"); assert.match(mine.href!, /view=one&ref=disp_D1$/);
   }
   assert.deepEqual(await ask("sales_orders", {}, "manager"), [], "the shop's money: not there for anyone else, in the gathered list either");
   for (const view of ["list", "one"]) assert.equal(await open("questioned-payments", view, { ref: "disp_D1" }, "staff"), null);
+  // The same order could not be delivered, and that is the reason "Orders that need you" gives for it. The bank's date must still be seen.
+  const failed = { business_id: business, provider: "shiprocket", provider_account_id: "sr-1", parcel_ref: "p1", order_ref: "#1019", state: "failed", state_at: daysAgo(1), observed_at: NOW.toISOString() };
+  start(["questioned-payments", "orders-need-you", "failed-deliveries"], { channel_orders: [order("1019", "PAID")], gateway_lines: [q(), paid("#1019")], courier_parcels: [failed] });
+  fake.tables.provider_connections.push({ business_id: business, provider: "shiprocket", account_id: "sr-1" });
+  assert.deepEqual((await ask("sales_orders")).map(one => one.kind === "row" && [one.agent, one.detail.split(" · ")[0]]), [["orders-need-you", "1 failed delivery"], ["questioned-payments", "Order #1019"]]);
+  start(["questioned-payments"], {});
   fake.tables.gateway_lines = [q(), q({ line_ref: "disp_D2", payment_ref: "pay_Zz99", amount: 100, answer_by: daysAgo(-9) }), q({ line_ref: "disp_D3", answer_by: daysAgo(1) }), q({ line_ref: "disp_D4", state: "under_review" }), q({ line_ref: "disp_D5", state: "won" })];
-  const [, several] = await ask("sales_orders"); assert.ok(several.kind === "row"); assert.equal(several.title, "Banks are questioning 2 payments"); assert.match(several.detail, new RegExp(`^₹3,599 in all · first: answer by ${day}`));
+  const [several] = await ask("sales_orders"); assert.ok(several.kind === "row"); assert.equal(several.title, "Banks are questioning 2 payments"); assert.match(several.detail, new RegExp(`^₹3,599 in all · first: answer by ${day}`));
   const list = (await open("questioned-payments", "list"))!;
   assert.deepEqual(list.sections.map(part => [part.heading, part.rows!.length]), [["2 to answer", 2], ["The date to answer has passed", 1], ["With the bank now", 1]]);
   assert.equal(list.sections[0].rows![1].title, "Payment ending Zz99", "an order Threadflo cannot name is not guessed");

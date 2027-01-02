@@ -51,9 +51,8 @@ export const agent: AgentModule = {
       const gids = (params.get("orders") || "").split(",").map(orderGid).filter((id): id is string => Boolean(id)).slice(0, MOST);
       const [waiting, shown] = await Promise.all([unrecorded(ctx), ordersById(ctx, gids)]), sent = shown.filter(isSent), sales = await salesOf(ctx, sent.map(order => order.external_order_id)), not = await stopped(ctx, sent.filter(order => !sales.has(order.external_order_id)));
       const state = (order: HeldOnline) => { const parcel = not.get(order.external_order_id); return sales.has(order.external_order_id) ? "sale recorded" : parcel ? `${STOPPED[parcel.state]![1]}, says the courier` : "no sale recorded"; };
-      const rows = waiting.slice(0, FIRST).map(order => row(order, ctx.now));
-      if (waiting.length > FIRST) rows.push({ title: "See all", detail: `${waiting.length - FIRST} more`, href: viewHref("sale-not-recorded", "list") });
-      const lines: Line[] = rows.length ? [{ kind: "group", view: "done", heading: `${waiting.length} with no sale recorded`, rows }] : [];
+      // All of them: one that is in a more urgent group is taken out before the first few are shown.
+      const lines: Line[] = waiting.length ? [{ kind: "group", view: "done", heading: "with no sale recorded", counted: true, first: FIRST, all: viewHref("sale-not-recorded", "list"), rows: waiting.map(order => ({ ...row(order, ctx.now), order: numberOf(order) })) }] : [];
       return [...lines, ...sent.map(order => ({ kind: "flag" as const, order: numberOf(order), text: `${sentWords(order, ctx.now)} · ${state(order)}` }))];
     },
     async online_order(ctx, params) {

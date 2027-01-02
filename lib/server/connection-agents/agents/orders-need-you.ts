@@ -8,7 +8,7 @@ import { orderGid } from "@/lib/threadflo/online-orders";
 import { booksStep } from "../books-step";
 import { gatewayOfOrders } from "../gateway";
 import type { AgentContext, AgentModule, Need } from "../module";
-import { carrier, parcelsOfOrders, type Parcel } from "../parcels";
+import { carrier, parcelKey, parcelsOfOrders, type Parcel } from "../parcels";
 import { manages } from "../state";
 
 /**
@@ -32,6 +32,8 @@ export const needsCount = (needs: Need[]) => oneReasonEach(needs).length;
 const moving: Partial<Record<Parcel["state"], string>> = { booked: "Waiting to be picked up", picked_up: "Picked up", moving: "On the way", out_for_delivery: "Out for delivery" };
 /** What else this order's page shows. `short`: another line gives the reason or the day, so only the state is said. `silent`: it says the state too. `money`: an owner or admin is looking. */
 export type Around = { short?: boolean; silent?: boolean; money?: boolean };
+/** The labels of the one row that says where the parcel is now. */
+const STATE_LABELS = ["Delivered", "Delivery", "Now", "Coming back", "Came back", "Parcel"];
 /** The lines of "Where it is" that a parcel can speak for. Every date is the courier's word. */
 export function parcelSteps(parcel: Parcel, owed: number, now: Date, { short = false, silent = false, money: seesMoney = true }: Around = {}): [string, string][] {
   const steps: [string, string][] = [], sent = parcel.picked_up_at ?? parcel.booked_at;
@@ -73,7 +75,7 @@ async function whereItIs(ctx: AgentContext, params: URLSearchParams): Promise<Li
   const values: [string, string][] = newest ? parcelSteps(newest, owed, ctx.now, { money: sees, ...await around(ctx, newest) }) : [];
   if (paid && sees) values.push(["Paid online", paid.settled_at ? `Sent to your bank ${shortDay(paid.settled_at, ctx.now)}` : "Not sent to your bank yet"]);
   if (books) values.push(["In the books", books]);
-  return values.length ? [{ kind: "values", heading: "Where it is", values, note: "Each line comes from a connection you switched on. Threadflo changes nothing there." }] : [];
+  return values.length ? [{ kind: "values", heading: "Where it is", values, parcel: newest ? { of: parcelKey(newest), state: values.find(([label]) => STATE_LABELS.includes(label))?.[0] } : {}, note: "Each line comes from a connection you switched on. Threadflo changes nothing there." }] : [];
 }
 
 export const agent: AgentModule = {

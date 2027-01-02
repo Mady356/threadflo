@@ -16,6 +16,7 @@ globalThis.fetch = (async (input: any, init: any) => {
 const { linesFor, viewFor, listFor } = await import("../lib/server/connection-agents/index");
 const { MODULES } = await import("../lib/server/connection-agents/modules");
 const { salesDatabase } = await import("../lib/server/sales-database");
+const { oneGroupEach, oneParcel } = await import("../lib/connection-agents/once");
 const { settingsOf, agentInfo } = await import("../lib/connection-agents/registry");
 const { nth } = await import("../lib/server/connection-agents/agents/failed-deliveries");
 const { isHigh } = await import("../lib/server/connection-agents/agents/risky-orders");
@@ -40,7 +41,9 @@ const order = (n: number, over: object = {}) => ({ business_id: business, provid
 function start(tables: Record<string, any[]> = {}) { fake.reset({ channel_orders: [], courier_parcels: [], courier_weight_differences: [], courier_wallets: [], gateway_lines: [], provider_connections: [], online_order_sales: [], sales_visit_lines: [], ...tables }); }
 const ACCOUNTS: [string, string][] = [["shopify", shop], ["shiprocket", "sr-1"], ["delhivery", "dl-1"]];
 const context = (key: string, settings = {}, connected = ACCOUNTS): Ctx => ({ actor: actor(), db: salesDatabase(), entity, entities: [entity], now, settings: settingsOf(agentInfo(key)!, settings), connected: new Map(connected) as any, on: new Set([key]), needs: async () => [] });
-const ask = (key: string, slot: "online_orders" | "online_order", params: Record<string, string>, settings = {}, connected = ACCOUNTS) => MODULES[key].lines![slot]!(context(key, settings, connected), new URLSearchParams(params)) as Promise<any[]>;
+/** What the screen gets of one agent by itself: its lines, put together as linesFor does (once.ts). */
+const ask = async (key: string, slot: "online_orders" | "online_order", params: Record<string, string>, settings = {}, connected = ACCOUNTS): Promise<any[]> =>
+  (slot === "online_orders" ? oneGroupEach : oneParcel)((await MODULES[key].lines![slot]!(context(key, settings, connected), new URLSearchParams(params))).map(one => ({ ...one, agent: key }))).map(({ agent: _, ...one }) => one);
 const sent = (key: string, settings = {}, connected = ACCOUNTS) => ask(key, "online_orders", { view: "done" }, settings, connected);
 const onOrder = (key: string, n: number) => ask(key, "online_order", { id: "555000" + n });
 const needs = (key: string, settings = {}) => MODULES[key].needs!(context(key, settings));

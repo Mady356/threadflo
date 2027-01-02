@@ -6,7 +6,7 @@ import type { Line } from "@/lib/connection-agents/lines";
 import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, daysAgo, orderOf, ordersFor, panel, parcelNeed, parcelsOnOrder, parcelTitle, reason, stillNews, when } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
-import { orderHref, providerName, type Parcel } from "../parcels";
+import { orderHref, parcelKey, providerName, type Parcel } from "../parcels";
 
 const WHAT: [string, string] = ["failed delivery", "failed deliveries"];
 export const nth = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
@@ -27,7 +27,7 @@ function onOrder(one: Parcel, now: Date): Line[] {
   // Shiprocket's own guide gives 24 to 48 hours to answer (apidocs.shiprocket.in/guides/ndr-workflow). Delhivery's time is not known, so it is not said.
   if (one.provider === "shiprocket") values.push(["Comes back", one.state_at && daysAgo(one.state_at, now) > 2 ? "Unless answered, soon" : "Unless answered, in a day or two"]);
   const name = providerName(one.provider);
-  return [{ kind: "values", heading: "Delivery", values, note: `Ring the customer from ${name}. Threadflo keeps no phone number.` }, { kind: "action", label: `Answer in ${name}`, href: panel(one.provider), external: true }];
+  return [{ kind: "values", heading: "Delivery", values, parcel: { of: parcelKey(one), inside: [["Courier says", ["Could not be delivered", reason(one)].filter(Boolean).join(" · ")], ...values.slice(1)] }, note: `Ring the customer from ${name}. Threadflo keeps no phone number.` }, { kind: "action", label: `Answer in ${name}`, href: panel(one.provider), external: true }];
 }
 
 export const agent: AgentModule = {
@@ -39,8 +39,8 @@ export const agent: AgentModule = {
     async online_orders(ctx, params) {
       if (params.get("view") !== "done") return [];
       const found = await failed(ctx);
-      return found.length ? [{ kind: "group", view: "done", heading: `${found.length} could not be delivered`,
-        rows: found.map(({ one, order }) => ({ title: parcelTitle(one, order), detail: detail(one), value: order ? "Answer" : undefined, href: order ? orderHref(order.id) : undefined })) }] : [];
+      return found.length ? [{ kind: "group", view: "done", heading: "could not be delivered", counted: true,
+        rows: found.map(({ one, order }) => ({ title: parcelTitle(one, order), detail: detail(one), value: order ? "Answer" : undefined, href: order ? orderHref(order.id) : undefined, order: order?.id })) }] : [];
     },
     async online_order(ctx, params) {
       const one = (await parcelsOnOrder(ctx, params))?.parcels.find(each => each.state === "failed" && stillNews(each, ctx.now));

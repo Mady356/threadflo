@@ -7,7 +7,7 @@ import { count, shortDay } from "@/lib/connection-agents/lines";
 import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, daysAgo, daysKnown, NEWS_DAYS, orderOf, orderValue, ordersFor, parcelNeed, parcelsOnOrder, parcelTitle, stillNews, withLastRead, type Known } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
-import { orderHref } from "../parcels";
+import { orderHref, parcelKey } from "../parcels";
 
 const WHAT: [string, string] = ["parcel not moving", "parcels not moving"];
 /** `group`: the order the drawing lists them in. `text` is the row; `short` leaves out the days. */
@@ -48,12 +48,12 @@ export const agent: AgentModule = {
     async online_orders(ctx, params) {
       if (params.get("view") !== "done") return [];
       const all = await found(ctx);
-      return all.length ? [{ kind: "group", view: "done", heading: `${all.length} not moving`,
-        rows: all.map(({ one, why, order }) => ({ title: parcelTitle(one, order), detail: why.text, value: orderValue(order), href: order ? orderHref(order.id) : undefined })) }] : [];
+      return all.length ? [{ kind: "group", view: "done", heading: "not moving", counted: true,
+        rows: all.map(({ one, why, order }) => ({ title: parcelTitle(one, order), detail: why.text, value: orderValue(order), href: order ? orderHref(order.id) : undefined, order: order?.id })) }] : [];
     },
     async online_order(ctx, params) {
-      const why = (await withLastRead(ctx, (await parcelsOnOrder(ctx, params))?.parcels ?? [])).map(one => stuck(one, ctx.settings, ctx.now)).find(Boolean);
-      return why ? [{ kind: "values", heading: "Parcel", values: [["Not moving", why.text]], note: "From the courier’s own tracking. Threadflo does not contact the courier." }] : [];
+      const found = (await withLastRead(ctx, (await parcelsOnOrder(ctx, params))?.parcels ?? [])).flatMap(one => { const why = stuck(one, ctx.settings, ctx.now); return why ? [{ one, why }] : []; })[0];
+      return found ? [{ kind: "values", heading: "Parcel", values: [["Not moving", found.why.text]], parcel: { of: parcelKey(found.one) }, note: "From the courier’s own tracking. Threadflo does not contact the courier." }] : [];
     },
   },
   needs: async ctx => (await found(ctx)).map(({ one, why, order }) => parcelNeed(one, order, why.short, WHAT, urgency("parcels-not-moving"))),

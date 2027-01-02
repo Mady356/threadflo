@@ -25,7 +25,7 @@ export type AgentContext = {
   needs: () => Promise<Need[]>;
   /**
    * What another agent that is on adds to the same screen, so that nothing is said twice on it. Empty when it is off, silent or
-   * failed, and outside `lines`. Ask only one that never asks back: 1 asks 10, 11 and 12; 3 asks 1; 17 asks 1, 10, 11 and 12.
+   * failed, and outside `lines`. Ask only one that never asks back: 1 asks 10, 11 and 12; 3 and 21 ask 1; 17 asks 1, 10, 11 and 12.
    */
   says: (key: string) => Promise<Line[]>;
 };

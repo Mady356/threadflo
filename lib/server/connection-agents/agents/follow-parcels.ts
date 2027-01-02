@@ -44,7 +44,7 @@ async function onOrder(ctx: AgentContext, params: URLSearchParams): Promise<Line
   if (!parcels.length && (all.length || otherCourier(order.tracking))) return [];
   const unread = delhiveryNumbers(order.tracking).filter(number => !parcels.some(one => one.waybill === number));
   if (!parcels.length && !unread.length) return [
-    { kind: "values", heading: "Parcel", values: [["Courier", "Delhivery"]], note: "Delhivery cannot list a shop’s parcels, so Threadflo needs each waybill number once." },
+    { kind: "values", heading: "Parcel", parcel: {}, values: [["Courier", "Delhivery"]], note: "Delhivery cannot list a shop’s parcels, so Threadflo needs each waybill number once." },
     { kind: "row", title: "Waybill", detail: "Not added yet", value: "Add", href: page },
   ];
   // A number that was typed wrong gives way to one Delhivery knows.
@@ -55,7 +55,7 @@ async function onOrder(ctx: AgentContext, params: URLSearchParams): Promise<Line
     ...told.map(one => [["Waybill", spaced(one.waybill!)], ...(!said.state ? [["Delhivery says", says(one)]] : place(one) ? [["Last at", place(one)!]] : []), ...(one.state === "failed" && one.tries && !said.tries ? [["Tries", String(one.tries)]] : []), ...(one.last_scan_at && one.state !== "unknown" && !said.scan ? [["Last scan", dayTime(one.last_scan_at, ctx.now)]] : [])] as [string, string][]),
     ...unread.map(number => [["Waybill", spaced(number)], ["Delhivery says", "Not read yet"]] as [string, string][]),
   ].slice(0, 4);
-  const lines: Line[] = shown.map((values, i) => ({ kind: "values", heading: shown.length > 1 ? `Parcel ${i + 1}` : "Parcel", values, ...(i === shown.length - 1 && { note: "Read from Delhivery. Threadflo only reads tracking." }) }));
+  const lines: Line[] = shown.map((values, i) => ({ kind: "values", heading: shown.length > 1 ? `Parcel ${i + 1}` : "Parcel", values, parcel: {}, ...(i === shown.length - 1 && { note: "Read from Delhivery. Threadflo only reads tracking." }) }));
   if (told.length && told.every(notKnown) && !unread.length) lines.push({ kind: "row", title: "Waybill", detail: "Delhivery does not know this number. Check it.", value: "Change", href: page });
   return lines;
 }

@@ -2,7 +2,9 @@
  * What an agent may add to a screen, and what one of its own pages holds. Pure: shared by the server and the screens.
  * Every text here is ready to show. No line carries a customer's name, phone number, e-mail address or street address.
  */
-export type Row = { title: string; detail: string; value?: string; href?: string };
+export type Row = { title: string; detail: string; value?: string; href?: string;
+  /** In a group only: the one order this row is about, by Shopify's own number, so that no order stands in two groups. It never reaches the screen. */
+  order?: string };
 
 export type Line =
   /** One row, as the screen's own rows look. */
@@ -12,9 +14,17 @@ export type Line =
   /** A note above the screen's own content. */
   | { kind: "notice"; title: string; text: string; tone?: "information" | "attention" }
   /** A heading with labelled values under it, and one grey line after them. */
-  | { kind: "values"; heading: string; values: [label: string, value: string][]; note?: string }
+  | { kind: "values"; heading: string; values: [label: string, value: string][]; note?: string;
+      /**
+       * On an online order: this block tells of its parcel, and all that do become one (once.ts). It never reaches the screen.
+       * `of`: the parcel whose state it gives. `state`, in "Where it is" only: the label of its one row on that state, which gives way
+       * to another block `of` the same parcel. `inside`: the rows as they read in "Where it is", where their own heading is gone.
+       */
+      parcel?: { of?: string; state?: string; inside?: [label: string, value: string][] } }
   /** Online orders only: orders that come first in one tab, under their own heading. */
-  | { kind: "group"; view: "to_send" | "done"; heading: string; rows: Row[] }
+  | { kind: "group"; view: "to_send" | "done"; heading: string; rows: Row[];
+      /** From an agent, until each order is in one group (once.ts): the heading goes after the number of rows; only the `first` are shown, and the rest are on `all`. */
+      counted?: boolean; first?: number; all?: string }
   /** Online orders only: what to say on the row of an order already in the list, in place of its usual note. */
   | { kind: "flag"; order: string; text: string }
   /** An online order only: what to say about one item on it, after the number of pieces. */
