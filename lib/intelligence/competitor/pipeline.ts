@@ -114,7 +114,8 @@ export function tierOf(category: string, prices: number[]): "value" | "mid" | "p
 }
 
 const priceOf = (c: Capture) => c.shopify?.price ?? c.jsonld[0]?.offers.find((o) => o.price)?.price ?? 0;
-const idOf = (host: string, handle: string) => `${host.replace(/^www\./, "")}/products/${handle}`;
+const bareHost = (host: string) => host.replace(/^www\./, "");
+const idOf = (host: string, handle: string) => `${bareHost(host)}/products/${handle}`;
 const available = (p: ShopifyProduct) => p.variants.some((v) => v.available !== false);
 
 export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult> {
@@ -136,7 +137,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   captures[anchorId] = anchorCap;
   log.push({ listing_id: anchorId, provider: "shopify-public", status: "ok", seconds: (Date.now() - a0) / 1000 });
   const attributes = extractAttributes(attributesFromCapture(anchorCap));
-  const anchorEntry = opts.registry.stores.find((s) => s.host === host.replace(/^www\./, ""));
+  const anchorEntry = opts.registry.stores.find((s) => bareHost(s.host) === bareHost(host));
   const { descriptor, review: anchorReview } = deriveDescriptor(attributes, { price: priceOf(anchorCap), default_audience: anchorEntry?.audience });
   descriptor.pack = packSize(anchorCap.shopify?.title ?? anchorCap.title);
   if (anchorEntry?.tiers?.[descriptor.category]) descriptor.store_tier = anchorEntry.tiers[descriptor.category];
@@ -150,7 +151,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   const pool: PoolEntry[] = [];
   const productsByKey = new Map<string, { store: StoreEntry; product: ShopifyProduct }>();
   for (const store of opts.registry.stores) {
-    if (store.host === host.replace(/^www\./, "")) continue;
+    if (bareHost(store.host) === bareHost(host)) continue; // the anchor's own store, however the registry spells it
     if (!store.categories.includes(category)) {
       stores.push({ host: store.host, label: store.label, status: "skipped", products: 0, same_category: 0, note: `Not registered for ${category}.` });
       continue;

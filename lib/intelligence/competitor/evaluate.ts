@@ -86,7 +86,7 @@ export async function evaluateAnchor(env: SourceEnv, registry: StoreRegistry, an
       const agree = offer == null || pj == null ? null : Math.abs(offer - pj) <= Math.max(1, pj * 0.01) || variants.some((v) => Math.abs(offer - v) <= Math.max(1, v * 0.01));
       return { listing: lid, price_json: pj, price_offer: offer, agree, flags: normalizeCapture(cap, { provider: "shopify-public" }).flags.map((f) => f.code) };
     });
-    const anchorCap = r.captures[id];
+    const anchorCap = r.captures[r.spec.anchor.listing_id]; // listing ids drop a leading www.
     return {
       anchor: {
         id,

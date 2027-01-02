@@ -1,0 +1,2222 @@
+{
+ "schema": "threadflo.competitor-eval/v4",
+ "pipeline_version": "competitor-pipeline/v4.0",
+ "started_at": "2026-12-18T20:10:53.920Z",
+ "split": "evaluation",
+ "records": [
+  {
+   "anchor": {
+    "id": "almostgods.com/products/womens-mystery-box-tier-i",
+    "store": "almostgods.com",
+    "title": "almostgods.com/products/womens-mystery-box-tier-i",
+    "price": 0,
+    "url": "https://almostgods.com/products/womens-mystery-box-tier-i",
+    "category": "unknown",
+    "audience": "unknown",
+    "attributes": [],
+    "escalated": []
+   },
+   "items": [],
+   "extraction": [],
+   "review_items": 0,
+   "metrics": {
+    "seconds": 0,
+    "requests": 0,
+    "stores_read": 0,
+    "products_scored": 0,
+    "competitors": 0
+   },
+   "error": "404 https://almostgods.com/products/womens-mystery-box-tier-i.js"
+  },
+  {
+   "anchor": {
+    "id": "bluorng.com/products/monochrome-stripe-shirt",
+    "store": "bluorng.com",
+    "title": "Monochrome Stripe Shirt",
+    "price": 6000,
+    "url": "https://bluorng.com/products/monochrome-stripe-shirt",
+    "category": "shirt",
+    "audience": "kids-unisex",
+    "attributes": [
+     "fabric:cotton",
+     "pattern:striped"
+    ],
+    "escalated": [
+     "fit: oversized (description)",
+     "graphic: print (description)",
+     "sleeve: full-sleeve (description)",
+     "audience: kids"
+    ]
+   },
+   "items": [
+    {
+     "id": "thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-dusky-blue",
+     "store": "The House of Rare",
+     "title": "Rare Ones Kids Layerr-Ss Dusky Blue Cotton Fabric Button Closure Regular Fit Plain Shirt",
+     "price": 1699,
+     "url": "https://thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-dusky-blue",
+     "pipeline": "selected",
+     "role": "price_challenger",
+     "score": 0.57,
+     "reasons": [
+      "Shares fabric cotton.",
+      "Differs on pattern (pattern:solid).",
+      "Price ₹1699 is 28% of the anchor's ₹6000.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/assemblage-stripe-boxy-shirt",
+     "store": "Almost Gods",
+     "title": "Assemblage Stripe Relaxed Shirt",
+     "price": 5700,
+     "url": "https://almostgods.com/products/assemblage-stripe-boxy-shirt",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/galilee-mosaic-cotton-twill-shirt",
+     "store": "Almost Gods",
+     "title": "Galilee Mosaic Cotton Twill Shirt",
+     "price": 5700,
+     "url": "https://almostgods.com/products/galilee-mosaic-cotton-twill-shirt",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/fowm-short-sleeve-striper-shirt-in-green-unisex-copy",
+     "store": "Jaywalking",
+     "title": "FOMW SHORT SLEEVE STRIPED SHIRT IN GREEN [UNISEX]",
+     "price": 6500,
+     "url": "https://www.jaywalking.in/products/fowm-short-sleeve-striper-shirt-in-green-unisex-copy",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/yellow-man-striped-linen-shirt-in-pink-unisex",
+     "store": "Jaywalking",
+     "title": "YELLOW MAN STRIPED LINEN SHIRT IN PINK [UNISEX]",
+     "price": 8750,
+     "url": "https://www.jaywalking.in/products/yellow-man-striped-linen-shirt-in-pink-unisex",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/grey-men-striped-linen-shirt-unisex",
+     "store": "Jaywalking",
+     "title": "DANCING MEN HALF N HALF STRIPED LINEN SHIRT [UNISEX]",
+     "price": 8750,
+     "url": "https://www.jaywalking.in/products/grey-men-striped-linen-shirt-unisex",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/womens-mystery-box-tier-ii",
+     "store": "Almost Gods",
+     "title": "Women's Mystery Box Tier II",
+     "price": 6500,
+     "url": "https://almostgods.com/products/womens-mystery-box-tier-ii",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-women; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/gavi-mens-shirt-blue",
+     "store": "The House of Rare",
+     "title": "Rare Rabbit Men's Gavi Blue Cotton Spread Collar Regular Striped Shirt",
+     "price": 4099,
+     "url": "https://thehouseofrare.com/products/gavi-mens-shirt-blue",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-men; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/earthy-euphoria-handblockprinted-pure-cotton-shirt",
+     "store": "Chidiyaa",
+     "title": "Earthy Euphoria Handblockprinted Pure Cotton Shirt",
+     "price": 2490,
+     "url": "https://chidiyaa.com/products/earthy-euphoria-handblockprinted-pure-cotton-shirt",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-men; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/azaad-multi-colours-handwoven-cotton-shirt-tof",
+     "store": "Chidiyaa",
+     "title": "Azaad Multi Colours Handwoven Cotton Shirt - TOF",
+     "price": 2490,
+     "url": "https://chidiyaa.com/products/azaad-multi-colours-handwoven-cotton-shirt-tof",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Shares fabric cotton.",
+      "Price ₹2490 is 42% of the anchor's ₹6000.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Different audience (adult-men; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.urbanmonkey.com/products/aero-vent-striped-shirt",
+     "store": "Urban Monkey",
+     "title": "Aero Vent Striped Shirt",
+     "price": 1300,
+     "url": "https://www.urbanmonkey.com/products/aero-vent-striped-shirt",
+     "pipeline": "pool",
+     "score": 0.68,
+     "reasons": [
+      "Shares fabric cotton, pattern striped.",
+      "Price ₹1300 is 22% of the anchor's ₹6000.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Price is 22% of the anchor: a different market tier, not a substitute.",
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.bonkerscorner.com/products/blue-micro-check-cotton-shirt",
+     "store": "Bonkers Corner",
+     "title": "Blue Micro Check Cotton Shirt",
+     "price": 1599,
+     "url": "https://www.bonkerscorner.com/products/blue-micro-check-cotton-shirt",
+     "pipeline": "pool",
+     "score": 0.65,
+     "reasons": [
+      "Shares fabric cotton.",
+      "Price ₹1599 is 27% of the anchor's ₹6000.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Different audience (adult-men; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-red",
+     "store": "The House of Rare",
+     "title": "Rare Ones Kids Layerr-Ss Red Cotton Fabric Button Closure Regular Fit Embroidered Shirt",
+     "price": 1699,
+     "url": "https://thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-red",
+     "pipeline": "pool",
+     "score": 0.57,
+     "reasons": [
+      "Shares fabric cotton.",
+      "Differs on pattern (pattern:embroidered).",
+      "Price ₹1699 is 28% of the anchor's ₹6000.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "bluorng.com/products/monochrome-stripe-shirt",
+     "price_json": 6000,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "compare_at_below_price"
+     ]
+    },
+    {
+     "listing": "thehouseofrare.com/products/rareones-layerr-ss-kids-shirt-dusky-blue",
+     "price_json": 1699,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 17,
+   "metrics": {
+    "seconds": 10.5,
+    "requests": 15,
+    "stores_read": 6,
+    "products_scored": 304,
+    "competitors": 1
+   }
+  },
+  {
+   "anchor": {
+    "id": "chidiyaa.com/products/baani-pure-cotton-kurta",
+    "store": "chidiyaa.com",
+    "title": "Baani Pure Cotton Kurta",
+    "price": 2490,
+    "url": "https://chidiyaa.com/products/baani-pure-cotton-kurta",
+    "category": "kurta",
+    "audience": "adult-unisex",
+    "attributes": [
+     "colour:yellow",
+     "fabric:cotton"
+    ],
+    "escalated": [
+     "fit: relaxed (description)",
+     "graphic: none (description)",
+     "category: kurta"
+    ]
+   },
+   "items": [],
+   "extraction": [
+    {
+     "listing": "chidiyaa.com/products/baani-pure-cotton-kurta",
+     "price_json": 2490,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 11,
+   "metrics": {
+    "seconds": 1.7,
+    "requests": 2,
+    "stores_read": 0,
+    "products_scored": 0,
+    "competitors": 0
+   }
+  },
+  {
+   "anchor": {
+    "id": "houseofaaradhya.com/products/crusher-wine-plain-tissue-raga-tissue-saree-copy",
+    "store": "houseofaaradhya.com",
+    "title": "Crusher Wine  Plain Tissue | Raga Tissue Saree",
+    "price": 999,
+    "url": "https://houseofaaradhya.com/products/crusher-wine-plain-tissue-raga-tissue-saree-copy",
+    "category": "saree",
+    "audience": "adult-unisex",
+    "attributes": [
+     "colour:red",
+     "fabric:organza",
+     "graphic:none",
+     "pattern:solid"
+    ],
+    "escalated": []
+   },
+   "items": [
+    {
+     "id": "teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+     "store": "Teejh",
+     "title": "Teejh Urja Maroon Hand Woven Cotton Tissue  Saree with Blouse Piece",
+     "price": 2209,
+     "url": "https://teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+     "pipeline": "selected",
+     "role": "premium_peer",
+     "score": 0.57,
+     "reasons": [
+      "Shares colour red, fabric organza.",
+      "Price ₹2209 is 221% of the anchor's ₹999.",
+      "No shared use case (festive).",
+      "Positioned mid; anchor is value.",
+      "Seller's range is mid; the anchor's seller is value.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/devina-plain-gold-handloom-tissue-saree",
+     "store": "MAYIN India",
+     "title": "Devina - Plain Gold Handloom Tissue Saree",
+     "price": 3748.5,
+     "url": "https://mayinindia.com/products/devina-plain-gold-handloom-tissue-saree",
+     "pipeline": "selected",
+     "role": "premium_peer",
+     "score": 0.54,
+     "reasons": [
+      "Shares fabric organza, graphic none, pattern solid.",
+      "Price ₹3748.5 is 375% of the anchor's ₹999.",
+      "No shared use case (festive).",
+      "Positioned mid; anchor is value.",
+      "Seller's range is mid; the anchor's seller is value.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "suta.in/products/vinaya",
+     "store": "Suta",
+     "title": "Vinaya",
+     "price": 1140,
+     "url": "https://suta.in/products/vinaya",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/fairy-tale-plain-baby-pink-mul-cotton-saree",
+     "store": "MAYIN India",
+     "title": "Fairy Tale - Plain Baby Pink Mul Cotton Saree",
+     "price": 2548.5,
+     "url": "https://mayinindia.com/products/fairy-tale-plain-baby-pink-mul-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex). Overall similarity 0.43 is below 0.45."
+     ]
+    },
+    {
+     "id": "suta.in/products/ruby-raas",
+     "store": "Suta",
+     "title": "Ruby Raas",
+     "price": 7200,
+     "url": "https://suta.in/products/ruby-raas",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 721% of the anchor: a different market tier, not a substitute. Different audience (kids-unisex; anchor is adult-unisex). Overall similarity 0.38 is below 0.45."
+     ]
+    },
+    {
+     "id": "suta.in/products/spicy-sunshine",
+     "store": "Suta",
+     "title": "Spicy Sunshine",
+     "price": 33800,
+     "url": "https://suta.in/products/spicy-sunshine",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 3383% of the anchor: a different market tier, not a substitute. Different audience (kids-unisex; anchor is adult-unisex). Overall similarity 0.38 is below 0.45."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-shaoni-organza-saree",
+     "store": "Teejh",
+     "title": "Teejh Shaoni Organza Saree",
+     "price": 4319,
+     "url": "https://www.teejh.com/products/teejh-shaoni-organza-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 432% of the anchor: a different market tier, not a substitute. Overall similarity 0.38 is below 0.45."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/red-purple-block-printed-modal-silk-saree",
+     "store": "Chidiyaa",
+     "title": "Jannah Modal Silk Saree - Rang",
+     "price": 9990,
+     "url": "https://chidiyaa.com/products/red-purple-block-printed-modal-silk-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 1000% of the anchor: a different market tier, not a substitute. Overall similarity 0.34 is below 0.45."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/marigold-handwoven-cotton-saree-leela",
+     "store": "Chidiyaa",
+     "title": "Marigold Handwoven Cotton Saree-Leela",
+     "price": 3600,
+     "url": "https://chidiyaa.com/products/marigold-handwoven-cotton-saree-leela",
+     "pipeline": "rejected",
+     "reasons": [
+      "Overall similarity 0.31 is below 0.45."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/lotus-lily-handwoven-cotton-saree-leela",
+     "store": "Chidiyaa",
+     "title": "Lotus Lily Handwoven Cotton Saree-Leela",
+     "price": 3600,
+     "url": "https://chidiyaa.com/products/lotus-lily-handwoven-cotton-saree-leela",
+     "pipeline": "rejected",
+     "reasons": [
+      "Overall similarity 0.31 is below 0.45."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+     "store": "Teejh",
+     "title": "Teejh Urja Maroon Hand Woven Cotton Tissue  Saree with Blouse Piece",
+     "price": 2209,
+     "url": "https://www.teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+     "pipeline": "pool",
+     "score": 0.57,
+     "reasons": [
+      "Shares colour red, fabric organza.",
+      "Price ₹2209 is 221% of the anchor's ₹999.",
+      "No shared use case (festive).",
+      "Positioned mid; anchor is value.",
+      "Seller's range is mid; the anchor's seller is value.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/rohini-plain-pink-handloom-tissue-saree",
+     "store": "MAYIN India",
+     "title": "Rohini - Plain Pink Handloom Tissue Saree",
+     "price": 3748.5,
+     "url": "https://mayinindia.com/products/rohini-plain-pink-handloom-tissue-saree",
+     "pipeline": "pool",
+     "score": 0.5,
+     "reasons": [
+      "Shares fabric organza, graphic none, pattern solid.",
+      "Differs on colour (colour:pink).",
+      "Price ₹3748.5 is 375% of the anchor's ₹999.",
+      "No shared use case (festive).",
+      "Positioned mid; anchor is value.",
+      "Seller's range is mid; the anchor's seller is value.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-ruvie-ombre-organza-saree",
+     "store": "Teejh",
+     "title": "Teejh Ruvie Ombre Organza Saree",
+     "price": 1969,
+     "url": "https://www.teejh.com/products/teejh-ruvie-ombre-organza-saree",
+     "pipeline": "pool",
+     "score": 0.54,
+     "reasons": [
+      "Shares fabric organza.",
+      "Price ₹1969 is 197% of the anchor's ₹999.",
+      "No shared use case (festive).",
+      "Positioned mid; anchor is value.",
+      "Seller's range is mid; the anchor's seller is value.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/meira-plain-ivory-gold-handloom-tissue-saree",
+     "store": "MAYIN India",
+     "title": "Meira - Plain Ivory and Gold Handloom Tissue Saree",
+     "price": 3748.5,
+     "url": "https://mayinindia.com/products/meira-plain-ivory-gold-handloom-tissue-saree",
+     "pipeline": "pool",
+     "score": 0.5,
+     "reasons": [
+      "Shares fabric organza, graphic none, pattern solid.",
+      "Differs on colour (colour:white).",
+      "Price ₹3748.5 is 375% of the anchor's ₹999.",
+      "No shared use case (festive).",
+      "Positioned mid; anchor is value.",
+      "Seller's range is mid; the anchor's seller is value.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "houseofaaradhya.com/products/crusher-wine-plain-tissue-raga-tissue-saree-copy",
+     "price_json": 999,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "teejh.com/products/teejh-urja-maroon-hand-woven-cotton-tissue-saree-with-blouse-piece",
+     "price_json": 2209,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "mayinindia.com/products/devina-plain-gold-handloom-tissue-saree",
+     "price_json": 3748.5,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 15,
+   "metrics": {
+    "seconds": 9.3,
+    "requests": 13,
+    "stores_read": 4,
+    "products_scored": 650,
+    "competitors": 2
+   }
+  },
+  {
+   "anchor": {
+    "id": "mayinindia.com/products/magnolia-nuit-black-red-sequin-pure-chiffon-saree-partywear",
+    "store": "mayinindia.com",
+    "title": "Magnolia Nuit - Black Red Sequin Pure Chiffon Saree",
+    "price": 11998.5,
+    "url": "https://mayinindia.com/products/magnolia-nuit-black-red-sequin-pure-chiffon-saree-partywear",
+    "category": "saree",
+    "audience": "adult-unisex",
+    "attributes": [
+     "colour:black+red",
+     "fabric:georgette",
+     "pattern:floral"
+    ],
+    "escalated": []
+   },
+   "items": [
+    {
+     "id": "chidiyaa.com/products/mrinal-handwoven-linen-zari-saree",
+     "store": "Chidiyaa",
+     "title": "Mrinal Brown Handwoven Linen Zari Saree",
+     "price": 9900,
+     "url": "https://chidiyaa.com/products/mrinal-handwoven-linen-zari-saree",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.73,
+     "reasons": [
+      "Differs on fabric (fabric:linen).",
+      "Price ₹9900 is 83% of the anchor's ₹11998.5.",
+      "Same use: festive.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "teejh.com/products/teejh-kamla-beige-georgette-saree",
+     "store": "Teejh",
+     "title": "Teejh Kamla Beige Georgette Saree",
+     "price": 4859,
+     "url": "https://teejh.com/products/teejh-kamla-beige-georgette-saree",
+     "pipeline": "selected",
+     "role": "price_challenger",
+     "score": 0.73,
+     "reasons": [
+      "Shares fabric georgette.",
+      "Differs on colour (colour:brown).",
+      "Price ₹4859 is 40% of the anchor's ₹11998.5.",
+      "Same use: festive.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "suta.in/products/saree-rangilo-uphaar",
+     "store": "Suta",
+     "title": "Saree Rangilo Uphaar",
+     "price": 12708,
+     "url": "https://suta.in/products/saree-rangilo-uphaar",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "suta.in/products/saree-chumki-magic",
+     "store": "Suta",
+     "title": "Saree Chumki Magic",
+     "price": 13392,
+     "url": "https://suta.in/products/saree-chumki-magic",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "suta.in/products/saree-dil-se-gifts",
+     "store": "Suta",
+     "title": "Saree Dil Se Gifts",
+     "price": 14328,
+     "url": "https://suta.in/products/saree-dil-se-gifts",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-jwala-chinon-black-and-red-leheriya-saree",
+     "store": "Teejh",
+     "title": "Teejh Jwala Chinon Black and Red Leheriya Saree",
+     "price": 2639,
+     "url": "https://www.teejh.com/products/teejh-jwala-chinon-black-and-red-leheriya-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 22% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/copy-kanchi-border-festive-saree-mul-cotton-saree",
+     "store": "House Of Aaradhya",
+     "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+     "price": 1799,
+     "url": "https://houseofaaradhya.com/products/copy-kanchi-border-festive-saree-mul-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 15% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/half-and-half-pattern-mul-cotton-saree-copy-2",
+     "store": "House Of Aaradhya",
+     "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+     "price": 1799,
+     "url": "https://houseofaaradhya.com/products/half-and-half-pattern-mul-cotton-saree-copy-2",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 15% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/kanchi-border-festive-saree-mul-cotton-saree",
+     "store": "House Of Aaradhya",
+     "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+     "price": 1799,
+     "url": "https://houseofaaradhya.com/products/kanchi-border-festive-saree-mul-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 15% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/shabab-red-mustard-pink-handwoven-linen-zari-saree-gazala",
+     "store": "Chidiyaa",
+     "title": "Shabab Handwoven Linen Zari Saree - Gazala",
+     "price": 9900,
+     "url": "https://chidiyaa.com/products/shabab-red-mustard-pink-handwoven-linen-zari-saree-gazala",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Differs on fabric (fabric:linen).",
+      "Price ₹9900 is 83% of the anchor's ₹11998.5.",
+      "Same use: festive.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-kamla-beige-georgette-saree",
+     "store": "Teejh",
+     "title": "Teejh Kamla Beige Georgette Saree",
+     "price": 4859,
+     "url": "https://www.teejh.com/products/teejh-kamla-beige-georgette-saree",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Shares fabric georgette.",
+      "Differs on colour (colour:brown).",
+      "Price ₹4859 is 40% of the anchor's ₹11998.5.",
+      "Same use: festive.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/palash-multi-colour-handwoven-linen-saree-tara",
+     "store": "Chidiyaa",
+     "title": "Palash Multi Colour Handwoven Linen Saree - TARA",
+     "price": 9900,
+     "url": "https://chidiyaa.com/products/palash-multi-colour-handwoven-linen-saree-tara",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Differs on fabric (fabric:linen).",
+      "Price ₹9900 is 83% of the anchor's ₹11998.5.",
+      "Same use: festive.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-era-red-and-black-stripes-mulmul-cotton-saree",
+     "store": "Teejh",
+     "title": "Teejh Era Red and Black Stripes Mulmul Cotton Saree",
+     "price": 5248,
+     "url": "https://www.teejh.com/products/teejh-era-red-and-black-stripes-mulmul-cotton-saree",
+     "pipeline": "pool",
+     "score": 0.68,
+     "reasons": [
+      "Shares colour black+red.",
+      "Differs on fabric, pattern (fabric:mul-cotton, pattern:striped).",
+      "Price ₹5248 is 44% of the anchor's ₹11998.5.",
+      "Same use: festive.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "mayinindia.com/products/magnolia-nuit-black-red-sequin-pure-chiffon-saree-partywear",
+     "price_json": 11998.5,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "chidiyaa.com/products/mrinal-handwoven-linen-zari-saree",
+     "price_json": 9900,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "teejh.com/products/teejh-kamla-beige-georgette-saree",
+     "price_json": 4859,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 16,
+   "metrics": {
+    "seconds": 7.5,
+    "requests": 13,
+    "stores_read": 4,
+    "products_scored": 587,
+    "competitors": 2
+   }
+  },
+  {
+   "anchor": {
+    "id": "suta.in/products/saffron-lilac",
+    "store": "suta.in",
+    "title": "Saffron & Lilac",
+    "price": 9200,
+    "url": "https://suta.in/products/saffron-lilac",
+    "category": "saree",
+    "audience": "kids-unisex",
+    "attributes": [
+     "colour:purple",
+     "fabric:cotton"
+    ],
+    "escalated": [
+     "audience: kids"
+    ]
+   },
+   "items": [
+    {
+     "id": "chidiyaa.com/products/maroon-handwoven-linen-saree-everyday-beautiful-1",
+     "store": "Chidiyaa",
+     "title": "Maroon Fascination Handwoven Linen Zari Saree - Everyday Beautiful",
+     "price": 8600,
+     "url": "https://chidiyaa.com/products/maroon-handwoven-linen-saree-everyday-beautiful-1",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/handwoven-cotton-sage-rainbow-saree",
+     "store": "Chidiyaa",
+     "title": "Falak Handwoven Cotton Saree- Holi",
+     "price": 4690,
+     "url": "https://chidiyaa.com/products/handwoven-cotton-sage-rainbow-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/handwoven-cotton-brown-rainbow-saree",
+     "store": "Chidiyaa",
+     "title": "Shubharambh Handwoven Cotton Saree- Holi",
+     "price": 4690,
+     "url": "https://chidiyaa.com/products/handwoven-cotton-brown-rainbow-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/dusty-purple-dabu-mulmul-saree",
+     "store": "MAYIN India",
+     "title": "Dusty Purple Dabu Mulmul Saree",
+     "price": 2548.5,
+     "url": "https://mayinindia.com/products/dusty-purple-dabu-mulmul-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/amaris-lavender-purple-floral-printed-pure-chiffon-saree-partywear",
+     "store": "MAYIN India",
+     "title": "Amaris - Lavender Floral Print Pure Chiffon Partywear Saree",
+     "price": 6898.5,
+     "url": "https://mayinindia.com/products/amaris-lavender-purple-floral-printed-pure-chiffon-saree-partywear",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/tulip-hand-painted-mul-cotton-saree-copy",
+     "store": "House Of Aaradhya",
+     "title": "GINI Work |  Purple Soft Cotton Saree",
+     "price": 999,
+     "url": "https://houseofaaradhya.com/products/tulip-hand-painted-mul-cotton-saree-copy",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 11% of the anchor: a different market tier, not a substitute. Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/gini-work-mauve-soft-cotton-saree",
+     "store": "House Of Aaradhya",
+     "title": "GINI Work |  Mauve Soft Cotton Saree",
+     "price": 999,
+     "url": "https://houseofaaradhya.com/products/gini-work-mauve-soft-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 11% of the anchor: a different market tier, not a substitute. Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/calm-lavender-purple-pure-handloom-linen-saree-zari-border",
+     "store": "MAYIN India",
+     "title": "Calm - Lavender Purple Pure Handloom Linen Saree with Zari Border",
+     "price": 5998.5,
+     "url": "https://mayinindia.com/products/calm-lavender-purple-pure-handloom-linen-saree-zari-border",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/golden-zari-pallu-lavender-modal-cotton-saree",
+     "store": "House Of Aaradhya",
+     "title": "Golden Zari Pallu | Purple Modal Cotton Saree",
+     "price": 1299,
+     "url": "https://houseofaaradhya.com/products/golden-zari-pallu-lavender-modal-cotton-saree",
+     "pipeline": "pool",
+     "score": 0.53,
+     "reasons": [
+      "Shares colour purple.",
+      "Price ₹1299 is 14% of the anchor's ₹9200.",
+      "Same use: everyday.",
+      "Positioned value; anchor is premium.",
+      "Seller's range is value; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Price is 14% of the anchor: a different market tier, not a substitute.",
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-leya-grey-cotton-zari-saree",
+     "store": "Teejh",
+     "title": "Teejh Leya Grey Cotton Zari Saree",
+     "price": 2099,
+     "url": "https://www.teejh.com/products/teejh-leya-grey-cotton-zari-saree",
+     "pipeline": "pool",
+     "score": 0.53,
+     "reasons": [
+      "Shares fabric cotton.",
+      "Differs on colour (colour:grey).",
+      "Price ₹2099 is 23% of the anchor's ₹9200.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Price is 23% of the anchor: a different market tier, not a substitute.",
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-riya-kota-embroidered-saree",
+     "store": "Teejh",
+     "title": "Teejh Riya Kota Embroidered Saree",
+     "price": 2209,
+     "url": "https://www.teejh.com/products/teejh-riya-kota-embroidered-saree",
+     "pipeline": "pool",
+     "score": 0.53,
+     "reasons": [
+      "Price ₹2209 is 24% of the anchor's ₹9200.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Price is 24% of the anchor: a different market tier, not a substitute.",
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    },
+    {
+     "id": "www.teejh.com/products/teejh-vedea-kota-embroidered-saree",
+     "store": "Teejh",
+     "title": "Teejh Vedea Kota Embroidered Saree",
+     "price": 2209,
+     "url": "https://www.teejh.com/products/teejh-vedea-kota-embroidered-saree",
+     "pipeline": "pool",
+     "score": 0.53,
+     "reasons": [
+      "Price ₹2209 is 24% of the anchor's ₹9200.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store).",
+      "Price is 24% of the anchor: a different market tier, not a substitute.",
+      "Different audience (adult-unisex; anchor is kids-unisex)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "suta.in/products/saffron-lilac",
+     "price_json": 9200,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 7,
+   "metrics": {
+    "seconds": 4.8,
+    "requests": 8,
+    "stores_read": 4,
+    "products_scored": 610,
+    "competitors": 0
+   }
+  },
+  {
+   "anchor": {
+    "id": "thehouseofrare.com/products/jomo-sh-mens-shacket-off-white",
+    "store": "thehouseofrare.com",
+    "title": "Rare Rabbit Men's Jomo-Sh Off White Linen Blend Spread Collar Button Relaxed Plain Shacket",
+    "price": 5499,
+    "url": "https://thehouseofrare.com/products/jomo-sh-mens-shacket-off-white",
+    "category": "jacket",
+    "audience": "adult-men",
+    "attributes": [
+     "colour:white",
+     "fabric:linen",
+     "fit:relaxed",
+     "graphic:none",
+     "pattern:solid"
+    ],
+    "escalated": [
+     "sleeve: full-sleeve (description)"
+    ]
+   },
+   "items": [
+    {
+     "id": "almostgods.com/products/alpha-cross-ribbed-vest",
+     "store": "Almost Gods",
+     "title": "Alpha Cross Ribbed Vest",
+     "price": 7200,
+     "url": "https://almostgods.com/products/alpha-cross-ribbed-vest",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.78,
+     "reasons": [
+      "Price ₹7200 is 131% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "urbanmonkey.com/products/the-commuter-jk02",
+     "store": "Urban Monkey",
+     "title": "The Commuter // JK02",
+     "price": 3750,
+     "url": "https://urbanmonkey.com/products/the-commuter-jk02",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.75,
+     "reasons": [
+      "Differs on colour (colour:green).",
+      "Price ₹3750 is 68% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+     "store": "Jaywalking",
+     "title": "CROPPED UTILITY JACKET IN BLACK WITH WHITE STITCHED",
+     "price": 5499,
+     "url": "https://jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.72,
+     "reasons": [
+      "Differs on colour, fit (colour:black+white, fit:free-size).",
+      "Price ₹5499 is 100% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "bonkerscorner.com/products/static-camo-zip-jacket",
+     "store": "Bonkers Corner",
+     "title": "Static Camo Zip Jacket",
+     "price": 3299,
+     "url": "https://bonkerscorner.com/products/static-camo-zip-jacket",
+     "pipeline": "selected",
+     "role": "price_challenger",
+     "score": 0.65,
+     "reasons": [
+      "Price ₹3299 is 60% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/prism-denim-jacket",
+     "store": "Bluorng",
+     "title": "Prism Denim Jacket",
+     "price": 11000,
+     "url": "https://bluorng.com/products/prism-denim-jacket",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/denim-jacket",
+     "store": "Bluorng",
+     "title": "Stripes Denim Jacket",
+     "price": 11000,
+     "url": "https://bluorng.com/products/denim-jacket",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/brown-denim-pattern-jacket",
+     "store": "Bluorng",
+     "title": "Dusk Garden Denim Jacket",
+     "price": 17000,
+     "url": "https://bluorng.com/products/brown-denim-pattern-jacket",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "www.bonkerscorner.com/products/racing-division-track-jacket-1",
+     "store": "Bonkers Corner",
+     "title": "Racing Division Track Jacket",
+     "price": 2199,
+     "url": "https://www.bonkerscorner.com/products/racing-division-track-jacket-1",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-women; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/acid-washed-mechanic-jacket",
+     "store": "Almost Gods",
+     "title": "Acid Washed Mechanic Jacket",
+     "price": 48480,
+     "url": "https://almostgods.com/products/acid-washed-mechanic-jacket",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 882% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/ruin-jacket",
+     "store": "Jaywalking",
+     "title": "RUIN JACKET",
+     "price": 28500,
+     "url": "https://www.jaywalking.in/products/ruin-jacket",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 518% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "www.urbanmonkey.com/products/poly-quilted-vest-yellow",
+     "store": "Urban Monkey",
+     "title": "Puffer Jacket // 004",
+     "price": 1349,
+     "url": "https://www.urbanmonkey.com/products/poly-quilted-vest-yellow",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 25% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "www.urbanmonkey.com/products/the-commuter-jk02",
+     "store": "Urban Monkey",
+     "title": "The Commuter // JK02",
+     "price": 3750,
+     "url": "https://www.urbanmonkey.com/products/the-commuter-jk02",
+     "pipeline": "pool",
+     "score": 0.75,
+     "reasons": [
+      "Differs on colour (colour:green).",
+      "Price ₹3750 is 68% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+     "store": "Jaywalking",
+     "title": "CROPPED UTILITY JACKET IN BLACK WITH WHITE STITCHED",
+     "price": 5499,
+     "url": "https://www.jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+     "pipeline": "pool",
+     "score": 0.72,
+     "reasons": [
+      "Differs on colour, fit (colour:black+white, fit:free-size).",
+      "Price ₹5499 is 100% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/emberstripe-camouflage-relaxed-jacket",
+     "store": "Almost Gods",
+     "title": "Emberstripe Camouflage Relaxed Jacket",
+     "price": 8700,
+     "url": "https://almostgods.com/products/emberstripe-camouflage-relaxed-jacket",
+     "pipeline": "pool",
+     "score": 0.68,
+     "reasons": [
+      "Shares fit relaxed.",
+      "Price ₹8700 is 158% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.bonkerscorner.com/products/static-camo-zip-jacket",
+     "store": "Bonkers Corner",
+     "title": "Static Camo Zip Jacket",
+     "price": 3299,
+     "url": "https://www.bonkerscorner.com/products/static-camo-zip-jacket",
+     "pipeline": "pool",
+     "score": 0.65,
+     "reasons": [
+      "Price ₹3299 is 60% of the anchor's ₹5499.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "thehouseofrare.com/products/jomo-sh-mens-shacket-off-white",
+     "price_json": 5499,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "almostgods.com/products/alpha-cross-ribbed-vest",
+     "price_json": 7200,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "urbanmonkey.com/products/the-commuter-jk02",
+     "price_json": 3750,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "jaywalking.in/products/cropped-utility-jacket-in-black-with-white-stitched-unisex",
+     "price_json": 5499,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "bonkerscorner.com/products/static-camo-zip-jacket",
+     "price_json": 3299,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    }
+   ],
+   "review_items": 31,
+   "metrics": {
+    "seconds": 12.1,
+    "requests": 19,
+    "stores_read": 5,
+    "products_scored": 86,
+    "competitors": 4
+   }
+  },
+  {
+   "anchor": {
+    "id": "www.bonkerscorner.com/products/christmas-at-hogwarts-oversized-t-shirt",
+    "store": "www.bonkerscorner.com",
+    "title": "Christmas at Hogwarts Oversized T-shirt",
+    "price": 999,
+    "url": "https://www.bonkerscorner.com/products/christmas-at-hogwarts-oversized-t-shirt",
+    "category": "t-shirt",
+    "audience": "adult-unisex",
+    "attributes": [
+     "fit:oversized"
+    ],
+    "escalated": [
+     "fabric: cotton (description)",
+     "sleeve: half-sleeve (description)",
+     "audience: men"
+    ]
+   },
+   "items": [
+    {
+     "id": "thehouseofrare.com/products/sompri-womens-t-shirt-black",
+     "store": "The House of Rare",
+     "title": "Rareism Women's Sompri Black Cotton Crew Neck Graphic Print Boxy Fit T-Shirt",
+     "price": 974,
+     "url": "https://thehouseofrare.com/products/sompri-womens-t-shirt-black",
+     "pipeline": "selected",
+     "role": "direct",
+     "score": 1,
+     "reasons": [
+      "Shares fit oversized.",
+      "Price ₹974 is 97% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "urbanmonkey.com/products/fck-the-system",
+     "store": "Urban Monkey",
+     "title": "Fck The System",
+     "price": 1000,
+     "url": "https://urbanmonkey.com/products/fck-the-system",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹1000 is 100% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/rubber-cross-logo-tee",
+     "store": "Almost Gods",
+     "title": "Rubber Cross Boxy Tee",
+     "price": 3150,
+     "url": "https://almostgods.com/products/rubber-cross-logo-tee",
+     "pipeline": "selected",
+     "role": "premium_peer",
+     "score": 0.73,
+     "reasons": [
+      "Shares fit oversized.",
+      "Price ₹3150 is 315% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Positioned premium; anchor is mid.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/dildaar-white-hand-block-print-bamboo-t-shirt-tof",
+     "store": "Chidiyaa",
+     "title": "Dildaar White Hand Block Print Bamboo T- Shirt - TOF",
+     "price": 1890,
+     "url": "https://chidiyaa.com/products/dildaar-white-hand-block-print-bamboo-t-shirt-tof",
+     "pipeline": "selected",
+     "role": "premium_peer",
+     "score": 0.73,
+     "reasons": [
+      "Price ₹1890 is 189% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/rare-ones-t-shirt-ted-dark-brown",
+     "store": "The House of Rare",
+     "title": "Rare Ones Kids Ted Dark Brown Cotton Fabric Pull-On Oversized Fit Embroidered T-Shirt",
+     "price": 1049,
+     "url": "https://thehouseofrare.com/products/rare-ones-t-shirt-ted-dark-brown",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/loom-king-boxy-tee-in-green",
+     "store": "Almost Gods",
+     "title": "Loom King Boxy Tee",
+     "price": 10560,
+     "url": "https://almostgods.com/products/loom-king-boxy-tee-in-green",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 1057% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/stag-valley-t-shirt",
+     "store": "Bluorng",
+     "title": "Stag Valley Boxy T-Shirt",
+     "price": 5200,
+     "url": "https://bluorng.com/products/stag-valley-t-shirt",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 521% of the anchor: a different market tier, not a substitute. Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/floty-croptop",
+     "store": "Bluorng",
+     "title": "Baewatch Baby Tee",
+     "price": 3700,
+     "url": "https://bluorng.com/products/floty-croptop",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/green-ombre-birds-glory-t-shirt",
+     "store": "Bluorng",
+     "title": "Green Ombre Birds & Glory T-Shirt",
+     "price": 5500,
+     "url": "https://bluorng.com/products/green-ombre-birds-glory-t-shirt",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 551% of the anchor: a different market tier, not a substitute. Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/walking-man-t-shirt-in-brown-unisex",
+     "store": "Jaywalking",
+     "title": "WALKING MAN T-SHIRT IN BROWN [UNISEX]",
+     "price": 3999,
+     "url": "https://www.jaywalking.in/products/walking-man-t-shirt-in-brown-unisex",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 400% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/enoxo-mens-t-shirt-pastel-yellow",
+     "store": "The House of Rare",
+     "title": "Rare Rabbit Men's Enoxo Pastel Yellow Cotton Blend Embroidered Oversized Fit Half Sleeve Crew Neck T-Shirt",
+     "price": 1429,
+     "url": "https://thehouseofrare.com/products/enoxo-mens-t-shirt-pastel-yellow",
+     "pipeline": "pool",
+     "score": 1,
+     "reasons": [
+      "Shares fit oversized.",
+      "Price ₹1429 is 143% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.urbanmonkey.com/products/fck-the-system",
+     "store": "Urban Monkey",
+     "title": "Fck The System",
+     "price": 1000,
+     "url": "https://www.urbanmonkey.com/products/fck-the-system",
+     "pipeline": "pool",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹1000 is 100% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/portal-full-sleeved-tee-in-white",
+     "store": "Almost Gods",
+     "title": "Portal Full Sleeved Boxy Tee",
+     "price": 3575,
+     "url": "https://almostgods.com/products/portal-full-sleeved-tee-in-white",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Shares fit oversized.",
+      "Price ₹3575 is 358% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Positioned premium; anchor is mid.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/darpan-white-hand-block-print-bamboo-t-shirt-tof",
+     "store": "Chidiyaa",
+     "title": "Darpan White Hand Block Print Bamboo T- Shirt - TOF",
+     "price": 1890,
+     "url": "https://chidiyaa.com/products/darpan-white-hand-block-print-bamboo-t-shirt-tof",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Price ₹1890 is 189% of the anchor's ₹999.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "bonkerscorner.com/products/christmas-at-hogwarts-oversized-t-shirt",
+     "price_json": 999,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "thehouseofrare.com/products/sompri-womens-t-shirt-black",
+     "price_json": 974,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    },
+    {
+     "listing": "urbanmonkey.com/products/fck-the-system",
+     "price_json": 1000,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "almostgods.com/products/rubber-cross-logo-tee",
+     "price_json": 3150,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    },
+    {
+     "listing": "chidiyaa.com/products/dildaar-white-hand-block-print-bamboo-t-shirt-tof",
+     "price_json": 1890,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    },
+    {
+     "listing": "jaywalking.in/products/basics-in-fog-green-monochrome-unisex",
+     "price_json": 2300,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    }
+   ],
+   "review_items": 31,
+   "metrics": {
+    "seconds": 14.1,
+    "requests": 23,
+    "stores_read": 6,
+    "products_scored": 478,
+    "competitors": 4
+   }
+  },
+  {
+   "anchor": {
+    "id": "www.jaywalking.in/products/cutting-mat-tote-bag",
+    "store": "www.jaywalking.in",
+    "title": "CUTTING MAT TOTE BAG",
+    "price": 1800,
+    "url": "https://www.jaywalking.in/products/cutting-mat-tote-bag",
+    "category": "tote-bag",
+    "audience": "adult-unisex",
+    "attributes": [
+     "fit:free-size"
+    ],
+    "escalated": [
+     "fabric: cotton (description)",
+     "pattern: printed (description)",
+     "graphic: print (description)"
+    ]
+   },
+   "items": [],
+   "extraction": [
+    {
+     "listing": "jaywalking.in/products/cutting-mat-tote-bag",
+     "price_json": 1800,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 11,
+   "metrics": {
+    "seconds": 1.4,
+    "requests": 2,
+    "stores_read": 0,
+    "products_scored": 0,
+    "competitors": 0
+   }
+  },
+  {
+   "anchor": {
+    "id": "www.teejh.com/products/teejh-kattam-white-multicolour-stripes-mulmul-cotton-saree",
+    "store": "www.teejh.com",
+    "title": "Teejh Kattam White Multicolour Stripes Mulmul Cotton Saree",
+    "price": 5748,
+    "url": "https://www.teejh.com/products/teejh-kattam-white-multicolour-stripes-mulmul-cotton-saree",
+    "category": "saree",
+    "audience": "adult-unisex",
+    "attributes": [
+     "colour:multi+white",
+     "fabric:mul-cotton",
+     "pattern:striped"
+    ],
+    "escalated": [
+     "graphic: print (description)",
+     "audience: kids"
+    ]
+   },
+   "items": [
+    {
+     "id": "mayinindia.com/products/sunkissed-lemon-yellow-lotus-mul-cotton-saree",
+     "store": "MAYIN India",
+     "title": "Sunkissed - Lemon Yellow Lotus Mul Cotton Saree",
+     "price": 4948.5,
+     "url": "https://mayinindia.com/products/sunkissed-lemon-yellow-lotus-mul-cotton-saree",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.8,
+     "reasons": [
+      "Shares fabric mul-cotton.",
+      "Differs on colour, pattern (colour:yellow, pattern:floral).",
+      "Price ₹4948.5 is 86% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/green-block-printed-cotton-mulmul-saree",
+     "store": "Chidiyaa",
+     "title": "Titlee Handblockprinted Cotton Saree - Butterfly Girls",
+     "price": 4600,
+     "url": "https://chidiyaa.com/products/green-block-printed-cotton-mulmul-saree",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.78,
+     "reasons": [
+      "Shares fabric mul-cotton.",
+      "Differs on colour (colour:green).",
+      "Price ₹4600 is 80% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/checked-kanchi-border-festive-saree-mul-cotton-saree-copy",
+     "store": "House Of Aaradhya",
+     "title": "Striped Kanchi Border Festive Saree | Mul Cotton Saree",
+     "price": 1699,
+     "url": "https://houseofaaradhya.com/products/checked-kanchi-border-festive-saree-mul-cotton-saree-copy",
+     "pipeline": "selected",
+     "role": "price_challenger",
+     "score": 0.68,
+     "reasons": [
+      "Shares fabric mul-cotton, pattern striped.",
+      "Price ₹1699 is 30% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is value; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "suta.in/products/rosewood-forest",
+     "store": "Suta",
+     "title": "Rosewood Forest",
+     "price": 5600,
+     "url": "https://suta.in/products/rosewood-forest",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/rosy-skies-baby-pink-checked-printed-pure-chiffon-saree-partywear",
+     "store": "MAYIN India",
+     "title": "Rosy Skies - Baby Pink Gingham Print Pure Chiffon Saree",
+     "price": 5998.5,
+     "url": "https://mayinindia.com/products/rosy-skies-baby-pink-checked-printed-pure-chiffon-saree-partywear",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "suta.in/products/ladi-lady-green-striped-mul-cotton-saree",
+     "store": "Suta",
+     "title": "Ladi Lady",
+     "price": 9380,
+     "url": "https://suta.in/products/ladi-lady-green-striped-mul-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "suta.in/products/anaar-kali-maroon-striped-mul-cotton-saree",
+     "store": "Suta",
+     "title": "Anaar Kali",
+     "price": 9380,
+     "url": "https://suta.in/products/anaar-kali-maroon-striped-mul-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/party-wear-elephant-sequins-work-baby-pink-mul-cotton-saree",
+     "store": "House Of Aaradhya",
+     "title": "Party Wear Elephant Sequins Work |Baby Pink Mul Cotton Saree",
+     "price": 2099,
+     "url": "https://houseofaaradhya.com/products/party-wear-elephant-sequins-work-baby-pink-mul-cotton-saree",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/art-deco-black-embroidered-pure-mulmul-cotton-saree-partywear",
+     "store": "MAYIN India",
+     "title": "Art Deco - Black Embroidered Mulmul Cotton Saree",
+     "price": 4948.5,
+     "url": "https://mayinindia.com/products/art-deco-black-embroidered-pure-mulmul-cotton-saree-partywear",
+     "pipeline": "pool",
+     "score": 0.8,
+     "reasons": [
+      "Shares fabric mul-cotton.",
+      "Differs on colour, pattern (colour:black, pattern:embroidered).",
+      "Price ₹4948.5 is 86% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "chidiyaa.com/products/light-pink-handwoven-linen-zari-saree-1",
+     "store": "Chidiyaa",
+     "title": "Inara Handwoven Linen Saree-Melting Moon",
+     "price": 8600,
+     "url": "https://chidiyaa.com/products/light-pink-handwoven-linen-zari-saree-1",
+     "pipeline": "pool",
+     "score": 0.73,
+     "reasons": [
+      "Differs on colour, fabric (colour:pink, fabric:linen).",
+      "Price ₹8600 is 150% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Related material (mul-cotton family).",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "houseofaaradhya.com/products/copy-kanchi-border-festive-saree-mul-cotton-saree",
+     "store": "House Of Aaradhya",
+     "title": "Kanchi Border Festive Saree | Mul Cotton Saree",
+     "price": 1799,
+     "url": "https://houseofaaradhya.com/products/copy-kanchi-border-festive-saree-mul-cotton-saree",
+     "pipeline": "pool",
+     "score": 0.63,
+     "reasons": [
+      "Shares fabric mul-cotton.",
+      "Price ₹1799 is 31% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is value; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "mayinindia.com/products/mauve-kiss-mulmul-cotton-pink-saree",
+     "store": "MAYIN India",
+     "title": "Mauve Kiss - Pink Embroidered Mul Cotton Saree",
+     "price": 5548.5,
+     "url": "https://mayinindia.com/products/mauve-kiss-mulmul-cotton-pink-saree",
+     "pipeline": "pool",
+     "score": 0.8,
+     "reasons": [
+      "Shares fabric mul-cotton.",
+      "Differs on colour, pattern (colour:pink+purple, pattern:floral).",
+      "Price ₹5548.5 is 97% of the anchor's ₹5748.",
+      "Same use: festive.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "teejh.com/products/teejh-kattam-white-multicolour-stripes-mulmul-cotton-saree",
+     "price_json": 5748,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "mayinindia.com/products/sunkissed-lemon-yellow-lotus-mul-cotton-saree",
+     "price_json": 4948.5,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "chidiyaa.com/products/green-block-printed-cotton-mulmul-saree",
+     "price_json": 4600,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "houseofaaradhya.com/products/checked-kanchi-border-festive-saree-mul-cotton-saree-copy",
+     "price_json": 1699,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 23,
+   "metrics": {
+    "seconds": 8.9,
+    "requests": 14,
+    "stores_read": 4,
+    "products_scored": 640,
+    "competitors": 3
+   }
+  },
+  {
+   "anchor": {
+    "id": "www.urbanmonkey.com/products/90-s-vintage-track-pants",
+    "store": "www.urbanmonkey.com",
+    "title": "90’S Vintage Track pants",
+    "price": 2450,
+    "url": "https://www.urbanmonkey.com/products/90-s-vintage-track-pants",
+    "category": "trousers",
+    "audience": "adult-men",
+    "attributes": [
+     "colour:brown"
+    ],
+    "escalated": [
+     "fabric: polyester (description)",
+     "fit: relaxed (description)",
+     "audience: men"
+    ]
+   },
+   "items": [
+    {
+     "id": "thehouseofrare.com/products/jlo-mens-trouser-beige",
+     "store": "The House of Rare",
+     "title": "Rare Rabbit Men's Jlo Beige Linen Blend Plain Relaxed Fit Trouser",
+     "price": 3499,
+     "url": "https://thehouseofrare.com/products/jlo-mens-trouser-beige",
+     "pipeline": "selected",
+     "role": "direct",
+     "score": 1,
+     "reasons": [
+      "Shares colour brown.",
+      "Price ₹3499 is 143% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "jaywalking.in/products/box-utility-pants-in-beige-unisex",
+     "store": "Jaywalking",
+     "title": "BOX UTILITY PANTS IN BEIGE [UNISEX]",
+     "price": 3999,
+     "url": "https://jaywalking.in/products/box-utility-pants-in-beige-unisex",
+     "pipeline": "selected",
+     "role": "premium_peer",
+     "score": 0.8,
+     "reasons": [
+      "Shares colour brown.",
+      "Price ₹3999 is 163% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "bonkerscorner.com/products/ranger-olive-utility-pants",
+     "store": "Bonkers Corner",
+     "title": "Ranger Olive Utility Pants",
+     "price": 2199,
+     "url": "https://bonkerscorner.com/products/ranger-olive-utility-pants",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.7,
+     "reasons": [
+      "Differs on colour (colour:green).",
+      "Price ₹2199 is 90% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/panelled-windbreaker-pants",
+     "store": "Almost Gods",
+     "title": "Panelled Windbreaker Pants",
+     "price": 4800,
+     "url": "https://almostgods.com/products/panelled-windbreaker-pants",
+     "pipeline": "selected",
+     "role": "premium_peer",
+     "score": 0.65,
+     "reasons": [
+      "Price ₹4800 is 196% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Positioned premium; anchor is mid.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/wido-womens-trouser-light-brown",
+     "store": "The House of Rare",
+     "title": "Rareism Women's Wido Light Brown Polyester Blend Wide Leg Plain Travel Trouser",
+     "price": 2064,
+     "url": "https://thehouseofrare.com/products/wido-womens-trouser-light-brown",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (adult-women; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/toffee-brown-twill-trouser",
+     "store": "Bluorng",
+     "title": "Toffee Brown Twill Pants",
+     "price": 7800,
+     "url": "https://bluorng.com/products/toffee-brown-twill-trouser",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/cocoa-linen-trouser",
+     "store": "Bluorng",
+     "title": "Cocoa Linen Trouser",
+     "price": 8200,
+     "url": "https://bluorng.com/products/cocoa-linen-trouser",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "bluorng.com/products/brown-ripstop-cargos",
+     "store": "Bluorng",
+     "title": "Brown Ripstop Cargos",
+     "price": 15000,
+     "url": "https://bluorng.com/products/brown-ripstop-cargos",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 612% of the anchor: a different market tier, not a substitute. Different audience (kids-unisex; anchor is adult-men)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/camo-pants-in-beige-ltd-etd-2024",
+     "store": "Jaywalking",
+     "title": "CAMO PANTS IN BEIGE LTD. ED.",
+     "price": 22000,
+     "url": "https://www.jaywalking.in/products/camo-pants-in-beige-ltd-etd-2024",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 898% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/lilies-barrel-pants",
+     "store": "Almost Gods",
+     "title": "Lilies Barrel Pants",
+     "price": 23040,
+     "url": "https://almostgods.com/products/lilies-barrel-pants",
+     "pipeline": "rejected",
+     "reasons": [
+      "Price is 940% of the anchor: a different market tier, not a substitute."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/kenal-mens-trouser-beige",
+     "store": "The House of Rare",
+     "title": "Rare Rabbit Men Kenal Beige Polyester Blend Fabric Button Closure Plain Trouser",
+     "price": 2253,
+     "url": "https://thehouseofrare.com/products/kenal-mens-trouser-beige",
+     "pipeline": "pool",
+     "score": 1,
+     "reasons": [
+      "Shares colour brown.",
+      "Price ₹2253 is 92% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/box-utility-pants-in-beige-unisex",
+     "store": "Jaywalking",
+     "title": "BOX UTILITY PANTS IN BEIGE [UNISEX]",
+     "price": 3999,
+     "url": "https://www.jaywalking.in/products/box-utility-pants-in-beige-unisex",
+     "pipeline": "pool",
+     "score": 0.8,
+     "reasons": [
+      "Shares colour brown.",
+      "Price ₹3999 is 163% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.bonkerscorner.com/products/ranger-olive-utility-pants",
+     "store": "Bonkers Corner",
+     "title": "Ranger Olive Utility Pants",
+     "price": 2199,
+     "url": "https://www.bonkerscorner.com/products/ranger-olive-utility-pants",
+     "pipeline": "pool",
+     "score": 0.7,
+     "reasons": [
+      "Differs on colour (colour:green).",
+      "Price ₹2199 is 90% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "almostgods.com/products/paris-mid-rise-cotton-pants",
+     "store": "Almost Gods",
+     "title": "Paris Mid-Rise Cotton Pants",
+     "price": 5100,
+     "url": "https://almostgods.com/products/paris-mid-rise-cotton-pants",
+     "pipeline": "pool",
+     "score": 0.65,
+     "reasons": [
+      "Price ₹5100 is 208% of the anchor's ₹2450.",
+      "Same use: everyday.",
+      "Positioned premium; anchor is mid.",
+      "Seller's range is premium; the anchor's seller is mid.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "urbanmonkey.com/products/90-s-vintage-track-pants",
+     "price_json": 2450,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "thehouseofrare.com/products/jlo-mens-trouser-beige",
+     "price_json": 3499,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    },
+    {
+     "listing": "jaywalking.in/products/box-utility-pants-in-beige-unisex",
+     "price_json": 3999,
+     "price_offer": null,
+     "agree": null,
+     "flags": [
+      "few_sizes_available"
+     ]
+    },
+    {
+     "listing": "bonkerscorner.com/products/ranger-olive-utility-pants",
+     "price_json": 2199,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "almostgods.com/products/panelled-windbreaker-pants",
+     "price_json": 4800,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 30,
+   "metrics": {
+    "seconds": 11.4,
+    "requests": 19,
+    "stores_read": 5,
+    "products_scored": 95,
+    "competitors": 4
+   }
+  },
+  {
+   "anchor": {
+    "id": "almostgods.com/products/pleated-sweatpants",
+    "store": "almostgods.com",
+    "title": "Pleated Sweatpants",
+    "price": 4500,
+    "url": "https://almostgods.com/products/pleated-sweatpants",
+    "category": "track-pants",
+    "audience": "adult-unisex",
+    "attributes": [],
+    "escalated": [
+     "fit: relaxed (description)"
+    ]
+   },
+   "items": [
+    {
+     "id": "thehouseofrare.com/products/liber-b-womens-trackpant-light-beige",
+     "store": "The House of Rare",
+     "title": "Rareism Women's Liber-B Light Beige Cotton Elastic Closure Straight Track Pant",
+     "price": 3499,
+     "url": "https://thehouseofrare.com/products/liber-b-womens-trackpant-light-beige",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹3499 is 78% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+     "store": "Jaywalking",
+     "title": "RICH TRACK PANT IN NAVY BLUE [UNISEX]",
+     "price": 5999,
+     "url": "https://jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+     "pipeline": "selected",
+     "role": "adjacent",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹5999 is 133% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "bonkerscorner.com/products/blackline-track-pants",
+     "store": "Bonkers Corner",
+     "title": "Blackline Track Pants",
+     "price": 1599,
+     "url": "https://bonkerscorner.com/products/blackline-track-pants",
+     "pipeline": "selected",
+     "role": "price_challenger",
+     "score": 0.57,
+     "reasons": [
+      "Price ₹1599 is 36% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/rareones-birdo-kids-track-pant-black",
+     "store": "The House of Rare",
+     "title": "Rare Ones Kids Birdo Black Cotton Blend Fabric Drawstring Closure Jogger Cargo Track Pant",
+     "price": 2399,
+     "url": "https://thehouseofrare.com/products/rareones-birdo-kids-track-pant-black",
+     "pipeline": "rejected",
+     "reasons": [
+      "Different audience (kids-unisex; anchor is adult-unisex)."
+     ]
+    },
+    {
+     "id": "thehouseofrare.com/products/shane-womens-trackpant-beige",
+     "store": "The House of Rare",
+     "title": "Rareism Women's Shane Beige Modal Blend Straight Printed Track Pant",
+     "price": 4299,
+     "url": "https://thehouseofrare.com/products/shane-womens-trackpant-beige",
+     "pipeline": "pool",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹4299 is 96% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+     "store": "Jaywalking",
+     "title": "RICH TRACK PANT IN NAVY BLUE [UNISEX]",
+     "price": 5999,
+     "url": "https://www.jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+     "pipeline": "pool",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹5999 is 133% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.bonkerscorner.com/products/blackline-track-pants",
+     "store": "Bonkers Corner",
+     "title": "Blackline Track Pants",
+     "price": 1599,
+     "url": "https://www.bonkerscorner.com/products/blackline-track-pants",
+     "pipeline": "pool",
+     "score": 0.57,
+     "reasons": [
+      "Price ₹1599 is 36% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Positioned mid; anchor is premium.",
+      "Seller's range is mid; the anchor's seller is premium.",
+      "Sold through the same channel (own_store)."
+     ]
+    },
+    {
+     "id": "www.jaywalking.in/products/squiggly-track-pants-in-mauve-unisex",
+     "store": "Jaywalking",
+     "title": "SQUIGGLY TRACK PANTS IN MAUVE [UNISEX]",
+     "price": 4499,
+     "url": "https://www.jaywalking.in/products/squiggly-track-pants-in-mauve-unisex",
+     "pipeline": "pool",
+     "score": 0.85,
+     "reasons": [
+      "Price ₹4499 is 100% of the anchor's ₹4500.",
+      "Same use: everyday.",
+      "Sold through the same channel (own_store)."
+     ]
+    }
+   ],
+   "extraction": [
+    {
+     "listing": "almostgods.com/products/pleated-sweatpants",
+     "price_json": 4500,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "thehouseofrare.com/products/liber-b-womens-trackpant-light-beige",
+     "price_json": 3499,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "jaywalking.in/products/rich-track-pant-in-navy-blue-unisex",
+     "price_json": 5999,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    },
+    {
+     "listing": "bonkerscorner.com/products/blackline-track-pants",
+     "price_json": 1599,
+     "price_offer": null,
+     "agree": null,
+     "flags": []
+    }
+   ],
+   "review_items": 24,
+   "metrics": {
+    "seconds": 7.9,
+    "requests": 13,
+    "stores_read": 3,
+    "products_scored": 25,
+    "competitors": 3
+   }
+  }
+ ]
+}
