@@ -56,7 +56,7 @@ test("payouts: due only when Shiprocket says so, and the sums are the amounts to
   await read(ago(0));
   assert.ok(database.tables.courier_parcels.every(row => row.payout_amount === null), "Shiprocket gives no payout amount");
   const page = (await viewFor(actor(), "cash-owed", "list", new URLSearchParams(), entity, MODULES, stores))!;
-  assert.deepEqual(page.sections.map(one => [one.heading, one.rows!.map(row => [row.title, row.value])]), [["1 late", [["#1021", "₹1,498"]]], ["2 not known", [["#1022", "₹1,498"], ["#1024", "₹1,498"]]], ["Paid out", [[page.sections[2].rows![0].title, "₹1,498"]]]]);
+  assert.deepEqual(page.sections.map(one => [one.heading, one.rows!.map(row => [row.title, row.value])]), [["1 late", [["#1021", "₹1,498"]]], ["2 not known", [["#1022", "₹1,498"], ["#1024", "₹1,498"]]], ["Paid out", [[page.sections[2].rows![0].title, "₹1,498.00"]]]]);
   clean(page);
 });
 
@@ -65,7 +65,7 @@ test("the wallet is stored under the account the agents look for", async () => {
   shiprocket.orders = [1, 1, 2, 2, 3].map((day, i) => listed(10100 + i, { updated_at: wrote(ago(day)), shipments: [{ id: 60_100 + i, awb: "AWB" + (10100 + i), weight: "0.5", awb_assign_date: wrote(ago(day)) }], awb_data: { charges: { freight_charges: "550" } } }));
   await read(ago(0));
   assert.equal(database.wallets[0].p_account, account);
-  assert.deepEqual((await ask("online_orders", { view: "to_send" })).map(one => one.title), ["Shiprocket wallet: ₹212.40"]);
+  assert.deepEqual((await ask("online_orders", { view: "to_send" })).map(one => one.title), ["Shiprocket wallet: ₹212"]);
 });
 
 test("a risky order is told of before it is booked and once it is, and not when it has gone", async () => {

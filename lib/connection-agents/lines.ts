@@ -2,6 +2,8 @@
  * What an agent may add to a screen, and what one of its own pages holds. Pure: shared by the server and the screens.
  * Every text here is ready to show. No line carries a customer's name, phone number, e-mail address or street address.
  */
+import { orderMoney } from "@/lib/threadflo/online-orders";
+
 export type Row = { title: string; detail: string; value?: string; href?: string;
   /** In a group only: the one order this row is about, by Shopify's own number, so that no order stands in two groups. It never reaches the screen. */
   order?: string };
@@ -68,11 +70,17 @@ export const agentHref = (key: string, connection: string) => "/more/integration
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const paise = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-/** "₹1,498", "₹96.50". Whole rupees are written without paise. */
-export const money = (value: number) => {
-  const rounded = Math.round(value * 100) / 100;
-  return (Number.isInteger(rounded) ? rupees : paise).format(rounded);
-};
+/** "₹1,498": whole rupees, as the app writes them. For every amount that is not a line on a bank statement. */
+export const money = (value: number) => rupees.format(Math.round(value) || 0);
+/**
+ * "₹18,412.00": always to the paisa. Only for a sum that has to match a bank statement, and what it is made of: what Razorpay or a
+ * courier sent to the bank, and a bank line. Every row of such a list is written with it, so that they can be read down.
+ */
+export const bankMoney = (value: number) => paise.format(Math.round(value * 100) / 100 || 0);
+/** An amount on an online order, in the currency of the shop. Rupees are whole; another currency is written as the app writes it. */
+export const shopMoney = (value: number, currency: string) => currency === "INR" ? money(value) : orderMoney(value, currency);
+/** Two amounts said to differ. Where whole rupees would make them look the same, both are given to the paisa. */
+export const apart = (one: number, other: number): [string, string] => { const write = money(one) === money(other) ? bankMoney : money; return [write(one), write(other)]; };
 const zone = "Asia/Kolkata";
 /** "28 Dec", with the year only when it is not this one. India time. */
 export function shortDay(iso: string, now = new Date()) {

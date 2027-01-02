@@ -272,7 +272,7 @@ test("18 payout file: matched, stored with its date, reference and amount, and w
   const line = (waybill: string, amount: string, status = "Completed") => `Madeup Receiver,${waybill},"${amount}",RM-77,4000,28/12/2026,UTR00098810,${status}`;
   const view = (await read("payout-file", payout(line(number(1), "749.00"), line(number(1), "749.00"), line(number(2), "700"), line(number(3), "749"), line(number(50), "1,000"), line(number(4), "749", "Pending"), "1.2E+13,1.2E+13,749,RM-77,1,28/12/2026,U,Completed", "Total,,3198,,,,,")))!;
   assert.match(view.context!, /^Delhivery · paid 28 Dec/);
-  assert.match(view.top!, /^Read from the file you downloaded from Delhivery One\. 4 parcels, ₹3,198\. Reference ending 8810\. 1 parcel in the file is not paid yet, and is left out\. 1 waybill number was cut short by a spreadsheet program\./);
+  assert.match(view.top!, /^Read from the file you downloaded from Delhivery One\. 4 parcels, ₹3,198\.00\. Reference ending 8810\. 1 parcel in the file is not paid yet, and is left out\. 1 waybill number was cut short by a spreadsheet program\./);
   assert.equal(view.sections[0].heading, "2 delivered, not in this payout");
   assert.deepEqual(view.sections[0].rows!.map(row => [row.title, row.value, row.href, /waybill ending (\d+)$/.exec(row.detail)![1]]), [["#1023", "₹749", "/sales/orders/online/order?id=1023", "9012"], ["#1019", "₹1,498", "/sales/orders/online/order?id=1019", "4410"]], "not the one delivered after the payout, the paid online, or the one paid before");
   assert.deepEqual([view.sections[1].heading, view.sections[1].rows!.length, view.sections[1].rows![0].value], ["1 paid a different amount", 1, "₹700"]);
@@ -308,7 +308,7 @@ test("18 payout file opens on the last one read, and says nothing before any was
   assert.equal((await listFor(actor(), "delhivery", MODULES, stores)).find(one => one.key === "payout-file")!.count, null, "delivered and unpaid is not news before a payout was read");
   start(["payout-file"], { courier_parcels: [delivered(number(1), "#1020"), delivered(number(2), "#1021", { payout_state: "paid", payout_at: "2026-12-28T06:30:00+00:00", payout_amount: 749 })] });
   const later = (await open())!;
-  assert.match(later.context! + later.top!, /last payout read 28 Dec.*1 parcel on your orders, ₹749\./);
+  assert.match(later.context! + later.top!, /last payout read 28 Dec.*1 parcel on your orders, ₹749\.00\./);
   assert.deepEqual(later.sections[0].rows!.map(row => row.title), ["#1020"]);
   assert.equal((await listFor(actor(), "delhivery", MODULES, stores)).find(one => one.key === "payout-file")!.count, "1 not paid out");
 });

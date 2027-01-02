@@ -3,7 +3,7 @@
  * sent yet. Owners and admins only. The amount is Razorpay's own for each sending, so money it took for another reason
  * is shown as a difference and never hidden in the fees. "Sent" is Razorpay's word: only the bank can say it arrived.
  */
-import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
+import { bankMoney, count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
 import { updatedTime } from "@/lib/threadflo/online-orders";
 import { feesOf, gatewayLines, type GatewayLine } from "../gateway";
 import { OPEN_RAZORPAY, ending, everyLine, linesBy, readAgain, readState, readWords } from "../gateway-links";
@@ -16,11 +16,11 @@ const howMany = (payments: GatewayLine[]) => payments.every(one => one.order_ref
 /** One amount sent to the bank, in a row. */
 export function sentRow(sent: GatewayLine, payments: GatewayLine[], refunds: GatewayLine[], now: Date): Row {
   const taken = total(payments, one => one.amount), fees = paise(feesOf([...payments, ...refunds]).total), back = total(refunds, one => one.amount), other = paise(sent.amount) - (taken - fees - back);
-  const less = [`${money(fees / 100)} fees`, back ? `${money(back / 100)} refunds` : ""].filter(Boolean).join(" and ");
+  const less = [`${bankMoney(fees / 100)} fees`, back ? `${bankMoney(back / 100)} refunds` : ""].filter(Boolean).join(" and ");
   return {
-    title: `${shortDay(sent.happened_at, now)} · ${money(sent.amount)}`, value: sent.bank_reference ? `Ref ${ending(sent.bank_reference)}` : undefined,
+    title: `${shortDay(sent.happened_at, now)} · ${bankMoney(sent.amount)}`, value: sent.bank_reference ? `Ref ${ending(sent.bank_reference)}` : undefined,
     detail: !payments.length && !refunds.length ? "Threadflo has not read which payments these were"
-      : [howMany(payments), `${money(taken / 100)} less ${less}`, other ? `${money(Math.abs(other) / 100)} ${other > 0 ? "more" : "less"} for other reasons, see Razorpay` : ""].filter(Boolean).join(" · "),
+      : [howMany(payments), `${bankMoney(taken / 100)} less ${less}`, other ? `${bankMoney(Math.abs(other) / 100)} ${other > 0 ? "more" : "less"} for other reasons, see Razorpay` : ""].filter(Boolean).join(" · "),
   };
 }
 const notSent = (ctx: AgentContext) => everyLine(ctx, query => query.eq("kind", "payment").eq("state", "captured").is("settlement_ref", null));

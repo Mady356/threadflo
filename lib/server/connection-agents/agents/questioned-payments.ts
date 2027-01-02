@@ -3,7 +3,7 @@
  * Threadflo already holds that could answer it. Owners and admins only. The shop answers in Razorpay; Threadflo cannot.
  * Razorpay's own word for this, "dispute", never reaches a screen.
  */
-import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
+import { bankMoney, count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
 import { urgency } from "@/lib/connection-agents/registry";
 import { dayTime } from "@/lib/threadflo/online-orders";
 import { billOfOrder, type OrderBill } from "../books-step";
@@ -32,9 +32,9 @@ const pageOf = (one: Question) => viewHref("questioned-payments", "one", { ref: 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The facts already stored that could answer the bank. Each courier fact is the courier's word. */
-export function proofOf(one: Question, parcels: Parcel[], refunds: GatewayLine[], now: Date, bill: Pick<OrderBill, "number" | "day"> | null = null): [string, string][] {
+export function proofOf(one: Question, parcels: Parcel[], refunds: GatewayLine[], now: Date, bill: Pick<OrderBill, "number" | "day"> | null = null, sum = money): [string, string][] {
   const facts: [string, string][] = [], { order, payment } = one;
-  if (payment) facts.push(["Paid", [dayTime(payment.happened_at, now), methodName(payment.method), money(payment.amount)].filter(Boolean).join(" · ")]);
+  if (payment) facts.push(["Paid", [dayTime(payment.happened_at, now), methodName(payment.method), sum(payment.amount)].filter(Boolean).join(" · ")]);
   if (order) {
     facts.push(["Order placed", dayTime(order.placedAt, now)]);
     if (bill) facts.push(["Bill", `${bill.number} · ${shortDay(bill.day, now)}`]);
@@ -47,7 +47,7 @@ export function proofOf(one: Question, parcels: Parcel[], refunds: GatewayLine[]
     else if (parcel?.state === "returned") facts.push(["Came back", parcel.returned_at ? `${shortDay(parcel.returned_at, now)}, says the courier` : "Yes, says the courier"]);
     else if (parcel) facts.push(["Delivered", "Not yet, says the courier"]);
   }
-  for (const refund of refunds.filter(item => item.state === "processed")) facts.push(["Refunded", `${money(refund.amount)}, asked for ${shortDay(refund.happened_at, now)}, says Razorpay`]);
+  for (const refund of refunds.filter(item => item.state === "processed")) facts.push(["Refunded", `${sum(refund.amount)}, asked for ${shortDay(refund.happened_at, now)}, says Razorpay`]);
   return facts;
 }
 
@@ -61,10 +61,11 @@ async function page(ctx: AgentContext, params: URLSearchParams): Promise<View | 
     // Only a sale recorded from the order. Without one, or when it cannot be looked up, the line is left out.
     order ? billOfOrder(ctx, order.id).catch(() => null) : null,
     order ? parcelsOfOrders(ctx, [order]).then(found => ({ parcels: found.get(order.id) ?? [], known: true }), error => { if (error instanceof ParcelsUnavailable) return { parcels: [], known: false }; throw error; }) : { parcels: [], known: true }]);
-  const facts = proofOf(one, couriers.parcels, refunds, now, bill), full = facts.map(([label, value]) => `${label}: ${value}`);
+  // What goes to the bank has to match its own statement, so there the amounts are to the paisa.
+  const facts = proofOf(one, couriers.parcels, refunds, now, bill), full = proofOf(one, couriers.parcels, refunds, now, bill, bankMoney).map(([label, value]) => `${label}: ${value}`);
   const ended: Record<string, string> = { won: "Settled for you, says Razorpay", lost: "The money was taken back, says Razorpay", closed: "Closed, says Razorpay", under_review: "The bank is looking at your answer, says Razorpay" };
   const says: [string, string][] = [["Reason", line.reason ?? "Razorpay gave none"], ["Amount", money(line.amount)], ["Raised", `${shortDay(line.happened_at, now)} by the customer’s bank`], ...(line.answer_by ? [["Answer by", dayTime(line.answer_by, now)] as [string, string]] : [])];
-  const text = [`${named(one)} · ${money(line.amount)}`, `Razorpay payment: ${line.payment_ref ?? "not given"}`, `Razorpay’s reference for the question: ${line.line_ref}`, `The bank’s reason: ${line.reason ?? "not given"}`, "", ...full].join("\n");
+  const text = [`${named(one)} · ${bankMoney(line.amount)}`, `Razorpay payment: ${line.payment_ref ?? "not given"}`, `Razorpay’s reference for the question: ${line.line_ref}`, `The bank’s reason: ${line.reason ?? "not given"}`, "", ...full].join("\n");
   return {
     title: "Questioned payment", context: `${named(one)} · ${money(line.amount)}`, back: viewHref("questioned-payments", "list"),
     status: answer ? capital(answerBy(one, now)) : line.state === "open" ? `The date to answer was ${by}` : ended[line.state] ?? "No longer open, says Razorpay",

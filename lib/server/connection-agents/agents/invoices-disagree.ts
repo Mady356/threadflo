@@ -2,7 +2,7 @@
  * 23 · Invoices that disagree. On an invoice: where Zoho Books and Threadflo say different things about it. It reads what
  * books-reader.ts stored, and it marks nothing paid, here or in Zoho Books.
  */
-import { money, shortDay, type Line } from "@/lib/connection-agents/lines";
+import { apart, money, shortDay, type Line } from "@/lib/connection-agents/lines";
 import { salesFinancialState } from "@/lib/server/sales-finance";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import { documentsOf, paidThere, same, stands, type BooksDocument } from "../books";
@@ -19,10 +19,12 @@ export function invoiceRows(ours: OurInvoice, theirs: BooksDocument | undefined,
   }
   // A payment recorded here after Zoho Books was last read may be there by now, so nothing is said until it is read again.
   else if (ours.due === 0 && theirs.due > 0 && Date.parse(ours.changedAt) < Date.parse(theirs.readAt))
-    rows.push({ kind: "row", title: "Still open in Zoho Books", detail: `${money(theirs.due)} to pay there · nothing to pay here` });
+    rows.push({ kind: "row", title: "Still open in Zoho Books", detail: `${apart(theirs.due, 0)[0]} to pay there · nothing to pay here` });
   // A return or a correction can be one document there and two here. Only a total that fits neither is a difference.
-  if (![ours.total, ...ours.settledOtherwise].some(total => same(total, theirs.total)))
-    rows.push({ kind: "row", title: "Totals differ", detail: `${money(theirs.total)} in Zoho Books, ${money(ours.total)} here` });
+  if (![ours.total, ...ours.settledOtherwise].some(total => same(total, theirs.total))) {
+    const [there, here] = apart(theirs.total, ours.total);
+    rows.push({ kind: "row", title: "Totals differ", detail: `${there} in Zoho Books, ${here} here` });
+  }
   return rows;
 }
 

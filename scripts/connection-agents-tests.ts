@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { AGENTS, CONNECTIONS, SLOTS, agentInfo, agentsOf, isAgentKey, settingsOf, URGENT, urgency } from "../lib/connection-agents/registry";
 import { releasedAgents } from "../lib/connection-agents/release";
-import { count, daysBetween, money, shortDay, viewHref } from "../lib/connection-agents/lines";
+import { apart, bankMoney, count, daysBetween, money, shopMoney, shortDay, viewHref } from "../lib/connection-agents/lines";
 import { needsCount, needsSummary, oneReasonEach, parcelSteps } from "../lib/server/connection-agents/agents/orders-need-you";
 import type { Need } from "../lib/server/connection-agents/module";
 import type { Parcel } from "../lib/server/connection-agents/parcels";
@@ -56,7 +56,10 @@ test("a shop's own numbers are used only when they are whole and in range", () =
 });
 
 test("money, days and counts are written the way the screens write them", () => {
-  assert.deepEqual([money(1498), money(96.5), money(0), money(123456.7)], ["₹1,498", "₹96.50", "₹0", "₹1,23,456.70"]);
+  assert.deepEqual([money(1498), money(96.5), money(0), money(-0.3), money(123456.7)], ["₹1,498", "₹97", "₹0", "₹0", "₹1,23,457"], "whole rupees");
+  assert.deepEqual([bankMoney(18412), bankMoney(96.5), bankMoney(0.1 + 0.2), bankMoney(-998.28)], ["₹18,412.00", "₹96.50", "₹0.30", "-₹998.28"], "a sum that has to match a bank statement, every one alike");
+  assert.deepEqual([shopMoney(1498.5, "INR"), shopMoney(24.5, "USD")], ["₹1,499", "$24.50"]);
+  assert.deepEqual([apart(8840, 9240), apart(749, 748.6)], [["₹8,840", "₹9,240"], ["₹749.00", "₹748.60"]], "two amounts said to differ never look the same");
   const now = new Date("2027-01-01T06:00:00Z");
   assert.equal(shortDay("2026-12-28T20:00:00Z", now), "29 Dec 2026", "India's day, and the year when it is not this one");
   assert.equal(shortDay("2027-01-01T01:00:00Z", now), "1 Jan");

@@ -166,10 +166,10 @@ test("13 · cash owed: late is more than the shop's number, and a state not give
     delivered("#6", 20, { payout_state: "paid", payout_at: ago(4), payout_reference: "EXAMPLEUTR004471", payout_amount: "700.00" }), delivered("#7", 20, { payout_state: "paid", payout_at: ago(4), payout_reference: "EXAMPLEUTR004471" }), delivered("#8", 30, { payout_state: "paid" }),
     delivered("#9", 30, { cash_on_delivery: false }), delivered("#10", 30, { cash_on_delivery: null }), delivered("#11", 30, { ...delhivery }), delivered("#12", 30, { observed_at: ago(25) }), parcel("#13", "moving", { payout_state: "due" })] });
   const page = (await view("cash-owed", "list"))!;
-  assert.deepEqual([page.title, page.context, page.top], ["Cash on delivery", "Shiprocket · updated 11:30 am", "₹6,741 from 5 delivered parcels has not been paid out, says Shiprocket. It gave no amount for 1. Late means more than 9 days after delivery."]);
+  assert.deepEqual([page.title, page.context, page.top], ["Cash on delivery owed", "Shiprocket · updated 11:30 am", "₹6,741 from 5 delivered parcels has not been paid out, says Shiprocket. It gave no amount for 1. Late means more than 9 days after delivery."]);
   assert.deepEqual(page.sections.map(one => [one.heading, one.rows!.map(row => row.title)]), [["2 late", ["#1029", "#1026"]], ["3 due", ["#4", "#3", "#12"]], ["1 not known", ["#5"]], ["Paid out", ["11 Jan", "Date not given"]]]);
   assert.deepEqual(page.sections[0].rows![0], { title: "#1029", detail: "Delivered 5 Jan · 10 days", value: "₹1,498", href: href(1029) });
-  assert.deepEqual(page.sections[3].rows![0], { title: "11 Jan", value: "₹2,198", detail: "2 parcels · bank reference ending 4471" });
+  assert.deepEqual(page.sections[3].rows![0], { title: "11 Jan", value: "₹2,198.00", detail: "2 parcels · bank reference ending 4471" });
   assert.doesNotMatch(JSON.stringify(page), /EXAMPLEUTR/);
   assert.match(page.bottom!, /Threadflo never marks an order paid\. Ask Shiprocket about the late ones\.$/);
   assert.deepEqual(await sent("cash-owed"), [{ kind: "group", view: "done", heading: "Cash on delivery", rows: [{ title: "2 cash payouts are late", detail: "Cash on delivery not paid out, says Shiprocket", value: "₹3,745", href: "/more/integrations/tells/view?agent=cash-owed&view=list" }] }]);
@@ -249,8 +249,8 @@ test("26 · sending costs: a month in India, each rupee once, and never called a
   start({ courier_parcels: parcels, gateway_lines });
   const page = (await view("sending-costs", "month", { month: "2026-12" }, {}, all))!;
   assert.equal(page.context, "December 2026 · 6 parcels");
-  assert.deepEqual(page.sections, [{ heading: "₹605.40 in all · ₹101 a parcel", rows: [{ title: "Freight", value: "₹280", detail: "4 parcels" }, { title: "Cash-on-delivery fees", value: "₹20", detail: "1 parcel" },
-    { title: "Parcels that came back", value: "₹270", detail: "2 parcels, both ways" }, { title: "Payment fees", value: "₹35.40", detail: "Razorpay, with GST · 1 payment" }] }], "the tax is already in the fee");
+  assert.deepEqual(page.sections, [{ heading: "₹605 in all · ₹101 a parcel", rows: [{ title: "Freight", value: "₹280", detail: "4 parcels" }, { title: "Cash-on-delivery fees", value: "₹20", detail: "1 parcel" },
+    { title: "Parcels that came back", value: "₹270", detail: "2 parcels, both ways" }, { title: "Payment fees", value: "₹35", detail: "Razorpay, with GST · 1 payment" }] }], "the tax is already in the fee");
   assert.equal(page.bottom, "1 of the 2 that came back was cash on delivery.");
   assert.match(page.top!, /Costs only\. This is not profit\.$/);
   assert.doesNotMatch(JSON.stringify(page).replace("This is not profit.", ""), /profit|margin|earn/i);

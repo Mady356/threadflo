@@ -136,7 +136,7 @@ test("27 · where each product's page is, asked of Shopify only while this is on
 // --- 27: what the owner reads ------------------------------------------------------------------------------------------------------
 test("27 · the line: what was spent, and the size that is gone", async () => {
   assert.deepEqual(await item(), [["Advert running", "₹640 spent yesterday · XL is sold out"]]);
-  assert.deepEqual(await item({ adverts: [advert("1"), advert("2", { spend: "96.50" })] }), [["2 adverts running", "₹736.50 spent yesterday · XL is sold out"]]);
+  assert.deepEqual(await item({ adverts: [advert("1"), advert("2", { spend: "96.50" })] }), [["2 adverts running", "₹737 spent yesterday · XL is sold out"]]);
   assert.deepEqual(await item({ units: [unit(L, "here", 0), unit(XL, "here", 0)] }), [["Advert running", "₹640 spent yesterday · every size is sold out"]]);
   assert.deepEqual(await item({ units: [unit(L, "here", 2), unit(XL, "here", 1)] }), [], "nothing is gone"); assert.deepEqual(await item({ adverts: [] }), []);
   const pc = { pieces: 0, unsure: 0 }, out = new Map([[L, pc], [XL, pc], [S, pc]]), have = (one: string) => new Map([...out, [one, { pieces: 1, unsure: 0 }]]);

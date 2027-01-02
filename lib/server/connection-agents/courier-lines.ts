@@ -2,8 +2,8 @@
  * What the courier agents (10 to 16, and 26) share: reading the stored parcels whole, and the words for one.
  * Reading only, and only from Threadflo's own store. No courier is ever called from here.
  */
-import { shortDay } from "@/lib/connection-agents/lines";
-import { dayTime, orderGid, orderMoney, updatedTime, type StoredOrder } from "@/lib/threadflo/online-orders";
+import { shopMoney, shortDay } from "@/lib/connection-agents/lines";
+import { dayTime, orderGid, updatedTime, type StoredOrder } from "@/lib/threadflo/online-orders";
 import { feesOf, gatewayLines, GatewayUnavailable } from "./gateway";
 import type { AgentContext, Need } from "./module";
 import { salesOf } from "./shopify-orders";
@@ -98,7 +98,7 @@ export async function checkedIn(ctx: AgentContext, numbers: string[]): Promise<M
 /** "#1042", or as the courier wrote it when Threadflo has not read that order, or the end of the waybill number. */
 export const parcelTitle = (one: Pick<Parcel, "order_ref" | "waybill">, order: { name: string } | null) =>
   order?.name ?? (one.order_ref?.trim() || (one.waybill ? `Waybill ending ${one.waybill.slice(-4)}` : "Order number not given"));
-export const orderValue = (order: ParcelOrder | null) => order ? orderMoney(order.total, order.currency) : undefined;
+export const orderValue = (order: ParcelOrder | null) => order ? shopMoney(order.total, order.currency) : undefined;
 export const parcelNeed = (one: Parcel, order: ParcelOrder | null, text: string, what: Need["what"], rank: number, value = orderValue(order)): Need =>
   ({ order: order?.id ?? null, title: parcelTitle(one, order), text, value, href: order ? orderHref(order.id) : undefined, what, rank });
 

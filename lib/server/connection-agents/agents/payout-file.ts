@@ -3,7 +3,7 @@
  * cash-on-delivery parcels are not in it. Waybill numbers, dates, references and amounts are kept on the parcels they
  * belong to; nothing else in the file is looked at. It marks no order paid.
  */
-import { count, money, shortDay, type Row, type View, type ViewAction } from "@/lib/connection-agents/lines";
+import { apart, bankMoney, count, money, shortDay, type Row, type View, type ViewAction } from "@/lib/connection-agents/lines";
 import { WAYBILL, cutShort, dayCell, lastFour, moneyCell, readCourierFile, waybillCell, MOST_ROWS, type ColumnRule } from "../courier-file";
 import type { AgentContext, AgentModule } from "../module";
 import { ParcelsUnavailable, orderHref, ordersOfParcels, recordParcels, type ParcelNews, type ParcelOrder } from "../parcels";
@@ -121,9 +121,9 @@ async function read(ctx: AgentContext, text: string): Promise<View> {
   const other = mine.filter(one => one.collect !== null && Math.abs(Number(one.collect) - one.amount) >= 0.01), references = [...new Set([...paid.values()].flatMap(one => one.reference ?? []))];
   return page({
     context: `Delhivery · paid ${from === to ? from : `${from} to ${to}`}`,
-    top: [`Read from the file you downloaded from Delhivery One. ${count(paid.size, "parcel")}, ${money([...paid.values()].reduce((sum, one) => sum + one.amount, 0))}.`, references.length === 1 ? `Reference ending ${lastFour(references[0])}.` : "", ...notes].filter(Boolean).join(" "),
+    top: [`Read from the file you downloaded from Delhivery One. ${count(paid.size, "parcel")}, ${bankMoney([...paid.values()].reduce((sum, one) => sum + one.amount, 0))}.`, references.length === 1 ? `Reference ending ${lastFour(references[0])}.` : "", ...notes].filter(Boolean).join(" "),
     sections: [{ heading: missing.length ? `${missing.length} delivered, not in this payout` : "Nothing delivered is missing from this payout", rows: capped(missingRows(ctx, missing, late)) },
-      ...(other.length ? [{ heading: `${other.length} paid a different amount`, rows: capped(other.map(one => ({ title: title(one, orders), detail: `${money(Number(one.collect))} to collect, says Delhivery · ${ending(one.waybill)}`, value: money(one.amount), ...href(one, orders) }))) }] : [])],
+      ...(other.length ? [{ heading: `${other.length} paid a different amount`, rows: capped(other.map(one => { const [due, came] = apart(Number(one.collect), one.amount); return { title: title(one, orders), detail: `${due} to collect, says Delhivery · ${ending(one.waybill)}`, value: came, ...href(one, orders) }; })) }] : [])],
     bottom: [matched.length ? `${count(matched.length, "parcel")} ${matched.length === 1 ? "matches its order" : "match their orders"}.` : "", strangers ? `${count(strangers, "parcel")} ${strangers === 1 ? "is" : "are"} not on any order Threadflo knows.` : "", "Threadflo never marks an order paid."].filter(Boolean).join(" "),
     actions: again,
   });
@@ -150,7 +150,7 @@ export const agent: AgentModule = {
       if (!found) return page({ top: "Download the payout file from Delhivery One, then choose it here. Threadflo matches each parcel to its order. It keeps waybill numbers, dates, references and amounts, and nothing else.", sections: [],
         bottom: "Threadflo never marks an order paid.", actions: [choose("Choose the payout file")] });
       const orders = await ordersOfParcels(ctx, found.missing);
-      return page({ context: `Delhivery · last payout read ${shortDay(found.at, ctx.now)}`, top: `${count(found.rows.length, "parcel")} on your orders, ${money(found.rows.reduce((sum, one) => sum + Number(one.payout_amount ?? 0), 0))}.`,
+      return page({ context: `Delhivery · last payout read ${shortDay(found.at, ctx.now)}`, top: `${count(found.rows.length, "parcel")} on your orders, ${bankMoney(found.rows.reduce((sum, one) => sum + Number(one.payout_amount ?? 0), 0))}.`,
         sections: [{ heading: found.missing.length ? `${found.missing.length} delivered, in no payout file you read` : "Nothing delivered is missing", rows: capped(missingRows(ctx, found.missing, orders)) }], bottom: "Threadflo never marks an order paid.", actions: again });
     },
   },

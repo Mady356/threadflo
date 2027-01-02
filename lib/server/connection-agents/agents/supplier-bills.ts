@@ -2,7 +2,7 @@
  * 25 · Supplier bills that differ. On a supplier: one row when a bill is not the same in Zoho Books. Owners and admins
  * only. It reads what books-reader.ts stored and changes no bill, here or there.
  */
-import { count, money, shortDay, viewHref, type Line, type View } from "@/lib/connection-agents/lines";
+import { apart, count, shortDay, viewHref, type Line, type View } from "@/lib/connection-agents/lines";
 import { enrichPurchaseRecords } from "@/lib/server/purchase-records-summary";
 import { documentsOf, paidThere, same, stands, type BooksDocument } from "../books";
 import type { AgentContext, AgentModule } from "../module";
@@ -12,9 +12,9 @@ export type OurBill = { total: number; paid: number; returned: number; correctio
 export function billDifference(ours: OurBill, theirs: BooksDocument | undefined, now: Date): string | null {
   if (!stands(theirs)) return null;
   const due = Math.max(Math.round((ours.total - ours.paid - ours.returned) * 100) / 100, 0), said: string[] = [];
-  if (paidThere(theirs) && due > 0) said.push(`paid there${theirs.paidOn ? " " + shortDay(theirs.paidOn, now) : ""}, ${money(due)} due here`);
+  if (paidThere(theirs) && due > 0) said.push(`paid there${theirs.paidOn ? " " + shortDay(theirs.paidOn, now) : ""}, ${apart(due, 0)[0]} due here`);
   // A correction or a return can be its own document there, so a total that fits once either is counted is no difference.
-  if (![ours.total, ours.total + ours.corrections, ours.total - ours.returned, ours.total + ours.corrections - ours.returned].some(total => same(total, theirs.total))) said.push(`${money(theirs.total)} there, ${money(ours.total)} here`);
+  if (![ours.total, ours.total + ours.corrections, ours.total - ours.returned, ours.total + ours.corrections - ours.returned].some(total => same(total, theirs.total))) said.push(apart(theirs.total, ours.total).map((sum, at) => `${sum} ${at ? "here" : "there"}`).join(", "));
   return said.join(" · ") || null;
 }
 

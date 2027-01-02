@@ -5,8 +5,8 @@
  * It starts no job. The button opens Threadflo's own screen for a new job, empty, and staff fill it in.
  */
 import { AuthError } from "@/lib/server/auth";
-import { count, daysBetween, viewHref, type Line, type View } from "@/lib/connection-agents/lines";
-import { dayTime, onlineOrder, orderGid, orderMoney, orderNumber, type StoredOrder } from "@/lib/threadflo/online-orders";
+import { count, daysBetween, shopMoney, viewHref, type Line, type View } from "@/lib/connection-agents/lines";
+import { dayTime, onlineOrder, orderGid, orderNumber, type StoredOrder } from "@/lib/threadflo/online-orders";
 import type { AgentContext, AgentModule } from "../module";
 import { orderHref } from "../parcels";
 import { customOrders as waiting, shopOfContext } from "../shopify-shop";
@@ -33,7 +33,7 @@ async function order(ctx: AgentContext, params: URLSearchParams): Promise<View |
   const cut = custom.some(line => words.get(line.id)!.cut);
   const values = (line: string) => { const seen = new Map<string, number>(); return words.get(line)!.asked.map(({ name, value }): [string, string] => { const n = (seen.get(name) ?? 0) + 1; seen.set(name, n); return [n > 1 ? `${name} (${n})` : name, value]; }); };
   return { title: `Order ${shown.name}`, context: `Shopify · ${dayTime(shown.placedAt, ctx.now)}`, status: [shown.waits ?? "To make", shown.payment, shown.test && "Test order"].filter(Boolean).join(" · "), open: !shown.waits, back: viewHref("custom-orders", "list"),
-    sections: [{ heading: "Items", rows: custom.map(line => ({ title: `${line.name} · Custom`, detail: count(line.toSend, "pc", "pcs") + (line.toSend < line.quantity ? " still to send" : ""), value: orderMoney(line.total, shown.currency) })) },
+    sections: [{ heading: "Items", rows: custom.map(line => ({ title: `${line.name} · Custom`, detail: count(line.toSend, "pc", "pcs") + (line.toSend < line.quantity ? " still to send" : ""), value: shopMoney(line.total, shown.currency) })) },
       ...custom.map(line => ({ heading: custom.length > 1 ? `What was asked for · ${line.name}` : "What was asked for", values: values(line.id) }))],
     bottom: `${cut ? "Some of it is left out here, where you see “…” or something is missing. Read all of it in Shopify before you start. " : ""}Read from the order in Shopify. Threadflo does not start the job. You do.`,
     actions: [{ kind: "link", label: "Start a job", href: `/production/job-issue?entity=${encodeURIComponent(ctx.entity)}` }, { kind: "link", label: "Open the order", href: orderHref(id) }] };

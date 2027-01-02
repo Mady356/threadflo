@@ -2,7 +2,7 @@
  * 13 · Cash on delivery owed. Delivered cash-on-delivery parcels: paid out, due and late, as Shiprocket tells it.
  * It never marks an order paid. An empty payout state means Shiprocket has not said, which is not the same as unpaid.
  */
-import { count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
+import { bankMoney, count, money, shortDay, viewHref, type Row, type View } from "@/lib/connection-agents/lines";
 import { urgency } from "@/lib/connection-agents/registry";
 import { allParcels, daysKnown, orderOf, ordersFor, panel, parcelNeed, parcelTitle, readContext, SENT, withLastRead, type Known } from "../courier-lines";
 import type { AgentContext, AgentModule } from "../module";
@@ -32,7 +32,7 @@ export function payouts(paid: Parcel[], now: Date): Row[] {
   const at = (parcels: Parcel[]) => parcels.reduce((last, one) => Math.max(last, Date.parse(one.payout_at ?? "") || 0), 0);
   return [...groups.values()].sort((a, b) => at(b) - at(a)).map(parcels => {
     const total = sum(parcels, one => one.payout_amount ?? one.collect), reference = parcels[0].payout_reference?.trim();
-    return { title: at(parcels) ? shortDay(new Date(at(parcels)).toISOString(), now) : "Date not given", value: total.without === parcels.length ? undefined : money(total.value),
+    return { title: at(parcels) ? shortDay(new Date(at(parcels)).toISOString(), now) : "Date not given", value: total.without === parcels.length ? undefined : bankMoney(total.value),
       detail: `${count(parcels.length, "parcel")}${less(total.without)} · ${reference ? `bank reference ending ${reference.slice(-4)}` : "no bank reference given"}` };
   });
 }
@@ -48,7 +48,7 @@ async function list(ctx: AgentContext): Promise<View> {
     : !told ? `Shiprocket has not told Threadflo about payouts, so it cannot say which of ${found.all.length === 1 ? "this parcel" : `these ${found.all.length} parcels`} was paid out. Look in Shiprocket.`
     : owed.length ? `${money(total.value)} from ${count(owed.length, "delivered parcel")} has not been paid out, says Shiprocket.${total.without ? ` It gave no amount for ${total.without}.` : ""} Late means more than ${count(lateDays, "day")} after delivery.`
     : "Shiprocket says nothing is waiting to be paid out.";
-  return { title: "Cash on delivery", context: readContext(found.all, ctx.now), back: SENT, top, sections: [
+  return { title: "Cash on delivery owed", context: readContext(found.all, ctx.now), back: SENT, top, sections: [
     ...(found.late.length ? [{ heading: `${found.late.length} late`, rows: found.late.map(row) }] : []),
     ...(found.due.length ? [{ heading: `${found.due.length} due`, rows: found.due.map(row) }] : []),
     ...(found.unsaid.length ? [{ heading: told ? `${found.unsaid.length} not known` : `${found.unsaid.length} delivered`, rows: found.unsaid.map(row) }] : []),

@@ -57,7 +57,7 @@ async function read(ctx: AgentContext) {
   return { rows, weighed: compare(rows, parcels, orders) };
 }
 
-const row = (one: Weighed): Row => ({ title: one.title, value: one.extra && one.extra > 0 ? `${money(one.extra)} extra` : undefined, href: one.order ? orderHref(one.order) : undefined,
+const row = (one: Weighed): Row => ({ title: one.title, value: one.extra && Math.round(one.extra) > 0 ? `${money(one.extra)} extra` : undefined, href: one.order ? orderHref(one.order) : undefined,
   detail: [`Charged ${kilos(one.charged)}`, one.usual !== null ? `usually ${kilos(one.usual)}` : one.entered !== null ? `you entered ${kilos(one.entered)}` : "", one.settled ? `Shiprocket says: ${one.settled}` : ""].filter(Boolean).join(" · ") });
 
 export const agent: AgentModule = {

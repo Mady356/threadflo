@@ -317,10 +317,10 @@ test("20 · what was sent to the bank, for which orders, less which fees, and wh
   const s = (ref: string, at: string, amount: number, state = "processed") => line(ref, "settlement", { amount, state, happened_at: at, method: null, bank_reference: "MADEUP" + ref.slice(-4) });
   const p = (ref: string, settlement: string | null, amount: number, fee: number, order_ref: string | null) => line(ref, "payment", { amount, fee, settlement_ref: settlement, order_ref });
   const one = s("setl_8810", "2026-12-30T05:00:00Z", 2194), pays = [p("pay_1", "setl_8810", 1498, 35, "#1042"), p("pay_2", "setl_8810", 749, 18, "1041")];
-  assert.deepEqual(sentRow(one, pays, [], NOW), { title: "30 Dec 2026 · ₹2,194", detail: "2 orders · ₹2,247 less ₹53 fees", value: "Ref 8810" });
+  assert.deepEqual(sentRow(one, pays, [], NOW), { title: "30 Dec 2026 · ₹2,194.00", detail: "2 orders · ₹2,247.00 less ₹53.00 fees", value: "Ref 8810" });
   assert.equal(sentRow(one, [...pays.slice(1), { ...pays[0], order_ref: "1041" }], [], NOW).detail.split(" · ")[0], "1 order", "one order paid in two parts, its number written two ways");
   assert.equal(sentRow(one, [pays[0], { ...pays[1], order_ref: null }], [], NOW).detail.split(" · ")[0], "2 payments", "not every payment names an order");
-  assert.equal(sentRow({ ...one, amount: 1395 }, pays, [line("rfnd_1", "refund", { amount: 749 })], NOW).detail, "2 orders · ₹2,247 less ₹53 fees and ₹749 refunds · ₹50 less for other reasons, see Razorpay");
+  assert.equal(sentRow({ ...one, amount: 1395 }, pays, [line("rfnd_1", "refund", { amount: 749 })], NOW).detail, "2 orders · ₹2,247.00 less ₹53.00 fees and ₹749.00 refunds · ₹50.00 less for other reasons, see Razorpay");
   assert.equal(sentRow(one, [], [], NOW).detail, "Threadflo has not read which payments these were");
   start(["online-payments"], { gateway_lines: [one, s("setl_8654", "2026-12-27T05:00:00Z", 500, "failed"), s("setl_9999", "2026-12-31T05:00:00Z", 600, "created"), ...pays, p("pay_3", null, 6000, 141, null), p("pay_4", null, 200, 5, null), { ...p("pay_5", null, 900, 0, null), state: "failed" }, { ...p("pay_6", null, 900, 0, null), state: "refunded" }] });
   row().last_read_summary = { linesReadAt: new Date().toISOString() };
@@ -374,7 +374,7 @@ test("21 · its page: what the bank says, the proof, and the courier's word kept
   assert.match(facts.get("Order placed")!, /^8 Dec/); assert.match(facts.get("Sent")!, /^10 Dec.* · Delhivery, through Shiprocket$/); assert.match(facts.get("Delivered")!, /^12 Dec.*, says the courier$/); assert.match(facts.get("Refunded")!, /^₹100, .*says Razorpay$/);
   assert.match(page.bottom!, /^If nobody answers by .+, ₹3,499 is taken back\. Send the proof in Razorpay\. Threadflo cannot\.$/);
   assert.deepEqual(page.actions!.map(one => one.label), ["Copy the proof", "Open Razorpay"]);
-  const copy = page.actions![0]; assert.ok(copy.kind === "copy"); assert.match(copy.text, /^Order #1019 · ₹3,499\nRazorpay payment: pay_1\n[\s\S]*Waybill number: MADEUPWB1\nDelivered: 12 Dec.*says the courier/); assert.doesNotMatch(copy.text, /</);
+  const copy = page.actions![0]; assert.ok(copy.kind === "copy"); assert.match(copy.text, /^Order #1019 · ₹3,499\.00\nRazorpay payment: pay_1\n[\s\S]*Waybill number: MADEUPWB1\nDelivered: 12 Dec.*says the courier/); assert.doesNotMatch(copy.text, /</);
   fake.broken.add("courier_parcels"); assert.match((await open("questioned-payments", "one", { ref: "disp_D1" }))!.bottom!, /courier says could not be read just now/); fake.broken.clear();
   fake.tables.gateway_lines = [{ ...lines[0], payment_ref: "pay_gone" }]; assert.match((await open("questioned-payments", "one", { ref: "disp_D1" }))!.bottom!, /could not tell which online order/);
   fake.tables.gateway_lines = [{ ...lines[0], answer_by: daysAgo(1) }]; const passed = (await open("questioned-payments", "one", { ref: "disp_D1" }))!; assert.match(passed.status!, /^The date to answer was /); assert.equal(passed.open, false); assert.doesNotMatch(passed.bottom!, /If nobody answers/);

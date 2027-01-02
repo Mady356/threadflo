@@ -197,7 +197,7 @@ test("Razorpay's fee has its GST inside: never added again, never taken off, in 
   const typed = two.map(one => ({ ...one, amount: Number(one.amount), fee: Number(one.fee), tax: Number(one.tax) })) as any[];
   assert.deepEqual(feesOf(typed), { total: 998.28, unknown: 0 }); assert.deepEqual(feesOf([...typed, { fee: null }]), { total: 998.28, unknown: 1 }); assert.deepEqual(feesOf([{ fee: .1 }, { fee: .2 }]), { total: .3, unknown: 0 });
   const sending = { ...paid("setl_1"), kind: "settlement", amount: 41301.72, happened_at: when, bank_reference: "UTR88108810" } as any;
-  assert.equal(sentRow(sending, typed, [], NOW).detail, "2 orders · ₹42,300 less ₹998.28 fees", "and nothing is left over \"for other reasons\"");
+  assert.equal(sentRow(sending, typed, [], NOW).detail, "2 orders · ₹42,300.00 less ₹998.28 fees", "and nothing is left over \"for other reasons\"");
   assert.match(sentRow({ ...sending, amount: 41149.44 }, typed, [], NOW).detail!, /₹152\.28 less for other reasons/);
   const [payout] = settlements(typed, [], NOW), line = (amount: number) => [{ id: "1", day: when.slice(0, 10), amount, way: null, words: null, reference: null }];
   assert.deepEqual([payout.amount, payout.fees], [41301.72, 998.28]);

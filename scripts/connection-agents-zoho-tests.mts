@@ -286,7 +286,7 @@ test("24 · only an exact sum explains a line, and one rupee off does not", () =
 
 test("24 · a settlement is its payments less fees and refunds", () => {
   const pays = numbers([gateway("1"), gateway("2")]), [one] = settlements(pays, numbers([gateway("3", { kind: "refund", amount: "500.00", fee: null })]), now);
-  assert.deepEqual([one.amount, one.fees, one.refunds, one.reference, madeOf(one)], [1452.8, 47.2, 500, "UTR88101234", "Razorpay · 2 orders less ₹47.20 fees and ₹500 refunds"]);
+  assert.deepEqual([one.amount, one.fees, one.refunds, one.reference, madeOf(one)], [1452.8, 47.2, 500, "UTR88101234", "Razorpay · 2 orders less ₹47.20 fees and ₹500.00 refunds"]);
   assert.equal(madeOf(settlements(numbers([gateway("1"), gateway("2", { order_ref: null })]), [], now)[0]), "Razorpay · 2 payments less ₹47.20 fees");
   assert.deepEqual(settlements(numbers([gateway("1", { fee: null })]), [], now), [], "a fee that is not known");
   assert.deepEqual(settlements(numbers([gateway("1", { settlement_ref: null })]), [], now), [], "not sent to the bank yet");
@@ -298,15 +298,16 @@ test("24 · the list, one line with its orders, and the list to copy", async () 
   const open = (view: string, params: Record<string, string> = {}, role = "owner") => viewFor(actor(role), "bank-lines", view, new URLSearchParams(params), entity, MODULES, stores);
   start(["bank-lines"], tables);
   const list = (await open("list"))!, rows = list.sections[0].rows!;
-  assert.deepEqual([list.title, list.context, list.sections[0].heading], ["Bank lines", "Zoho Books · 3 not matched", "3 lines"]);
-  assert.deepEqual(rows.map(row => [row.title.replace(" 2026", ""), row.detail, row.value]), [["31 Dec · ₹5,000", "Threadflo cannot explain this one · NEFT", undefined], ["30 Dec · ₹1,952.80", "Razorpay · 2 orders less ₹47.20 fees", undefined], ["28 Dec · ₹3,000", "Shiprocket’s payout for 3 orders", undefined]]);
+  assert.deepEqual([list.title, list.context, list.sections[0].heading], ["Unexplained bank lines", "Zoho Books · 3 not matched", "3 lines"]);
+  assert.deepEqual(rows.map(row => [row.title.replace(" 2026", ""), row.detail, row.value]), [["31 Dec · ₹5,000.00", "Threadflo cannot explain this one · NEFT", undefined], ["30 Dec · ₹1,952.80", "Razorpay · 2 orders less ₹47.20 fees", undefined], ["28 Dec · ₹3,000.00", "Shiprocket’s payout for 3 orders", undefined]]);
   assert.match(list.bottom!, /^Match them in Zoho Books\. Threadflo changes nothing there\./);
   assert.deepEqual(list.actions, [{ kind: "link", label: "Open Zoho Books", href: "https://books.zoho.in", external: true }]);
   const one = (await open("line", { line: "1" }))!;
+  assert.deepEqual([one.title, one.context!.replace(" 2026", "")], ["Bank line", "₹3,000.00 on 28 Dec · Shiprocket’s payout"]); assert.match((await open("line", { line: "2" }))!.context!, /^₹1,952\.80 on 30 Dec.* · Razorpay’s payout$/);
   assert.equal(one.top, "3 delivered cash-on-delivery orders add up to this line, to the rupee.");
-  assert.deepEqual(one.sections[0].rows!.map(row => [row.title, row.value, row.href]), [["#101", "₹1,000", "/sales/orders/online/order?id=5551"], ["#102", "₹1,000", undefined], ["#103", "₹1,000", undefined]]);
+  assert.deepEqual(one.sections[0].rows!.map(row => [row.title, row.value, row.href]), [["#101", "₹1,000.00", "/sales/orders/online/order?id=5551"], ["#102", "₹1,000.00", undefined], ["#103", "₹1,000.00", undefined]]);
   const copy = one.actions![0];
-  assert.ok(copy.kind === "copy" && copy.label === "Copy the list" && /Shiprocket’s payout\n#101\t₹1,000\tDelivered 19 Dec/.test(copy.text) && copy.text.endsWith("Total\t₹3,000"));
+  assert.ok(copy.kind === "copy" && copy.label === "Copy the list" && /Shiprocket’s payout\n#101\t₹1,000\.00\tDelivered 19 Dec/.test(copy.text) && copy.text.endsWith("Total\t₹3,000.00"));
   assert.match((await open("line", { line: "2" }))!.top!, /^2 orders, less ₹47\.20 fees, add up to this line/);
   for (const none of ["3", "77", ""]) assert.equal(await open("line", { line: none }), null, "a line that is not explained has no page");
   assert.equal((await listFor(actor(), "zoho_books", MODULES, stores)).find(row => row.key === "bank-lines")?.count, "3 not matched");
@@ -325,6 +326,7 @@ test("24 · the list, one line with its orders, and the list to copy", async () 
 test("25 · one row on a supplier, for owners and admins only", async () => {
   const held = (over: object = {}) => ({ total: 9240, paid: 0, returned: 0, corrections: 0, ...over }), books = (over: object = {}) => theirs({ localId: bill, state: "open", total: 8840, due: 8840, paidOn: null, paidAmount: null, ...over });
   assert.equal(billDifference(held(), books(), now), "₹8,840 there, ₹9,240 here");
+  assert.equal(billDifference(held(), books({ total: 9240.4 }), now), "₹9,240.40 there, ₹9,240.00 here", "a difference is never written as two equal amounts");
   assert.equal(billDifference(held(), books({ total: 9240, due: 0, state: "paid", paidOn: "2026-12-12" }), now), "paid there 12 Dec, ₹9,240 due here");
   assert.equal(billDifference(held({ paid: 9240 }), books({ total: 9240, due: 0, state: "paid" }), now), null);
   assert.equal(billDifference(held({ corrections: -400 }), books(), now), null, "the correction explains it");

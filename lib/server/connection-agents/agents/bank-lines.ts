@@ -2,7 +2,7 @@
  * 24 · Unexplained bank lines. The lines Zoho Books has not matched, and the courier's payout or the Razorpay settlement
  * each one is, when that adds up to the rupee. Owners and admins only. It reads what was stored; nothing is matched here.
  */
-import { count, daysBetween, money, shortDay, viewHref, type Row, type View, type ViewAction } from "@/lib/connection-agents/lines";
+import { bankMoney, count, daysBetween, shortDay, viewHref, type Row, type View, type ViewAction } from "@/lib/connection-agents/lines";
 import { bankLines, booksAddress, same, type BankLine } from "../books";
 import { feesOf, type GatewayLine } from "../gateway";
 import { everyLine } from "../gateway-links";
@@ -42,7 +42,7 @@ export function settlements(payments: GatewayLine[], refunds: GatewayLine[], now
     const fees = feesOf(all).total, refunded = round(back.reduce((sum, one) => sum + Math.abs(one.amount), 0));
     return [{ key: "razorpay:" + key, who: "razorpay" as const, name: "Razorpay", reference: all.find(one => one.bank_reference)?.bank_reference ?? key, day: all.flatMap(one => one.settled_at ?? []).sort().at(-1) ?? null,
       amount: round(paid.reduce((sum, one) => sum + one.amount, 0) - fees - refunded), fees, refunds: refunded,
-      parts: [...paid.map(one => ({ order: one.order_ref, amount: one.amount, note: `Paid ${shortDay(one.happened_at, now)}${one.fee ? ` · ${money(one.fee)} fees` : ""}` })), ...back.map(one => ({ order: one.order_ref, amount: -Math.abs(one.amount), note: `Refund ${shortDay(one.happened_at, now)}${one.fee ? ` · ${money(one.fee)} fees` : ""}` }))] }];
+      parts: [...paid.map(one => ({ order: one.order_ref, amount: one.amount, note: `Paid ${shortDay(one.happened_at, now)}${one.fee ? ` · ${bankMoney(one.fee)} fees` : ""}` })), ...back.map(one => ({ order: one.order_ref, amount: -Math.abs(one.amount), note: `Refund ${shortDay(one.happened_at, now)}${one.fee ? ` · ${bankMoney(one.fee)} fees` : ""}` }))] }];
   });
 }
 
@@ -68,7 +68,7 @@ const howMany = (payout: Payout, kind = "order") => {
   const main = payout.parts.filter(part => part.amount > 0), orders = new Set(main.map(part => part.order?.replace(/^#/, "")));
   return orders.has(undefined) ? count(main.length, payout.who === "courier" ? "parcel" : "payment") : count(orders.size, kind);
 };
-const lessWhat = (payout: Payout) => [payout.fees ? `${money(payout.fees)} fees` : "", payout.refunds ? `${money(payout.refunds)} refunds` : ""].filter(Boolean).join(" and ");
+const lessWhat = (payout: Payout) => [payout.fees ? `${bankMoney(payout.fees)} fees` : "", payout.refunds ? `${bankMoney(payout.refunds)} refunds` : ""].filter(Boolean).join(" and ");
 export const madeOf = (payout: Payout) => payout.who === "courier" ? `${payout.name}’s payout for ${howMany(payout)}` : `${payout.name} · ${howMany(payout)}${lessWhat(payout) ? " less " + lessWhat(payout) : ""}`;
 
 async function look(ctx: AgentContext) {
@@ -85,14 +85,14 @@ const openBooks = async (ctx: AgentContext): Promise<ViewAction[]> => { const hr
 
 async function list(ctx: AgentContext): Promise<View> {
   const { lines, found, readAt, unfinished } = await look(ctx), read = readAt ? `Read ${shortDay(readAt, ctx.now)}.` : "";
-  if (!lines.length) return { title: "Bank lines", context: "Zoho Books", sections: [{ heading: readAt ? "Nothing to explain" : "Not read yet" }],
+  if (!lines.length) return { title: "Unexplained bank lines", context: "Zoho Books", sections: [{ heading: readAt ? "Nothing to explain" : "Not read yet" }],
     bottom: readAt ? `${read} Zoho Books has matched every bank line it holds for these days.` : "Open Zoho Books under Connections and press Test connection. Threadflo reads the bank lines then.", actions: await openBooks(ctx) };
   const row = (line: BankLine): Row => {
     const payout = found.get(line.id);
-    return { title: `${shortDay(line.day, ctx.now)} · ${money(line.amount)}`, ...(payout ? { detail: madeOf(payout), href: viewHref("bank-lines", "line", { line: line.id }) }
+    return { title: `${shortDay(line.day, ctx.now)} · ${bankMoney(line.amount)}`, ...(payout ? { detail: madeOf(payout), href: viewHref("bank-lines", "line", { line: line.id }) }
       : { detail: [line.way === "out" ? "Money out" : "", "Threadflo cannot explain this one", line.words].filter(Boolean).join(" · ") }) };
   };
-  return { title: "Bank lines", context: `Zoho Books · ${lines.length} not matched`, top: "Bank lines that Zoho Books has not matched to anything.", sections: [{ heading: count(lines.length, "line"), rows: lines.slice(0, SHOWN).map(row) }],
+  return { title: "Unexplained bank lines", context: `Zoho Books · ${lines.length} not matched`, top: "Bank lines that Zoho Books has not matched to anything.", sections: [{ heading: count(lines.length, "line"), rows: lines.slice(0, SHOWN).map(row) }],
     bottom: [lines.length > SHOWN ? `The newest ${SHOWN} are shown.` : "", FOOT, read, unfinished ? "The last reading did not finish. Test the connection again to read the rest." : ""].filter(Boolean).join(" "), actions: await openBooks(ctx) };
 }
 
@@ -100,14 +100,14 @@ async function one(ctx: AgentContext, params: URLSearchParams): Promise<View | n
   const { lines, found } = await look(ctx), line = lines.find(each => each.id === params.get("line")), payout = line && found.get(line.id);
   if (!line || !payout) return null;
   const orders = await ordersOfParcels(ctx, payout.parts.map(part => ({ order_ref: part.order }))).catch(() => new Map<string, { id: string; name: string }>());
-  const rows = payout.parts.map(part => { const order = orders.get((part.order ?? "").trim()); return { title: order?.name ?? part.order ?? "No order number", detail: part.note, value: money(part.amount), ...(order && { href: orderHref(order.id) }) }; });
-  const rest = payout.parts.slice(ORDERS), title = `${money(line.amount)} on ${shortDay(line.day, ctx.now)}`, name = payout.who === "courier" ? `${payout.name}’s payout` : "Razorpay";
-  const less: [string, string][] = payout.fees ? [["Razorpay’s fees, with GST", money(-payout.fees)]] : [];
-  return { title, context: name, back: viewHref("bank-lines", "list"),
+  const rows = payout.parts.map(part => { const order = orders.get((part.order ?? "").trim()); return { title: order?.name ?? part.order ?? "No order number", detail: part.note, value: bankMoney(part.amount), ...(order && { href: orderHref(order.id) }) }; });
+  const rest = payout.parts.slice(ORDERS), said = `${bankMoney(line.amount)} on ${shortDay(line.day, ctx.now)} · ${payout.name}’s payout`;
+  const less: [string, string][] = payout.fees ? [["Razorpay’s fees, with GST", bankMoney(-payout.fees)]] : [];
+  return { title: "Bank line", context: said, back: viewHref("bank-lines", "list"),
     top: payout.who === "courier" ? `${howMany(payout, payout.delivered ? "delivered cash-on-delivery order" : "order")} ${payout.parts.length === 1 ? "makes" : "add up to"} this line, to the rupee.` : `${howMany(payout)}${lessWhat(payout) ? `, less ${lessWhat(payout)},` : ""} ${payout.parts.length === 1 ? "makes" : "add up to"} this line, to the rupee.`,
     sections: [{ heading: howMany(payout), rows: rows.slice(0, ORDERS) }, ...(less.length ? [{ values: less }] : [])],
-    bottom: [rest.length ? `And ${rest.length} more, ${money(rest.reduce((sum, part) => sum + part.amount, 0))}. Copy the list for your accountant.` : "", "Match it in Zoho Books. Threadflo changes nothing there."].filter(Boolean).join(" "),
-    actions: [{ kind: "copy", label: "Copy the list", text: [`${title} · ${name}`, ...rows.map(row => [row.title, row.value, row.detail].join("\t")), ...less.map(row => row.join("\t")), `Total\t${money(payout.amount)}`].join("\n") }] };
+    bottom: [rest.length ? `And ${rest.length} more, ${bankMoney(rest.reduce((sum, part) => sum + part.amount, 0))}. Copy the list for your accountant.` : "", "Match it in Zoho Books. Threadflo changes nothing there."].filter(Boolean).join(" "),
+    actions: [{ kind: "copy", label: "Copy the list", text: [said, ...rows.map(row => [row.title, row.value, row.detail].join("\t")), ...less.map(row => row.join("\t")), `Total\t${bankMoney(payout.amount)}`].join("\n") }] };
 }
 
 export const agent: AgentModule = {
